@@ -523,6 +523,17 @@ button:focus-visible {
   margin: 20px 0 8px;
   text-align: left;
 }
+#card:has(.ver) {
+  position: relative;
+}
+.ver {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  font-size: 13px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
 .chs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4252,7 +4263,7 @@ function menu(pg = "main") {
 	let h = "";
 	if (pg === "main") {
 		const c = CH[M.ch];
-		h = `<div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		h = `<span class="ver">v${"2.1.0"}</span><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招", {

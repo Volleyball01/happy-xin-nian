@@ -1,9 +1,10 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const out = fileURLToPath(new URL('./index.html', import.meta.url));
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const banner = '<!-- 本文件由 src/ 构建（npm run build），不要手改。 -->';
 
 // 把打包结果写成根目录的 index.html：脚本改回页面末尾的普通 <script>，
@@ -36,6 +37,8 @@ function writeGame() {
 
 export default defineConfig({
   root: 'src',
+  // 主菜单显示的版本号，只在 package.json 里改
+  define: { __GAME_VER__: JSON.stringify(version) },
   plugins: [viteSingleFile({ useRecommendedBuildConfig: true }), writeGame()],
   build: {
     write: false,

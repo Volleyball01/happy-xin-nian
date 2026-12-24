@@ -113,7 +113,7 @@ export function menu(pg = 'main') {
   let h = '';
   if (pg === 'main') {
     const c = CH[M.ch];
-    h = `<div class="chs">${Object.keys(CH)
+    h = `<span class="ver">v${__GAME_VER__}</span><div class="chs">${Object.keys(CH)
       .map(
         k =>
           `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,

@@ -23,6 +23,10 @@ function openPanel(G,fn,names){for(let i=0;i<300;i++){G.x(`${fn}()`);if(names.ev
 function takeOpt(G,which){const i=typeof which==='number'?which:G.x('opts').findIndex(o=>o.n===which);ok(i>=0&&G.x('opts')[i],`面板里没有选项 ${which}`);G.x(`take(${i})`)}
 
 const tests=[
+['主菜单显示的版本号和 package.json 一致',()=>{
+  const G=create({seed:1}),v=require('../package.json').version;G.x('menu()');
+  ok(G.els.menu.innerHTML.includes(`>v${v}<`),`主菜单应显示 v${v}，改完版本号要重新构建`);
+}],
 ['年兽被打败后 1.4 秒内受伤不判输，最后胜利结算并解锁成就',()=>{
   const G=quiet();G.x("P.wp={};bossIn('boss');P.inv=0;hurt(BS[0],1e12,'item')");
   eq(G.x('P.won'),true,'年兽应已被打败');G.x('P.hp=1');
