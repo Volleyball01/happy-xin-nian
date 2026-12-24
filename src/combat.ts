@@ -127,11 +127,11 @@ export function die(e) {
       if (P.lab) {
         GEM.push({ k: 'packet', x: e.x, y: e.y });
         P.money += 40;
-        note('过关啦，接着练！');
         if (T >= BOSS_AT) {
           P.won = true;
           P.wonAt = T;
         }
+        P.winT = 1.4; // 接跨年演出
         quipTrigger('win');
         return;
       }

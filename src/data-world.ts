@@ -16,10 +16,20 @@ export const DUR = {
   shengshang: 25,
   zuzong: 40,
   clone: 35,
-  guard: 25,
+  guard: 40,
   villager: 10,
   wx: 32,
   nofood: 90,
+};
+// 官兵：第一个是将军。伤害都会随时间成长
+export const GUARD = {
+  n: 8,
+  dmg: 60, // 每枪伤害
+  cd: 0.35,
+  big: 110, // 将军震地的伤害、范围、间隔
+  bigR: 125,
+  bigCd: 2.2,
+  boss: 0.12, // 对 Boss 只有这么多，免得年兽被官兵包办
 };
 // 补给：[掉落权重, 名称, 说明]
 export const FOOD = {
@@ -97,7 +107,7 @@ export const GOD = {
   },
   huang: {
     n: '皇上保佑',
-    d: `圣旨清掉全场小怪，打晕 Boss，官兵护驾 ${DUR.guard} 秒`,
+    d: `圣旨清掉全场小怪，打晕 Boss，将军带 ${GUARD.n - 1} 个官兵护驾 ${DUR.guard} 秒`,
     dur: `护驾 ${DUR.guard} 秒`,
     go() {
       edict();
@@ -221,4 +231,4 @@ export const MOVE = {
   boss2: { rush: [3], spiral: [3], stomp: [2.5], ring: [1.5] },
 };
 // 结算里非武器伤害来源的名称
-export const SRC = { chain: '连锁', item: '道具和援军', ult: '醒狮吼', ram: '翻滚撞击', dragon: '龙身' };
+export const SRC = { chain: '连锁', item: '道具和街坊', guard: '官兵', ult: '醒狮吼', ram: '翻滚撞击', dragon: '龙身' };

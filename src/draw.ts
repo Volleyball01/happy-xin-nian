@@ -166,6 +166,11 @@ export function draw() {
       continue;
     }
     if (e.k === 'guard' || e.k === 'villager') {
+      if (e.k === 'guard') {
+        const q = (e.hit || 0) / 0.2;
+        put(SP[e.i ? 'guard' : 'general'], e.x, e.y - Math.abs(Math.sin(e.t * 9 + e.i)) * 4, 1, e.face || 1, q * 0.5);
+        continue;
+      }
       const who = e.k === 'villager' ? Math.round((e.a / TAU) * 6) % 3 : 0;
       put(SP[who ? e.k + who : e.k], e.x, e.y - Math.abs(Math.sin(e.t * 9)) * 4, 1, 1, e.hit ? 0.5 : 0);
       continue;
@@ -219,6 +224,17 @@ export function draw() {
     put(SP.lantern, x, y);
   }
   for (const q of B) if (q.t >= 0 && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+  // 官兵的刀光画在妖怪上面，才看得见
+  for (const a of AL)
+    if (a.k === 'guard' && a.hit > 0) {
+      const q = a.hit / 0.2,
+        r = a.i ? 40 : 56,
+        w = a.ang - 1.2 + (1 - q) * 1.1;
+      g.globalAlpha = Math.min(1, q * 1.4);
+      arc(GOLD, 9, a.x, a.y, r, w, w + 1.5);
+      arc('#fff', 5, a.x, a.y, r, w + 0.1, w + 1.5);
+      g.globalAlpha = 1;
+    }
   for (const f of FX) {
     const q = f.t / f.l;
     if (f.k === 'boom' && vis(f, f.r)) {

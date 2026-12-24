@@ -742,7 +742,7 @@ export function fearHud(b) {
   const on = !!b?.fin,
     n = on ? Math.floor(clamp(b.fear || 0, 0, FEAR.max)) : 0,
     lay = on ? b.layer || 0 : 0,
-    t = !on ? '' : b.flee > 0 ? '吓坏了！' : b.scare > 0 ? `恐惧 ×${FEAR.scare}　${Math.ceil(b.scare)} 秒` : '恐惧',
+    t = !on ? '' : b.flee > 0 ? '吓坏了！' : b.scare > 0 ? `恐惧 ${n}%　×${FEAR.scare}` : `恐惧 ${n}%`,
     s = [on, n, lay, t].join();
   if (s === fearS) return;
   fearS = s;
@@ -751,6 +751,6 @@ export function fearHud(b) {
   $('feart').textContent = t;
   $('fearf').style.transform = `scaleX(${n / FEAR.max})`;
   $('fear').className = b.flee > 0 ? 'run' : n >= 75 ? 'hot' : '';
-  $('fearn').textContent = `还差 ${FEAR.layers - lay} 次`;
-  $('fear').setAttribute('aria-label', `恐惧 ${n}，再吓满 ${FEAR.layers - lay} 次就逃走`);
+  $('fearn').textContent = `已撕 ${lay}/${FEAR.layers} 层`;
+  $('fear').setAttribute('aria-label', `恐惧 ${n}%，涨满撕一层，已撕 ${lay} 层，撕满 ${FEAR.layers} 层就逃走`);
 }

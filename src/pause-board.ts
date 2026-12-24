@@ -7,6 +7,7 @@ import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from 
 import { BUFF, SRC, DUR } from './data-world';
 import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, pickMul, xpMul, regen } from './stats';
 import { MOOD } from './night';
+import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
@@ -173,6 +174,17 @@ function pzMood() {
 ${hit ? `<p><b>注意：</b>${hit}</p>` : ''}
 </section>`;
 }
+// 年兽在场时，说清楚怎么吓跑它
+function pzNian() {
+  const b = nianBosses()[0];
+  if (!b) return '';
+  return `<section class="pz-mood">
+<h2>怎么赶跑年兽 <small>已撕 ${b.layer || 0} / ${FEAR.layers} 层</small></h2>
+<p><b>恐惧 ${Math.floor(b.fear || 0)}%：</b>涨满就撕掉一层纸，撕满 ${FEAR.layers} 层它就逃跑。把血打空也算赢。</p>
+<p><b>怎么涨：</b>碰一下红灯笼 +${FEAR.lamp}、铜锣 +${FEAR.gong}、鞭炮 +${FEAR.crack}，哪个都行，离年兽越近涨得越多，用完 ${FEAR.back} 秒后再冒出来。醒狮吼 +${FEAR.ult}；灯笼、爆竹、铜锣这三样武器打中它也会涨一点。</p>
+<p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
+</section>`;
+}
 export function pauseBoard() {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
     wp = Object.keys(P.wp),
@@ -194,6 +206,7 @@ export function pauseBoard() {
   return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzNian()}
 ${pzMood()}
 ${qualHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}

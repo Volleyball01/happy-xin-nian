@@ -53,8 +53,8 @@ export const FEAR = {
   roarWarn: 1.6,
 };
 export const FEAR_TXT = {
-  tip: '年兽怕红、怕响、怕火！快去碰一碰',
-  torn: ['撕下一层！再吓两次', '又撕一层！再吓一次它就跑'],
+  tip: '去碰红灯笼、铜锣、鞭炮！恐惧涨满，撕它一层',
+  torn: ['撕下一层！还剩两层', '又撕一层！再撕一层它就跑'],
   away: '年兽吓跑啦！',
   lamp: '怕红',
   gong: '怕响',
@@ -353,7 +353,7 @@ export function nianFight(dt: number) {
   const on = nianBosses().length > 0;
   let N: NianFight = P.nian;
   if (!on && !N) return;
-  if (!N) N = P.nian = { g: [], ev: [], n: Math.round(T), tip: !M.seen.fearTip, used: 0 };
+  if (!N) N = P.nian = { g: [], ev: [], n: Math.round(T), tip: true, used: 0 };
   // 三样缺哪样补哪样：上一场的灯笼可能还亮着
   if (on && N.g.length < KINDS.length)
     KINDS.forEach((k, i) => N.g.some(o => o.k === k) || N.g.push(gearNew(k, 0.5 + i * 0.35)));

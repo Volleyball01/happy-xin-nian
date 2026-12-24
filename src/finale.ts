@@ -26,11 +26,12 @@ import {
 import { $ } from './dom';
 import { hash } from './util';
 import { ac, tone, hz, sfx } from './audio';
-import { speed } from './stats';
+import { speed, note } from './stats';
 import { moodAdd } from './night';
 import { lightsFest } from './lights';
 import { over, settle } from './results';
 import { nianFight } from './nianfight';
+import { labResume } from './lab';
 
 // 时长（秒）：改节奏只动这里。count 是每个数停多久，一下比一下快
 export const FIN = {
@@ -46,11 +47,16 @@ export const finaleOn = () => !!(P.show && !P.show.done);
 // kind 为 'dawn' 时是 30 分钟天亮，after 是演完要弹的面板
 export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   if (finaleOn()) return;
+  // 练功房也演，只是不记成绩，演完接着练，年味退回原来的样子
   if (kind === 'win' && P.lab && !after) {
-    P.winT = 0; // 练功房打赢不演；练功台里点“看跨年倒数”才演
-    return;
+    const { mood, moodOn } = P;
+    after = () => {
+      Object.assign(P, { mood, moodOn });
+      labResume();
+      note('过关啦，接着练！');
+    };
   }
-  const short = !after && Object.values(M.best || {}).some((b: any) => b?.w > 0),
+  const short = P.lab ? !!P.labShown : Object.values(M.best || {}).some((b: any) => b?.w > 0),
     c = short ? FIN.short : FIN.long,
     marks: number[] = [];
   let hello = 0,
@@ -92,6 +98,7 @@ export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   grid.clear();
   Object.assign(P, { wx: null, glow: null, quip: null, note: null, dbuf: 0, dash: 0, inv: 0, shake: 0.35, sun: 0 });
   if (kind === 'win') {
+    if (P.lab) P.labShown = 1; // 这次练功里第二回起看短版
     // 打赢就先记账存档，演出中关掉网页也不会白打；演完只弹面板
     if (!after) P.winPay = settle(true);
     moodAdd(100);

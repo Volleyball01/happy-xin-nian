@@ -455,7 +455,7 @@ function labConsHtml() {
     )
     .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
   if (labTab === 'when') {
-    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns">${[
+    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button></div><div class="lab-btns">${[
       ['-60', '退 1 分钟'],
       ['60', '进 1 分钟'],
       ['300', '进 5 分钟'],
@@ -468,9 +468,7 @@ function labConsHtml() {
         ([n, L], i) =>
           `<h2>${n}</h2><div class="lab-btns">${L.map((q, j) => `<button type="button" data-lab="when" data-key="${i},${j}">${q[0]}</button>`).join('')}</div>`,
       )
-      .join(
-        '',
-      )}<h2>演出</h2><div class="lab-btns"><button type="button" data-lab="show" data-key="win">看跨年倒数</button></div>`;
+      .join('')}`;
   } else if (labTab === 'give') {
     h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD)
       .map(
@@ -687,6 +685,7 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (a === 'show') {
     labJump(BOSS_AT + 5);
+    P.labShown = 0;
     finaleStart('win', labResume);
     return;
   }

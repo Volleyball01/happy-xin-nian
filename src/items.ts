@@ -1,8 +1,8 @@
 // 道具、圣旨和大招
-import { mode, P, E, setEB, setHZ, FX, GEM, ZN, AL, T, M } from './state';
+import { W, mode, P, E, setEB, setHZ, FX, GEM, ZN, AL, T, M } from './state';
 import { TAU } from './util';
 import { RED, GOLD } from './gfx';
-import { FOOD, ITEM, DUR } from './data-world';
+import { FOOD, ITEM, DUR, GUARD } from './data-world';
 import { sfx } from './audio';
 import { pw, say, near, onScreen, note, heal, ach } from './stats';
 import { hurt, die, push, boom, lvD } from './combat';
@@ -56,15 +56,21 @@ export function edict() {
     } else if (e.el > 2) hurt(e, (e.mhp * 0.3) / pw(), 'item', 0, 0, 1);
     else if (onScreen(e)) die(Object.assign(e, { hp: 0 }));
   }
-  for (let i = 0; i < 4; i++)
+  // 从画面两边列队冲进来
+  for (let i = 0; i < GUARD.n; i++) {
+    const d = i % 2 ? 1 : -1;
     AL.push({
       k: 'guard',
-      x: P.x + Math.cos(i * 1.57) * 50,
-      y: P.y + Math.sin(i * 1.57) * 50,
+      i,
+      x: P.x + d * (Math.min(W / 2, 520) + (i >> 1) * 26),
+      y: P.y + ((i >> 1) - 1.5) * 46,
       t: 0,
       l: DUR.guard,
       cd: 0,
+      cd2: 1,
+      face: -d,
     });
+  }
 }
 export function ult() {
   if (mode !== 'play' || P.winT > 0 || (!P.labUlt && P.ult < 100)) return;

@@ -57,6 +57,54 @@ const folkSp = (who: number) =>
     2,
   );
 
+// 官兵：红缨枪、红缨盔、鱼鳞甲；将军披红袍、金盔金甲，背后插两面令旗
+const soldier = (big: boolean) =>
+  sprite(
+    big ? 70 : 48,
+    big ? 72 : 56,
+    () => {
+      if (big) g.scale(1.28, 1.28);
+      if (big) {
+        for (const d of [-1, 1]) {
+          line('#8a4b2a', 2, d * 6, 2, d * 15, -22);
+          poly(RED, d * 15, -23, d * 24, -18, d * 13, -13);
+          line(GOLD, 1.2, d * 15, -23, d * 24, -18, d * 13, -13);
+        }
+        poly('#a3171f', -9, 0, 9, 0, 16, 21, -16, 21);
+      }
+      // 枪
+      line('#8a4b2a', 3, 17, -16, 17, 22);
+      poly('#eef4f6', 17, -28, 12.5, -17, 21.5, -17);
+      for (const x of [13.5, 17, 20.5]) line(RED, 2.4, 17, -15, x, -8);
+      rect('#27323a', -8, 15, 6, 7, 2);
+      rect('#27323a', 2, 15, 6, 7, 2);
+      const c = big ? '#d99a2b' : '#2f6fb5',
+        l = big ? '#f5cf6a' : '#6fa6dd';
+      rect(c, -11, -1, 22, 18, 4);
+      for (let y = 0; y < 3; y++)
+        for (let x = 0; x < 4; x++) arc(l, 1.3, -7.5 + x * 5, 2 + y * 4.6, 2.3, 0.2, Math.PI - 0.2);
+      rect(RED, -11, 11, 22, 3);
+      line(c, 5, 9, 3, 15, 4);
+      circ(16.5, 4, 2.8, '#f9d3ae');
+      circ(0, -8, 9.5, '#f9d3ae');
+      // 盔和红缨
+      g.fillStyle = big ? GOLD : '#4a6a80';
+      g.beginPath();
+      g.arc(0, -10, 10.4, Math.PI, TAU);
+      g.fill();
+      rect(big ? '#fff0b4' : '#8fb0c4', -11, -12, 22, 3.4, 1.5);
+      line(RED, 4, 0, -20, 0, -25);
+      circ(0, -26, 3, RED);
+      circ(-3.4, -6, 1.5, INK);
+      circ(3.4, -6, 1.5, INK);
+      line(INK, 1.4, -6, -9, -2, -8);
+      line(INK, 1.4, 6, -9, 2, -8);
+      if (big) line(INK, 2, -4, -1.6, 0, -2.6, 4, -1.6);
+      else line(INK, 1.4, -2, -2.4, 2, -2.4);
+    },
+    2,
+  );
+
 Object.assign(SP, {
   laba: sprite(
     34,
@@ -249,25 +297,8 @@ Object.assign(SP, {
     },
     2,
   ),
-  guard: sprite(
-    44,
-    52,
-    () => {
-      line('#8a4b2a', 3, 17, -22, 17, 22);
-      poly('#dfe7ea', 17, -26, 12, -14, 22, -14);
-      rect(RED, 14, -15, 6, 4);
-      rect('#27323a', -8, 15, 6, 8);
-      rect('#27323a', 2, 15, 6, 8);
-      rect('#3d7fc4', -11, -1, 22, 18, 4);
-      rect(GOLD, -11, 6, 22, 3);
-      circ(0, -8, 9, '#f7cfa8');
-      rect(INK, -10, -19, 20, 6, 2);
-      poly(RED, -3, -19, 0, -26, 3, -19);
-      circ(-3, -8, 1.5, INK);
-      circ(3, -8, 1.5, INK);
-    },
-    2,
-  ),
+  guard: soldier(false),
+  general: soldier(true),
   villager: folkSp(0),
   villager1: folkSp(1),
   villager2: folkSp(2),

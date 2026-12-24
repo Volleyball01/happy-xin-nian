@@ -1,9 +1,10 @@
 // 子弹、地面区域、特效和援军
-import { P, B, setB, EB, setEB, HZ, setHZ, FX, setFX, ZN, setZN, AL, setAL, T } from './state';
+import { P, E, B, setB, EB, setEB, HZ, setHZ, FX, setFX, ZN, setZN, AL, setAL, T } from './state';
 import { R, clamp, TAU } from './util';
 import { GOLD } from './gfx';
+import { GUARD } from './data-world';
 import { sfx } from './audio';
-import { syn, bf, area, size, spark, near, nearest } from './stats';
+import { syn, bf, area, size, spark, near } from './stats';
 import { hurt, ouch, push, boom, zap, lvD } from './combat';
 
 export function bullets(dt) {
@@ -190,6 +191,7 @@ export function allies(dt) {
       P.clone = null;
     }
   }
+  const busy = new Set<number>();
   for (const a of AL) {
     a.t += dt;
     a.cd -= dt;
@@ -207,18 +209,45 @@ export function allies(dt) {
         near(x, y, 60, e => push(e, 380));
       }
     } else {
-      const e = nearest(a.x, a.y, 360),
-        tx = e ? e.x : P.x + 30,
-        ty = e ? e.y : P.y + 30,
-        m = Math.hypot(tx - a.x, ty - a.y) || 1;
-      if (m > 26) {
-        a.x += ((tx - a.x) / m) * 230 * dt;
-        a.y += ((ty - a.y) / m) * 230 * dt;
+      // 各找各的妖怪，不扎堆；离玩家太远的不追。没有妖怪就围着玩家站一圈
+      let e = null,
+        best = 360 ** 2;
+      for (const o of E) {
+        if (o.hp <= 0 || (!o.boss && busy.has(o.id)) || Math.hypot(o.x - P.x, o.y - P.y) > 460) continue;
+        const d = (o.x - a.x) ** 2 + (o.y - a.y) ** 2;
+        if (d < best) {
+          best = d;
+          e = o;
+        }
       }
-      if (e && m < 44 && a.cd <= 0) {
-        a.cd = 0.4;
-        a.hit = 0.15;
-        near(e.x, e.y, 40, o => hurt(o, 34 * lvD(), 'item', (o.x - a.x) * 5, (o.y - a.y) * 5));
+      if (e) busy.add(e.id);
+      const q = (a.i / GUARD.n) * TAU + T * 0.35,
+        tx = e ? e.x : P.x + Math.cos(q) * 105,
+        ty = e ? e.y : P.y + Math.sin(q) * 85,
+        m = Math.hypot(tx - a.x, ty - a.y) || 1,
+        reach = e ? 24 + e.r : 6;
+      if (m > reach) {
+        const v = Math.min((m > 420 ? 620 : 320) * dt, m);
+        a.x += ((tx - a.x) / m) * v;
+        a.y += ((ty - a.y) / m) * v;
+      }
+      if (e && Math.abs(e.x - a.x) > 4) a.face = Math.sign(e.x - a.x);
+      const strike = (o, d) =>
+        hurt(o, d * lvD() * (o.boss ? GUARD.boss : 1), 'guard', (o.x - a.x) * 3, (o.y - a.y) * 3);
+      if (e && m < reach + 22 && a.cd <= 0) {
+        a.cd = GUARD.cd;
+        a.hit = 0.2;
+        a.ang = Math.atan2(e.y - a.y, e.x - a.x);
+        near(e.x, e.y, 46, o => strike(o, GUARD.dmg));
+      }
+      // 将军震地：打一大圈，小怪晕一下
+      if (!a.i && (a.cd2 -= dt) <= 0 && e && m < GUARD.bigR) {
+        a.cd2 = GUARD.bigCd;
+        FX.push({ k: 'wave', x: a.x, y: a.y, r: GUARD.bigR, t: 0, l: 0.45, c: GOLD });
+        near(a.x, a.y, GUARD.bigR, o => {
+          strike(o, GUARD.big);
+          if (!o.boss) o.stun = Math.max(o.stun || 0, 0.8);
+        });
       }
       a.hit = Math.max(0, (a.hit || 0) - dt);
     }

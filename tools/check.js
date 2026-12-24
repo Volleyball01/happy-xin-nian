@@ -298,7 +298,7 @@ const tests=[
   G.x("P.sh=2;P.rev=1;P.rage=1.69;P.fast=1.2544;GOD.laotian.go();use('crowd');edict();P.wx={k:'snow',t:12};P.nofood=T+40");
   const before=G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])');G.x('pause()');h=G.els.menu.innerHTML;
   eq(G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])'),before,'打开面板后的状态');
-  for(const t of['分身 35 秒','街坊 6 人 10 秒','官兵 4 人 25 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
+  for(const t of['分身 35 秒','街坊 6 人 10 秒','官兵 8 人 40 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
   ok(!/undefined|NaN/.test(h),'面板里出现了 undefined 或 NaN');
 }],
 ['暂停面板：武器进化状态和换下武器的伤害',()=>{
@@ -819,7 +819,7 @@ const tests=[
   const G=quiet();G.x("P.wp={};bossIn('boss');BS[0].hp=BS[0].mhp*.6");const hp=G.x('BS[0].hp');
   for(let n=1;n<=2;n++){
     G.x("EB=[{x:P.x+200,y:P.y,vx:0,vy:0,r:9,d:9,t:0}];BS[0].fear=100;GEM=[]");G.x('step(1/60,[0,0])');eq(G.x('BS[0].layer'),n,'撕掉的层数');eq(G.x('BS[0].fear'),0,'撕完恐惧清零');
-    eq(G.x('EB.length'),0,'撕层时清掉子弹');ok(G.x('GEM.length')>0,'应掉铜钱');eq(G.x('BS[0].hp'),hp,'撕层不动血量');G.render();ok(G.els.fearn.textContent.includes(String(3-n)),'恐惧条应写还差几次');
+    eq(G.x('EB.length'),0,'撕层时清掉子弹');ok(G.x('GEM.length')>0,'应掉铜钱');eq(G.x('BS[0].hp'),hp,'撕层不动血量');G.render();eq(G.els.fearn.textContent,`已撕 ${n}/3 层`,'恐惧条应写撕了几层');ok(G.x('pauseBoard()').includes('怎么赶跑年兽'),'暂停面板应说明怎么赶跑年兽');
     for(let i=0;i<180;i++){G.x('P.inv=0;P.hp=P.mhp;P.pend=0;P.q=[];BS[0].x=P.x+5;BS[0].y=P.y');G.x('step(1/60,[0,0])')}eq(G.x('P.hp'),G.x('P.mhp'),'乱窜时撞到玩家不应受伤');eq(G.x('EB.length'),0,'乱窜时不应攻击');G.render();
     steps(G,1);ok(!G.x('BS[0].flee>0'),'乱窜应结束')}
   G.x('P.inv=99;P.pend=0;P.q=[];BS[0].fear=100');G.x('step(1/60,[0,0])');eq(G.x('P.won'),true,'第三次应通关');ok(G.x('P.winT')>0,'应走原来的胜利流程');eq(G.x('BS.length'),0,'年兽应离场');eq(G.x('P.bossK'),1,'算打败一只 Boss');G.render();
@@ -1008,6 +1008,20 @@ const tests=[
 ['审查修复：年兽乱窜方向不受之前打过几局影响',()=>{
   const f=n=>{const G=quiet();G.x(`for(let i=0;i<${n};i++)nextId();P.wp={};T=600;bossIn('boss');BS[0].x=P.x+100;BS[0].y=P.y;P.inv=1e9;BS[0].fear=100`);steps(G,2.5);return G.x('[Math.round(BS[0].x-P.x),Math.round(BS[0].y-P.y)].join()')};
   eq(f(0),f(37),'乱窜到的位置');
+}],
+['官兵：一名将军带队 8 人护驾 40 秒，各找各的目标，伤害单独计，对 Boss 打折，到点撤走',()=>{
+  const G=quiet();G.x("P.wp={};T=300;edict()");eq(G.x("AL.filter(a=>a.k==='guard').length"),G.x('GUARD.n'),'人数');ok(G.x('GOD.huang.d').includes('7 个官兵护驾 40 秒'),'说明里的人数和秒数');
+  G.x("for(let i=0;i<16;i++){const e=add('stone',P.x+Math.cos(i)*200,P.y+Math.sin(i)*200);e.hp=e.mhp=1e9;e.sp=0;e.dmg=0}P.inv=1e9");steps(G,3);
+  ok(G.x('new Set(E.filter(e=>e.hp<e.mhp).map(e=>e.id)).size')>=6,'应分头打');ok(G.x('P.dmg.guard')>0&&!G.x('P.dmg.item'),'伤害记在官兵名下');G.render();
+  const hit=b=>{const Q=quiet();Q.x(`P.wp={};T=300;P.inv=1e9;edict();P.dmg={};const e=add('stone',P.x+60,P.y);e.hp=e.mhp=1e12;e.sp=e.dmg=0;e.boss=${b};if(${b})Object.assign(e,{st:'aim',cd:1e9})`);steps(Q,4);return Q.x('P.dmg.guard||0')};
+  const q=hit(1)/hit(0);ok(q<.3,'对 Boss 应打折：'+q);
+  steps(G,37.5);eq(G.x("AL.filter(a=>a.k==='guard').length"),0,'到点撤走');
+}],
+['练功房打赢年兽也演通关剧情：不记成绩，演完接着练，第二回看短版，年味退回',()=>{
+  const G=create({seed:8}),old=G.x('JSON.stringify(M)');G.x("labSetup();labDo('preset','clear');labStart();P.labGod=true;labSeek(601);P.th=99;P.fo=99");
+  const len=[];for(let r=0;r<2;r++){G.x("P.mood=30;P.moodOn=false;P.won=false;bossIn('boss');P.mood=30;P.moodOn=false;hurt(BS[0],1e12,'item');P.pend=0;P.q=[];step(1/60,[0,0])");ok(G.x('finaleOn()'),'应开演');len.push(G.x('P.show.end'));
+    for(let i=0;i<1500&&G.x('finaleOn()');i++){G.x('step(1/60,[0,0])');if(i%60===0)G.render()}eq(G.x('mode'),'play','演完接着练');ok(G.x('P.mood')<60&&!G.x('P.moodOn'),'年味退回');steps(G,3)}
+  ok(len[1]<len[0],'第二回应更短');G.x('labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');
 }],
 ];
 
