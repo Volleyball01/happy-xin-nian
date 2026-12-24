@@ -351,7 +351,7 @@ export function finaleScreen() {
     const win = s.kind === 'win',
       str = win ? '大年初一，天亮啦' : '天亮了',
       z = Math.min(W / (str.length + 1), H * (win ? 0.065 : 0.14));
-    sign(str, W / 2, H * (win ? 0.27 : H > W ? 0.21 : 0.17), z, '#ffe9a8');
+    sign(str, W / 2, H * (win ? (H > W ? 0.23 : 0.84) : H > W ? 0.21 : 0.17), z, '#ffe9a8');
     g.globalAlpha = 1;
   }
   // 跳过提示，小小一行

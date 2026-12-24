@@ -9117,7 +9117,7 @@ function finaleScreen() {
 	if (d > .6) {
 		g.globalAlpha = clamp((d - .6) * 2, 0, 1);
 		const win = s.kind === "win", str = win ? "大年初一，天亮啦" : "天亮了", z = Math.min(W / (str.length + 1), H * (win ? .065 : .14));
-		sign(str, W / 2, H * (win ? .27 : H > W ? .21 : .17), z, "#ffe9a8");
+		sign(str, W / 2, H * (win ? H > W ? .23 : .84 : H > W ? .21 : .17), z, "#ffe9a8");
 		g.globalAlpha = 1;
 	}
 	if (s.t >= FIN.skipAfter) {
