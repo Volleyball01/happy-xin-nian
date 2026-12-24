@@ -12,6 +12,7 @@ import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
 import { DOOR, SEAL } from './door';
+import { ZD, ZOO, zdIcon, zdSrc } from './zodiac';
 
 import { YR } from './yuanri';
 
@@ -226,6 +227,21 @@ function pzCouplet(sum) {
     cpPair() ? `已触发 ${c.n} 次` : '',
   );
 }
+// 生肖：大招后半段是什么、平时有什么、强化到几级。没选就不提
+function pzZodiac() {
+  const z = P.zo;
+  if (!z.k) return '';
+  const o = ZOO[z.k];
+  return pzSection(
+    '生肖',
+    `<div class="pz-cp"><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>${o.n}</em>${o.s}</b>${pzPips(z.lv, ZD.max)}</div><p>大招先放醒狮吼，再接这一招：${o.d(z.lv)}。<small>每次最多打掉每只 Boss ${+(ZD.cap * 100).toFixed(1)}% 的血，醒狮吼另算；招没放完时，击退妖怪攒大招只算 ${pct(ZD.busy)}</small></p></div><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>平时</em>一直有效</b></div><p>${o.p()}</p></div>${
+      z.lv < ZD.max
+        ? `<div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>下一级</em>升级时偶尔能抽到</b></div><p>${o.up[z.lv]()}</p></div>`
+        : ''
+    }</div>`,
+    `已强化 ${z.lv}/${ZD.max}`,
+  );
+}
 // 《元日》：亮过一句以后才露面，没亮的只给一点提示
 function pzYuanri() {
   const n = P.yr.lit.filter(Boolean).length;
@@ -252,7 +268,7 @@ export function pauseBoard() {
   const other = Object.keys(P.dmg)
     .filter(k => !P.wp[k] && k !== 'couplet')
     .sort((a, b) => P.dmg[b] - P.dmg[a])
-    .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum))
+    .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : (k === 'ult' && zdSrc()) || SRC[k] || k, P.dmg[k], sum))
     .join('');
   return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
@@ -264,6 +280,7 @@ ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
+${pzZodiac()}
 ${pzCouplet(sum)}
 ${pzYuanri()}
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}

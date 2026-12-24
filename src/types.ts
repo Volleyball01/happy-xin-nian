@@ -180,6 +180,8 @@ export interface SaveData {
   rid: number;
   day: { d?: number; s?: number };
   ch: string;
+  /** 上次选的生肖，空着就是没选。旧存档没有 */
+  zo: string;
   df: number;
   mute: boolean;
   qual: string;

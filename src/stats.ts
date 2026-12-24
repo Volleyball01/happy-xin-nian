@@ -42,6 +42,7 @@ import { cpNew } from './couplet';
 import { doorNew } from './door';
 import { fuNew } from './fu';
 import { yrNew } from './yuanri';
+import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -145,6 +146,7 @@ export function reset(daily?) {
   P.door = doorNew();
   P.fu = fuNew();
   P.yr = yrNew();
+  P.zo = zdNew(zdOpen() ? M.zo : ''); // 生肖，见 zodiac.ts
   if (ch === 'dragon') P.seg = Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 }));
 }
 // 从暂停或面板回来时的 0.6 秒保护；6 秒内只给一次，反复暂停刷不出无敌
@@ -170,14 +172,14 @@ export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
   160 * CH[P.ch].sp * (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) * (bf('candy') ? 1.4 : 1);
 // 以下几项由宝物和神明决定，拾取、掉血回复和大招充能共用
-export const ultRate = () => 1 + 0.08 * ps('wind'),
+export const ultRate = () => (1 + 0.08 * ps('wind')) * zdCharge(),
   pickMul = () => 1 + 0.3 * ps('bowl'),
   xpMul = () => (1 + 0.08 * ps('bowl')) * (bf('zuzong') ? 1.6 : 1),
   regen = () => 0.3 * ps('dump') + (bf('laba') ? P.mhp * 0.035 : 0);
 export const size = () => 1 + 0.12 * (u('big') - u('small'));
 export const maxChg = () => 1 + sk('roll2'),
-  rollCd = () => 1.8 * (1 - 0.12 * sk('rollcd')) * (1 - 0.08 * ps('wind'));
-export const armor = () => 0.94 ** ps('lock') * 0.96 ** u('arm') * (bf('zuzong') ? 0.5 : 1);
+  rollCd = () => 1.8 * (1 - 0.12 * sk('rollcd')) * (1 - 0.08 * ps('wind')) * zdRoll();
+export const armor = () => 0.94 ** ps('lock') * 0.96 ** u('arm') * (bf('zuzong') ? 0.5 : 1) * zdTough();
 // 提示类飘字：一直显示
 export const say = (s, x, y, c = '#fff', z = 15) => {
   TX.push({ s, x, y, c, z, t: 0 });

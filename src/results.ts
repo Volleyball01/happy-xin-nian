@@ -18,6 +18,7 @@ import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { pcInfo } from './papercut-draw';
 import { festClear } from './door';
+import { zdSrc } from './zodiac';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -27,7 +28,11 @@ export const dmgs = () => {
     ...Object.keys(P.dmg)
       .sort((a, b) => P.dmg[b] - P.dmg[a])
       .map(k => [
-        WP[k] ? (P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
+        WP[k]
+          ? P.evo[k]
+            ? WP[k].ev
+            : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')
+          : (k === 'ult' && zdSrc()) || SRC[k] || k,
         `${Math.round(P.dmg[k]).toLocaleString()} 伤害，占 ${pct(P.dmg[k] / sum)}`,
       ]),
   ];

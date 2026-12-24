@@ -13,6 +13,7 @@ import { pickups } from './loop';
 import { skinOf } from './sprites-skins';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
+import { zdStop } from './zodiac';
 import { cutBuild, cutPack, cutUnpack, cutNear, cutName, PC_BAND, type CutArt, type CutPt } from './papercut-gen';
 
 // 数值都在这里
@@ -226,6 +227,7 @@ export function pcStart(long = !M.seen.cutShow) {
   // 门框、福地和倒福先收走，免得盖住红纸
   P.door.on = P.fu.zone = null;
   P.fu.flip = 0;
+  zdStop();
   for (const o of GEM) if (o.k !== 'fu' && Math.hypot(o.x - P.x, o.y - P.y) < PC.R + 40) o.fly = 700;
   q.show = {
     st: 'lay',
@@ -628,7 +630,7 @@ export function cutDone(pts: CutPt[], N: number): CutArt {
 // ---------- 声音 ----------
 let pcNoiseBuf: AudioBuffer;
 const pcSnd: Record<string, number> = {};
-function pcNoise(t: number, l: number, v: number, f: number, to = f, q = 1, at = 0.004) {
+export function pcNoise(t: number, l: number, v: number, f: number, to = f, q = 1, at = 0.004) {
   if (!pcNoiseBuf) {
     pcNoiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = pcNoiseBuf.getChannelData(0),

@@ -16,6 +16,7 @@ import { cpEvent, cpLoot, cpOwn } from './couplet';
 import { phoneSave } from './happen';
 import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
+import { zdHard } from './zodiac';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -24,7 +25,7 @@ export const KB_BUILD = 0.5,
   KB_CAP = [140, 175, 220, 280, 360, 460];
 export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) return;
-  d *= pw() * R(0.9, 1.1);
+  d *= pw() * R(0.9, 1.1) * zdHard(e);
   const cr = Math.random() < crit();
   if (cr) d *= 2;
   if (e.scare > 0) d *= MOOD.scareHurt;

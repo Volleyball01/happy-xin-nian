@@ -19,6 +19,7 @@ import { cpAsk, cpEvent, cpStep } from './couplet';
 import { doorStep, festClear } from './door';
 import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
+import { zdHot, zdMoney, zdStep } from './zodiac';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -37,7 +38,7 @@ export function pickups(dt) {
       q.got = true;
       if (q.k === 'coin') {
         P.xp += q.v * xm;
-        P.money += q.v * 0.055 * (1 + 0.1 * (P.mu.coin || 0));
+        P.money += (q.v * 0.055 + (q.m || 0)) * (1 + 0.1 * (P.mu.coin || 0)) * zdMoney();
         if (!q.cp) cpEvent('coin');
         sfx('coin');
         while (P.xp >= P.need) {
@@ -94,7 +95,7 @@ export function step(dt, mv = input()) {
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
   if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
-  if (P.q.length || (P.pend > 0 && !pcHot())) {
+  if (P.q.length || (P.pend > 0 && !pcHot() && !zdHot())) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;
@@ -175,6 +176,7 @@ export function step(dt, mv = input()) {
   doorStep(dt);
   fuStep(dt);
   yrStep(dt);
+  zdStep(dt);
   pickups(dt);
   const pf = Math.pow(0.94, dt * 60);
   for (const p of PT) {

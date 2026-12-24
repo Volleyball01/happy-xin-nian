@@ -12,8 +12,10 @@ import { moodHint } from './night';
 import { fearHud } from './nianfight-draw';
 import { cpHud } from './couplet-draw';
 import { pcBusy } from './papercut';
+import { ZOO, zdIcon } from './zodiac';
 
-let moodS = '';
+let moodS = '',
+  ultS = '';
 // 年味条：只有变了才动页面
 function moodHud() {
   const n = Math.floor(P.mood),
@@ -45,8 +47,16 @@ export function hud() {
   $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';
   document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
   $('dash').className = P.chg ? '' : 'cd';
-  $('ult').className = P.ult >= 100 ? 'full' : '';
+  $('ult').className = (P.ult >= 100 ? 'full' : '') + (P.zo.k ? ' zd' : '');
   $('ultf').style.height = P.ult + '%';
+  // 大招按钮上印着当前生肖
+  if (ultS !== P.zo.k) {
+    ultS = P.zo.k;
+    const z = $('ultz');
+    z.hidden = !ultS;
+    if (ultS) z.src = icon(zdIcon(ultS));
+    $('ult').setAttribute('aria-label', ultS ? '大招：醒狮吼接' + ZOO[ultS].s : '大招');
+  }
   const lt = $('labtag'),
     lb = $('labbtn');
   if (lt) {

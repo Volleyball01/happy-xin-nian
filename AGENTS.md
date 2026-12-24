@@ -39,6 +39,7 @@
 - 剪窗花：`papercut-gen.ts`（把走过的路线变成花样）、`papercut.ts`（规则，数值在 `PC`）、`papercut-draw.ts`；几何和贴图拆成小任务分帧做，别合回一帧
 - 隔壁村的狮子：`rival.ts`（数值在 `RIV`）、`rival-draw.ts`
 - 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`
+- 生肖大招：`zodiac.ts`（五个生肖的招、被动、局内强化，数值在 `ZD`，说明在 `ZOO`）、`zodiac-draw.ts`（贴图开局后一帧做一张）、`sprites-zodiac.ts`
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 

@@ -26,6 +26,9 @@ function openPanel(G,fn,names){for(let i=0;i<300;i++){G.x(`${fn}()`);if(names.ev
 function takeOpt(G,which){const i=typeof which==='number'?which:G.x('opts').findIndex(o=>o.n===which);ok(i>=0&&G.x('opts')[i],`面板里没有选项 ${which}`);G.x(`take(${i})`)}
 
 const G0=()=>create({seed:1});
+// 生肖：开一局带上某个生肖和强化级数
+const ZK=['tiger','monkey','dragon','pig','sheep'];
+const zoo=(k,lv)=>{const G=quiet();G.x(`P.wp={};P.lv=1;P.labGod=true;T=200;zdSet('${k}',${lv})`);return G};
 
 const tests=[
 ['主菜单显示的版本号和 package.json 一致',()=>{
@@ -1438,6 +1441,59 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['剪窗花开始时，门框、福地和倒福先收走，地上的福字留着',()=>{
   const G=quiet();G.x("P.wp={};P.door.on={x:P.x,y:P.y,t:1,hit:true};P.fu.zone={x:P.x,y:P.y,t:0};P.fu.flip=4;P.fu.spin=true;fuDrop(P.x+90,P.y);pcStart(false)");G.render();
   ok(!G.x('P.door.on')&&!G.x('P.fu.zone')&&G.x('fuAngle()')===0,'都收走');steps(G,2);ok(G.x("GEM.some(q=>q.k==='fu')"),'福字还在');ok(!G.x('P.fu.zone'),'没有被吸来贴掉');
+}],
+['生肖：五个招各级都能放完并清干净，数字正常，伤害记在大招里',()=>{
+  for(const k of ZK)for(const lv of[0,2]){const G=zoo(k,lv);G.x("for(let i=0;i<40;i++)add(['nian','ghost','stone'][i%3],P.x+Math.cos(i)*(120+i*5),P.y+Math.sin(i)*(120+i*4))");
+    G.x('P.ult=100;P.hp=60;ult()');ok(G.x('!!zdAct()'),k+' 应接上');G.render();let n=0,most=0;
+    while(G.x('!!zdAct()')&&n++<1200){G.x('P.pend=0;step(1/60,[1,0])');if(n%12===0)G.render();most=Math.max(most,G.x('zdAct()?.fx.length||0'))}
+    ok(n<600,`${k} ${lv} 级应在 10 秒内收场，实际 ${n/60}`);ok(most>0&&most<=91,k+' 特效有上限 '+most);
+    ok(G.x('P.dmg.ult')>0&&G.x('P.kills')>3,`${k} 应打倒妖怪：${G.x('P.kills')}`);ok(G.x('Number.isFinite(P.x+P.hp+P.ult+P.money)&&E.every(e=>Number.isFinite(e.x+e.y+e.hp))'),k+' 出现 NaN')}
+}],
+['生肖：没选时大招和原来一样；第一局不出现选择，打完一局才有；点了就记住，再点不带',()=>{
+  const G=quiet();G.x("P.wp={};for(let i=0;i<6;i++)add('nian',P.x+100+i,P.y);P.ult=100;ult()");eq(G.x('zdAct()'),null,'不接招');eq(G.x('E.filter(e=>e.hp>0).length'),0,'醒狮吼打倒小怪');eq(G.x('P.note.s'),'醒狮吼！','提示');eq(G.x('ultRate()'),1,'攒得一样快');
+  const N=create({seed:1});N.x("M.zo='tiger';menu()");ok(!N.els.menu.innerHTML.includes('class="zds"'),'新玩家看不到');N.x('begin(false)');eq(N.x('P.zo.k'),'','也不生效');
+  const O=create({seed:1,storage:{nian2:JSON.stringify({best:{0:{t:90,k:9,w:0}}})}});ok(O.els.menu.innerHTML.includes('class="zds"'),'打过一局就有');
+  const tap=z=>O.els.menu.onclick({target:{closest:()=>({dataset:{zo:z}})}});tap('pig');eq(JSON.parse(O.store.nian2).zo,'pig','存下来');O.x('begin(false)');eq(O.els.title.textContent,'选起手武器','开局不多一步');eq(O.x('P.zo.k'),'pig','带上');
+  O.x('reset();menu()');tap('');eq(JSON.parse(O.store.nian2).zo,'','能不带');
+}],
+['生肖：旧存档、坏数据都能读，成绩不丢',()=>{
+  for(const zo of[undefined,null,5,'cat',{},'__proto__','toString']){const G=create({seed:1,storage:{nian2:JSON.stringify({money:77,best:{0:{t:90,k:9,w:1}},zo})}});eq(G.x('M.money'),77,'压岁钱');G.x('begin(false)');eq(G.x('P.zo.k'),'',`坏数据 ${zo}`);G.render()}
+  for(const o of[{},{money:3},{plays:null}]){const G=create({seed:1,storage:{nian2:JSON.stringify(o)}});eq(G.x('zdOpen()'),false,'缺字段不报错')}
+}],
+['生肖：每日一局带同一个生肖，招式落点一致',()=>{
+  for(const k of ZK){const run=seed=>{const G=create({seed:1,storage:{nian2:JSON.stringify({zo:k,best:{0:{t:9,k:9,w:0}}})}});G.reseed(seed);G.x('begin(true);take(0)');eq(G.x('P.zo.k'),k,'每日一局也能带');
+    G.x("P.wp={};P.spawn=1e9;P.th=P.fo=99;P.labGod=true;for(let i=0;i<9;i++){const e=add('stone',P.x+Math.cos(i*2)*200,P.y+Math.sin(i*2)*200);e.sp=0;e.cd=9;e.hp=e.mhp=1e9}P.ult=100;ult()");
+    const log=[];for(let i=0;i<200;i++){G.x('step(1/60,[0,0])');if(i%10===0)log.push(G.x('JSON.stringify((zdAct()?.b||[]).map(b=>[b.x.toFixed(2),b.y.toFixed(2)]))+JSON.stringify((zdAct()?.fx||[]).map(f=>[f.k,f.x.toFixed(2)]))'))}return log.join()};
+    eq(run(3),run(888),k)}
+}],
+['生肖：死亡、重开、跨年、天亮、练功房跳时间和退出、剪窗花开始都收场，年兽登场不收',()=>{
+  const cases={死亡:"P.rev=0;P.labGod=false;P.inv=0;P.hp=1;ouch(1e9)",重开:'begin(false)',跨年:"P.winT=1;finaleStart()",天亮:"finaleStart('dawn',()=>{})",剪窗花:'pcStart()'};
+  for(const k of ZK)for(const [n,f] of Object.entries(cases)){const G=zoo(k,2);G.x('P.ult=100;ult()');steps(G,1);ok(G.x('zdBusy()'),'正在放');G.x('P.hap.cur=null;'+f);eq(G.x('zdAct()'),null,`${k} ${n}`);G.render()}
+  const G=zoo('dragon',0);G.x('P.ult=100;ult()');steps(G,1);G.x("bossIn('boss')");ok(G.x('zdBusy()'),'年兽登场照放');
+  const L=create({seed:4});L.x("labSetup();labDo('zo','k,sheep');labDo('zo','l,2');labStart()");eq(L.x('P.zo.k+P.zo.lv'),'sheep2','练功房带上');
+  L.x("labOpen('give');labDo('act','ultnow')");steps(L,.6);ok(L.x('zdBusy()'),'马上放');L.x('labJump(300)');eq(L.x('zdAct()'),null,'跳时间');L.x("labOpen('config');labDo('zo','k,tiger')");eq(L.x('P.zo.k'),'tiger','练功台换生肖');ok(L.els.menu.innerHTML.includes('猛虎下山'),'说明');
+  L.x("labDo('act','ultnow')");steps(L,.6);L.x('labToMenu()');eq(L.x('zdAct()'),null,'退出');eq(L.x('M.zo'),'','不改正式存档');ok(!/zo":"(tiger|sheep)/.test(L.store.nian2||''),'不写存档');
+}],
+['生肖：对 Boss 的伤害有上限，年兽只涨一次恐惧，不会一招带走',()=>{
+  for(const k of ZK){const G=zoo(k,2);G.x("T=600;bossIn('boss');BS[0].x=P.x+120;BS[0].y=P.y+20;BS[0].sp=0;BS[0].cd=1e9;BS[0].roarNext=1e9;P.ps.fu=5;P.up.crit=15;P.ult=100;ult()");
+    const h0=G.x('BS[0].hp/BS[0].mhp'),f0=G.x('BS[0].fear');ok(Math.abs(f0-G.x('FEAR.ult*fearMul(BS[0])'))<1e-6,'醒狮吼涨恐惧');
+    for(let i=0;i<600&&G.x('!!zdAct()');i++)G.x('P.pend=0;P.q=[];P.nian&&(P.nian.g=[]);BS[0].x=P.x+120;BS[0].y=P.y+20;step(1/60,[0,0])');
+    const d=h0-G.x('BS[0].hp/BS[0].mhp');ok(d>0.004&&d<=G.x('ZD.cap')+1e-9,`${k} 掉了 ${d}`);eq(G.x('BS[0].fear'),f0,k+' 不重复涨恐惧')}
+}],
+['生肖强化：额外的第四张，不挤掉原来三张，最多两级，没选就不出；说明数字和常量一致',()=>{
+  const G=quiet();G.x('P.lv=20');for(let i=0;i<200;i++)ok(!G.x("roll().some(o=>o.k.startsWith('zd_'))"),'没选不出');
+  const Z=zoo('tiger',0);Z.x('P.lv=20');let n=0;for(let i=0;i<600;i++){const o=Z.x('roll().map(o=>o.k)'),j=o.findIndex(k=>k==='zd_tiger');if(j>=0){n++;eq(j,3,'只能是第四张')}else eq(o.length,3,'三张照旧')}
+  ok(n>50&&n<140,'偶尔出现 '+n);Z.x('P.lv=4');for(let i=0;i<100;i++)eq(Z.x('roll().length'),3,'太早不出');
+  Z.x('zdOpt().go();zdOpt().go();P.lv=20');eq(Z.x('P.zo.lv'),2,'两级');ok(!Z.x('zdCanUp()'),'到顶');for(let i=0;i<100;i++)eq(Z.x('roll().length'),3,'到顶不出');eq(Z.x('Object.keys(P.wp).length+Object.keys(P.ps).length'),0,'不占格子');
+  for(const k of ZK)for(const lv of[0,1,2]){const Q=zoo(k,lv);Q.x('pause()');const h=Q.els.menu.innerHTML;ok(h.includes(Q.x(`ZOO.${k}.d(${lv})`))&&h.includes(Q.x(`ZOO.${k}.p()`)),k+' 暂停说明');if(lv<2)ok(h.includes(Q.x(`ZOO.${k}.up[${lv}]()`)),k+' 下一级')}
+  ok(G.x("zdKeys.every(k=>dexHtml().includes(ZOO[k].s))"),'图鉴里有五个');
+}],
+['生肖被动：虎打精英更疼，猴翻滚快，龙攒得快，猪铜钱多，羊残血更耐打',()=>{
+  const v=(k,f)=>zoo(k,0).x(f);eq(v('tiger','zdHard({el:6})'),1.1,'虎');eq(v('tiger','zdHard({el:0})'),1,'小怪不加');eq(v('pig','zdHard({boss:1})'),1,'别的不加');
+  ok(Math.abs(v('monkey','rollCd()')/v('pig','rollCd()')-v('pig','ZD.monkey.roll'))<1e-9,'猴');ok(v('dragon','ultRate()')>v('pig','ultRate()'),'龙');
+  const m=k=>v(k,"P.money=0;GEM=[{k:'coin',v:100,x:P.x,y:P.y}];P.need=1e9;pickups(.01);P.money");ok(Math.abs(m('pig')/m('tiger')-1.2)<1e-9,'猪');
+  eq(v('sheep','P.hp=P.mhp;armor()'),1,'羊满血');eq(v('sheep','P.hp=P.mhp*.3;armor()'),v('sheep','ZD.sheep.tough'),'羊残血');
+  const G=zoo('pig',2);G.x("P.ult=100;ult()");let c=0;for(let i=0;i<420;i++){G.x('step(1/60,[0,0]);globalThis.__n=GEM.length;GEM=[]');c+=G.x('__n')}ok(c>12&&c<=G.x('ZD.pig.coins[2]'),'铜钱有上限 '+c);
 }],
 ];
 

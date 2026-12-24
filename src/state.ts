@@ -121,6 +121,7 @@ export const M: SaveData = {
   rid: 0,
   day: {},
   ch: 'lion',
+  zo: '',
   df: 0,
   mute: false,
   qual: 'auto',

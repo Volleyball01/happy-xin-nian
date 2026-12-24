@@ -15,6 +15,7 @@ import { wOpt, haveW } from './upgrades';
 import { labSetup, labExit } from './lab';
 import { CP_B, CP_L, CP_U, cpTextL, cpTextU } from './couplet';
 import { happenDex } from './happen';
+import { ZOO, zdIcon, zdKeys, zdNorm, zdOpen } from './zodiac';
 
 export const dayKey = () => {
   const d = new Date();
@@ -107,6 +108,12 @@ export function dexHtml(all?) {
     <h2>神明</h2><div class="dex">${Object.keys(GOD)
       .map(k => it(k, GOD[k].n, GOD[k].d, all || M.god[k], '请神明时选它一次'))
       .join('')}</div>
+    <h2>生肖（开局选一个，大招多一招）</h2><div class="dex a zd">${zdKeys
+      .map(
+        k =>
+          `<div><img alt="" src="${icon(zdIcon(k))}"><b>${ZOO[k].n} · ${ZOO[k].s}</b><span>${ZOO[k].d(0)}。平时：${ZOO[k].p()}</span></div>`,
+      )
+      .join('')}</div>
     ${happenDex(all)}
     <h2>补给和道具</h2><div class="dex">${Object.entries({ ...FOOD, ...ITEM })
       .map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k)))
@@ -121,6 +128,18 @@ export function dexHtml(all?) {
             .join('')}</div>`
         : ''
     }`;
+}
+// 主菜单上的一排生肖：打完过一局才出现，记住上次选的，直接点开始就行
+function zdPick() {
+  if (!zdOpen()) return '';
+  const z = zdNorm(M.zo),
+    btn = (k, img, n) =>
+      `<button type="button" data-zo="${k}" class="${z === k ? 'on' : ''}" aria-label="生肖：${n}">${img}<b>${n}</b></button>`;
+  return `<div class="zds">${btn('', '<i></i>', '不带')}${zdKeys
+    .map(k => btn(k, `<img alt="" src="${icon(zdIcon(k))}">`, ZOO[k].n))
+    .join('')}</div><p class="zdd">${
+    z ? `<b>${ZOO[z].s}</b>：${ZOO[z].d(0)}。平时${ZOO[z].p()}` : '带一个生肖，大招会在醒狮吼后面多接一招'
+  }</p>`;
 }
 export function menu(pg = 'main') {
   if (hasLabSnap()) labExit(); // 任何出口回主菜单，都先还原正式存档
@@ -138,7 +157,7 @@ export function menu(pg = 'main') {
           `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
       )
       .join('')}</div><p class="cd">${c.d}</p>
-    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>`;
+    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${zdPick()}`;
     const b = M.best[M.df],
       dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : '';
     panel(
@@ -210,6 +229,7 @@ $('menu').onclick = e => {
     P.ch = d.ch;
     P.seg = d.ch === 'dragon' ? Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 })) : [];
   }
+  if (d.zo !== undefined) M.zo = zdNorm(d.zo);
   if (d.df) M.df = +d.df;
   if (d.up) {
     M.money -= cost(d.up);

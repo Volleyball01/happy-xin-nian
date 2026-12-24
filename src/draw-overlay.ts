@@ -13,6 +13,7 @@ import { happenScreen } from './happen-draw';
 import { pcScreen } from './papercut-draw';
 import { fuEdge, fuSign, yrBanner } from './fu-draw';
 import { nfArrow } from './nianfight-draw';
+import { zdScreen } from './zodiac-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -74,6 +75,7 @@ export function drawOverlay(cx: number, cy: number) {
   }
   happenScreen(cx, cy);
   pcScreen();
+  zdScreen();
   finaleScreen();
   if (!(P.winT > 0)) yrBanner();
   if (P.note && !(P.winT > 0)) {

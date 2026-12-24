@@ -22,6 +22,7 @@ import { pcGround, pcTop, pcFullDraw } from './papercut-draw';
 import { doorGround, doorItems, doorDraw, sealDraw, sealTop } from './door-draw';
 import { fuPaper, fuGround, fuDizzy } from './fu-draw';
 import { fuAngle } from './fu';
+import { zdGround, zdTop } from './zodiac-draw';
 
 export function draw() {
   if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
@@ -95,6 +96,7 @@ export function draw() {
   pcGround();
   fuGround();
   doorGround();
+  zdGround();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -324,6 +326,7 @@ export function draw() {
   if (!pcBusy()) happenTop();
   pcTop();
   sealTop();
+  zdTop();
   fuDizzy();
   for (const q of EB)
     if (vis(q)) {
