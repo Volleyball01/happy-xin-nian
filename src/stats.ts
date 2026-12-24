@@ -163,8 +163,25 @@ export const size = () => 1 + 0.12 * (u('big') - u('small'));
 export const maxChg = () => 1 + sk('roll2'),
   rollCd = () => 1.8 * (1 - 0.12 * sk('rollcd')) * (1 - 0.08 * ps('wind'));
 export const armor = () => 0.94 ** ps('lock') * 0.96 ** u('arm') * (bf('zuzong') ? 0.5 : 1);
+// 提示类飘字：一直显示
 export const say = (s, x, y, c = '#fff', z = 15) => {
-  if (TX.length < 70 || z > 18) TX.push({ s, x, y, c, z, t: 0 });
+  TX.push({ s, x, y, c, z, t: 0 });
+};
+// 伤害数字：同屏最多 HIT_MAX 个，后期一秒几千次命中，全画出来又糊又卡。满了以后暴击顶掉最早的普通数字，普通的不再加
+export const HIT_MAX = 60;
+export const sayHit = (s, x, y, c, z, cr) => {
+  let n = 0,
+    old = -1;
+  for (let i = 0; i < TX.length; i++)
+    if (TX[i].hit) {
+      n++;
+      if (old < 0 && TX[i].hit === 1) old = i;
+    }
+  if (n >= HIT_MAX) {
+    if (!cr || old < 0) return;
+    TX.splice(old, 1);
+  }
+  TX.push({ s, x, y, c, z, t: 0, hit: cr ? 2 : 1 });
 };
 export const spark = (x, y, n, cols, v = 150) => {
   for (let i = 0; i < n && PT.length < 260; i++) {

@@ -107,6 +107,8 @@ export interface FloatText {
   c: string;
   z: number;
   t: number;
+  /** 伤害数字：1 普通，2 暴击 */
+  hit?: number;
 }
 
 /** 毒烟、毒雾、火海 */

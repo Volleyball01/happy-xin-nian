@@ -1438,7 +1438,7 @@ button:focus-visible {
 </div>
 <button id="labbtn" hidden>练功台</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><b>大招</b></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
-<section id="log" hidden><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
+<section id="log" hidden><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
 // src/state.ts
@@ -1564,7 +1564,7 @@ try {
 		Object.assign(M, d);
 	}
 } catch {}
-if (!hadSave) M.logVer = "2.3.0";
+if (!hadSave) M.logVer = "2.3.1";
 
 // src/dom.ts
 var $ = (i) => document.getElementById(i), cv = $("c"), main = cv.getContext("2d");
@@ -3472,13 +3472,34 @@ var size = () => 1 + .12 * (u("big") - u("small"));
 var maxChg = () => 1 + sk("roll2"), rollCd = () => 1.8 * (1 - .12 * sk("rollcd")) * (1 - .08 * ps("wind"));
 var armor = () => .94 ** ps("lock") * .96 ** u("arm") * (bf("zuzong") ? .5 : 1);
 var say = (s, x, y, c = "#fff", z = 15) => {
-	if (TX.length < 70 || z > 18) TX.push({
+	TX.push({
 		s,
 		x,
 		y,
 		c,
 		z,
 		t: 0
+	});
+};
+var HIT_MAX = 60;
+var sayHit = (s, x, y, c, z, cr) => {
+	let n = 0, old = -1;
+	for (let i = 0; i < TX.length; i++) if (TX[i].hit) {
+		n++;
+		if (old < 0 && TX[i].hit === 1) old = i;
+	}
+	if (n >= HIT_MAX) {
+		if (!cr || old < 0) return;
+		TX.splice(old, 1);
+	}
+	TX.push({
+		s,
+		x,
+		y,
+		c,
+		z,
+		t: 0,
+		hit: cr ? 2 : 1
 	});
 };
 var spark = (x, y, n, cols, v = 150) => {
@@ -4828,8 +4849,8 @@ function menu(pg = "main") {
 	setOpts([]);
 	let h = "";
 	if (pg === "main") {
-		const c = CH[M.ch], nw = hadSave && M.logVer !== "2.3.0";
-		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"2.3.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		const c = CH[M.ch], nw = hadSave && M.logVer !== "2.3.1";
+		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"2.3.1"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
@@ -4876,8 +4897,8 @@ function menu(pg = "main") {
 		acts: [["返回", () => menu()]]
 	});
 	if (pg === "log") {
-		if (M.logVer !== "2.3.0") {
-			M.logVer = "2.3.0";
+		if (M.logVer !== "2.3.1") {
+			M.logVer = "2.3.1";
 			save();
 		}
 		const lg = $("log");
@@ -5959,7 +5980,7 @@ function hurt(e, d, src, kx = 0, ky = 0, sub) {
 			e.ky += ky * k;
 		}
 	}
-	if (onScreen(e)) say(Math.round(d) + (cr ? "!" : ""), e.x + R(-8, 8), e.y - e.r, cr ? "#ff9d5c" : d > 70 ? "#ffdf5e" : "#fff", cr ? 20 : d > 70 ? 18 : 14);
+	if (onScreen(e)) sayHit(Math.round(d) + (cr ? "!" : ""), e.x + R(-8, 8), e.y - e.r, cr ? "#ff9d5c" : d > 70 ? "#ffdf5e" : "#fff", cr ? 20 : d > 70 ? 18 : 14, cr);
 	if (!sub) {
 		const c = sk("chain");
 		if (c && Math.random() < [
@@ -7901,13 +7922,22 @@ function draw() {
 	for (const q of B) if (q.t >= 0 && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? .55 : 1), 1, q.rot);
 	for (const f of FX) {
 		const q = f.t / f.l;
-		if (f.k === "boom") {
+		if (f.k === "boom" && vis(f, f.r)) {
 			g.globalAlpha = (1 - q) * .5;
 			circ(f.x, f.y, f.r * (.5 + q * .5), f.c);
 			g.globalAlpha = 1 - q;
-			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU;
-				line(i % 2 ? "#ffe08a" : "#fff", 3.5, f.x + Math.cos(a) * f.r * q * .65, f.y + Math.sin(a) * f.r * q * .65, f.x + Math.cos(a) * f.r * (.35 + q * .65), f.y + Math.sin(a) * f.r * (.35 + q * .65));
+			g.lineWidth = 3.5;
+			g.lineCap = "round";
+			const r0 = f.r * q * .65, r1 = f.r * (.35 + q * .65);
+			for (let k = 0; k < 2; k++) {
+				g.strokeStyle = k ? "#ffe08a" : "#fff";
+				g.beginPath();
+				for (let i = k; i < 12; i += 2) {
+					const c = Math.cos(i / 12 * TAU), s = Math.sin(i / 12 * TAU);
+					g.moveTo(f.x + c * r0, f.y + s * r0);
+					g.lineTo(f.x + c * r1, f.y + s * r1);
+				}
+				g.stroke();
 			}
 			g.globalAlpha = 1;
 		}

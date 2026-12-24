@@ -5,7 +5,7 @@ import { RED, GOLD, PAPER } from './gfx';
 import { FOOD, ITEM, DF } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
-import { u, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note, ultRate, ach } from './stats';
+import { u, sk, bf, pw, luck, crit, armor, say, sayHit, spark, near, onScreen, note, ultRate, ach } from './stats';
 import { quipTrigger } from './quips';
 import { bossIn } from './spawn';
 import { over } from './results';
@@ -44,12 +44,13 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
     }
   }
   if (onScreen(e))
-    say(
+    sayHit(
       Math.round(d) + (cr ? '!' : ''),
       e.x + R(-8, 8),
       e.y - e.r,
       cr ? '#ff9d5c' : d > 70 ? '#ffdf5e' : '#fff',
       cr ? 20 : d > 70 ? 18 : 14,
+      cr,
     );
   if (!sub) {
     const c = sk('chain');

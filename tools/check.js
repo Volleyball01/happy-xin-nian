@@ -681,6 +681,12 @@ const tests=[
   const D=create({seed:1});for(let i=0;i<10;i++){D.x('begin(true)');if(D.x('mode')==='pick')D.x('take(0)');D.x('settle(false)')}
   ok(!D.x('M.ach.day10'),'每日一局不算隐藏成就次数');
 }],
+['伤害数字同屏有上限，暴击优先，提示类飘字照常显示',()=>{
+  const G=quiet();G.x("TX=[];for(let i=0;i<100;i++)sayHit(i,0,0,'#fff',14,false)");eq(G.x('TX.length'),G.x('HIT_MAX'),'普通数字的上限');
+  G.x("for(let i=0;i<10;i++)sayHit('c!',0,0,'#fff',20,true)");eq(G.x('TX.length'),G.x('HIT_MAX'),'暴击也不能超过上限');eq(G.x("TX.filter(t=>t.s==='c!').length"),10,'暴击应顶掉普通数字');
+  G.x("for(let i=0;i<500;i++)sayHit('c!',0,0,'#fff',20,true)");eq(G.x('TX.length'),G.x('HIT_MAX'),'全是暴击时的上限');
+  G.x("say('挡住！',0,0)");ok(G.x("TX.some(t=>t.s==='挡住！')"),'提示类飘字不该被挤掉');
+}],
 ];
 
 let failed=0;

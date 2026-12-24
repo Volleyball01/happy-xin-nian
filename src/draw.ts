@@ -212,20 +212,25 @@ export function draw() {
   for (const q of B) if (q.t >= 0 && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
   for (const f of FX) {
     const q = f.t / f.l;
-    if (f.k === 'boom') {
+    if (f.k === 'boom' && vis(f, f.r)) {
       g.globalAlpha = (1 - q) * 0.5;
       circ(f.x, f.y, f.r * (0.5 + q * 0.5), f.c);
       g.globalAlpha = 1 - q;
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU;
-        line(
-          i % 2 ? '#ffe08a' : '#fff',
-          3.5,
-          f.x + Math.cos(a) * f.r * q * 0.65,
-          f.y + Math.sin(a) * f.r * q * 0.65,
-          f.x + Math.cos(a) * f.r * (0.35 + q * 0.65),
-          f.y + Math.sin(a) * f.r * (0.35 + q * 0.65),
-        );
+      // 同色的六条一笔画完，后期一屏上百个爆炸
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      const r0 = f.r * q * 0.65,
+        r1 = f.r * (0.35 + q * 0.65);
+      for (let k = 0; k < 2; k++) {
+        g.strokeStyle = k ? '#ffe08a' : '#fff';
+        g.beginPath();
+        for (let i = k; i < 12; i += 2) {
+          const c = Math.cos((i / 12) * TAU),
+            s = Math.sin((i / 12) * TAU);
+          g.moveTo(f.x + c * r0, f.y + s * r0);
+          g.lineTo(f.x + c * r1, f.y + s * r1);
+        }
+        g.stroke();
       }
       g.globalAlpha = 1;
     }

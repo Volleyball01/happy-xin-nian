@@ -56,6 +56,14 @@ node tools/sim.js index.html 8 poor 0 lion 0 q
 
 没有永久强化时，good 的参考通关率：普通约 75% 到 85%，困难约 50% 到 60%，噩梦约 5% 到 15%。poor 在普通约 10%。局数少，波动会很大。
 
+改了绘制或特效，再测每帧耗时，和改之前的 `index.html` 比，不能明显变慢（要装 Python 的 playwright，会用到本机 Chrome；同时跑别的重活会不准）：
+
+```
+python tools/perf.py 旧.html index.html
+```
+
+三个场景分别是 9 分钟、20 分钟、全满级死斗 40 分钟，各测电脑和模拟手机。主要看 `frame50` 和 `draw`，单位毫秒；60 帧要求每帧 16.7 以内。
+
 然后在浏览器里打开构建出的 `index.html` 看一遍电脑和手机宽度的画面，控制台不能有报错。
 
 ## 创意文档
