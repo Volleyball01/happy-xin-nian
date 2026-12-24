@@ -43,6 +43,9 @@ export const END_TXT = {
   dmOverLead: (t: string) => `死斗撑了 ${t}，倒在了妖怪的爪下。`,
   shieldOff: '护盾挡不住了',
   goldOff: '金身失灵了',
+  settle: '结算本局',
+  settleTitle: '本局结算',
+  settleLead: '今年先守到这儿，战绩都记下了。',
   giveUp: '见好就收',
   giveUpTitle: '见好就收',
   giveUpLead: '见好就收，落袋为安。',
@@ -149,7 +152,7 @@ export function endGiveUp() {
   const n = settle(false);
   setMode('over');
   setOpts([]);
-  panel(END_TXT.giveUpTitle, END_TXT.giveUpLead, {
+  panel(P.won ? END_TXT.giveUpTitle : END_TXT.settleTitle, P.won ? END_TXT.giveUpLead : END_TXT.settleLead, {
     info: endInfo(n),
     acts: [
       [END_TXT.restart, () => begin(P.daily)],
@@ -165,22 +168,9 @@ export function endGiveUp() {
   });
 }
 
-// pause() 里替换「回主菜单」那一项：普通阶段保持原样，无尽阶段改成见好就收。
+// 暂停里的主动结算：普通阶段叫「结算本局」，无尽阶段叫「见好就收」，都先弹战绩面板
 export function endPauseAct(): any[] {
-  if (!P.won) {
-    return [
-      [
-        END_TXT.backMenu,
-        () => {
-          settle(false);
-          reset();
-          menu();
-        },
-        1,
-      ],
-    ];
-  }
-  return [[END_TXT.giveUp, endGiveUp, 1]];
+  return [[P.won ? END_TXT.giveUp : END_TXT.settle, endGiveUp, 1]];
 }
 
 // 每帧推进无尽阶段；spawnBoss 由 spawn.ts 传入，避免模块循环依赖。

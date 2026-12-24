@@ -68,8 +68,8 @@ const tests=[
   G=quiet();G.x('P.wp={};P.chg=1;dash()');steps(G,.1);G.x('dash()');steps(G,2.5);
   eq(G.x('P.rolls'),1,'没次数时的翻滚次数（含冷却恢复之后）');
 }],
-['暂停里重新开始、回主菜单：压岁钱到账且不重复，击退成就结算，不算通关',()=>{
-  for(const btn of['重新开始','回主菜单']){
+['暂停里重新开始、结算本局：压岁钱到账且不重复，击退成就结算，不算通关',()=>{
+  for(const btn of['重新开始','结算本局']){
     const G=quiet();G.x('P.money=100;P.kills=10000;T=120;M.money=0;pause()');
     const b=G.click(btn);
     const want=110+100; // (铜钱 100 + 时间 120/12)×普通系数 1，再加成就奖励 100
@@ -235,7 +235,7 @@ const tests=[
   ok(/死斗/.test(G.els.title.textContent+G.els.lead.textContent),'死斗结算标题或文案应提到死斗');
   ok(!/离年兽现身还有/.test(G.els.lead.textContent),'死斗结算不应说离年兽现身还有');
 }],
-['见好就收先结算到账且不重复，普通阶段暂停仍为回主菜单',()=>{
+['见好就收先结算到账且不重复，普通阶段暂停是结算本局',()=>{
   const G=quiet();G.x('M.money=0;P.money=100;P.kills=0;T=120;P.won=true;P.wonAt=100;M.best={0:{t:120,k:0,w:1}}');
   G.x('pause()');
   const acts=G.els.acts.children.map(b=>b.textContent);
@@ -245,7 +245,7 @@ const tests=[
   const out=G.els.acts.children.map(x=>x.textContent);eq(out.join(),'再来一局,回主菜单','见好就收面板按钮');
   b.onclick({target:b});eq(G.x('M.money'),110,'再次触发见好就收不重复到账');
   const N=quiet();N.x('pause()');const na=N.els.acts.children.map(x=>x.textContent);
-  ok(na.includes('回主菜单')&&!na.includes('见好就收'),`普通暂停按钮应不变：${na}`);
+  eq(na.join(),'继续,重新开始,结算本局','普通暂停按钮');N.click('结算本局');eq(N.els.title.textContent,'本局结算','先弹战绩');ok(N.els.info.innerHTML.includes('坚持时间'),'有统计');N.click('回主菜单');eq(N.x('mode'),'menu','再回主菜单');
   const D=quiet();D.x('P.won=true;P.wonAt=600;P.inv=1e9;T=1799.9');steps(D,.2);D.click('继续死斗');D.x('pause()');
   ok(D.els.acts.children.some(x=>x.textContent.includes('见好就收')),'死斗暂停也应有见好就收');
 }],
