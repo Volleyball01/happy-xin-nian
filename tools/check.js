@@ -1928,7 +1928,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   for(let i=0;i<3;i++){G.x('nianFear(FEAR.max)');for(let j=0;j<16;j++){G.x("for(const q of GEM)q.x=P.x,q.y=P.y;if(!(P.winT>0))P.pend++");steps(G,.25);ok(G.x("mode==='play'"),'没弹面板')}}
   ok(G.x('P.money')>0,'捡到了铜钱');eq(G.x('P.lv'),lv,'等级不动');ok(G.x('P.money')<5000,'铜钱正常：'+G.x('P.money'));
   const H=quiet();H.x("P.shake=1;globalThis.__tr=[];const t=g.translate;g.translate=(...a)=>{__tr.push(a.join());return t?.apply(g,a)}");
-  const shot=()=>{H.x('__tr.length=0');H.render();return H.x('__tr.join(";")')};
+  const shot=()=>{H.x('__tr.length=0;draw()');return H.x('__tr.join(";")')};
   H.x("setMode('pause')");eq(shot(),shot(),'暂停时两帧一样');
 }],
 ];
