@@ -3608,17 +3608,16 @@ var rawSave = () => {
 		return null;
 	}
 };
-var lastRaw = rawSave();
+var lastRaw = rawSave(), ramBase = M.ramSum || 0;
 var syncSave = () => {
 	const raw = rawSave();
 	if (P && P.lab || labSnap !== null || !raw || raw === lastRaw) return;
 	const d = diskSave(), mine = {
 		ch: M.ch,
-		zo: M.zo,
 		df: M.df,
 		flag: M.flag,
 		rid: Math.max(M.rid || 0, d.rid || 0),
-		ramSum: Math.max(M.ramSum || 0, d.ramSum || 0)
+		ramSum: (d.ramSum || 0) + Math.max(0, (M.ramSum || 0) - ramBase)
 	};
 	for (const k of [
 		"seen",
@@ -3629,6 +3628,7 @@ var syncSave = () => {
 		...M[k]
 	};
 	Object.assign(M, d, mine);
+	ramBase = d.ramSum || 0;
 	lastRaw = raw;
 };
 var save = () => {
@@ -3636,6 +3636,7 @@ var save = () => {
 	try {
 		localStorage.setItem("nian2", JSON.stringify(M));
 		lastRaw = rawSave();
+		ramBase = M.ramSum || 0;
 	} catch {}
 };
 var saveOne = (k) => {
@@ -3650,6 +3651,11 @@ var saveOne = (k) => {
 		}));
 		if (same) lastRaw = rawSave();
 	} catch {}
+};
+var freshPart = (k) => {
+	if (P?.lab || labSnap !== null || rawSave() === lastRaw) return;
+	const v = diskSave()[k];
+	if (v !== undefined) M[k] = v;
 };
 var savePart = (k) => {
 	if (!P?.lab) saveOne(k);
@@ -8267,6 +8273,2574 @@ SP.scratch = sprite(30, 40, () => {
 	h2Text("刮", 0, 3, 13, "#a81a22");
 });
 
+// src/couplet-draw.ts
+var cpBloom = (x, y, r, c = "#ff9bb0") => {
+	for (let i = 0; i < 5; i++) {
+		const a = i / 5 * TAU - Math.PI / 2;
+		circ(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .46, c);
+	}
+	circ(x, y, r * .3, "#ffdf5e");
+};
+var cpFlake = (x, y, r, c, w) => {
+	for (let i = 0; i < 6; i++) {
+		const a = i / 6 * TAU, p = (k, d = 0) => [x + Math.cos(a + d) * r * k, y + Math.sin(a + d) * r * k];
+		line(c, w, x, y, ...p(1));
+		line(c, w, ...p(.92, .36), ...p(.58), ...p(.92, -.36));
+	}
+};
+var cpIcon = (fn) => sprite(40, 46, () => {
+	rect(RED, -15, -20, 30, 40, 2);
+	line(GOLD, 1.4, -12, -17, 12, -17, 12, 17, -12, 17, -12, -17);
+	rect("#8a4b2a", -19, -22, 38, 5, 2);
+	rect("#8a4b2a", -19, 17, 38, 5, 2);
+	for (const x of [-19, 19]) for (const y of [-19.5, 19.5]) circ(x, y, 2.6, GOLD);
+	circ(0, 0, 12, "#ffe9b8");
+	fn();
+}, 2);
+var cpTile = (s) => sprite(46, 46, () => {
+	poly(RED, 0, -22, 22, 0, 0, 22, -22, 0);
+	line(GOLD, 1.6, 0, -18, 18, 0, 0, 18, -18, 0, 0, -18);
+	g.fillStyle = "#ffdf8a";
+	g.font = "700 22px KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, 0, 1);
+}, 2);
+Object.assign(SP, {
+	couplet: sprite(30, 42, () => {
+		rect(RED, -11, -17, 22, 34, 2);
+		line("#a81a22", 1.6, -8, -14, -8, 14);
+		for (const [x, y] of [
+			[-3, -12],
+			[6, -10],
+			[-5, 9],
+			[5, 12],
+			[0, 14]
+		]) circ(x, y, 1.3, "#ffd873");
+		ell(0, -17, 13, 3.6, "#e8453c");
+		ell(0, 17, 13, 3.6, "#e8453c");
+		line(GOLD, 3, -11, 0, 11, 0);
+		poly(GOLD, 0, 0, -8, -5, -8, 5);
+		poly(GOLD, 0, 0, 8, -5, 8, 5);
+		circ(0, 0, 2.6, "#fff0b4");
+	}),
+	cp_u_run: cpIcon(() => put(SP.shoes, 0, 1, .6)),
+	cp_u_kill: cpIcon(() => put(SP.nian, 0, 0, .62)),
+	cp_u_roll: cpIcon(() => {
+		arc(RED, 3.6, 0, 0, 7, .5, 5.4);
+		poly(RED, 9.5, 3, 1.5, 4, 7, -3);
+	}),
+	cp_u_coin: cpIcon(() => put(SP.coin[0], 0, 0, 1.05)),
+	cp_u_hurt: cpIcon(() => {
+		circ(-3.7, -2.5, 4.5, RED);
+		circ(3.7, -2.5, 4.5, RED);
+		poly(RED, -7.8, -.6, 7.8, -.6, 0, 8.5);
+		line("#fff", 1.8, 1, -5, -2, -1, 2, 1, -1, 5);
+	}),
+	cp_u_time: cpIcon(() => put(SP.clock, 0, 0, .55)),
+	cp_l_fire: cpIcon(() => {
+		for (let i = 0; i < 10; i++) {
+			const a = i / 10 * TAU;
+			line(i % 2 ? "#e8762c" : RED, 2.4, Math.cos(a) * 3.5, Math.sin(a) * 3.5, Math.cos(a) * 9, Math.sin(a) * 9);
+		}
+		circ(0, 0, 2.4, GOLD);
+	}),
+	cp_l_gong: cpIcon(() => put(SP.gong, 0, 1, .58)),
+	cp_l_bolt: cpIcon(() => poly("#e8762c", 3, -10, -6, 2, -1, 2, -3, 10, 7, -2, 1, -2, 5, -10)),
+	cp_l_heal: cpIcon(() => cpBloom(0, 0, 10, "#f2708c")),
+	cp_l_coin: cpIcon(() => put(SP.bowl, 0, 0, .6)),
+	cp_l_snow: cpIcon(() => cpFlake(0, 0, 9, "#3d7fc4", 1.8)),
+	cp_twice: cpTile("双"),
+	cp_easy: cpTile("顺"),
+	cp_more: cpTile("余"),
+	cp_five: cpTile("福"),
+	cp_fresh: cpTile("新")
+});
+var CP_BURST = [
+	[RED, "#ffd873"],
+	[GOLD, "#fff3c4"],
+	["#ff7aa2", "#ffe0ea"],
+	["#2fb5a0", "#d5fff4"]
+].map(([a, b]) => texOf(120, 120, 1.5, () => {
+	for (let i = 0; i < 16; i++) {
+		const q = i / 16 * TAU, c = Math.cos(q), s = Math.sin(q), r = i % 2 ? 54 : 42;
+		line(i % 2 ? a : b, 4, c * 15, s * 15, c * r * .82, s * r * .82);
+		circ(c * r, s * r, i % 2 ? 4 : 3, i % 2 ? b : a);
+	}
+	circ(0, 0, 8, "#fff");
+})), CP_PETAL = texOf(28, 28, 2, () => cpBloom(0, 0, 13)), CP_FLAKE = texOf(28, 28, 2, () => {
+	cpFlake(0, 0, 12, "#3f78b0", 4);
+	cpFlake(0, 0, 12, "#fff", 2.2);
+}), CP_SNOW = texOf(256, 256, 1, () => {
+	const q = g.createRadialGradient(0, 0, 20, 0, 0, 126);
+	q.addColorStop(0, "rgba(235,248,255,0.06)");
+	q.addColorStop(.8, "rgba(225,243,255,0.3)");
+	q.addColorStop(1, "rgba(255,255,255,0)");
+	g.fillStyle = q;
+	g.fillRect(-128, -128, 256, 256);
+});
+function cpPaper(q) {
+	const y = q.y + Math.sin(T * 4) * 4, p = .5 + .5 * Math.sin(T * 5);
+	g.globalAlpha = .3 + .2 * p;
+	circ(q.x, y, 34 + 5 * p, "#ffd873");
+	g.globalAlpha = .9;
+	arc(GOLD, 2.5, q.x, y, 34 + 5 * p, 0, TAU);
+	g.globalAlpha = 1;
+	put(SP.couplet, q.x, y, 1.25, 1, Math.sin(T * 3) * .12);
+}
+function cpEdge(sign = 1) {
+	for (const q of GEM) {
+		if (q.k !== "couplet") continue;
+		const dx = (q.x - P.x) * sign, dy = (q.y - P.y) * sign;
+		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
+		g.save();
+		g.translate(x, y);
+		circ(0, 0, 22, "#ffe9a8");
+		g.rotate(Math.atan2(dy, dx));
+		poly(RED, 24, -9, 36, 0, 24, 9);
+		g.restore();
+		put(SP.couplet, x, y, .75);
+	}
+}
+var cpEase = (q) => 1 - (1 - q) ** 3;
+function cpWorld() {
+	const lv = qualNow(), few = (n) => Math.max(3, Math.round(n * (lv >= 2 ? .45 : lv ? .7 : 1)));
+	for (const f of FX) {
+		if (!f.cp) continue;
+		const q = f.t / f.l, big = f.big ? 1 : 0;
+		if (f.k === "cpFire") {
+			const n = few(big ? 13 : 9);
+			for (let i = 0; i < n; i++) {
+				const p = clamp((f.t - i * .025) / .6, 0, 1);
+				if (p <= 0 || p >= 1) continue;
+				const a = i / n * TAU + f.s, d = f.r * (i % 2 ? .68 : .42);
+				g.globalAlpha = Math.min(1, (1 - p) * 1.8);
+				stamp(g, CP_BURST[(i + f.s) % 4], f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.r / 120 * (.25 + .75 * cpEase(p)));
+			}
+			g.globalAlpha = (1 - q) * .8;
+			arc("#ffe08a", 4, f.x, f.y, f.r * cpEase(q), 0, TAU);
+		} else if (f.k === "cpGong") {
+			const r = f.r * cpEase(q);
+			g.globalAlpha = (1 - q) * .22;
+			circ(f.x, f.y, r, "#ffe08a");
+			g.globalAlpha = 1 - q;
+			arc(RED, 14 * (1 - q) + 4, f.x, f.y, r, 0, TAU);
+			arc("#ffdf5e", 8 * (1 - q) + 2, f.x, f.y, r, 0, TAU);
+			arc("#fff3c4", 3, f.x, f.y, r * .7, 0, TAU);
+			put(SP.gong, f.x, f.y - 74, 1.2 + big * .5 + .5 * Math.sin(Math.min(1, q * 3) * Math.PI), 1, .2 * Math.sin(q * 40));
+		} else if (f.k === "cpBolt") {
+			g.globalAlpha = 1 - q * q;
+			f.p.forEach(([x, y], i) => {
+				const p = [];
+				for (let j = 0; j < 7; j++) p.push(x + (j === 6 ? 0 : (hash(i * 7 + j, f.s) - .5) * 34), y - (6 - j) * 52);
+				line("#e8453c", 11 + big * 5, ...p);
+				line("#ffd23e", 7 + big * 3, ...p);
+				line("#fff", 2.6, ...p);
+				arc("#ffd873", 4, x, y, 12 + 22 * q, 0, TAU);
+			});
+		} else if (f.k === "cpHeal") {
+			const n = few(big ? 10 : 7);
+			g.globalAlpha = (1 - q) * .6;
+			arc("#8fe3a0", 5, P.x, P.y, 26 + 34 * cpEase(q), 0, TAU);
+			g.globalAlpha = Math.min(1, (1 - q) * 2);
+			for (let i = 0; i < n; i++) {
+				const a = i / n * TAU + q * 2.2, d = 40 + 26 * cpEase(q);
+				stamp(g, CP_PETAL, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d * .8 - q * 30, .55 + big * .2);
+			}
+		} else if (f.k === "cpCoin") {
+			const n = few(18);
+			g.globalAlpha = Math.min(1, (1 - q) * 2);
+			for (let i = 0; i < n; i++) {
+				const a = i / n * TAU + q * .9, d = 300 * (1 - cpEase(q)) + 34, c = Math.cos(a), s = Math.sin(a);
+				line("#ffd23e", 4, P.x + c * d, P.y + s * d, P.x + Math.cos(a - .16) * (d + 52), P.y + Math.sin(a - .16) * (d + 52));
+			}
+			arc("#ffe08a", 5, P.x, P.y, 40 + 120 * (1 - q), 0, TAU);
+			put(SP.bowl, P.x, P.y - 66, 1.2 + big * .5);
+		} else if (f.k === "cpSnow") {
+			const r = f.r * cpEase(Math.min(1, q * 2)), n = few(big ? 26 : 18);
+			g.globalAlpha = Math.min(1, (1 - q) * 1.6);
+			stamp(g, CP_SNOW, f.x, f.y, r * 2 / 252);
+			arc("#fff", 3, f.x, f.y, r, 0, TAU);
+			for (let i = 0; i < n; i++) {
+				const a = i * 2.4 + q * .8, d = r * Math.sqrt((i + .5) / n);
+				stamp(g, CP_FLAKE, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + q * 26, .6 + .5 * hash(i, f.s));
+			}
+		} else if (f.k === "cpJoin") {
+			g.globalAlpha = 1 - q;
+			for (const [c, w, k] of [
+				[
+					RED,
+					16,
+					1
+				],
+				[
+					GOLD,
+					8,
+					.82
+				],
+				[
+					"#fff3c4",
+					4,
+					.6
+				]
+			]) arc(c, w * (1 - q) + 2, P.x, P.y, 260 * k * cpEase(q), 0, TAU);
+		}
+		g.globalAlpha = 1;
+	}
+}
+var cpSlim = () => innerWidth <= 620 || innerHeight <= 520;
+var cpPad = () => P.cp.u || P.cp.l ? (cpSlim() ? 16 : 56) * W / innerWidth : 0;
+var cpS = "", cpP = -1, cpOn = "";
+function cpHud() {
+	const c = P.cp, s = [
+		c.u,
+		c.ul,
+		c.l,
+		c.ll,
+		c.b,
+		c.slap.u,
+		c.slap.l,
+		c.slap.b,
+		c.join
+	].join();
+	if (s !== cpS) {
+		cpS = s;
+		const strip = (id, k, lv, tab, what, slap) => {
+			const o = $(id);
+			o.hidden = !k;
+			if (!k) return;
+			o.querySelector("b").textContent = tab[k].s;
+			o.querySelector("small").textContent = "●".repeat(lv);
+			o.setAttribute("aria-label", `${what}：${tab[k].s}，${lv} 级`);
+			o.dataset.slap = String(slap % 2);
+		};
+		strip("cpr", c.u, c.ul, CP_U, "上联", c.slap.u + c.join);
+		strip("cpl", c.l, c.ll, CP_L, "下联", c.slap.l);
+		const b = $("cpb");
+		b.hidden = !c.b;
+		if (c.b) {
+			b.textContent = [...CP_B[c.b].s].reverse().join("");
+			b.setAttribute("aria-label", `横批：${CP_B[c.b].s}`);
+			b.dataset.slap = String(c.slap.b % 2);
+		}
+	}
+	const v = c.n ? String(c.n % 2) : c.join ? "join" : "";
+	if (v !== cpOn) {
+		cpOn = v;
+		for (const id of [
+			"cpr",
+			"cpl",
+			"cpb"
+		]) $(id).dataset.on = v;
+	}
+	const p = cpPair() ? Math.round(cpRatio() * 40) : 0;
+	if (p !== cpP) {
+		cpP = p;
+		$("cpr").querySelector("i").style.transform = `scaleY(${p / 40})`;
+	}
+}
+
+// src/fu.ts
+var FU = {
+	first: 150,
+	jit: 30,
+	gap: 150,
+	gapJit: 40,
+	cap: 4,
+	flip: .25,
+	near: 170,
+	sec: 7,
+	r: 120,
+	heal: 3,
+	slow: .2,
+	flipSec: 5,
+	turn: .45
+};
+var fuNew = () => ({
+	i: 0,
+	zone: null,
+	flip: 0,
+	last: 0,
+	spin: false
+});
+var fuRand = (tag) => mul(P.cp.seed + tag * 6151 | 0);
+function fuAt(i) {
+	let t = FU.first + fuRand(100)() * FU.jit;
+	for (let k = 1; k <= i; k++) t += FU.gap + fuRand(100 + k)() * FU.gapJit;
+	return t;
+}
+var fuIsFlip = (i) => i > 0 && fuRand(300 + i)() < FU.flip;
+function fuDrop(x, y, flip = false) {
+	GEM.push({
+		k: "fu",
+		x,
+		y,
+		flip
+	});
+	sfx("paper");
+}
+function fuTake(q) {
+	const f = P.fu;
+	if (q.flip && !BS.length) {
+		f.flip = FU.flipSec;
+		f.spin = !calm;
+		note("福到了！", 34);
+		sfx("cpjoin");
+		spark(P.x, P.y, 40, [
+			"#ffd23e",
+			"#c9252d",
+			"#fff3c4"
+		], 380);
+		return;
+	}
+	f.zone = {
+		x: P.x,
+		y: P.y,
+		t: 0
+	};
+	if (!M.seen.fuTip) {
+		if (!P.lab) M.seen.fuTip = 1;
+		note(`福地：站在福字上每秒回 ${FU.heal} 血，挡子弹，妖怪进来变慢，${FU.sec} 秒`, 24);
+	}
+	say("福地！", P.x, P.y - 58, "#ffdf5e", 24);
+	sfx("slap");
+	spark(P.x, P.y, 24, ["#ffd23e", "#c9252d"], 300);
+}
+function fuAngle() {
+	const f = P?.fu;
+	if (!f?.spin || !(f.flip > 0)) return 0;
+	const q = Math.max(0, Math.min(1, (FU.flipSec - f.flip) / FU.turn, f.flip / FU.turn));
+	return Math.PI * q * q * (3 - 2 * q);
+}
+function fuTurn(x, y, a = fuAngle()) {
+	if (!a) return [x, y];
+	const c = Math.cos(a), s = Math.sin(a);
+	return [x * c + y * s, y * c - x * s];
+}
+var fuFlipped = () => fuAngle() > Math.PI / 2;
+function fuStops(b) {
+	const z = P.fu.zone;
+	return !!z && (b.x - z.x) ** 2 + (b.y - z.y) ** 2 < (FU.r + b.r) ** 2;
+}
+function fuStep(dt) {
+	const f = P.fu;
+	while (f.i > 0 && fuAt(f.i - 1) > T) f.i--;
+	while (T > fuAt(f.i) + 3) f.i++;
+	if (T >= fuAt(f.i)) {
+		const i = f.i++;
+		if (P.won || i < FU.cap) {
+			const a = fuRand(500 + i)() * TAU;
+			fuDrop(P.x + Math.cos(a) * FU.near, P.y + Math.sin(a) * FU.near, fuIsFlip(i));
+			note("福字飘来了，捡起来贴福地", 28);
+		}
+	}
+	const z = f.zone;
+	if (z) {
+		z.t += dt;
+		const R2 = FU.r * FU.r, inside = (o, pad = 0) => (o.x - z.x) ** 2 + (o.y - z.y) ** 2 < (FU.r + pad) ** 2;
+		for (const e of E) if (e.hp > 0 && !e.boss && inside(e, e.r * .5)) e.slow = Math.max(e.slow, FU.slow);
+		if ((P.x - z.x) ** 2 + (P.y - z.y) ** 2 < R2) P.hp = Math.min(P.mhp, P.hp + FU.heal * dt);
+		if (z.t >= FU.sec) f.zone = null;
+	}
+	if (f.flip > 0) {
+		if (BS.length) f.flip = Math.min(f.flip, FU.turn);
+		f.flip -= dt;
+		for (const q of GEM) if (q.k === "coin" && onScreen(q)) q.fly = Math.max(q.fly || 0, 300);
+		for (const e of E) if (!e.boss && e.hp > 0) e.slow = Math.max(e.slow, FU.slow);
+	}
+	const a = fuAngle();
+	if (a !== f.last) [P.dx, P.dy] = fuTurn(P.dx, P.dy, a - f.last);
+	f.last = a;
+}
+
+// src/garden.ts
+var TILE = "#34525c", TILE_D = "#263f49", TILE_L = "#56757e", WALL = "#a3bfb4", WALL_D = "#83a499", STONE = "#86a09a", STONE_D = "#5f7c78", VERM = "#a8281f", VERM_D = "#7d1c19", GILT = "#d9a441";
+var plum = (x, y, r, c, eye = GILT) => {
+	for (let i = 0; i < 5; i++) {
+		const a = i / 5 * TAU - TAU / 4;
+		circ(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .72, c);
+	}
+	circ(x, y, r * .42, eye);
+};
+var crab = (c, w, x, y, r) => {
+	for (let i = 0; i < 4; i++) {
+		const a = i / 4 * TAU;
+		arc(c, w, x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .44, a - 2.36, a + 2.36);
+	}
+};
+function roof(w, y, h, top, lift, ridge = true) {
+	const a = w / 2, b = top / 2;
+	const eave = (x) => y - lift * Math.pow(Math.abs(x) / a, 3.2);
+	g.fillStyle = TILE;
+	g.beginPath();
+	g.moveTo(-b, y - h);
+	g.quadraticCurveTo(-b - (a - b) * .32, y - h * .3, -a, y - lift);
+	for (let i = 1; i <= 24; i++) g.lineTo(-a + w * i / 24, eave(-a + w * i / 24));
+	g.quadraticCurveTo(b + (a - b) * .32, y - h * .3, b, y - h);
+	g.closePath();
+	g.fill();
+	g.save();
+	g.clip();
+	const n = Math.round(w / 13);
+	for (let i = 0; i <= n; i++) {
+		const q = i / n * 2 - 1, x0 = q * b, x1 = q * a;
+		g.strokeStyle = i % 2 ? TILE_L : TILE_D;
+		g.lineWidth = 2.6;
+		g.beginPath();
+		g.moveTo(x0, y - h);
+		g.quadraticCurveTo(x0 + (x1 - x0) * .36, y - h * .34, x1, eave(x1) + 2);
+		g.stroke();
+	}
+	g.restore();
+	g.strokeStyle = TILE_D;
+	g.lineWidth = 5;
+	g.lineCap = "round";
+	g.beginPath();
+	for (let i = 0; i <= 24; i++) g.lineTo(-a + w * i / 24, eave(-a + w * i / 24));
+	g.stroke();
+	for (let i = 1; i < n; i += 2) {
+		const x = (i / n * 2 - 1) * a * 98 / 100;
+		circ(x, eave(x) + .5, 3.2, TILE_L);
+		circ(x, eave(x) + .5, 1.3, TILE_D);
+	}
+	if (!ridge) return;
+	g.strokeStyle = TILE_D;
+	g.lineWidth = 7;
+	g.beginPath();
+	g.moveTo(-b - 5, y - h - 9);
+	g.quadraticCurveTo(-b + 6, y - h, 0, y - h);
+	g.quadraticCurveTo(b - 6, y - h, b + 5, y - h - 9);
+	g.stroke();
+	for (const d of [-1, 1]) swirl(TILE_L, 2, d * (b + 1), y - h - 9, 4, d);
+}
+var stalks = (x, y, h, c, leaf) => {
+	for (const [dx, k] of [
+		[-9, .8],
+		[0, 1],
+		[9, .7]
+	]) {
+		line(c, 2.6, x + dx, y, x + dx * 1.5, y - h * k);
+		for (let i = 1; i < 5; i++) {
+			const yy = y - h * k * i / 4.4, xx = x + dx * (1 + i * .1);
+			ell(xx + 7, yy - 3, 8, 2.4, leaf, -.5);
+			ell(xx - 7, yy, 8, 2.4, leaf, .5 + Math.PI);
+		}
+	}
+};
+var taihu = (x, y, k) => {
+	g.save();
+	g.translate(x, y);
+	g.scale(k, k);
+	const p = (c, dx) => {
+		g.fillStyle = c;
+		g.beginPath();
+		g.moveTo(-26 + dx, 0);
+		g.bezierCurveTo(-40 + dx, -18, -16 + dx, -26, -26 + dx, -44);
+		g.bezierCurveTo(-34 + dx, -62, -10 + dx, -64, -12 + dx, -78);
+		g.bezierCurveTo(-8 + dx, -98, 16 + dx, -94, 14 + dx, -74);
+		g.bezierCurveTo(30 + dx, -66, 34 + dx, -48, 20 + dx, -38);
+		g.bezierCurveTo(16 + dx, -26, 42 + dx, -18, 28 + dx, 0);
+		g.closePath();
+		g.fill();
+	};
+	p("#50706d", 3);
+	p("#8eaaa3", 0);
+	for (const [a, b, c, d, r] of [
+		[
+			-4,
+			-58,
+			6,
+			9,
+			.4
+		],
+		[
+			8,
+			-32,
+			8,
+			5,
+			-.5
+		],
+		[
+			-12,
+			-20,
+			6,
+			8,
+			.3
+		],
+		[
+			5,
+			-80,
+			3.5,
+			5,
+			.2
+		]
+	]) ell(a, b, c, d, "#2c4d4b", r);
+	line("#b3cbc3", 2, -20, -48, -14, -60, -6, -70);
+	line("#b3cbc3", 2, 16, -62, 20, -52, 12, -44);
+	g.restore();
+};
+var LAY = "#268c82";
+var laid = (fn) => texOf(150, 150, 1, () => {
+	g.beginPath();
+	g.rect(-75, -75, 150, 150);
+	g.clip();
+	fn();
+	g.strokeStyle = LAY;
+	g.lineWidth = 2;
+	g.strokeRect(-72, -72, 144, 144);
+});
+var PAVE = [
+	laid(() => {
+		for (const x of [-37.5, 37.5]) for (const y of [-37.5, 37.5]) {
+			crab(LAY, 2.4, x, y, 30);
+			circ(x, y, 3.5, LAY);
+		}
+		for (const [x, y] of [
+			[0, 0],
+			[-75, 0],
+			[75, 0],
+			[0, -75],
+			[0, 75]
+		]) for (let i = 0; i < 4; i++) {
+			const a = (i + .5) / 4 * TAU;
+			ell(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 8, 2.6, LAY, a);
+		}
+	}),
+	laid(() => {
+		for (let x = -100; x <= 100; x += 50) for (let y = -100; y <= 100; y += 50) {
+			arc(LAY, 2.2, x, y, 35.4, 0, TAU);
+			g.save();
+			g.translate(x + 25, y + 25);
+			g.rotate(TAU / 8);
+			g.strokeStyle = LAY;
+			g.strokeRect(-4, -4, 8, 8);
+			g.restore();
+		}
+	}),
+	laid(() => {
+		for (const p of [
+			[
+				-75,
+				-30,
+				-28,
+				-44,
+				6,
+				-75
+			],
+			[
+				-28,
+				-44,
+				-14,
+				2,
+				-75,
+				26
+			],
+			[
+				-14,
+				2,
+				30,
+				-20,
+				22,
+				-58,
+				75,
+				-48
+			],
+			[
+				22,
+				-58,
+				6,
+				-75
+			],
+			[
+				30,
+				-20,
+				75,
+				6
+			],
+			[
+				-14,
+				2,
+				8,
+				40,
+				75,
+				30
+			],
+			[
+				8,
+				40,
+				-22,
+				75
+			],
+			[
+				-46,
+				14,
+				-30,
+				52,
+				-75,
+				62
+			],
+			[
+				-30,
+				52,
+				8,
+				40
+			],
+			[
+				44,
+				34,
+				36,
+				75
+			]
+		]) line(LAY, 2.2, ...p);
+		plum(-44, -8, 6, LAY, "#1f8078");
+		plum(46, -34, 6, LAY, "#1f8078");
+		plum(20, 60, 6, LAY, "#1f8078");
+	})
+];
+var CLOUD = texOf(132, 64, 2, () => {
+	const c = "#2f9c91";
+	swirl(c, 4, 0, -6, 15);
+	swirl(c, 3.6, 25, 4, 10);
+	swirl(c, 3.6, -25, 4, 10, -1);
+	g.strokeStyle = c;
+	g.lineWidth = 3.6;
+	g.beginPath();
+	g.moveTo(-58, 18);
+	g.bezierCurveTo(-34, 8, -20, 24, 4, 18);
+	g.bezierCurveTo(24, 12, 40, 24, 58, 12);
+	g.stroke();
+});
+var GATE = texOf(250, 220, 2, () => {
+	ell(0, 92, 112, 13, "#0f4a44");
+	for (const d of [-1, 1]) {
+		rect("#6d8783", d * 92 - 27, 4, 54, 84);
+		for (let i = 0; i < 6; i++) {
+			line("#5a7470", 1.4, d * 92 - 27, 16 + i * 13, d * 92 + 27, 16 + i * 13);
+			for (const x of [
+				-14,
+				6,
+				22
+			]) line("#5a7470", 1.4, d * 92 + x - i % 2 * 8, 4 + i * 13, d * 92 + x - i % 2 * 8, 15 + i * 13);
+		}
+		rect(TILE_D, d * 92 - 31, -4, 62, 9, 3);
+	}
+	rect(VERM_D, -64, -28, 128, 116);
+	rect("#2f6b68", -64, -34, 128, 15);
+	for (let i = -2; i <= 2; i++) {
+		poly(i % 2 ? "#3f8f86" : GILT, i * 24 - 11, -26.5, i * 24, -32, i * 24 + 11, -26.5, i * 24, -21);
+		poly("#2f6b68", i * 24 - 5, -26.5, i * 24, -29, i * 24 + 5, -26.5, i * 24, -24);
+	}
+	for (let i = -5; i <= 5; i++) poly(GILT, i * 12 - 4, -41, i * 12 + 4, -41, i * 12 + 2.4, -34, i * 12 - 2.4, -34);
+	for (const x of [
+		-30,
+		-10,
+		10,
+		30
+	]) {
+		circ(x, -9, 5, GILT);
+		circ(x, -9, 2.4, VERM);
+	}
+	for (const d of [-1, 1]) {
+		rect(VERM, d > 0 ? 1 : -45, 0, 44, 80, 1);
+		for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) if (j !== 2) circ(d * (10 + i * 9), 9 + j * 15.5, 2.5, GILT);
+		circ(d * 11, 40, 5, GILT);
+		arc(GILT, 2, d * 11, 45, 4.6, 0, TAU);
+		rect("#d8342c", d * 55 - 6.5, -4, 13, 74, 1);
+		for (let i = 0; i < 5; i++) {
+			line("#3a1416", 1.7, d * 55 - 3, 4 + i * 14, d * 55 + 3, 3 + i * 14);
+			line("#3a1416", 1.7, d * 55, 1 + i * 14, d * 55 - 1, 9 + i * 14);
+			line("#3a1416", 1.5, d * 55 - 3, 8 + i * 14, d * 55 + 3, 9 + i * 14);
+		}
+	}
+	line("#4d1210", 2, 0, 0, 0, 80);
+	rect(STONE_D, -68, 80, 136, 9, 1);
+	rect(STONE, -56, 87, 112, 8, 1);
+	for (const d of [-1, 1]) {
+		rect(STONE_D, d * 50 - 9, 76, 18, 10, 1);
+		circ(d * 50, 68, 10, STONE);
+		arc(STONE_D, 1.8, d * 50, 68, 6, 0, TAU);
+		circ(d * 50, 68, 2.2, STONE_D);
+	}
+	roof(184, -40, 46, 112, 17);
+});
+var MOON = texOf(310, 200, 2, () => {
+	ell(0, 82, 146, 9, "#0f4a44");
+	const top = (x) => -44 - 26 * Math.cos(x / 140 * Math.PI * 1.5) ** 2 * (Math.abs(x) < 47 ? 1 : .42);
+	g.fillStyle = WALL;
+	g.beginPath();
+	g.moveTo(-140, 80);
+	for (let x = -140; x <= 140; x += 7) g.lineTo(x, top(x));
+	g.lineTo(140, 80);
+	g.fill();
+	rect(WALL_D, -140, 68, 280, 13);
+	for (const [c, w, dy] of [[
+		TILE_D,
+		13,
+		-1
+	], [
+		TILE_L,
+		2,
+		-5
+	]]) {
+		g.strokeStyle = c;
+		g.lineWidth = w;
+		g.lineJoin = g.lineCap = "round";
+		g.beginPath();
+		for (let x = -142; x <= 142; x += 4) g.lineTo(x, top(Math.max(-140, Math.min(140, x))) + dy);
+		g.stroke();
+	}
+	for (let x = -136; x <= 136; x += 9) circ(x, top(x) + 5, 3, TILE_L);
+	circ(0, 20, 56, STONE_D);
+	g.save();
+	g.beginPath();
+	g.arc(0, 20, 49, 0, TAU);
+	g.clip();
+	rect("#1c5b55", -60, -40, 120, 130);
+	circ(20, 0, 16, "#e9e2b6");
+	stalks(-22, 70, 92, "#5fa06a", "#74b67a");
+	taihu(22, 70, .66);
+	rect("#2b7f76", -60, 60, 120, 20);
+	g.restore();
+	arc("#a9c0b8", 2, 0, 20, 53, 0, TAU);
+	for (const d of [-1, 1]) {
+		g.save();
+		g.translate(d * 98, 14);
+		circ(0, 0, 25, STONE_D);
+		circ(0, 0, 21, "#235f59");
+		g.beginPath();
+		g.arc(0, 0, 21, 0, TAU);
+		g.clip();
+		if (d < 0) {
+			crab(WALL, 2.6, 0, 0, 19);
+			for (let i = 0; i < 4; i++) {
+				const a = (i + .5) / 4 * TAU;
+				line(WALL, 2.4, Math.cos(a) * 8, Math.sin(a) * 8, Math.cos(a) * 22, Math.sin(a) * 22);
+			}
+		} else {
+			line(WALL, 2.2, -21, -8, -6, -4, 4, -21);
+			line(WALL, 2.2, -6, -4, -2, 9, -18, 14);
+			line(WALL, 2.2, -2, 9, 8, 21);
+			line(WALL, 2.2, -2, 9, 12, 2, 21, 8);
+			line(WALL, 2.2, 12, 2, 9, -10, 20, -12);
+			plum(1, -1, 4, "#e58a96");
+		}
+		g.restore();
+	}
+});
+var PAVILION = texOf(230, 220, 2, () => {
+	ell(0, 90, 88, 14, "#0f4a44");
+	poly(STONE_D, -84, 74, 84, 74, 74, 92, -74, 92);
+	rect(STONE, -84, 68, 168, 9, 2);
+	for (const x of [-30, 30]) rect(VERM_D, x - 3, -22, 6, 92);
+	for (const x of [-68, 68]) rect(VERM, x - 5, -22, 10, 92);
+	for (const d of [-1, 1]) {
+		rect(VERM_D, d * 48 - 16, 42, 32, 5, 1);
+		rect(VERM_D, d * 48 - 16, 60, 32, 4, 1);
+		for (let i = -2; i <= 2; i++) line(VERM_D, 2.4, d * 48 + i * 6.4, 45, d * 48 + i * 6.4, 62);
+	}
+	rect("#2f6b68", -70, -28, 140, 9);
+	for (let i = -4; i <= 4; i++) {
+		const x = i * 14;
+		line(VERM, 2.2, x - 6, -19, x - 6, -7, x + 5, -7, x + 5, -15, x - 1, -15, x - 1, -11);
+	}
+	ell(0, 50, 18, 6, STONE);
+	rect(STONE_D, -5, 51, 10, 17, 2);
+	roof(212, -26, 62, 16, 34, false);
+	for (const d of [-1, 1]) {
+		g.strokeStyle = TILE_D;
+		g.lineWidth = 6;
+		g.beginPath();
+		g.moveTo(d * 6, -88);
+		g.quadraticCurveTo(d * 40, -46, d * 56, -28);
+		g.stroke();
+	}
+	rect(TILE_D, -10, -94, 20, 8, 3);
+	circ(0, -98, 6.5, GILT);
+	poly(GILT, -4, -102, 4, -102, 0, -109);
+});
+var ROCK = texOf(150, 140, 2, () => {
+	ell(4, 58, 52, 11, "#0f4a44");
+	line("#4c3029", 6, 14, 54, 26, 18, 18, -8, 38, -34);
+	line("#4c3029", 4, 20, 0, 44, -10, 58, -4);
+	line("#4c3029", 3, 32, -26, 20, -46);
+	taihu(-14, 58, 1.1);
+	for (const [x, y, r] of [
+		[
+			38,
+			-36,
+			5
+		],
+		[
+			26,
+			-22,
+			4
+		],
+		[
+			58,
+			-6,
+			5
+		],
+		[
+			46,
+			-13,
+			4
+		],
+		[
+			18,
+			-50,
+			5
+		],
+		[
+			30,
+			6,
+			4
+		],
+		[
+			48,
+			-28,
+			3.6
+		]
+	]) plum(x, y, r, "#e5566a");
+});
+var BIG = [
+	[
+		GATE,
+		125,
+		-100,
+		100
+	],
+	[
+		ROCK,
+		66,
+		-60,
+		66
+	],
+	[
+		MOON,
+		152,
+		-80,
+		90
+	],
+	[
+		ROCK,
+		66,
+		-60,
+		66
+	],
+	[
+		PAVILION,
+		112,
+		-112,
+		100
+	]
+], BIG_C = 640;
+function bigIn(i, j) {
+	if (hash(i + 13, j + 29) > .72) return null;
+	const x = (i + .28 + .44 * hash(j + 5, i + 41)) * BIG_C, y = (j + .28 + .44 * hash(i + 7, j + 53)) * BIG_C;
+	return Math.hypot(x, y) < 230 ? null : [
+		BIG[((i * 2 + j * 3) % 5 + 5) % 5],
+		x,
+		y
+	];
+}
+function yardHit(x, y, w) {
+	const b = bigIn(Math.floor(x / BIG_C), Math.floor(y / BIG_C));
+	return !!b && Math.abs(x - b[1]) < b[0][1] + w && y > b[2] + b[0][2] && y < b[2] + b[0][3] + 45;
+}
+function pave(cx, cy) {
+	const C = 150;
+	for (let i = Math.floor(cx / C); i <= (cx + W) / C; i++) for (let j = Math.floor(cy / C); j <= (cy + H) / C; j++) if ((i + j) % 2 === 0) stamp(g, PAVE[Math.floor(hash(i + 3, j + 71) * PAVE.length)], (i + .5) * C - cx, (j + .5) * C - cy);
+}
+function yard(cx, cy) {
+	const m = 160, L = [];
+	for (let i = Math.floor((cx - m) / BIG_C); i <= (cx + W + m) / BIG_C; i++) for (let j = Math.floor((cy - m) / BIG_C); j <= (cy + H + m) / BIG_C; j++) {
+		const b = bigIn(i, j);
+		if (b) L.push([
+			b[0][0],
+			b[1] - cx,
+			b[2] - cy
+		]);
+	}
+	L.sort((a, b) => a[2] - b[2]);
+	for (const [t, x, y] of L) stamp(g, t, x, y);
+}
+
+// src/nianfight-draw.ts
+var lampBig = (on) => sprite(104, 150, () => {
+	line("#7a3f22", 7, -40, 70, -40, -58);
+	line("#7a3f22", 7, 40, 70, 40, -58);
+	line("#9a5630", 8, -48, -60, 48, -60);
+	poly(GOLD, -52, -64, -44, -70, 44, -70, 52, -64, 48, -60, -48, -60);
+	rect("#6a6f6a", -48, 66, 16, 7, 2);
+	rect("#6a6f6a", 32, 66, 16, 7, 2);
+	const a = on ? "#ff4a30" : "#b53a34", b = on ? "#ff8a4a" : "#c9524a";
+	line(GOLD, 3, 0, -60, 0, -44);
+	ell(0, -8, 37, 32, a);
+	ell(0, -8, 24, 32, b);
+	ell(0, -8, 10, 32, on ? "#ffd27a" : "#d8685c");
+	rect(GOLD, -19, -45, 38, 8, 3);
+	rect(GOLD, -19, 21, 38, 8, 3);
+	for (const x of [
+		-12,
+		-4,
+		4,
+		12
+	]) line(on ? "#ff6a45" : "#b53a34", 3, x, 30, x, 50);
+	poly("#ffe08a", 0, -26, 17, -8, 0, 10, -17, -8);
+	g.fillStyle = RED;
+	g.font = "700 21px KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("春", 0, -7);
+	g.textBaseline = "alphabetic";
+	g.textAlign = "start";
+});
+var NF_LAMP = [lampBig(false), lampBig(true)];
+var NF_FRAME = sprite(130, 146, () => {
+	for (const d of [-1, 1]) {
+		line("#a3202a", 9, d * 52, 66, d * 48, -54);
+		line("#d8393f", 3, d * 50, 60, d * 46, -50);
+		rect("#7d1820", d * 52 - 13, 62, 26, 8, 3);
+		circ(d * 55, -60, 6, GOLD);
+	}
+	line("#a3202a", 10, -58, -58, 58, -58);
+	line("#d8393f", 3, -54, -60, 54, -60);
+	for (const x of [-26, 26]) line("#7a4a2a", 2.5, x, -54, x * .8, -34);
+});
+var NF_GONG = sprite(96, 96, () => {
+	circ(0, 0, 45, "#a86a14");
+	circ(0, 0, 41, "#e8a92c");
+	circ(0, 0, 33, "#c98a1e");
+	circ(0, 0, 30, "#f3c04a");
+	circ(0, 0, 15, "#ffe08a");
+	arc("#fff3c4", 3, 0, 0, 36, 3.5, 4.6);
+	for (let i = 0; i < 12; i++) circ(Math.cos(i / 12 * TAU) * 37, Math.sin(i / 12 * TAU) * 37, 1.8, "#8a5410");
+});
+var NF_MALLET = sprite(70, 26, () => {
+	line("#8a4b2a", 6, -28, 0, 14, 0);
+	rect("#c9252d", 10, -10, 20, 20, 7);
+	rect("#ffd873", 14, -10, 4, 20);
+});
+var NF_CRACK = sprite(26, 38, () => {
+	for (const d of [-1, 1]) {
+		g.save();
+		g.rotate(d * .32);
+		rect("#d92b2f", -4.5, d > 0 ? 2 : -17, 9, 15, 3);
+		rect("#ff6a55", -2.5, d > 0 ? 2 : -17, 2.6, 15, 1);
+		rect("#ffd23f", -4.5, d > 0 ? 13.5 : -17, 9, 3.4, 1);
+		g.restore();
+	}
+	circ(0, 0, 3, "#ffd23f");
+}, 1.6);
+var NF_HEAD = sprite(40, 40, () => {
+	for (let i = 0; i < 8; i++) ell(Math.cos(i / 8 * TAU) * 11, Math.sin(i / 8 * TAU) * 11, 6, 6, i % 2 ? RED : "#ff6a3d");
+	circ(0, 0, 9, GOLD);
+	circ(0, 0, 4, "#fff3da");
+});
+var NF_ICON = {
+	lamp: sprite(44, 44, () => {
+		line(GOLD, 3, 0, -20, 0, -12);
+		ell(0, 0, 17, 14, "#f2452e");
+		ell(0, 0, 8, 14, "#ffb055");
+		rect(GOLD, -8, -16, 16, 4, 1);
+		rect(GOLD, -8, 12, 16, 4, 1);
+		line("#f2452e", 3, 0, 16, 0, 21);
+	}),
+	gong: sprite(44, 44, () => {
+		circ(0, 0, 19, "#a86a14");
+		circ(0, 0, 16, "#f3c04a");
+		circ(0, 0, 7, "#ffe08a");
+	}),
+	crack: sprite(44, 44, () => {
+		g.rotate(-.6);
+		for (const x of [
+			-12,
+			0,
+			12
+		]) {
+			rect("#d92b2f", x - 4.5, -11, 9, 24, 3);
+			rect("#ffd23f", x - 4.5, -11, 9, 5, 1);
+		}
+		line("#7a4a2a", 2.5, -15, -13, 15, -13);
+	})
+};
+var NF_FLOWER = texOf(300, 300, 1.5, () => {
+	const lace = (n, r, a, b, off = 0) => {
+		for (let i = 0; i < n; i++) {
+			const q = (i + off) / n * TAU;
+			ell(Math.cos(q) * r, Math.sin(q) * r, a, b, "#fff", q);
+		}
+	};
+	arc("#fff", 5, 0, 0, 142, 0, TAU);
+	lace(24, 130, 6, 5);
+	arc("#fff", 3, 0, 0, 118, 0, TAU);
+	lace(12, 92, 20, 9);
+	lace(12, 96, 5, 5, .5);
+	arc("#fff", 4, 0, 0, 66, 0, TAU);
+	lace(8, 44, 16, 8);
+	lace(8, 53, 4, 4, .5);
+	g.globalCompositeOperation = "destination-out";
+	lace(12, 94, 11, 3);
+	lace(8, 45, 9, 2.6);
+	g.globalCompositeOperation = "source-over";
+	circ(0, 0, 20, "#fff");
+	g.globalCompositeOperation = "destination-out";
+	circ(0, 0, 9, "#fff");
+	g.globalCompositeOperation = "source-in";
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 150);
+	l.addColorStop(0, "#ffd27a");
+	l.addColorStop(.55, "#ff7a3a");
+	l.addColorStop(1, "#ff3a2a");
+	g.fillStyle = l;
+	g.fillRect(-150, -150, 300, 300);
+	const m = g.createRadialGradient(0, 0, 0, 0, 0, 150);
+	m.addColorStop(0, "rgba(255,64,30,.62)");
+	m.addColorStop(.7, "rgba(225,24,24,.52)");
+	m.addColorStop(.93, "rgba(200,16,24,.38)");
+	m.addColorStop(1, "rgba(200,16,24,0)");
+	g.globalCompositeOperation = "destination-over";
+	g.fillStyle = m;
+	g.fillRect(-150, -150, 300, 300);
+});
+var NF_FONT = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,serif`;
+function brush$2(s, x, y, z, t, l, col, edge, rot = -.12) {
+	const k = calm ? 1 : t < .12 ? 1.7 - t / .12 * .8 : 1 - .1 * Math.max(0, 1 - (t - .12) * 8) * -1, a = clamp(Math.min(t * 16, (l - t) * 4), 0, 1);
+	if (a <= 0) return;
+	g.save();
+	g.globalAlpha = a;
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(k, k);
+	g.font = NF_FONT(z);
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	g.lineWidth = z * .2;
+	g.strokeStyle = edge;
+	g.strokeText(s, 0, 0);
+	g.fillStyle = col;
+	g.fillText(s, 0, 0);
+	g.restore();
+}
+function bubble$2(s, x, y, z = 17) {
+	g.font = `700 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	const w = s.length * z + 20;
+	rect(RED, x - w / 2 - 2, y - z - 11, w + 4, z + 16, 12);
+	poly(RED, x - 9, y + 3, x + 9, y + 3, x, y + 15);
+	rect(PAPER, x - w / 2, y - z - 9, w, z + 12, 10);
+	poly(PAPER, x - 6, y + 2, x + 6, y + 2, x, y + 11);
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y - z / 2 - 2.5);
+	g.textBaseline = "alphabetic";
+}
+var nfClock = 0, nfLast = 0;
+function nfTick(N) {
+	const now = performance.now(), dt = mode === "play" || mode === "over" ? clamp((now - nfLast) / 1e3, 0, .05) : 0;
+	nfLast = now;
+	nfClock += dt;
+	if (!N.ev.length) return;
+	for (const e of N.ev) e.t += dt;
+	N.ev = N.ev.filter((e) => e.t < e.l);
+}
+var outBack = (q) => q >= 1 ? 1 : 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2;
+function nianLights(add) {
+	const N = P.nian;
+	if (!N) return;
+	for (const o of N.g) {
+		if (o.st === "ready") add(o.x, o.y, o.k === "crack" ? 190 : 130, .75, o.k !== "gong");
+		if (o.st === "fire" && o.k === "lamp") {
+			const q = Math.min(1, o.t * 5, (FEAR.lampT - o.t) * 1.6);
+			add(o.x, o.y, FEAR.lampR * 1.25, q, true);
+			add(o.x, o.y, FEAR.lampR * .8, q, true);
+		}
+		if (o.st === "fire" && o.k === "gong" && o.t < 1) add(o.x, o.y, 330, 1 - o.t, false);
+	}
+	let c = 6;
+	for (let i = N.ev.length - 1; i >= 0 && c > 0; i--) {
+		const e = N.ev[i];
+		if (e.k !== "pop") continue;
+		c--;
+		add(e.x, e.y, e.big ? 260 : 150, (1 - e.t / e.l) * (calm ? .4 : .9), true);
+	}
+}
+function nianGround() {
+	const N = P.nian;
+	if (!N) return;
+	nfTick(N);
+	for (const e of N.ev) if (e.k === "paper") paperDraw(e);
+	for (const o of N.g) if (o.st === "ready" || o.st === "fire" || o.st === "out") gearDraw(N, o);
+	g.globalAlpha = 1;
+}
+var PAPER_V = 5, paperTex = [];
+function paperBits(v, q, x0, y0) {
+	const d = 1 - (1 - q) ** 3;
+	for (let i = 0; i < 6; i++) {
+		const a = hash(i, v) * TAU, r = (14 + 44 * hash(v, i + 9)) * d, x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r * .7 - (calm ? 0 : Math.sin(q * Math.PI) * 34 * hash(i, v + 5)), z = 3.4 + 3 * hash(i + 3, v), c = Math.cos(a * 3 + q * 9) * z, s = Math.sin(a * 3 + q * 9) * z * .7;
+		poly(i % 5 ? i % 2 ? "#e2322f" : "#b81f27" : "#ffcf4a", x - c, y - s, x + s * .8, y - c * .6, x + c, y + s, x - s * .8, y + c * .6);
+	}
+}
+function paperDraw(e) {
+	if (Math.abs(e.x - P.x) > W / 2 + 70 || Math.abs(e.y - P.y) > H / 2 + 70) return;
+	const v = e.i % PAPER_V;
+	g.globalAlpha = Math.min(1, (e.l - e.t) / 3);
+	if (e.t < .5) paperBits(v, e.t / .5, e.x, e.y);
+	else stamp(g, paperTex[v] ??= texOf(136, 104, 2, () => paperBits(v, 1, 0, 0)), e.x, e.y);
+}
+function gearDraw(N, o) {
+	const pop = o.st === "ready" ? outBack(clamp(o.t / .32, 0, 1)) : o.st === "out" ? clamp(1 - o.t / .3, 0, 1) : 1, ready = o.st === "ready";
+	if (pop <= 0) return;
+	const beat = calm ? .5 : .5 + .5 * Math.sin(nfClock * 5);
+	if (ready && o.k !== "crack") {
+		g.globalAlpha = .24 + .14 * beat;
+		ell(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, "#ffd35e");
+		g.globalAlpha = .95;
+		g.strokeStyle = "#ffe9a8";
+		g.lineWidth = 3;
+		g.beginPath();
+		g.ellipse(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, 0, 0, TAU);
+		g.stroke();
+		g.globalAlpha = 1;
+	}
+	if (o.k === "lamp") lampDraw(o, pop);
+	if (o.k === "gong") gongDraw(o, pop);
+	if (o.k === "crack") crackDraw(o, pop, beat);
+	if (ready) {
+		nfLabel(o.x, o.y - (o.k === "crack" ? 34 : 88), FEAR_TXT[o.k], o.t, N.tip);
+	}
+}
+function nfLabel(x, top, s, t, tip) {
+	const y = top - (calm ? 0 : 3 * Math.sin(nfClock * 3 + x)), w = s.length * 19 + 14;
+	g.globalAlpha = clamp(t * 4 - .6, 0, 1);
+	rect(PAPER, x - w / 2 - 3, y - 17, w + 6, 30, 8);
+	rect(RED, x - w / 2, y - 14, w, 24, 6);
+	g.fillStyle = "#ffe9a8";
+	g.font = "800 19px system-ui,\"Microsoft YaHei\",sans-serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y - 1);
+	g.textBaseline = "alphabetic";
+	if (tip) {
+		const b = calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4));
+		poly(PAPER, x - 21, y - 47 - b, x + 21, y - 47 - b, x, y - 19 - b);
+		poly(GOLD, x - 15, y - 44 - b, x + 15, y - 44 - b, x, y - 24 - b);
+	}
+	g.globalAlpha = 1;
+}
+function lampDraw(o, pop) {
+	const lit = o.st === "fire", t = o.t, end = FEAR.lampT - t;
+	if (lit) {
+		const q = 1 - Math.exp(-t * 7), a = Math.min(1, t * 6, end * 1.6);
+		g.save();
+		g.translate(o.x, o.y + 20);
+		g.scale(1, .72);
+		g.globalAlpha = .68 * a;
+		g.rotate(calm ? 0 : t * .22);
+		stamp(g, NF_FLOWER, 0, 0, FEAR.lampR / 142 * q);
+		g.restore();
+		if (t < .5) {
+			g.globalAlpha = 1 - t * 2;
+			g.strokeStyle = "#ffd27a";
+			g.lineWidth = 10 * (1 - t * 2) + 2;
+			g.beginPath();
+			g.ellipse(o.x, o.y + 20, FEAR.lampR * q, FEAR.lampR * .72 * q, 0, 0, TAU);
+			g.stroke();
+		}
+		g.globalAlpha = 1;
+	}
+	ell(o.x, o.y + 72, 50 * pop, 11 * pop, "#0f4f4999");
+	const k = pop * (lit && t < .3 && !calm ? 1 + .16 * Math.sin(t / .3 * Math.PI) : 1), on = lit && end > .25;
+	put(NF_LAMP[on ? 1 : 0], o.x, o.y, k, 1, calm ? 0 : Math.sin(nfClock * 2.2) * .02);
+}
+function gongDraw(o, pop) {
+	const lit = o.st === "fire", t = o.t, sw = lit && !calm ? Math.sin(t * 34) * 7 * Math.exp(-t * 2.4) : 0;
+	ell(o.x, o.y + 70, 62 * pop, 12 * pop, "#0f4f4999");
+	put(NF_FRAME, o.x, o.y, pop);
+	put(NF_GONG, o.x + sw, o.y + 4, pop * (lit ? 1 + .1 * Math.exp(-t * 9) : 1), 1, sw * .012);
+	const a = lit ? t < .08 ? -.9 + t / .08 * .9 : -.9 * Math.min(1, (t - .08) * 3) : -.9;
+	put(NF_MALLET, o.x + 62 - (lit ? 12 * Math.exp(-t * 8) : 0), o.y + 18, pop, -1, -a);
+}
+var strTex = {};
+var stringTex = (o) => strTex[o.a] ??= [texOf(440, 260, 1, () => {
+	g.strokeStyle = "#ffd35e";
+	g.lineWidth = 62;
+	g.lineCap = g.lineJoin = "round";
+	g.beginPath();
+	for (let i = 0; i < FEAR.crackN; i++) g.lineTo(...crackPt({
+		...o,
+		x: 0,
+		y: 0
+	}, i));
+	g.stroke();
+}), texOf(440, 260, 2, () => crackDraw({
+	...o,
+	x: 0,
+	y: 0,
+	st: "fire",
+	n: 0,
+	t: 0,
+	still: true
+}, 1, 0))];
+function crackDraw(o, pop, beat) {
+	const n = FEAR.crackN, L = Array.from({ length: n }, (_, i) => crackPt(o, i)), left = (i) => o.st !== "fire" || (o.rev ? n - 1 - i : i) >= o.n, show = Math.ceil(n * clamp(pop, 0, 1));
+	if (o.st === "ready" && show === n) {
+		const [glow, body] = stringTex(o);
+		g.globalAlpha = .2 + .14 * beat;
+		stamp(g, glow, o.x, o.y);
+		g.globalAlpha = 1;
+		stamp(g, body, o.x, o.y);
+		return;
+	}
+	g.strokeStyle = "#7a4a2a";
+	g.lineWidth = 3;
+	g.beginPath();
+	for (let i = 0; i < show; i++) if (left(i)) g.lineTo(L[i][0], L[i][1] + 1);
+	g.stroke();
+	for (let i = 0; i < show; i++) {
+		if (!left(i)) continue;
+		const [x, y] = L[i], [ax, ay] = L[Math.max(0, i - 1)], [bx, by] = L[Math.min(n - 1, i + 1)];
+		const near = o.st === "fire" && !calm && !o.still && (o.rev ? n - 1 - i : i) - o.n < 5 ? Math.sin(nfClock * 60 + i) * 2 : 0;
+		ell(x, y + 9, 12, 4, "#0f4f4966");
+		put(NF_CRACK, x, y + near, 1.05, 1, Math.atan2(by - ay, bx - ax));
+	}
+	for (const i of [0, n - 1]) if (i < show && left(i)) put(NF_HEAD, ...L[i], 1.1);
+	if (o.st === "fire" && o.n < n && !o.still) {
+		const [x, y] = L[o.rev ? n - 1 - o.n : o.n];
+		for (let i = 0; i < 7; i++) {
+			const a = hash(i, Math.floor(nfClock * 30)) * TAU, r = 8 + 15 * hash(Math.floor(nfClock * 30), i);
+			line(i % 2 ? "#fff3c4" : "#ffb03a", 2.6, x + Math.cos(a) * 4, y + Math.sin(a) * 4, x + Math.cos(a) * r, y + Math.sin(a) * r);
+		}
+		circ(x, y, 6, "#fff8dc");
+	}
+}
+var TEAR_AT = .24;
+var nianSkinOf = (e) => nianLook(e.k, e.layer || 0);
+function nianPose(e) {
+	if (e.flee > 0) {
+		const s = FEAR.flee - e.flee, go = s > FEAR.fleeWait, hop = calm || !go ? 0 : Math.abs(Math.sin(s * 15)) * 15, step = Math.floor(s * 9.5) % 2 ? 1 : -1, jump = s > TEAR_AT && !go && !calm ? Math.sin((s - TEAR_AT) / (FEAR.fleeWait - TEAR_AT) * Math.PI) * 30 : 0;
+		if (go && !calm) for (let i = 1; i < 5; i++) {
+			const q = (s * 6 + i) % 1, d = 26 + (i - 1 + q) * 24;
+			g.globalAlpha = .5 * (1 - (i - 1 + q) / 4);
+			circ(e.x - Math.cos(e.fa) * d + 9 * (hash(i, Math.floor(s * 6 + i)) - .5), e.y + 60 - Math.sin(e.fa) * d * .8, 15 - i * 2 + 5 * q, "#fff3da");
+		}
+		g.globalAlpha = 1;
+		put(nianLook(e.k, e.layer, true), e.x, e.y - hop - jump, 1, step, (go ? Math.cos(e.fa || 0) * .16 : 0) + (calm ? 0 : Math.sin(s * 15) * .07), e.fl > 0);
+		weep(e.x, e.y - hop - jump, s, 24, 12);
+		if (s > .25 && s < 2) bubble$2(e.layer > 1 ? "别过来别过来！" : "哎哟妈呀！", e.x, e.y - e.r - 48 - jump);
+		return true;
+	}
+	if (e.wind > 0) {
+		const q = 1 - e.wind / FEAR.roarWarn, k = 1 + .2 * q + (calm ? 0 : Math.sin(q * 60) * .015 * q);
+		put(nianSkinOf(e), e.x, e.y - 8 * q, k, 1, 0, e.fl > 0);
+		if (e.scare > 0) scareDraw(e);
+		g.lineCap = "round";
+		for (let i = 0; i < 16; i++) {
+			const a = i / 16 * TAU + hash(i, 4), p = (q * 3.2 + hash(i, 8)) % 1, r = 150 - 88 * p;
+			g.globalAlpha = .85 * p;
+			line("#cfeef5", 4, e.x + Math.cos(a) * (r + 20), e.y + 12 + Math.sin(a) * (r + 20) * .85, e.x + Math.cos(a) * r, e.y + 12 + Math.sin(a) * r * .85);
+		}
+		g.globalAlpha = 1;
+		bubble$2("要吼了……", e.x, e.y - e.r * k - 36);
+		arc("#06302d", 8, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU);
+		arc("#9fdcf2", 5, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU * q);
+		return true;
+	}
+	return false;
+}
+function weep(x, y, t, ex, up) {
+	for (let i = 0; i < 10; i++) {
+		const d = i % 2 ? 1 : -1, q = (t * 2.1 + i * .1) % 1, px = x + d * (ex + 62 * q), py = y - up - 60 * q * (1 - q) * 1.7 + 46 * q * q;
+		g.globalAlpha = Math.min(1, (1 - q) * 2);
+		ell(px, py, 5.4 - q * 1.5, 7.6 - q * 2, "#fff", d * (.9 - q));
+		ell(px, py, 3.8 - q * 1.2, 5.8 - q * 1.8, "#5cc0f2", d * (.9 - q));
+	}
+	g.globalAlpha = 1;
+}
+function nianTop() {
+	const N = P.nian;
+	if (!N) return;
+	for (const o of N.g) if (o.st === "fire" && o.k === "gong") gongWave(o);
+	for (const e of N.ev) {
+		if (e.k === "pop") popDraw(e);
+		if (e.k === "roar") roarDraw(e);
+		if (e.k === "away") awayDraw(e);
+	}
+	for (const e of N.ev) if (e.k === "tear") tearDraw(e);
+	g.globalAlpha = 1;
+	if (N.tip && mode === "play") tipArrow(N);
+}
+function gongWave(o) {
+	for (let i = 0; i < 3; i++) {
+		const t = o.t - i * .13, q = t / FEAR.gongT;
+		if (q <= 0 || q >= 1.25) continue;
+		const r = FEAR.gongR * Math.min(1.1, q), a = clamp((1.25 - q) * 1.6, 0, 1);
+		g.beginPath();
+		for (let k = 0; k <= 72; k++) {
+			const an = k / 72 * TAU, rr = r * (1 + .035 * Math.abs(Math.sin(an * 12)));
+			g.lineTo(o.x + Math.cos(an) * rr, o.y + Math.sin(an) * rr);
+		}
+		g.lineJoin = "round";
+		if (!i) {
+			g.globalAlpha = a * .8;
+			g.strokeStyle = "#a8480f";
+			g.lineWidth = 17 * (1 - q * .4);
+			g.stroke();
+		}
+		g.globalAlpha = a;
+		g.strokeStyle = i ? "#f7c548" : "#ffe9a0";
+		g.lineWidth = (i ? 4 : 9) * (1 - q * .4);
+		g.stroke();
+	}
+	brush$2("咣！", o.x, o.y - 96 - 14 * o.t, 74, o.t, 1.1, "#ffe08a", "#9c1c22");
+}
+var popTex = [];
+var popStar = (v) => {
+	for (const [k, c] of [
+		[1, "#e2322f"],
+		[.74, "#ffb52e"],
+		[.42, "#fff8dc"]
+	]) {
+		g.fillStyle = c;
+		g.beginPath();
+		for (let i = 0; i < 18; i++) {
+			const a = i / 18 * TAU + v, rr = 52 * k * (i % 2 ? .58 : .9 + .3 * hash(i, v));
+			g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+		}
+		g.fill();
+	}
+};
+function popDraw(e) {
+	const q = e.t / e.l, z = e.big ? 2.1 : 1, r = (17 + 25 * Math.sqrt(q)) * z;
+	g.globalAlpha = .35 * (1 - q);
+	circ(e.x + 6, e.y - 10 - 26 * q, r * .8, "#e9ddcc");
+	g.globalAlpha = 1 - q;
+	stamp(g, popTex[e.i % 4] ??= texOf(150, 150, 2, () => popStar(e.i % 4)), e.x, e.y, r * (1 - q * .25) / 52);
+	if (e.i % 6 === 2) brush$2("啪", e.x + 20, e.y - 34 - 20 * q, 30, e.t, e.l, "#fff3c4", "#b81f27", e.i % 4 * .1 - .15);
+	if (e.big) brush$2("砰！", e.x, e.y - 60, 60, e.t, e.l, "#ffe08a", "#b81f27");
+}
+function roarDraw(e) {
+	const q = e.t / e.l;
+	for (let i = 0; i < 4; i++) {
+		const p = q * 1.3 - i * .12;
+		if (p <= 0 || p >= 1) continue;
+		g.globalAlpha = (1 - p) * .75;
+		arc("#8fb9e8", 12 * (1 - p) + 2, e.x, e.y, 60 + 420 * p, 0, TAU);
+	}
+	brush$2("吼！", e.x, e.y - 100, 64, e.t, e.l, "#dff2ff", "#28466e", .08);
+}
+function awayDraw(e) {
+	const t = e.t, run = Math.max(0, t - .42), x = e.x + e.d * (330 * run + 260 * run * run), hop = calm ? 0 : run ? Math.abs(Math.sin(run * 14)) * 20 : Math.sin(Math.min(1, t / .42) * Math.PI) * 36, y = e.y - hop - 26 * run;
+	ell(x, e.y - 26 * run + 66, 46 - hop * .6, 12, "#0f4f4988");
+	if (!calm) for (let i = 1; run > 0 && i < 6; i++) {
+		const q = run * 7 % 1, d = 30 + (i + q) * 30;
+		if (d > 330 * run + 40) break;
+		g.globalAlpha = .6 * (1 - (i + q) / 7);
+		circ(x - e.d * d, e.y - 26 * run + 60 - 5 * hash(i, 3), 8 + i * 2.4, "#fff3da");
+	}
+	g.globalAlpha = 1;
+	put(NIAN_SP[e.b].bare[Math.floor(t * 10) % 2], x, y, 1, 1, e.d * (run ? .2 : 0) + (calm ? 0 : Math.sin(t * 20) * .05));
+	weep(x, y, t, 20, 24);
+	if (t > .3) bubble$2("呜呜呜，明年再来！", x, y - 88);
+}
+function tearDraw(e) {
+	const t = e.t, s = nianLook(e.b, e.from), z = tearEdge(11, e.s), h = s.h, w = s.w, ty = (i) => -h / 2 + h * i / 11;
+	const half = (d) => {
+		g.beginPath();
+		g.moveTo(d * w / 2, -h / 2);
+		for (let i = 0; i <= 11; i++) g.lineTo(z[i], ty(i));
+		g.lineTo(d * w / 2, h / 2);
+		g.closePath();
+	};
+	const edge = (upto, wd) => {
+		g.beginPath();
+		for (let i = 0; i <= upto; i++) g.lineTo(z[i], ty(i));
+		g.strokeStyle = "#fffaf0";
+		g.lineWidth = wd;
+		g.lineJoin = "round";
+		g.stroke();
+	};
+	if (t < TEAR_AT) {
+		const q = t / TEAR_AT, sh = calm ? 0 : Math.sin(t * 90) * 4;
+		put(s, e.x + sh, e.y, 1.03);
+		g.save();
+		g.translate(e.x + sh, e.y);
+		edge(Math.ceil(q * 11), 9);
+		g.restore();
+	} else {
+		const p = t - TEAR_AT, q = p / (e.l - TEAR_AT);
+		for (const d of [-1, 1]) {
+			g.save();
+			g.globalAlpha = clamp((1 - q) * 2.4, 0, 1);
+			const o = 1 - Math.exp(-p * 5);
+			g.translate(e.x + d * (14 + 92 * o) + (calm ? 0 : Math.sin(p * 7) * 9), e.y - 46 * o + 190 * p * p);
+			g.rotate(d * (.12 + .95 * o + .3 * p));
+			g.scale(calm ? 1 : Math.cos(p * 3.4) * .35 + .65, 1);
+			g.save();
+			half(d);
+			g.clip();
+			g.drawImage(s.n, -w / 2, -h / 2, w, h);
+			g.restore();
+			edge(11, 6);
+			g.restore();
+		}
+		const cols = nianScrap(e.b, e.from);
+		for (let i = 0; i < 34; i++) {
+			const a = hash(i, e.s) * TAU, v = 70 + 170 * hash(e.s, i), o = 1 - Math.exp(-p * 4), x = e.x + Math.cos(a) * v * o + Math.sin(p * 6 + i) * 6, y = e.y + Math.sin(a) * v * o * .8 - 40 * o + 120 * p * p, r = 4 + 6 * hash(i, 77), c = Math.cos(a + p * 7) * r, n = Math.sin(a + p * 7) * r;
+			g.globalAlpha = clamp((1 - q) * 2.5, 0, 1);
+			poly(i % 4 ? cols[i % cols.length] : "#fffaf0", x - c, y - n, x + n * .7, y - c * .7, x + c, y + n * .6);
+		}
+	}
+	brush$2("刺啦！", e.x + 6, e.y - 122, 72, t, 1.15, "#fff", RED, -.1);
+}
+function tipArrow(N) {
+	let o = null, d = 1e9;
+	for (const q of N.g) {
+		if (q.st !== "ready") continue;
+		const m = Math.hypot(q.x - P.x, q.y - P.y);
+		if (m < d) {
+			d = m;
+			o = q;
+		}
+	}
+	if (!o || d < 90) return;
+	nfArrow(o);
+}
+function nfArrow(o) {
+	g.save();
+	g.translate(P.x, P.y);
+	g.rotate(Math.atan2(o.y - P.y, o.x - P.x));
+	g.translate(62 + (calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4))), 0);
+	poly(PAPER, -5, -13, 14, -13, 14, -25, 44, 0, 14, 25, 14, 13, -5, 13);
+	poly(RED, 0, -8, 19, -8, 19, -15, 36, 0, 19, 15, 19, 8, 0, 8);
+	g.restore();
+}
+function nianOverlay(sign = 1) {
+	const N = P.nian;
+	if (!N) return;
+	const seal = P.door?.seal;
+	for (const o of seal?.st === "ready" ? [...N.g, {
+		...seal,
+		k: "seal"
+	}] : N.g) {
+		if (o.k !== "seal" && o.st !== "ready") continue;
+		const dx = (o.x - P.x) * sign, dy = (o.y - P.y) * sign;
+		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
+		g.save();
+		g.translate(x, y);
+		circ(0, 0, 25, RED);
+		circ(0, 0, 21, "#ffe9b0");
+		g.rotate(Math.atan2(dy, dx));
+		poly(GOLD, 27, -10, 41, 0, 27, 10);
+		g.restore();
+		put(o.k === "seal" ? SP.couplet : NF_ICON[o.k], x, y, .7);
+	}
+	if (!N.tip || mode !== "play" || !N.g.some((o) => o.st === "ready")) return;
+	const s = FEAR_TXT.tip, z = Math.min(24, W / (s.length + 3)), w = z * (s.length + 1.4), y = H * (W < H ? .65 : .86);
+	rect(PAPER, W / 2 - w / 2 - 3, y - z * .95 - 3, w + 6, z * 1.9 + 6, 12);
+	rect(RED, W / 2 - w / 2, y - z * .95, w, z * 1.9, 10);
+	g.fillStyle = "#ffe9a8";
+	g.font = `800 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, W / 2, y + 1);
+	g.textBaseline = "alphabetic";
+}
+var fearS = "";
+function fearHud(b) {
+	const on = !!b?.fin, n = on ? Math.floor(clamp(b.fear || 0, 0, FEAR.max)) : 0, lay = on ? b.layer || 0 : 0, t = !on ? "" : b.flee > 0 ? "吓坏了！" : b.scare > 0 ? `恐惧 ${n}%　×${FEAR.scare}` : `恐惧 ${n}%`, s = [
+		on,
+		n,
+		lay,
+		t
+	].join();
+	if (s === fearS) return;
+	fearS = s;
+	$("fear").hidden = !on;
+	if (!on) return;
+	$("feart").textContent = t;
+	$("fearf").style.transform = `scaleX(${n / FEAR.max})`;
+	$("fear").className = b.flee > 0 ? "run" : n >= 75 ? "hot" : "";
+	$("fearn").textContent = `已撕 ${lay}/${FEAR.layers} 层`;
+	$("fear").setAttribute("aria-label", `恐惧 ${n}%，涨满撕一层，已撕 ${lay} 层，撕满 ${FEAR.layers} 层就逃走`);
+}
+
+// src/lights.ts
+var glowOf = (stops) => texOf(128, 128, 1, () => {
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
+	for (const [p, c] of stops) l.addColorStop(p, c);
+	g.fillStyle = l;
+	g.fillRect(-64, -64, 128, 128);
+});
+var fade = (rgb, a) => glowOf(a.map((v, i) => [i / (a.length - 1), `rgba(${rgb},${v})`]));
+var GL = {
+	warm: fade("255,152,88", [
+		1,
+		.95,
+		.82,
+		.6,
+		.38,
+		.19,
+		.06,
+		0
+	]),
+	soft: fade("214,226,255", [
+		.85,
+		.8,
+		.66,
+		.46,
+		.27,
+		.12,
+		.03,
+		0
+	]),
+	disc: fade("255,150,92", [
+		1,
+		1,
+		1,
+		1,
+		.98,
+		.9,
+		.55,
+		0
+	]),
+	discHot: fade("196,62,16", [
+		1,
+		.82,
+		.68,
+		.6,
+		.62,
+		.9,
+		.6,
+		0
+	]),
+	dark: fade("0,0,0", [
+		1,
+		1,
+		1,
+		1,
+		.98,
+		.8,
+		.3,
+		0
+	]),
+	amber: glowOf([
+		[0, "rgba(222,104,24,1)"],
+		[.16, "rgba(210,88,20,.82)"],
+		[.36, "rgba(196,60,18,.5)"],
+		[.6, "rgba(180,38,20,.22)"],
+		[.82, "rgba(170,30,24,.06)"],
+		[1, "rgba(170,30,24,0)"]
+	]),
+	red: glowOf([
+		[0, "rgba(222,82,24,1)"],
+		[.16, "rgba(210,64,20,.82)"],
+		[.36, "rgba(196,40,20,.52)"],
+		[.6, "rgba(180,26,24,.24)"],
+		[.82, "rgba(170,22,28,.07)"],
+		[1, "rgba(170,22,28,0)"]
+	]),
+	sun: fade("255,86,38", [
+		1,
+		.9,
+		.74,
+		.54,
+		.34,
+		.18,
+		.06,
+		0
+	]),
+	core: fade("255,196,96", [
+		.95,
+		.6,
+		.3,
+		.15,
+		.07,
+		.03,
+		.01,
+		0
+	])
+};
+var FWC = [
+	"255,92,70",
+	"255,200,84",
+	"120,226,190",
+	"255,140,190"
+];
+var fwGlow = FWC.map((c) => fade(c, [
+	.5,
+	.42,
+	.32,
+	.22,
+	.13,
+	.06,
+	.02,
+	0
+]));
+var lampBody = {
+	pole: (on) => () => {
+		const r = on ? "#f0402c" : "#6b4542", r2 = on ? "#ff8a3c" : "#7d5550", y = on ? "#ffd873" : "#857552";
+		line(y, 1.6, 17, -66, 17, -61);
+		ell(17, -48, 14, 13, r);
+		ell(17, -48, 8.5, 13, r2);
+		if (on) ell(17, -47, 5, 9, "#ffe9a0");
+		else line("#6b4542", 1.2, 17, -60, 17, -36);
+		rect(y, 10.5, -62, 13, 3.5, 1);
+		rect(y, 10.5, -37, 13, 3.5, 1);
+		for (const x of [
+			14,
+			17,
+			20
+		]) line(on ? "#ff6a45" : "#6b4542", 1.5, x, -33, x, -25);
+	},
+	box: (on) => () => {
+		const f = on ? "#8a2a1c" : "#7a4a34", p = on ? "#ff5a36" : "#c04a3c", y = on ? "#ffd873" : "#c79a4e";
+		line(f, 3.4, -12, -9, -19, 0);
+		line(f, 3.4, 12, -9, 19, 0);
+		line(f, 3, -5, -8, -7, 1);
+		line(f, 3, 5, -8, 7, 1);
+		line(f, 4, -15, -8, 15, -8);
+		ell(0, -26, 23, 17, p);
+		if (on) ell(0, -26, 15, 15, "#ff9a4a");
+		if (on) ell(0, -26, 8, 13, "#ffe9a0");
+		g.lineWidth = 1.5;
+		g.strokeStyle = on ? "#d8391f" : "#94372f";
+		for (const w of [8, 16]) {
+			g.beginPath();
+			g.ellipse(0, -26, w, 17, 0, 0, TAU);
+			g.stroke();
+		}
+		rect(y, -10, -46, 20, 5, 2);
+		rect(y, -10, -12, 20, 4.5, 2);
+		arc(f, 2, 0, -47, 4, Math.PI, TAU);
+		for (const x of [-25, 25]) {
+			line(y, 1.2, x * .4, -43, x, -38, x, -32);
+			line(on ? "#ff6a45" : "#a5453a", 2.8, x, -31, x, -22);
+		}
+	},
+	lotus: (on) => () => {
+		for (const [x, y, k] of [
+			[
+				-15,
+				-4,
+				.85
+			],
+			[
+				14,
+				-7,
+				.8
+			],
+			[
+				1,
+				6,
+				1
+			]
+		]) {
+			const a = on ? "#e2566c" : "#71606a", b = on ? "#ffa08a" : "#8a7a80";
+			for (const d of [-1, 1]) {
+				ell(x + d * 8 * k, y - 3 * k, 6.5 * k, 3.6 * k, a, d * -.55);
+				ell(x + d * 4 * k, y - 5 * k, 6 * k, 3.6 * k, b, d * -1.05);
+			}
+			ell(x, y - 4 * k, 3.4 * k, 6.4 * k, b);
+			if (on) {
+				ell(x, y - 8 * k, 2.6 * k, 5 * k, "#ffd873");
+				ell(x, y - 7 * k, 1.3 * k, 3 * k, "#fff8dc");
+			}
+		}
+	},
+	mini: (on) => () => {
+		line(on ? "#ffd873" : "#8a7a5a", 1.2, 0, 0, 0, 4);
+		ell(0, 10, 6.5, 6, on ? "#f2452e" : "#6b4542");
+		ell(0, 10, 3.4, 6, on ? "#ffc060" : "#7d5550");
+		line(on ? "#ffd873" : "#8a7a5a", 1.6, -3, 16, 3, 16);
+		line(on ? "#ff6a45" : "#6b4542", 1.2, 0, 16, 0, 21);
+	}
+};
+var lampTex = Object.fromEntries(Object.entries(lampBody).map(([k, f]) => [k, [texOf(80, 150, 2, f(false)), texOf(80, 150, 2, f(true))]]));
+var POLE = texOf(80, 150, 2, () => {
+	ell(3, 1, 20, 6, "#0e423d");
+	line("#5a3324", 5, 0, 0, 0, -70);
+	line("#5a3324", 3.6, 0, -69, 17, -66);
+	line("#7a4a33", 1.6, -1, -2, -1, -68);
+	rect("#6a6f6a", -9, -4, 18, 6, 2);
+});
+var STR_N = 7, STR_W = 236, strAt = (i) => {
+	const q = (i + .5) / STR_N, x = (q - .5) * STR_W;
+	return [x, -58 + 26 * (1 - (2 * q - 1) ** 2)];
+};
+var STRING = texOf(280, 150, 2, () => {
+	for (const d of [-1, 1]) {
+		ell(d * STR_W / 2 + 3, 1, 14, 5, "#0e423d");
+		line("#5a3324", 4.5, d * STR_W / 2, 0, d * STR_W / 2, -62);
+		rect("#6a6f6a", d * STR_W / 2 - 7, -4, 14, 5, 2);
+	}
+	g.strokeStyle = "#4a2c22";
+	g.lineWidth = 2;
+	g.beginPath();
+	for (let i = -.5; i <= STR_N - .5; i += .25) {
+		const [x, y] = strAt(i);
+		g.lineTo(x, y);
+	}
+	g.stroke();
+});
+var eachMini = (fn) => () => {
+	for (let i = 0; i < STR_N; i++) fn(...strAt(i));
+};
+var STR_OFF = texOf(280, 150, 2, () => {
+	stamp(g, STRING, 0, 0);
+	eachMini((x, y) => stamp(g, lampTex.mini[0], x, y))();
+}), STR_ON = texOf(280, 150, 2, eachMini((x, y) => stamp(g, lampTex.mini[1], x, y))), STR_HALO = texOf(320, 150, 1, () => {
+	g.globalCompositeOperation = "lighter";
+	g.globalAlpha = .5;
+	eachMini((x, y) => stamp(g, GL.core, x, y + 10, .42))();
+});
+var WIN_LIT = "rgba(255,170,72,.92)";
+var winLight = (shape, bars, paper) => texOf(270, 150, 1, () => {
+	g.transform(1, 0, -.32, .68, 0, 0);
+	const l = g.createLinearGradient(0, -90, 0, 90);
+	l.addColorStop(0, "rgba(255,180,78,.95)");
+	l.addColorStop(1, "rgba(255,124,44,.5)");
+	g.fillStyle = l;
+	shape();
+	g.globalCompositeOperation = "destination-out";
+	bars();
+	g.globalCompositeOperation = "source-over";
+	paper();
+});
+var octPath = (r) => {
+	g.beginPath();
+	for (let i = 0; i < 8; i++) {
+		const a = (i + .5) / 8 * TAU;
+		g.lineTo(Math.cos(a) * r / .924, Math.sin(a) * r / .924);
+	}
+	g.closePath();
+};
+var winRing = (w, path) => {
+	g.strokeStyle = "#000";
+	g.lineWidth = w;
+	g.lineJoin = "miter";
+	path();
+	g.stroke();
+};
+var fanPath = (r1, r0) => {
+	g.beginPath();
+	g.arc(0, 82, r1, -TAU / 4 - .72, -TAU / 4 + .72);
+	g.arc(0, 82, r0, -TAU / 4 + .72, -TAU / 4 - .72, true);
+	g.closePath();
+};
+var FAN_PLUM = [
+	[-24, -22],
+	[26, -28],
+	[62, -10],
+	[-58, -8]
+];
+var WINDOWS = [
+	winLight(() => {
+		octPath(84);
+		g.fill();
+	}, () => {
+		circ(0, 0, 30, "#000");
+		winRing(4.5, () => octPath(74));
+		winRing(4, () => octPath(50));
+		for (let i = 0; i < 4; i++) {
+			g.save();
+			g.rotate(i / 4 * TAU);
+			for (const x of [-15, 15]) line("#000", 3.6, x, -74, x, -50);
+			line("#000", 3.6, -15, -62, 15, -62);
+			line("#000", 3.6, 0, -50, 0, -30);
+			g.rotate(TAU / 8);
+			line("#000", 3.6, 0, -74, 0, -30);
+			line("#000", 3.6, -13, -62, 13, -62);
+			g.restore();
+		}
+	}, () => {
+		arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
+		for (let i = 0; i < 5; i++) {
+			const a = i / 5 * TAU - TAU / 4;
+			circ(Math.cos(a) * 12, Math.sin(a) * 12, 7.6, WIN_LIT);
+		}
+		g.globalCompositeOperation = "destination-out";
+		circ(0, 0, 5.5, "#000");
+		for (let i = 0; i < 5; i++) {
+			const a = i / 5 * TAU - TAU / 4;
+			line("#000", 1.4, Math.cos(a) * 6, Math.sin(a) * 6, Math.cos(a) * 13, Math.sin(a) * 13);
+		}
+		g.globalCompositeOperation = "source-over";
+		circ(0, 0, 3, WIN_LIT);
+	}),
+	winLight(() => {
+		g.beginPath();
+		g.arc(0, 0, 84, 0, TAU);
+		g.fill();
+	}, () => {
+		circ(0, 0, 30, "#000");
+		arc("#000", 4.5, 0, 0, 74, 0, TAU);
+		for (let i = 0; i < 4; i++) {
+			const a = i / 4 * TAU;
+			arc("#000", 4, Math.cos(a) * 40, Math.sin(a) * 40, 34, a - 1.95, a + 1.95);
+			const b = a + TAU / 8;
+			line("#000", 4, Math.cos(b) * 30, Math.sin(b) * 30, Math.cos(b) * 74, Math.sin(b) * 74);
+			for (const d of [-.2, .2]) line("#000", 3.2, Math.cos(b) * 52, Math.sin(b) * 52, Math.cos(b + d) * 74, Math.sin(b + d) * 74);
+		}
+	}, () => {
+		arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
+		line(WIN_LIT, 3.2, 0, -19, 0, 19);
+		for (const [y, w] of [
+			[-13, 11],
+			[-6, 17],
+			[6, 17],
+			[13, 11]
+		]) line(WIN_LIT, 3, -w, y, w, y);
+		for (const d of [-1, 1]) line(WIN_LIT, 3, d * 17, -6, d * 17, 0, d * 7, 0);
+	}),
+	winLight(() => {
+		fanPath(152, 62);
+		g.fill();
+	}, () => {
+		winRing(4.5, () => fanPath(143, 71));
+		g.save();
+		fanPath(143, 71);
+		g.clip();
+		for (const p of [
+			[
+				-92,
+				-20,
+				-58,
+				-8,
+				-48,
+				-52
+			],
+			[
+				-58,
+				-8,
+				-52,
+				24,
+				-84,
+				30
+			],
+			[
+				-52,
+				24,
+				-34,
+				40
+			],
+			[
+				-58,
+				-8,
+				-24,
+				-22,
+				-48,
+				-52
+			],
+			[
+				-24,
+				-22,
+				-16,
+				10,
+				-52,
+				24
+			],
+			[
+				-24,
+				-22,
+				-4,
+				-46,
+				-12,
+				-72
+			],
+			[
+				-4,
+				-46,
+				26,
+				-28,
+				34,
+				-70
+			],
+			[
+				26,
+				-28,
+				18,
+				6,
+				-16,
+				10
+			],
+			[
+				18,
+				6,
+				34,
+				42
+			],
+			[
+				26,
+				-28,
+				60,
+				-14,
+				66,
+				-58
+			],
+			[
+				60,
+				-14,
+				54,
+				18,
+				18,
+				6
+			],
+			[
+				60,
+				-14,
+				98,
+				-16
+			],
+			[
+				54,
+				18,
+				90,
+				34
+			]
+		]) line("#000", 3.2, ...p);
+		g.restore();
+		for (const [x, y] of FAN_PLUM) circ(x, y, 14, "#000");
+	}, () => {
+		for (const [x, y] of FAN_PLUM) {
+			for (let i = 0; i < 5; i++) {
+				const a = i / 5 * TAU - TAU / 4;
+				circ(x + Math.cos(a) * 7, y + Math.sin(a) * 7, 4.6, WIN_LIT);
+			}
+			g.globalCompositeOperation = "destination-out";
+			circ(x, y, 2.6, "#000");
+			g.globalCompositeOperation = "source-over";
+		}
+	})
+];
+var LAMP_Y = {
+	pole: -48,
+	box: -19,
+	lotus: -4
+}, LAMP_C = 186, WIN_C = 460;
+var lampMap = new Map();
+var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, lampTick = 0, festAt = -1e9, festLen = 0;
+var lampTh = (i, j) => {
+	const v = i * .7548776662 + j * .569840291;
+	return 4 + 90 * (v - Math.floor(v));
+};
+function lampAt(i, j) {
+	const key = (i + 5e4) * 1e5 + j + 5e4;
+	let o = lampMap.get(key);
+	if (!o) {
+		const h = hash(i * 3 + 1, j * 5 + 2);
+		o = {
+			k: h < .46 ? "pole" : h < .68 ? "box" : h < .83 ? "string" : "lotus",
+			x: (i + .22 + .56 * hash(j + 7, i)) * LAMP_C,
+			y: (j + .3 + .56 * hash(i, j + 13)) * LAMP_C,
+			th: lampTh(i, j),
+			s: h * 40,
+			q: 0,
+			at: -1e9,
+			on: false
+		};
+		if (P.mood >= o.th) {
+			o.on = true;
+			o.q = 1;
+		}
+		o.no = yardHit(o.x, o.y, o.k === "string" ? 100 : 20);
+		lampMap.set(key, o);
+	}
+	return o;
+}
+function lightsFest(sec = 6) {
+	festAt = lampClock;
+	festLen = sec;
+}
+var LR = 6;
+var litC = document.createElement("canvas"), hotC = document.createElement("canvas"), litG = litC.getContext("2d"), hotG = hotC.getContext("2d");
+var winL = [];
+var hotNow = 0;
+var ROAR_LIGHT = 5;
+var rgbOf = (a) => `rgb(${a.map((v) => Math.round(clamp(v, 0, 1) * 255)).join()})`;
+function shine(x, y, r, a, t = GL.warm, h = GL.amber, ha = a) {
+	if (a <= .01 || x < -r || y < -r || x > W + r || y > H + r) return;
+	const k = r * 2 / 128;
+	litG.globalAlpha = Math.min(1, a);
+	stamp(litG, t, x, y, k);
+	if (h && ha > .01) {
+		hotG.globalAlpha = Math.min(1, ha);
+		stamp(hotG, h, x, y, k);
+	}
+}
+function nightLite(cx, cy, L, ck, sky, fest, lv) {
+	for (const o of L) {
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
+		else {
+			if (o.k === "pole") stamp(g, POLE, x, y);
+			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
+			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
+		}
+	}
+	const n = sky.night, d = sky.dusk, a = Math.min(.68, .3 * d + .55 * n);
+	if (a > .005) {
+		const c = [
+			255,
+			160,
+			84
+		].map((v, k) => Math.round(v * (1 - n) + [
+			26,
+			42,
+			96
+		][k] * n));
+		g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+		g.fillRect(0, 0, W, H);
+	}
+	g.globalCompositeOperation = "source-over";
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
+		g.globalAlpha = Math.min(1, o.q);
+		if (o.k === "string") {
+			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
+			else for (let k = 0; k < STR_N; k++) {
+				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
+				if (kq <= 0) continue;
+				g.globalAlpha = kq;
+				stamp(g, lampTex.mini[1], x + sx, y + sy);
+			}
+			continue;
+		}
+		stamp(g, lampTex[o.k][1], x, y);
+	}
+	g.globalAlpha = 1;
+	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+	if (burst.length) fwDraw(burst);
+}
+function nightGround(cx, cy) {
+	const now = performance.now(), dt = clamp((now - lampLast) / 1e3, 0, .05);
+	lampLast = now;
+	if (mode !== "pause" && mode !== "pick") lampClock += dt;
+	const lv = qualNow();
+	let force = false;
+	if (lampRun !== P) {
+		lampRun = P;
+		lampSeen = P.moodN;
+		hotNow = 0;
+		festAt = -1e9;
+		lampMap.clear();
+		force = true;
+	}
+	const born = P.moodN > lampSeen;
+	if (born) {
+		lampSeen = P.moodN;
+		if (!(P.winT > 0)) lightsFest(P.moodN > 1 ? 4.5 : 7);
+	}
+	if (lampMap.size > 400) lampMap.clear();
+	const sky = skyAt(T, !!P.dawn, P.sun), ck = lampClock, heat = clamp(P.mood / 100, 0, 1), fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
+	hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
+	const lr = lv >= 1 ? 12 : LR, nw = Math.ceil(W / lr) + 1, nh = Math.ceil(H / lr) + 1;
+	let resized = false;
+	if (lv < 2 && (litC.width !== nw || litC.height !== nh)) {
+		litC.width = hotC.width = nw;
+		litC.height = hotC.height = nh;
+		resized = true;
+	}
+	lampTick++;
+	const upd = lv === 0 || force || resized || lampTick % 2 === 0;
+	const L = [];
+	for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++) for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
+		const o = lampAt(i, j);
+		if (o.no) continue;
+		const want = P.mood >= o.th;
+		if (want !== o.on) {
+			o.on = want;
+			o.at = ck + (born || !want ? Math.hypot(o.x - P.x, o.y - P.y) / (want ? 700 : 1400) : 0);
+			if (want && !born) sfx("lamp");
+		}
+		const age = ck - o.at;
+		if (o.on && age > 0) o.q = calm ? Math.min(1, age * 1.5) : age < .16 ? age / .16 * 1.5 : 1 + .5 * Math.exp(-(age - .16) * 6);
+		else if (!o.on && age > 0) o.q = Math.max(0, o.q - dt * 2.2);
+		L.push(o);
+	}
+	L.sort((a, b) => a.y - b.y);
+	if (lv >= 2) {
+		nightLite(cx, cy, L, ck, sky, fest, lv);
+		return;
+	}
+	for (const o of L) {
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
+		else {
+			if (o.k === "pole") stamp(g, POLE, x, y);
+			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
+			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
+		}
+	}
+	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+	if (upd) {
+		const n = sky.night, up = .1 * heat + .1 * hotNow;
+		litG.setTransform(1, 0, 0, 1, 0, 0);
+		hotG.setTransform(1, 0, 0, 1, 0, 0);
+		litG.globalAlpha = hotG.globalAlpha = 1;
+		litG.fillStyle = rgbOf([
+			sky.amb[0] + 2 * up * n,
+			sky.amb[1] - .25 * up * n,
+			sky.amb[2] - .5 * up * n
+		]);
+		litG.fillRect(0, 0, nw, nh);
+		const warm = hotNow * n;
+		hotG.fillStyle = rgbOf([
+			.05 * sky.dusk + .25 * warm,
+			.015 * sky.dusk + .03 * warm,
+			.045 * warm
+		]);
+		hotG.fillRect(0, 0, nw, nh);
+		litG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+		hotG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+		if (sky.dusk > .01) {
+			litG.globalAlpha = sky.dusk * .75;
+			stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+			hotG.globalAlpha = sky.dusk * .8;
+			stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+		}
+		if (n > .01) {
+			litG.globalAlpha = n * .3;
+			stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
+		}
+		shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
+		const day = .35 + .65 * n, big = 1 + .22 * hotNow;
+		for (const o of L) {
+			if (o.q <= 0) continue;
+			const x = o.x - cx, y = o.y - cy, br = calm || lv >= 1 ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
+			if (o.k === "string") for (const d of [
+				-78,
+				0,
+				78
+			]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
+			else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
+			else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
+			else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
+		}
+		if (lv < 1) for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
+			const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
+			if (q <= 0) continue;
+			const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
+			winL.push([
+				x,
+				y,
+				q,
+				Math.floor(hash(i + 61, j + 7) * WINDOWS.length)
+			]);
+			shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
+		}
+		let cap = 26;
+		for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
+		if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
+		for (const f of FX) {
+			if (cap <= 0) break;
+			if (f.k !== "boom" && f.k !== "zap") continue;
+			cap--;
+			const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
+			shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
+		}
+		nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
+		const gl = P.glow;
+		if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
+			const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
+			shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
+		}
+		for (const b of burst) {
+			const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
+			if (b.t > 0 && q > 0) {
+				hotG.globalAlpha = q * (.4 + .6 * n);
+				stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+			}
+		}
+		for (const h of HZ) {
+			if (h.t < 0) continue;
+			const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
+			litG.globalAlpha = .45 * n;
+			hotG.globalAlpha = .9;
+			stamp(litG, GL.dark, x, y, k);
+			stamp(hotG, GL.dark, x, y, k);
+		}
+	}
+	const n = sky.night;
+	g.imageSmoothingEnabled = true;
+	if (n > 0 || sky.dusk > 0 || P.dawn) {
+		g.globalCompositeOperation = "multiply";
+		g.drawImage(litC, 0, 0, nw * lr, nh * lr);
+	}
+	g.globalCompositeOperation = "lighter";
+	g.drawImage(hotC, 0, 0, nw * lr, nh * lr);
+	for (const [x, y, q, k] of winL) {
+		g.globalAlpha = .42 * q;
+		stamp(g, WINDOWS[k], x, y);
+	}
+	winL.length = 0;
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k !== "string") {
+			g.globalAlpha = Math.min(1, .5 * o.q);
+			stamp(g, GL.core, x + (o.k === "pole" ? 17 : 0), y + LAMP_Y[o.k], .95 * Math.max(1, o.q));
+		} else if (!o.on || ck - o.at > 1) {
+			g.globalAlpha = Math.min(1, o.q);
+			stamp(g, STR_HALO, x, y);
+		}
+	}
+	g.globalCompositeOperation = "source-over";
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
+		g.globalAlpha = Math.min(1, o.q);
+		if (o.k === "string") {
+			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
+			else for (let k = 0; k < STR_N; k++) {
+				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
+				if (kq <= 0) continue;
+				g.globalAlpha = kq;
+				stamp(g, lampTex.mini[1], x + sx, y + sy);
+			}
+			continue;
+		}
+		stamp(g, lampTex[o.k][1], x, y);
+		if (!calm && o.on && age > 0 && age < .9) {
+			const p = age / .9, lx = x + (o.k === "pole" ? 17 : 0), ly = y + LAMP_Y[o.k];
+			g.globalAlpha = (1 - p) * .9;
+			for (let k = 0; k < 6; k++) {
+				const d = k / 6 * TAU + o.s;
+				circ(lx + Math.cos(d) * 34 * Math.sqrt(p), ly + Math.sin(d) * 24 * Math.sqrt(p) - 26 * p, 2.2 * (1 - p) + .4, "#ffe08a");
+			}
+		}
+	}
+	g.globalAlpha = 1;
+	g.globalCompositeOperation = "source-over";
+	if (burst.length) fwDraw(burst);
+}
+var popped = -1;
+function fwList(t, len, lv = 0) {
+	const a = [], gap = calm ? .9 : .34, step = lv >= 2 ? 4 : lv >= 1 ? 2 : 1;
+	if (t < .1) popped = -1;
+	for (let n = 0; n * step * gap < len - 1.8; n++) {
+		const i = n * step, at = .45 + n * step * gap + .2 * hash(i, 3), q = t - at;
+		if (q < -.45 || q > 1.9) continue;
+		if (q > 0 && i > popped) {
+			popped = i;
+			sfx("pop");
+		}
+		a.push({
+			x: W * ((i % 2 ? .54 : .06) + .4 * hash(i + festAt, 11)),
+			y: H * (.1 + .62 * hash(i, 23 + festAt)),
+			t: q,
+			c: i % 4,
+			r: 120 + 80 * hash(i, 41),
+			w: i % 3,
+			s: i
+		});
+	}
+	return a;
+}
+function fwDraw(L) {
+	g.save();
+	g.globalCompositeOperation = "lighter";
+	g.lineCap = "round";
+	for (const b of L) {
+		const col = `rgb(${FWC[b.c]})`;
+		if (b.t < 0) {
+			const q = 1 + b.t / .45, y = b.y + 230 * (1 - q) ** 2;
+			g.globalAlpha = .7 * q;
+			line("#ffd98a", 2.6, b.x, y + 34, b.x, y);
+			continue;
+		}
+		const q = b.t / 1.9, out = 1 - Math.exp(-b.t * 3.6), tail = 1 - Math.exp(-Math.max(0, b.t - .3) * 2.6), al = Math.min(1, (1 - q) * 1.7);
+		for (const [n, k, wd] of b.w === 1 ? [
+			[
+				36,
+				1,
+				2
+			],
+			[
+				22,
+				.8,
+				1.8
+			],
+			[
+				14,
+				.42,
+				1.8
+			]
+		] : [
+			[
+				30,
+				1,
+				2
+			],
+			[
+				22,
+				.66,
+				1.8
+			],
+			[
+				12,
+				.34,
+				1.8
+			]
+		]) {
+			const drop = (b.w === 1 ? 62 : 26) * b.t * b.t;
+			g.beginPath();
+			for (let i = 0; i < n; i++) {
+				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), c = Math.cos(a) * v, s = Math.sin(a) * v;
+				g.moveTo(b.x + c * tail, b.y + s * tail + drop * .7);
+				g.lineTo(b.x + c * out, b.y + s * out + drop);
+			}
+			g.strokeStyle = b.w === 2 && k < 1 ? "#ffd35e" : col;
+			g.globalAlpha = .3 * al;
+			g.lineWidth = wd * 3.4;
+			g.stroke();
+			g.globalAlpha = .72 * al;
+			g.lineWidth = wd;
+			g.stroke();
+			g.beginPath();
+			for (let i = 0; i < n; i++) {
+				if (b.t > .7 && hash(i, b.s + Math.floor(b.t * 9)) < .45) continue;
+				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), x = b.x + Math.cos(a) * v * out, y = b.y + Math.sin(a) * v * out + drop;
+				g.moveTo(x, y);
+				g.lineTo(x + .1, y);
+			}
+			g.globalAlpha = al;
+			g.strokeStyle = "#ffe9b8";
+			g.lineWidth = wd * 2;
+			g.stroke();
+		}
+		if (b.t < .5) {
+			g.globalAlpha = (1 - b.t / .5) * .4;
+			stamp(g, GL.core, b.x, b.y, 1.3);
+		}
+	}
+	g.restore();
+}
+var scareShake = (e) => e.scare > 0 && !calm ? Math.sin(T * 46) * 2.6 : 0;
+function scareDraw(e) {
+	if (!(e.scare > 0)) return;
+	for (let i = 0; i < 4; i++) {
+		const q = (T * 1.3 + i * .25) % 1, d = i % 2 ? 1 : -1, x = e.x + d * (e.r * .55 + 34 * q + i * 4), y = e.y - e.r * .75 - 26 * Math.sin(q * Math.PI) + 14 * q;
+		g.globalAlpha = 1 - q * q;
+		ell(x, y, 5.6, 8.4, "#fff", d * -.5);
+		ell(x, y + .6, 3.8, 6.4, "#6cc4ee", d * -.5);
+	}
+	g.globalAlpha = Math.min(1, e.scare * 2);
+	const y = e.y - e.r - 46 + (calm ? 0 : Math.sin(T * 9) * 2);
+	circ(e.x, y, 19, "#fff3da");
+	poly("#fff3da", e.x - 7, y + 14, e.x + 7, y + 14, e.x, y + 27);
+	arc(RED, 2, e.x, y, 16, 0, TAU);
+	g.fillStyle = RED;
+	g.font = "400 23px \"Ma Shan Zheng\",KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("怕", e.x, y + 1);
+	g.textBaseline = "alphabetic";
+	g.globalAlpha = 1;
+}
+
+// src/yuanri.ts
+var YR = {
+	boom: 66,
+	show: 2.6,
+	all: 4.5,
+	poem: [
+		"爆竹声中一岁除",
+		"春风送暖入屠苏",
+		"千门万户曈曈日",
+		"总把新桃换旧符"
+	],
+	hint: [
+		"用爆竹或烟花多打跑些妖怪",
+		"喝一碗屠苏酒",
+		"把年味涨满",
+		"上联下联都贴上"
+	]
+};
+var yrNew = () => ({
+	boom: 0,
+	wine: 0,
+	lit: [
+		0,
+		0,
+		0,
+		0
+	],
+	q: [],
+	show: null,
+	done: 0,
+	owe: 0
+});
+function yrKill(e, src) {
+	if (!e.boss && (src === "cracker" || src === "firework" || src === "couplet" && P.cp.l === "fire")) P.yr.boom++;
+}
+function yrLight(i) {
+	const y = P.yr;
+	if (y.lit[i]) return;
+	y.lit[i] = 1;
+	y.q.push(i);
+}
+function yrAll() {
+	const y = P.yr;
+	y.done = 1;
+	y.owe = 1;
+	y.show = {
+		i: 4,
+		t: 0,
+		l: YR.all
+	};
+	for (const e of [...E]) if (e.hp > 0 && !e.boss && !(e.el > 2) && onScreen(e)) die(Object.assign(e, { hp: 0 }));
+	setE(E.filter((e) => e.hp > 0));
+	setEB([]);
+	P.shake = .5;
+	lightsFest(7);
+	sfx("full");
+	ach("yuanri");
+}
+function yrStep(dt) {
+	const y = P.yr;
+	if (y.boom >= YR.boom) yrLight(0);
+	if (y.wine) yrLight(1);
+	if (P.moodOn) yrLight(2);
+	if (cpPair()) yrLight(3);
+	if (y.show && (y.show.t += dt) >= y.show.l) {
+		y.show = null;
+	}
+	if (y.owe && y.show?.i !== 4) {
+		y.owe = 0;
+		P.pend++;
+	}
+	if (!y.show && y.q.length) {
+		y.show = {
+			i: y.q.shift(),
+			t: 0,
+			l: YR.show
+		};
+		sfx("cpheal");
+	}
+	if (!y.done && !y.show && !y.q.length && y.lit.every(Boolean)) yrAll();
+}
+
+// src/fu-draw.ts
+var fuChar = (size, c = "#ffdf8a") => {
+	g.font = `700 ${size}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillStyle = c;
+	g.fillText("福", 0, size * .04);
+	g.textBaseline = "alphabetic";
+};
+var fuSquare = () => {
+	poly(RED, 0, -22, 22, 0, 0, 22, -22, 0);
+	line(GOLD, 2, 0, -18, 18, 0, 0, 18, -18, 0, 0, -18);
+	fuChar(23);
+};
+var fuSp = [];
+var fuIcon = () => fuSp[fontIn("福")] ??= sprite(46, 46, fuSquare, 2.5);
+function fuPaper(q) {
+	const y = q.y + Math.sin(T * 4) * 4, p = .5 + .5 * Math.sin(T * 5);
+	g.globalAlpha = .3 + .2 * p;
+	circ(q.x, y, 32 + 4 * p, "#ffd873");
+	g.globalAlpha = 1;
+	put(fuIcon(), q.x, y, 1.1, 1, q.flip ? Math.PI : Math.sin(T * 3) * .08);
+}
+function fuEdge(sign) {
+	for (const q of GEM) {
+		if (q.k !== "fu") continue;
+		const dx = (q.x - P.x) * sign, dy = (q.y - P.y) * sign;
+		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
+		g.save();
+		g.translate(x, y);
+		circ(0, 0, 22, "#ffe9a8");
+		g.rotate(Math.atan2(dy, dx));
+		poly(RED, 24, -9, 36, 0, 24, 9);
+		g.restore();
+		put(fuIcon(), x, y, .62);
+	}
+}
+var zoneTex = [];
+var zoneArt = () => {
+	const r = FU.r;
+	g.globalAlpha = .34;
+	circ(0, 0, r, "#e8453c");
+	g.globalAlpha = .9;
+	arc(GOLD, 6, 0, 0, r - 3, 0, TAU);
+	arc(RED, 4, 0, 0, r - 11, 0, TAU);
+	arc("#ffe9a8", 2, 0, 0, r - 17, 0, TAU);
+	for (let i = 0; i < 16; i++) {
+		const a = i / 16 * TAU;
+		circ(Math.cos(a) * (r - 27), Math.sin(a) * (r - 27), 4.5, i % 2 ? GOLD : "#fff3c4");
+	}
+	g.globalAlpha = .75;
+	poly(RED, 0, -66, 66, 0, 0, 66, -66, 0);
+	line(GOLD, 4, 0, -57, 57, 0, 0, 57, -57, 0, 0, -57);
+	fuChar(68);
+	g.globalAlpha = 1;
+};
+function fuGround() {
+	const z = P.fu?.zone;
+	if (!z) return;
+	const tex = zoneTex[fontIn("福")] ??= texOf(FU.r * 2 + 8, FU.r * 2 + 8, 1.5, zoneArt);
+	const q = Math.min(1, z.t / .22), k = calm ? 1 : q < 1 ? 1.35 - .35 * q : 1;
+	g.globalAlpha = Math.min(q, (FU.sec - z.t) * 1.2, 1);
+	stamp(g, tex, z.x, z.y, k);
+	g.globalAlpha = 1;
+}
+function fuDizzy() {
+	if (!(P.fu?.flip > 0)) return;
+	let n = 0;
+	for (const e of E) {
+		if (e.boss || !onScreen(e)) continue;
+		if (++n > 30) break;
+		for (let i = 0; i < 2; i++) {
+			const a = T * 7 + i * Math.PI + e.id;
+			circ(e.x + Math.cos(a) * 11, e.y - e.r - 7 + Math.sin(a) * 4, 3, "#ffdf5e");
+		}
+	}
+}
+function plaque(x, y, w, h) {
+	rect(GOLD, x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, 10);
+	rect(RED, x - w / 2, y - h / 2, w, h, 7);
+	for (const d of [-1, 1]) {
+		rect("#8a4b2a", x + d * (w / 2 + 6) - 4, y - h / 2 - 9, 8, h + 18, 3);
+		circ(x + d * (w / 2 + 6), y - h / 2 - 9, 5, GOLD);
+		circ(x + d * (w / 2 + 6), y + h / 2 + 9, 5, GOLD);
+	}
+}
+var verse = (s, x, y, z, c = "#ffe9a8") => {
+	g.font = `400 ${z}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+};
+function yrBanner() {
+	const s = P.yr?.show;
+	if (!s) return;
+	const a = clamp(Math.min(s.t * 5, (s.l - s.t) * 3), 0, 1), pop = calm ? 1 : 1 + .18 * Math.max(0, 1 - s.t * 5);
+	if (a <= 0) return;
+	g.save();
+	g.globalAlpha = a;
+	const all = s.i === 4, z = Math.min(all ? 34 : 32, (W - 80) / 9, H / 22), w = z * 9, h = all ? z * 6.6 : z * 2.2, y = all ? H * .29 : H * (BS.length ? .3 : W > H ? .23 : .215);
+	g.translate(W / 2, y);
+	g.scale(pop, pop);
+	plaque(0, 0, w, h);
+	if (all) {
+		verse("《元日》　王安石", 0, -z * 2.5, z * .72, "#ffd873");
+		YR.poem.forEach((t, i) => verse(t, 0, -z * 1.15 + i * z * 1.2, z, i % 2 ? "#fff3c4" : "#ffe08a"));
+	} else {
+		verse(YR.poem[s.i], 0, -z * .28, z);
+		verse(`彩蛋《元日》 ${P.yr.lit.filter(Boolean).length} / 4，暂停能看还差什么`, 0, z * .68, z * .48, "#ffc9a8");
+	}
+	g.restore();
+}
+var fuSign = () => fuFlipped() ? -1 : 1;
+
 // src/happen4.ts
 var h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
 function h4Spot(r, lo, hi, a = r() * TAU) {
@@ -8298,7 +10872,7 @@ function acctStart(s) {
 function acctStep(s) {
 	if (s.t > .8 && h4Dist(s) < ACCT.touch) {
 		const seed = s.seed;
-		P.q.push(() => acctAsk(seed));
+		hapAsk(() => acctAsk(seed));
 		return true;
 	}
 	if (s.t < ACCT.sec) return false;
@@ -8431,7 +11005,7 @@ function acctFeed() {
 	const k = acctSugar();
 	if (!k || P.sweet) return false;
 	if (k === "buff") P.bf.candy = 0;
-	if (k === "ground") GEM.find((q) => q.k === "candy").got = true;
+	if (k === "ground") GEM.splice(GEM.findIndex((q) => q.k === "candy"), 1);
 	P.sweet = 1;
 	say("糖瓜真甜，嘴都粘上啦", P.x, P.y - 66, "#ffe9a8", 20);
 	sfx("level");
@@ -8509,8 +11083,15 @@ function potStep(s, dt) {
 	note(s.stay >= POT.full ? "火锅收摊啦，吃得浑身热乎" : "火锅收摊啦", 24);
 	return true;
 }
-function potEnd() {
+function potEnd(s) {
 	P.warm = false;
+	const mine = new Set(s.gl.filter((e) => e.hp > 0));
+	for (const e of mine) {
+		e.hp = 0;
+		spark(e.x, e.y, 5, ["#fff3d6"], 160);
+	}
+	setE(E.filter((e) => !mine.has(e)));
+	s.gl = [];
 }
 function stoveStart(s) {
 	const q = h4Spot(s.r, 170, 210);
@@ -8652,7 +11233,7 @@ function hpkStep(s, dt) {
 		}
 		if (s.who && s.who !== P) {
 			const e = s.who;
-			if (e.hp < s.hp || h4Dist(e) < e.r + 22) {
+			if (e.hp < s.hp || e.skw > T - .1 || h4Dist(e) < e.r + 22) {
 				hpkDrop(s, e.x, e.y);
 				e.stun = Math.max(e.stun, 1.4);
 				say("掉啦！", e.x, e.y - 34, "#ffe08a", 18);
@@ -8661,7 +11242,7 @@ function hpkStep(s, dt) {
 	}
 	for (const e of s.gl) {
 		const hold = s.who === e;
-		if (e.stun > 0 || e.root > 0) continue;
+		if (e.stun > 0 || e.root > 0 || e.skw > T - .1) continue;
 		const tx = s.who === P || hold ? P.x : s.x, ty = s.who === P || hold ? P.y : s.y, m = Math.hypot(tx - e.x, ty - e.y) || 1, v = (hold ? m < 250 && s.t % 3 < 2.2 ? -speed() * HUAPAO.flee : 0 : HUAPAO.sp) * (e.slow > 0 ? .5 : 1);
 		e.x += (tx - e.x) / m * v * dt;
 		e.y += (ty - e.y) / m * v * dt;
@@ -8733,9 +11314,9 @@ function sbBreak(s) {
 	if (s.roll < 80) return;
 	for (const e of [...E]) {
 		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > SNOWBALL.burst) continue;
+		if (!s.hit.has(e.id)) s.n++;
 		if (e.el <= 2 || !s.hit.has(e.id)) sbHit(e, SNOWBALL.d * lvD() * 1.5);
 		if (e.hp > 0) push(e, 700, .8);
-		else s.n++;
 	}
 	const c = Math.min(SNOWBALL.coinMax, s.n);
 	if (c) coinPop(s.x, s.y, c, c);
@@ -8775,6 +11356,7 @@ function sbStep(s, dt) {
 	s.R = Math.min(SNOWBALL.r1, SNOWBALL.r0 + s.roll * SNOWBALL.grow);
 	if (s.R >= SNOWBALL.hitR && moved > 20 * dt) for (const e of [...E]) {
 		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > s.R + e.r || s.t - (s.hit.get(e.id) ?? -9) < 1) continue;
+		if (!s.hit.has(e.id)) s.n++;
 		s.hit.set(e.id, s.t);
 		sbHit(e, SNOWBALL.d * lvD() * s.R / SNOWBALL.r1);
 		if (e.hp > 0) {
@@ -8782,7 +11364,7 @@ function sbStep(s, dt) {
 			e.kx += Math.cos(a) * 900;
 			e.ky += Math.sin(a) * 900;
 			e.stun = Math.max(e.stun, .6);
-		} else s.n++;
+		}
 		spark(e.x, e.y, 5, ["#fff"], 220);
 	}
 	if (s.roll >= SNOWBALL.dist || s.t >= SNOWBALL.sec) sbBreak(s);
@@ -8864,7 +11446,7 @@ function kinStep(s, dt) {
 		if (roared && Math.abs(k.x - P.x) < W / 2 && Math.abs(k.y - P.y) < H / 2) kinPop(s, k, KIN.coin, "这嗓门，有福气！");
 		else if (d < KIN.touch && !k.asked && s.t > .8) {
 			k.asked = true;
-			P.q.push(() => kinAsk(s, k));
+			hapAsk(() => kinAsk(s, k));
 		} else if (d < KIN.near) {
 			k.charge += dt / KIN.gong;
 			if (k.charge >= 1) {
@@ -8901,7 +11483,7 @@ function h4Text(s, x, y, n, c = "#fff", edge = INK) {
 	g.textBaseline = "alphabetic";
 }
 function h4Arrow(x, y, sp) {
-	const dx = x - P.x, dy = y - P.y;
+	const dx = (x - P.x) * fuSign(), dy = (y - P.y) * fuSign();
 	if (Math.abs(dx) <= W / 2 - 10 && Math.abs(dy) <= H / 2 - 10) return;
 	const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 110) / Math.abs(dy || 1)), px = W / 2 + dx * k, py = H / 2 + dy * k;
 	g.save();
@@ -9295,7 +11877,7 @@ function kinGround(s) {
 	}
 	g.globalAlpha = 1;
 }
-function bubble$2(x, y, text, edge) {
+function bubble$1(x, y, text, edge) {
 	g.font = "700 15px system-ui,\"Microsoft YaHei\",sans-serif";
 	const w = g.measureText(text)?.width || text.length * 15, half = w / 2 + 12, cx = clamp(x, P.x - W / 2 + half + 4, P.x + W / 2 - half - 4);
 	rect(edge, cx - half - 3, y - 20, half * 2 + 6, 38, 14);
@@ -9313,12 +11895,12 @@ function kinTop(s) {
 		if (k.happy) {
 			const age = s.t - k.happy;
 			if (age > 2.4) return;
-			bubble$2(k.x, k.y - 70 - i * 6, k.back, GOLD);
+			bubble$1(k.x, k.y - 70 - i * 6, k.back, GOLD);
 			put(SP.hongbao, k.x + 26, k.y - 24 - Math.min(1, age * 3) * 16, .9, 1, bob(.2, 7));
 			return;
 		}
 		const shake = calm ? 0 : Math.sin(T * 40) * k.charge * 3;
-		bubble$2(k.x + shake, k.y - 70 - i * 40 + bob(2), KIN_ASK[k.ask][0], RED);
+		bubble$1(k.x + shake, k.y - 70 - i * 40 + bob(2), KIN_ASK[k.ask][0], RED);
 		if (k.charge > .02) arc(GOLD, 5, k.x, k.y, 40, -Math.PI / 2, -Math.PI / 2 + k.charge * TAU);
 	});
 }
@@ -10366,7 +12948,7 @@ function dumpStart(s) {
 function dumpStep(s) {
 	if (s.t > .8 && Math.hypot(s.x - P.x, s.y - P.y) < DUMP.touch) {
 		const seed = s.seed;
-		P.q.push(() => dumpShow(seed));
+		hapAsk(() => dumpShow(seed));
 		return true;
 	}
 	if (s.t < DUMP.sec) return false;
@@ -10459,6 +13041,7 @@ function dumpPick(seed) {
 				sfx("evo");
 			} else {
 				heal(DUMP.heal);
+				dishAdd("dumpling");
 				say("硬币让小年兽叼走啦", P.x, P.y - 74, "#ffd9a0", 17);
 				note("没咬着硬币，饺子倒是真香", 26);
 				sfx("level");
@@ -11301,7 +13884,7 @@ var HAPS = {
 		n: "灶王爷记账",
 		d: `灶王爷把你这局的糗事说成功劳，三条挑一条。手边有糖还能粘他的嘴：下个 Boss 血少 ${Math.round(ACCT.sweet * 100)}%`,
 		icon: "acct",
-		span: 15,
+		span: ACCT.sec,
 		wait: () => OB.some((o) => o.k === "gamble"),
 		start: (s) => acctStart(s),
 		step: (s) => acctStep(s),
@@ -11315,7 +13898,7 @@ var HAPS = {
 		span: POT.sec,
 		start: (s) => potStart(s),
 		step: (s, dt) => potStep(s, dt),
-		end: () => potEnd(),
+		end: (s) => potEnd(s),
 		ground: (s) => potGround(s),
 		top: (s) => potTop(s),
 		screen: (s) => potScreen(s)
@@ -11347,7 +13930,7 @@ var HAPS = {
 		n: "饺子里有枚硬币",
 		d: `盯住藏硬币的饺子，交换 ${DUMP.swaps} 次后挑一只。猜中 ${DUMP.coin} 铜钱加一次强化；猜错也能吃饺子回 ${DUMP.heal} 血`,
 		icon: "dgCoin",
-		span: 12,
+		span: DUMP.sec,
 		start: (s) => dumpStart(s),
 		step: (s) => dumpStep(s),
 		ground: (s) => dumpGround(s),
@@ -11411,6 +13994,7 @@ function hapPick(had, r) {
 	return c.length ? c[r() * c.length | 0] : null;
 }
 function hapMark(k) {
+	freshPart("hap");
 	const h = hapSave();
 	h.left = hapLeft().filter((q) => q !== k);
 	h.met[k] = 1;
@@ -11450,6 +14034,7 @@ function happenStop() {
 	const h = P?.hap;
 	if (!h) return;
 	if (h.cur) HAPS[h.cur.k].end?.(h.cur);
+	if (h.cur?.k === "feast" && !h.cur.done) delete h.had.feast;
 	h.cur = null;
 	h.card = null;
 	side2Stop(h);
@@ -11465,13 +14050,15 @@ function happenForce(k) {
 	happenStart(k);
 	return true;
 }
-var bossSoon = (span) => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
+var hapAsk = (f) => P.q.push(Object.assign(f, { hap: 1 }));
+var hapUnask = () => P.q = P.q.filter((f) => !f.hap);
+var bossSoon = (span) => [...END_CFG.returnTimes, END_CFG.dawnAt].some((t) => P.won && t >= T && t < T + span) || THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
 var hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some((o) => o.k === "papercut"));
 var sbLucky = (seed) => mul(seed ^ 40503)() < SNOWBALL.p;
 function ownAuto(h) {
 	if (h.cur || BS.length || P.dm || hapCrowded()) return;
 	let k = "";
-	if (!h.had.feast && dishCount() >= FEAST.need && (P.won || T >= FEAST.from && T < FEAST.to && !bossSoon(HAPS.feast.span))) k = "feast";
+	if (!h.had.feast && dishCount() >= FEAST.need && !bossSoon(HAPS.feast.span) && (P.won || T >= FEAST.from && T < FEAST.to)) k = "feast";
 	else if (!h.had.snowball && sbLucky(h.seed) && P.wx?.k === "snow" && P.wx.t > 10 && DUR.wx - P.wx.t >= SNOWBALL.wait) k = "snowball";
 	if (!k) return;
 	if (!h.order) hapMark(k);
@@ -11489,8 +14076,9 @@ function hapAuto(h) {
 	if (h.order) {
 		const ok = h.order.filter((q) => HAPS[q].ok?.() ?? true);
 		k = ok.find((q) => !h.had[q]) ?? ok[h.nth % ok.length];
-	} else k = hapPick(h.had, h.r);
-	if (!k || HAPS[k].wait?.() || !later && bossSoon(HAPS[k].span)) return;
+	} else k = h.next || hapPick(h.had, h.r);
+	h.next = k && HAPS[k].wait?.() ? k : "";
+	if (!k || h.next || bossSoon(HAPS[k].span)) return;
 	h.nth++;
 	if (later) h.later = T + hapBetween(h.r, HAP.every);
 	else h.plan.shift();
@@ -11987,6 +14575,7 @@ function lfColumn() {
 	return list;
 }
 function lfStart(after) {
+	zdStop();
 	setMode("play");
 	setOpts([]);
 	$("panel").hidden = true;
@@ -12210,6 +14799,7 @@ function edict() {
 }
 function ult() {
 	if (mode !== "play" || P.winT > 0 || pcBusy() || lfOn() || !P.labUlt && P.ult < 100) return;
+	if (P.labUlt && zdBusy()) return;
 	quipTrigger("ult");
 	P.ult = P.labUlt ? 100 : 0;
 	P.inv = Math.max(P.inv, 1.6);
@@ -12833,119 +15423,6 @@ function weapons(dt, O) {
 	}
 }
 
-// src/fu.ts
-var FU = {
-	first: 150,
-	jit: 30,
-	gap: 150,
-	gapJit: 40,
-	cap: 4,
-	flip: .25,
-	near: 170,
-	sec: 7,
-	r: 120,
-	heal: 3,
-	slow: .2,
-	flipSec: 5,
-	turn: .45
-};
-var fuNew = () => ({
-	i: 0,
-	zone: null,
-	flip: 0,
-	last: 0,
-	spin: false
-});
-var fuRand = (tag) => mul(P.cp.seed + tag * 6151 | 0);
-function fuAt(i) {
-	let t = FU.first + fuRand(100)() * FU.jit;
-	for (let k = 1; k <= i; k++) t += FU.gap + fuRand(100 + k)() * FU.gapJit;
-	return t;
-}
-var fuIsFlip = (i) => i > 0 && fuRand(300 + i)() < FU.flip;
-function fuDrop(x, y, flip = false) {
-	GEM.push({
-		k: "fu",
-		x,
-		y,
-		flip
-	});
-	sfx("paper");
-}
-function fuTake(q) {
-	const f = P.fu;
-	if (q.flip && !BS.length) {
-		f.flip = FU.flipSec;
-		f.spin = !calm;
-		note("福到了！", 34);
-		sfx("cpjoin");
-		spark(P.x, P.y, 40, [
-			"#ffd23e",
-			"#c9252d",
-			"#fff3c4"
-		], 380);
-		return;
-	}
-	f.zone = {
-		x: P.x,
-		y: P.y,
-		t: 0
-	};
-	if (!M.seen.fuTip) {
-		if (!P.lab) M.seen.fuTip = 1;
-		note(`福地：站在福字上每秒回 ${FU.heal} 血，挡子弹，妖怪进来变慢，${FU.sec} 秒`, 24);
-	}
-	say("福地！", P.x, P.y - 58, "#ffdf5e", 24);
-	sfx("slap");
-	spark(P.x, P.y, 24, ["#ffd23e", "#c9252d"], 300);
-}
-function fuAngle() {
-	const f = P?.fu;
-	if (!f?.spin || !(f.flip > 0)) return 0;
-	const q = Math.max(0, Math.min(1, (FU.flipSec - f.flip) / FU.turn, f.flip / FU.turn));
-	return Math.PI * q * q * (3 - 2 * q);
-}
-function fuTurn(x, y, a = fuAngle()) {
-	if (!a) return [x, y];
-	const c = Math.cos(a), s = Math.sin(a);
-	return [x * c + y * s, y * c - x * s];
-}
-var fuFlipped = () => fuAngle() > Math.PI / 2;
-function fuStops(b) {
-	const z = P.fu.zone;
-	return !!z && (b.x - z.x) ** 2 + (b.y - z.y) ** 2 < (FU.r + b.r) ** 2;
-}
-function fuStep(dt) {
-	const f = P.fu;
-	while (f.i > 0 && fuAt(f.i - 1) > T) f.i--;
-	while (T > fuAt(f.i) + 3) f.i++;
-	if (T >= fuAt(f.i)) {
-		const i = f.i++;
-		if (P.won || i < FU.cap) {
-			const a = fuRand(500 + i)() * TAU;
-			fuDrop(P.x + Math.cos(a) * FU.near, P.y + Math.sin(a) * FU.near, fuIsFlip(i));
-			note("福字飘来了，捡起来贴福地", 28);
-		}
-	}
-	const z = f.zone;
-	if (z) {
-		z.t += dt;
-		const R2 = FU.r * FU.r, inside = (o, pad = 0) => (o.x - z.x) ** 2 + (o.y - z.y) ** 2 < (FU.r + pad) ** 2;
-		for (const e of E) if (e.hp > 0 && !e.boss && inside(e, e.r * .5)) e.slow = Math.max(e.slow, FU.slow);
-		if ((P.x - z.x) ** 2 + (P.y - z.y) ** 2 < R2) P.hp = Math.min(P.mhp, P.hp + FU.heal * dt);
-		if (z.t >= FU.sec) f.zone = null;
-	}
-	if (f.flip > 0) {
-		if (BS.length) f.flip = Math.min(f.flip, FU.turn);
-		f.flip -= dt;
-		for (const q of GEM) if (q.k === "coin" && onScreen(q)) q.fly = Math.max(q.fly || 0, 300);
-		for (const e of E) if (!e.boss && e.hp > 0) e.slow = Math.max(e.slow, FU.slow);
-	}
-	const a = fuAngle();
-	if (a !== f.last) [P.dx, P.dy] = fuTurn(P.dx, P.dy, a - f.last);
-	f.last = a;
-}
-
 // src/projectiles.ts
 function bullets(dt) {
 	for (const b of B) {
@@ -13530,7 +16007,7 @@ function roll() {
 		while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
 		out.push(pool.splice(i, 1)[0][1]());
 	}
-	if (out.length && zdCanUp() && P.lv >= ZD.from && rn.up() < ZD.p) out.push(zdOpt());
+	if (out.length && zdCanUp() && P.lv >= ZD.from && zdLuck() < ZD.p) out.push(zdOpt());
 	return out.length ? out : fullOpts();
 }
 var fullOpts = () => [{
@@ -13566,2262 +16043,6 @@ function levelUp() {
 	]] : [] });
 	setOpts(roll());
 	show();
-}
-
-// src/garden.ts
-var TILE = "#34525c", TILE_D = "#263f49", TILE_L = "#56757e", WALL = "#a3bfb4", WALL_D = "#83a499", STONE = "#86a09a", STONE_D = "#5f7c78", VERM = "#a8281f", VERM_D = "#7d1c19", GILT = "#d9a441";
-var plum = (x, y, r, c, eye = GILT) => {
-	for (let i = 0; i < 5; i++) {
-		const a = i / 5 * TAU - TAU / 4;
-		circ(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .72, c);
-	}
-	circ(x, y, r * .42, eye);
-};
-var crab = (c, w, x, y, r) => {
-	for (let i = 0; i < 4; i++) {
-		const a = i / 4 * TAU;
-		arc(c, w, x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .44, a - 2.36, a + 2.36);
-	}
-};
-function roof(w, y, h, top, lift, ridge = true) {
-	const a = w / 2, b = top / 2;
-	const eave = (x) => y - lift * Math.pow(Math.abs(x) / a, 3.2);
-	g.fillStyle = TILE;
-	g.beginPath();
-	g.moveTo(-b, y - h);
-	g.quadraticCurveTo(-b - (a - b) * .32, y - h * .3, -a, y - lift);
-	for (let i = 1; i <= 24; i++) g.lineTo(-a + w * i / 24, eave(-a + w * i / 24));
-	g.quadraticCurveTo(b + (a - b) * .32, y - h * .3, b, y - h);
-	g.closePath();
-	g.fill();
-	g.save();
-	g.clip();
-	const n = Math.round(w / 13);
-	for (let i = 0; i <= n; i++) {
-		const q = i / n * 2 - 1, x0 = q * b, x1 = q * a;
-		g.strokeStyle = i % 2 ? TILE_L : TILE_D;
-		g.lineWidth = 2.6;
-		g.beginPath();
-		g.moveTo(x0, y - h);
-		g.quadraticCurveTo(x0 + (x1 - x0) * .36, y - h * .34, x1, eave(x1) + 2);
-		g.stroke();
-	}
-	g.restore();
-	g.strokeStyle = TILE_D;
-	g.lineWidth = 5;
-	g.lineCap = "round";
-	g.beginPath();
-	for (let i = 0; i <= 24; i++) g.lineTo(-a + w * i / 24, eave(-a + w * i / 24));
-	g.stroke();
-	for (let i = 1; i < n; i += 2) {
-		const x = (i / n * 2 - 1) * a * 98 / 100;
-		circ(x, eave(x) + .5, 3.2, TILE_L);
-		circ(x, eave(x) + .5, 1.3, TILE_D);
-	}
-	if (!ridge) return;
-	g.strokeStyle = TILE_D;
-	g.lineWidth = 7;
-	g.beginPath();
-	g.moveTo(-b - 5, y - h - 9);
-	g.quadraticCurveTo(-b + 6, y - h, 0, y - h);
-	g.quadraticCurveTo(b - 6, y - h, b + 5, y - h - 9);
-	g.stroke();
-	for (const d of [-1, 1]) swirl(TILE_L, 2, d * (b + 1), y - h - 9, 4, d);
-}
-var stalks = (x, y, h, c, leaf) => {
-	for (const [dx, k] of [
-		[-9, .8],
-		[0, 1],
-		[9, .7]
-	]) {
-		line(c, 2.6, x + dx, y, x + dx * 1.5, y - h * k);
-		for (let i = 1; i < 5; i++) {
-			const yy = y - h * k * i / 4.4, xx = x + dx * (1 + i * .1);
-			ell(xx + 7, yy - 3, 8, 2.4, leaf, -.5);
-			ell(xx - 7, yy, 8, 2.4, leaf, .5 + Math.PI);
-		}
-	}
-};
-var taihu = (x, y, k) => {
-	g.save();
-	g.translate(x, y);
-	g.scale(k, k);
-	const p = (c, dx) => {
-		g.fillStyle = c;
-		g.beginPath();
-		g.moveTo(-26 + dx, 0);
-		g.bezierCurveTo(-40 + dx, -18, -16 + dx, -26, -26 + dx, -44);
-		g.bezierCurveTo(-34 + dx, -62, -10 + dx, -64, -12 + dx, -78);
-		g.bezierCurveTo(-8 + dx, -98, 16 + dx, -94, 14 + dx, -74);
-		g.bezierCurveTo(30 + dx, -66, 34 + dx, -48, 20 + dx, -38);
-		g.bezierCurveTo(16 + dx, -26, 42 + dx, -18, 28 + dx, 0);
-		g.closePath();
-		g.fill();
-	};
-	p("#50706d", 3);
-	p("#8eaaa3", 0);
-	for (const [a, b, c, d, r] of [
-		[
-			-4,
-			-58,
-			6,
-			9,
-			.4
-		],
-		[
-			8,
-			-32,
-			8,
-			5,
-			-.5
-		],
-		[
-			-12,
-			-20,
-			6,
-			8,
-			.3
-		],
-		[
-			5,
-			-80,
-			3.5,
-			5,
-			.2
-		]
-	]) ell(a, b, c, d, "#2c4d4b", r);
-	line("#b3cbc3", 2, -20, -48, -14, -60, -6, -70);
-	line("#b3cbc3", 2, 16, -62, 20, -52, 12, -44);
-	g.restore();
-};
-var LAY = "#268c82";
-var laid = (fn) => texOf(150, 150, 1, () => {
-	g.beginPath();
-	g.rect(-75, -75, 150, 150);
-	g.clip();
-	fn();
-	g.strokeStyle = LAY;
-	g.lineWidth = 2;
-	g.strokeRect(-72, -72, 144, 144);
-});
-var PAVE = [
-	laid(() => {
-		for (const x of [-37.5, 37.5]) for (const y of [-37.5, 37.5]) {
-			crab(LAY, 2.4, x, y, 30);
-			circ(x, y, 3.5, LAY);
-		}
-		for (const [x, y] of [
-			[0, 0],
-			[-75, 0],
-			[75, 0],
-			[0, -75],
-			[0, 75]
-		]) for (let i = 0; i < 4; i++) {
-			const a = (i + .5) / 4 * TAU;
-			ell(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 8, 2.6, LAY, a);
-		}
-	}),
-	laid(() => {
-		for (let x = -100; x <= 100; x += 50) for (let y = -100; y <= 100; y += 50) {
-			arc(LAY, 2.2, x, y, 35.4, 0, TAU);
-			g.save();
-			g.translate(x + 25, y + 25);
-			g.rotate(TAU / 8);
-			g.strokeStyle = LAY;
-			g.strokeRect(-4, -4, 8, 8);
-			g.restore();
-		}
-	}),
-	laid(() => {
-		for (const p of [
-			[
-				-75,
-				-30,
-				-28,
-				-44,
-				6,
-				-75
-			],
-			[
-				-28,
-				-44,
-				-14,
-				2,
-				-75,
-				26
-			],
-			[
-				-14,
-				2,
-				30,
-				-20,
-				22,
-				-58,
-				75,
-				-48
-			],
-			[
-				22,
-				-58,
-				6,
-				-75
-			],
-			[
-				30,
-				-20,
-				75,
-				6
-			],
-			[
-				-14,
-				2,
-				8,
-				40,
-				75,
-				30
-			],
-			[
-				8,
-				40,
-				-22,
-				75
-			],
-			[
-				-46,
-				14,
-				-30,
-				52,
-				-75,
-				62
-			],
-			[
-				-30,
-				52,
-				8,
-				40
-			],
-			[
-				44,
-				34,
-				36,
-				75
-			]
-		]) line(LAY, 2.2, ...p);
-		plum(-44, -8, 6, LAY, "#1f8078");
-		plum(46, -34, 6, LAY, "#1f8078");
-		plum(20, 60, 6, LAY, "#1f8078");
-	})
-];
-var CLOUD = texOf(132, 64, 2, () => {
-	const c = "#2f9c91";
-	swirl(c, 4, 0, -6, 15);
-	swirl(c, 3.6, 25, 4, 10);
-	swirl(c, 3.6, -25, 4, 10, -1);
-	g.strokeStyle = c;
-	g.lineWidth = 3.6;
-	g.beginPath();
-	g.moveTo(-58, 18);
-	g.bezierCurveTo(-34, 8, -20, 24, 4, 18);
-	g.bezierCurveTo(24, 12, 40, 24, 58, 12);
-	g.stroke();
-});
-var GATE = texOf(250, 220, 2, () => {
-	ell(0, 92, 112, 13, "#0f4a44");
-	for (const d of [-1, 1]) {
-		rect("#6d8783", d * 92 - 27, 4, 54, 84);
-		for (let i = 0; i < 6; i++) {
-			line("#5a7470", 1.4, d * 92 - 27, 16 + i * 13, d * 92 + 27, 16 + i * 13);
-			for (const x of [
-				-14,
-				6,
-				22
-			]) line("#5a7470", 1.4, d * 92 + x - i % 2 * 8, 4 + i * 13, d * 92 + x - i % 2 * 8, 15 + i * 13);
-		}
-		rect(TILE_D, d * 92 - 31, -4, 62, 9, 3);
-	}
-	rect(VERM_D, -64, -28, 128, 116);
-	rect("#2f6b68", -64, -34, 128, 15);
-	for (let i = -2; i <= 2; i++) {
-		poly(i % 2 ? "#3f8f86" : GILT, i * 24 - 11, -26.5, i * 24, -32, i * 24 + 11, -26.5, i * 24, -21);
-		poly("#2f6b68", i * 24 - 5, -26.5, i * 24, -29, i * 24 + 5, -26.5, i * 24, -24);
-	}
-	for (let i = -5; i <= 5; i++) poly(GILT, i * 12 - 4, -41, i * 12 + 4, -41, i * 12 + 2.4, -34, i * 12 - 2.4, -34);
-	for (const x of [
-		-30,
-		-10,
-		10,
-		30
-	]) {
-		circ(x, -9, 5, GILT);
-		circ(x, -9, 2.4, VERM);
-	}
-	for (const d of [-1, 1]) {
-		rect(VERM, d > 0 ? 1 : -45, 0, 44, 80, 1);
-		for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) if (j !== 2) circ(d * (10 + i * 9), 9 + j * 15.5, 2.5, GILT);
-		circ(d * 11, 40, 5, GILT);
-		arc(GILT, 2, d * 11, 45, 4.6, 0, TAU);
-		rect("#d8342c", d * 55 - 6.5, -4, 13, 74, 1);
-		for (let i = 0; i < 5; i++) {
-			line("#3a1416", 1.7, d * 55 - 3, 4 + i * 14, d * 55 + 3, 3 + i * 14);
-			line("#3a1416", 1.7, d * 55, 1 + i * 14, d * 55 - 1, 9 + i * 14);
-			line("#3a1416", 1.5, d * 55 - 3, 8 + i * 14, d * 55 + 3, 9 + i * 14);
-		}
-	}
-	line("#4d1210", 2, 0, 0, 0, 80);
-	rect(STONE_D, -68, 80, 136, 9, 1);
-	rect(STONE, -56, 87, 112, 8, 1);
-	for (const d of [-1, 1]) {
-		rect(STONE_D, d * 50 - 9, 76, 18, 10, 1);
-		circ(d * 50, 68, 10, STONE);
-		arc(STONE_D, 1.8, d * 50, 68, 6, 0, TAU);
-		circ(d * 50, 68, 2.2, STONE_D);
-	}
-	roof(184, -40, 46, 112, 17);
-});
-var MOON = texOf(310, 200, 2, () => {
-	ell(0, 82, 146, 9, "#0f4a44");
-	const top = (x) => -44 - 26 * Math.cos(x / 140 * Math.PI * 1.5) ** 2 * (Math.abs(x) < 47 ? 1 : .42);
-	g.fillStyle = WALL;
-	g.beginPath();
-	g.moveTo(-140, 80);
-	for (let x = -140; x <= 140; x += 7) g.lineTo(x, top(x));
-	g.lineTo(140, 80);
-	g.fill();
-	rect(WALL_D, -140, 68, 280, 13);
-	for (const [c, w, dy] of [[
-		TILE_D,
-		13,
-		-1
-	], [
-		TILE_L,
-		2,
-		-5
-	]]) {
-		g.strokeStyle = c;
-		g.lineWidth = w;
-		g.lineJoin = g.lineCap = "round";
-		g.beginPath();
-		for (let x = -142; x <= 142; x += 4) g.lineTo(x, top(Math.max(-140, Math.min(140, x))) + dy);
-		g.stroke();
-	}
-	for (let x = -136; x <= 136; x += 9) circ(x, top(x) + 5, 3, TILE_L);
-	circ(0, 20, 56, STONE_D);
-	g.save();
-	g.beginPath();
-	g.arc(0, 20, 49, 0, TAU);
-	g.clip();
-	rect("#1c5b55", -60, -40, 120, 130);
-	circ(20, 0, 16, "#e9e2b6");
-	stalks(-22, 70, 92, "#5fa06a", "#74b67a");
-	taihu(22, 70, .66);
-	rect("#2b7f76", -60, 60, 120, 20);
-	g.restore();
-	arc("#a9c0b8", 2, 0, 20, 53, 0, TAU);
-	for (const d of [-1, 1]) {
-		g.save();
-		g.translate(d * 98, 14);
-		circ(0, 0, 25, STONE_D);
-		circ(0, 0, 21, "#235f59");
-		g.beginPath();
-		g.arc(0, 0, 21, 0, TAU);
-		g.clip();
-		if (d < 0) {
-			crab(WALL, 2.6, 0, 0, 19);
-			for (let i = 0; i < 4; i++) {
-				const a = (i + .5) / 4 * TAU;
-				line(WALL, 2.4, Math.cos(a) * 8, Math.sin(a) * 8, Math.cos(a) * 22, Math.sin(a) * 22);
-			}
-		} else {
-			line(WALL, 2.2, -21, -8, -6, -4, 4, -21);
-			line(WALL, 2.2, -6, -4, -2, 9, -18, 14);
-			line(WALL, 2.2, -2, 9, 8, 21);
-			line(WALL, 2.2, -2, 9, 12, 2, 21, 8);
-			line(WALL, 2.2, 12, 2, 9, -10, 20, -12);
-			plum(1, -1, 4, "#e58a96");
-		}
-		g.restore();
-	}
-});
-var PAVILION = texOf(230, 220, 2, () => {
-	ell(0, 90, 88, 14, "#0f4a44");
-	poly(STONE_D, -84, 74, 84, 74, 74, 92, -74, 92);
-	rect(STONE, -84, 68, 168, 9, 2);
-	for (const x of [-30, 30]) rect(VERM_D, x - 3, -22, 6, 92);
-	for (const x of [-68, 68]) rect(VERM, x - 5, -22, 10, 92);
-	for (const d of [-1, 1]) {
-		rect(VERM_D, d * 48 - 16, 42, 32, 5, 1);
-		rect(VERM_D, d * 48 - 16, 60, 32, 4, 1);
-		for (let i = -2; i <= 2; i++) line(VERM_D, 2.4, d * 48 + i * 6.4, 45, d * 48 + i * 6.4, 62);
-	}
-	rect("#2f6b68", -70, -28, 140, 9);
-	for (let i = -4; i <= 4; i++) {
-		const x = i * 14;
-		line(VERM, 2.2, x - 6, -19, x - 6, -7, x + 5, -7, x + 5, -15, x - 1, -15, x - 1, -11);
-	}
-	ell(0, 50, 18, 6, STONE);
-	rect(STONE_D, -5, 51, 10, 17, 2);
-	roof(212, -26, 62, 16, 34, false);
-	for (const d of [-1, 1]) {
-		g.strokeStyle = TILE_D;
-		g.lineWidth = 6;
-		g.beginPath();
-		g.moveTo(d * 6, -88);
-		g.quadraticCurveTo(d * 40, -46, d * 56, -28);
-		g.stroke();
-	}
-	rect(TILE_D, -10, -94, 20, 8, 3);
-	circ(0, -98, 6.5, GILT);
-	poly(GILT, -4, -102, 4, -102, 0, -109);
-});
-var ROCK = texOf(150, 140, 2, () => {
-	ell(4, 58, 52, 11, "#0f4a44");
-	line("#4c3029", 6, 14, 54, 26, 18, 18, -8, 38, -34);
-	line("#4c3029", 4, 20, 0, 44, -10, 58, -4);
-	line("#4c3029", 3, 32, -26, 20, -46);
-	taihu(-14, 58, 1.1);
-	for (const [x, y, r] of [
-		[
-			38,
-			-36,
-			5
-		],
-		[
-			26,
-			-22,
-			4
-		],
-		[
-			58,
-			-6,
-			5
-		],
-		[
-			46,
-			-13,
-			4
-		],
-		[
-			18,
-			-50,
-			5
-		],
-		[
-			30,
-			6,
-			4
-		],
-		[
-			48,
-			-28,
-			3.6
-		]
-	]) plum(x, y, r, "#e5566a");
-});
-var BIG = [
-	[
-		GATE,
-		125,
-		-100,
-		100
-	],
-	[
-		ROCK,
-		66,
-		-60,
-		66
-	],
-	[
-		MOON,
-		152,
-		-80,
-		90
-	],
-	[
-		ROCK,
-		66,
-		-60,
-		66
-	],
-	[
-		PAVILION,
-		112,
-		-112,
-		100
-	]
-], BIG_C = 640;
-function bigIn(i, j) {
-	if (hash(i + 13, j + 29) > .72) return null;
-	const x = (i + .28 + .44 * hash(j + 5, i + 41)) * BIG_C, y = (j + .28 + .44 * hash(i + 7, j + 53)) * BIG_C;
-	return Math.hypot(x, y) < 230 ? null : [
-		BIG[((i * 2 + j * 3) % 5 + 5) % 5],
-		x,
-		y
-	];
-}
-function yardHit(x, y, w) {
-	const b = bigIn(Math.floor(x / BIG_C), Math.floor(y / BIG_C));
-	return !!b && Math.abs(x - b[1]) < b[0][1] + w && y > b[2] + b[0][2] && y < b[2] + b[0][3] + 45;
-}
-function pave(cx, cy) {
-	const C = 150;
-	for (let i = Math.floor(cx / C); i <= (cx + W) / C; i++) for (let j = Math.floor(cy / C); j <= (cy + H) / C; j++) if ((i + j) % 2 === 0) stamp(g, PAVE[Math.floor(hash(i + 3, j + 71) * PAVE.length)], (i + .5) * C - cx, (j + .5) * C - cy);
-}
-function yard(cx, cy) {
-	const m = 160, L = [];
-	for (let i = Math.floor((cx - m) / BIG_C); i <= (cx + W + m) / BIG_C; i++) for (let j = Math.floor((cy - m) / BIG_C); j <= (cy + H + m) / BIG_C; j++) {
-		const b = bigIn(i, j);
-		if (b) L.push([
-			b[0][0],
-			b[1] - cx,
-			b[2] - cy
-		]);
-	}
-	L.sort((a, b) => a[2] - b[2]);
-	for (const [t, x, y] of L) stamp(g, t, x, y);
-}
-
-// src/couplet-draw.ts
-var cpBloom = (x, y, r, c = "#ff9bb0") => {
-	for (let i = 0; i < 5; i++) {
-		const a = i / 5 * TAU - Math.PI / 2;
-		circ(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .46, c);
-	}
-	circ(x, y, r * .3, "#ffdf5e");
-};
-var cpFlake = (x, y, r, c, w) => {
-	for (let i = 0; i < 6; i++) {
-		const a = i / 6 * TAU, p = (k, d = 0) => [x + Math.cos(a + d) * r * k, y + Math.sin(a + d) * r * k];
-		line(c, w, x, y, ...p(1));
-		line(c, w, ...p(.92, .36), ...p(.58), ...p(.92, -.36));
-	}
-};
-var cpIcon = (fn) => sprite(40, 46, () => {
-	rect(RED, -15, -20, 30, 40, 2);
-	line(GOLD, 1.4, -12, -17, 12, -17, 12, 17, -12, 17, -12, -17);
-	rect("#8a4b2a", -19, -22, 38, 5, 2);
-	rect("#8a4b2a", -19, 17, 38, 5, 2);
-	for (const x of [-19, 19]) for (const y of [-19.5, 19.5]) circ(x, y, 2.6, GOLD);
-	circ(0, 0, 12, "#ffe9b8");
-	fn();
-}, 2);
-var cpTile = (s) => sprite(46, 46, () => {
-	poly(RED, 0, -22, 22, 0, 0, 22, -22, 0);
-	line(GOLD, 1.6, 0, -18, 18, 0, 0, 18, -18, 0, 0, -18);
-	g.fillStyle = "#ffdf8a";
-	g.font = "700 22px KaiTi,serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText(s, 0, 1);
-}, 2);
-Object.assign(SP, {
-	couplet: sprite(30, 42, () => {
-		rect(RED, -11, -17, 22, 34, 2);
-		line("#a81a22", 1.6, -8, -14, -8, 14);
-		for (const [x, y] of [
-			[-3, -12],
-			[6, -10],
-			[-5, 9],
-			[5, 12],
-			[0, 14]
-		]) circ(x, y, 1.3, "#ffd873");
-		ell(0, -17, 13, 3.6, "#e8453c");
-		ell(0, 17, 13, 3.6, "#e8453c");
-		line(GOLD, 3, -11, 0, 11, 0);
-		poly(GOLD, 0, 0, -8, -5, -8, 5);
-		poly(GOLD, 0, 0, 8, -5, 8, 5);
-		circ(0, 0, 2.6, "#fff0b4");
-	}),
-	cp_u_run: cpIcon(() => put(SP.shoes, 0, 1, .6)),
-	cp_u_kill: cpIcon(() => put(SP.nian, 0, 0, .62)),
-	cp_u_roll: cpIcon(() => {
-		arc(RED, 3.6, 0, 0, 7, .5, 5.4);
-		poly(RED, 9.5, 3, 1.5, 4, 7, -3);
-	}),
-	cp_u_coin: cpIcon(() => put(SP.coin[0], 0, 0, 1.05)),
-	cp_u_hurt: cpIcon(() => {
-		circ(-3.7, -2.5, 4.5, RED);
-		circ(3.7, -2.5, 4.5, RED);
-		poly(RED, -7.8, -.6, 7.8, -.6, 0, 8.5);
-		line("#fff", 1.8, 1, -5, -2, -1, 2, 1, -1, 5);
-	}),
-	cp_u_time: cpIcon(() => put(SP.clock, 0, 0, .55)),
-	cp_l_fire: cpIcon(() => {
-		for (let i = 0; i < 10; i++) {
-			const a = i / 10 * TAU;
-			line(i % 2 ? "#e8762c" : RED, 2.4, Math.cos(a) * 3.5, Math.sin(a) * 3.5, Math.cos(a) * 9, Math.sin(a) * 9);
-		}
-		circ(0, 0, 2.4, GOLD);
-	}),
-	cp_l_gong: cpIcon(() => put(SP.gong, 0, 1, .58)),
-	cp_l_bolt: cpIcon(() => poly("#e8762c", 3, -10, -6, 2, -1, 2, -3, 10, 7, -2, 1, -2, 5, -10)),
-	cp_l_heal: cpIcon(() => cpBloom(0, 0, 10, "#f2708c")),
-	cp_l_coin: cpIcon(() => put(SP.bowl, 0, 0, .6)),
-	cp_l_snow: cpIcon(() => cpFlake(0, 0, 9, "#3d7fc4", 1.8)),
-	cp_twice: cpTile("双"),
-	cp_easy: cpTile("顺"),
-	cp_more: cpTile("余"),
-	cp_five: cpTile("福"),
-	cp_fresh: cpTile("新")
-});
-var CP_BURST = [
-	[RED, "#ffd873"],
-	[GOLD, "#fff3c4"],
-	["#ff7aa2", "#ffe0ea"],
-	["#2fb5a0", "#d5fff4"]
-].map(([a, b]) => texOf(120, 120, 1.5, () => {
-	for (let i = 0; i < 16; i++) {
-		const q = i / 16 * TAU, c = Math.cos(q), s = Math.sin(q), r = i % 2 ? 54 : 42;
-		line(i % 2 ? a : b, 4, c * 15, s * 15, c * r * .82, s * r * .82);
-		circ(c * r, s * r, i % 2 ? 4 : 3, i % 2 ? b : a);
-	}
-	circ(0, 0, 8, "#fff");
-})), CP_PETAL = texOf(28, 28, 2, () => cpBloom(0, 0, 13)), CP_FLAKE = texOf(28, 28, 2, () => {
-	cpFlake(0, 0, 12, "#3f78b0", 4);
-	cpFlake(0, 0, 12, "#fff", 2.2);
-}), CP_SNOW = texOf(256, 256, 1, () => {
-	const q = g.createRadialGradient(0, 0, 20, 0, 0, 126);
-	q.addColorStop(0, "rgba(235,248,255,0.06)");
-	q.addColorStop(.8, "rgba(225,243,255,0.3)");
-	q.addColorStop(1, "rgba(255,255,255,0)");
-	g.fillStyle = q;
-	g.fillRect(-128, -128, 256, 256);
-});
-function cpPaper(q) {
-	const y = q.y + Math.sin(T * 4) * 4, p = .5 + .5 * Math.sin(T * 5);
-	g.globalAlpha = .3 + .2 * p;
-	circ(q.x, y, 34 + 5 * p, "#ffd873");
-	g.globalAlpha = .9;
-	arc(GOLD, 2.5, q.x, y, 34 + 5 * p, 0, TAU);
-	g.globalAlpha = 1;
-	put(SP.couplet, q.x, y, 1.25, 1, Math.sin(T * 3) * .12);
-}
-function cpEdge(sign = 1) {
-	for (const q of GEM) {
-		if (q.k !== "couplet") continue;
-		const dx = (q.x - P.x) * sign, dy = (q.y - P.y) * sign;
-		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
-		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
-		g.save();
-		g.translate(x, y);
-		circ(0, 0, 22, "#ffe9a8");
-		g.rotate(Math.atan2(dy, dx));
-		poly(RED, 24, -9, 36, 0, 24, 9);
-		g.restore();
-		put(SP.couplet, x, y, .75);
-	}
-}
-var cpEase = (q) => 1 - (1 - q) ** 3;
-function cpWorld() {
-	const lv = qualNow(), few = (n) => Math.max(3, Math.round(n * (lv >= 2 ? .45 : lv ? .7 : 1)));
-	for (const f of FX) {
-		if (!f.cp) continue;
-		const q = f.t / f.l, big = f.big ? 1 : 0;
-		if (f.k === "cpFire") {
-			const n = few(big ? 13 : 9);
-			for (let i = 0; i < n; i++) {
-				const p = clamp((f.t - i * .025) / .6, 0, 1);
-				if (p <= 0 || p >= 1) continue;
-				const a = i / n * TAU + f.s, d = f.r * (i % 2 ? .68 : .42);
-				g.globalAlpha = Math.min(1, (1 - p) * 1.8);
-				stamp(g, CP_BURST[(i + f.s) % 4], f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.r / 120 * (.25 + .75 * cpEase(p)));
-			}
-			g.globalAlpha = (1 - q) * .8;
-			arc("#ffe08a", 4, f.x, f.y, f.r * cpEase(q), 0, TAU);
-		} else if (f.k === "cpGong") {
-			const r = f.r * cpEase(q);
-			g.globalAlpha = (1 - q) * .22;
-			circ(f.x, f.y, r, "#ffe08a");
-			g.globalAlpha = 1 - q;
-			arc(RED, 14 * (1 - q) + 4, f.x, f.y, r, 0, TAU);
-			arc("#ffdf5e", 8 * (1 - q) + 2, f.x, f.y, r, 0, TAU);
-			arc("#fff3c4", 3, f.x, f.y, r * .7, 0, TAU);
-			put(SP.gong, f.x, f.y - 74, 1.2 + big * .5 + .5 * Math.sin(Math.min(1, q * 3) * Math.PI), 1, .2 * Math.sin(q * 40));
-		} else if (f.k === "cpBolt") {
-			g.globalAlpha = 1 - q * q;
-			f.p.forEach(([x, y], i) => {
-				const p = [];
-				for (let j = 0; j < 7; j++) p.push(x + (j === 6 ? 0 : (hash(i * 7 + j, f.s) - .5) * 34), y - (6 - j) * 52);
-				line("#e8453c", 11 + big * 5, ...p);
-				line("#ffd23e", 7 + big * 3, ...p);
-				line("#fff", 2.6, ...p);
-				arc("#ffd873", 4, x, y, 12 + 22 * q, 0, TAU);
-			});
-		} else if (f.k === "cpHeal") {
-			const n = few(big ? 10 : 7);
-			g.globalAlpha = (1 - q) * .6;
-			arc("#8fe3a0", 5, P.x, P.y, 26 + 34 * cpEase(q), 0, TAU);
-			g.globalAlpha = Math.min(1, (1 - q) * 2);
-			for (let i = 0; i < n; i++) {
-				const a = i / n * TAU + q * 2.2, d = 40 + 26 * cpEase(q);
-				stamp(g, CP_PETAL, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d * .8 - q * 30, .55 + big * .2);
-			}
-		} else if (f.k === "cpCoin") {
-			const n = few(18);
-			g.globalAlpha = Math.min(1, (1 - q) * 2);
-			for (let i = 0; i < n; i++) {
-				const a = i / n * TAU + q * .9, d = 300 * (1 - cpEase(q)) + 34, c = Math.cos(a), s = Math.sin(a);
-				line("#ffd23e", 4, P.x + c * d, P.y + s * d, P.x + Math.cos(a - .16) * (d + 52), P.y + Math.sin(a - .16) * (d + 52));
-			}
-			arc("#ffe08a", 5, P.x, P.y, 40 + 120 * (1 - q), 0, TAU);
-			put(SP.bowl, P.x, P.y - 66, 1.2 + big * .5);
-		} else if (f.k === "cpSnow") {
-			const r = f.r * cpEase(Math.min(1, q * 2)), n = few(big ? 26 : 18);
-			g.globalAlpha = Math.min(1, (1 - q) * 1.6);
-			stamp(g, CP_SNOW, f.x, f.y, r * 2 / 252);
-			arc("#fff", 3, f.x, f.y, r, 0, TAU);
-			for (let i = 0; i < n; i++) {
-				const a = i * 2.4 + q * .8, d = r * Math.sqrt((i + .5) / n);
-				stamp(g, CP_FLAKE, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + q * 26, .6 + .5 * hash(i, f.s));
-			}
-		} else if (f.k === "cpJoin") {
-			g.globalAlpha = 1 - q;
-			for (const [c, w, k] of [
-				[
-					RED,
-					16,
-					1
-				],
-				[
-					GOLD,
-					8,
-					.82
-				],
-				[
-					"#fff3c4",
-					4,
-					.6
-				]
-			]) arc(c, w * (1 - q) + 2, P.x, P.y, 260 * k * cpEase(q), 0, TAU);
-		}
-		g.globalAlpha = 1;
-	}
-}
-var cpSlim = () => innerWidth <= 620 || innerHeight <= 520;
-var cpPad = () => P.cp.u || P.cp.l ? (cpSlim() ? 16 : 56) * W / innerWidth : 0;
-var cpS = "", cpP = -1, cpOn = "";
-function cpHud() {
-	const c = P.cp, s = [
-		c.u,
-		c.ul,
-		c.l,
-		c.ll,
-		c.b,
-		c.slap.u,
-		c.slap.l,
-		c.slap.b,
-		c.join
-	].join();
-	if (s !== cpS) {
-		cpS = s;
-		const strip = (id, k, lv, tab, what, slap) => {
-			const o = $(id);
-			o.hidden = !k;
-			if (!k) return;
-			o.querySelector("b").textContent = tab[k].s;
-			o.querySelector("small").textContent = "●".repeat(lv);
-			o.setAttribute("aria-label", `${what}：${tab[k].s}，${lv} 级`);
-			o.dataset.slap = String(slap % 2);
-		};
-		strip("cpr", c.u, c.ul, CP_U, "上联", c.slap.u + c.join);
-		strip("cpl", c.l, c.ll, CP_L, "下联", c.slap.l);
-		const b = $("cpb");
-		b.hidden = !c.b;
-		if (c.b) {
-			b.textContent = [...CP_B[c.b].s].reverse().join("");
-			b.setAttribute("aria-label", `横批：${CP_B[c.b].s}`);
-			b.dataset.slap = String(c.slap.b % 2);
-		}
-	}
-	const v = c.n ? String(c.n % 2) : c.join ? "join" : "";
-	if (v !== cpOn) {
-		cpOn = v;
-		for (const id of [
-			"cpr",
-			"cpl",
-			"cpb"
-		]) $(id).dataset.on = v;
-	}
-	const p = cpPair() ? Math.round(cpRatio() * 40) : 0;
-	if (p !== cpP) {
-		cpP = p;
-		$("cpr").querySelector("i").style.transform = `scaleY(${p / 40})`;
-	}
-}
-
-// src/nianfight-draw.ts
-var lampBig = (on) => sprite(104, 150, () => {
-	line("#7a3f22", 7, -40, 70, -40, -58);
-	line("#7a3f22", 7, 40, 70, 40, -58);
-	line("#9a5630", 8, -48, -60, 48, -60);
-	poly(GOLD, -52, -64, -44, -70, 44, -70, 52, -64, 48, -60, -48, -60);
-	rect("#6a6f6a", -48, 66, 16, 7, 2);
-	rect("#6a6f6a", 32, 66, 16, 7, 2);
-	const a = on ? "#ff4a30" : "#b53a34", b = on ? "#ff8a4a" : "#c9524a";
-	line(GOLD, 3, 0, -60, 0, -44);
-	ell(0, -8, 37, 32, a);
-	ell(0, -8, 24, 32, b);
-	ell(0, -8, 10, 32, on ? "#ffd27a" : "#d8685c");
-	rect(GOLD, -19, -45, 38, 8, 3);
-	rect(GOLD, -19, 21, 38, 8, 3);
-	for (const x of [
-		-12,
-		-4,
-		4,
-		12
-	]) line(on ? "#ff6a45" : "#b53a34", 3, x, 30, x, 50);
-	poly("#ffe08a", 0, -26, 17, -8, 0, 10, -17, -8);
-	g.fillStyle = RED;
-	g.font = "700 21px KaiTi,serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText("春", 0, -7);
-	g.textBaseline = "alphabetic";
-	g.textAlign = "start";
-});
-var NF_LAMP = [lampBig(false), lampBig(true)];
-var NF_FRAME = sprite(130, 146, () => {
-	for (const d of [-1, 1]) {
-		line("#a3202a", 9, d * 52, 66, d * 48, -54);
-		line("#d8393f", 3, d * 50, 60, d * 46, -50);
-		rect("#7d1820", d * 52 - 13, 62, 26, 8, 3);
-		circ(d * 55, -60, 6, GOLD);
-	}
-	line("#a3202a", 10, -58, -58, 58, -58);
-	line("#d8393f", 3, -54, -60, 54, -60);
-	for (const x of [-26, 26]) line("#7a4a2a", 2.5, x, -54, x * .8, -34);
-});
-var NF_GONG = sprite(96, 96, () => {
-	circ(0, 0, 45, "#a86a14");
-	circ(0, 0, 41, "#e8a92c");
-	circ(0, 0, 33, "#c98a1e");
-	circ(0, 0, 30, "#f3c04a");
-	circ(0, 0, 15, "#ffe08a");
-	arc("#fff3c4", 3, 0, 0, 36, 3.5, 4.6);
-	for (let i = 0; i < 12; i++) circ(Math.cos(i / 12 * TAU) * 37, Math.sin(i / 12 * TAU) * 37, 1.8, "#8a5410");
-});
-var NF_MALLET = sprite(70, 26, () => {
-	line("#8a4b2a", 6, -28, 0, 14, 0);
-	rect("#c9252d", 10, -10, 20, 20, 7);
-	rect("#ffd873", 14, -10, 4, 20);
-});
-var NF_CRACK = sprite(26, 38, () => {
-	for (const d of [-1, 1]) {
-		g.save();
-		g.rotate(d * .32);
-		rect("#d92b2f", -4.5, d > 0 ? 2 : -17, 9, 15, 3);
-		rect("#ff6a55", -2.5, d > 0 ? 2 : -17, 2.6, 15, 1);
-		rect("#ffd23f", -4.5, d > 0 ? 13.5 : -17, 9, 3.4, 1);
-		g.restore();
-	}
-	circ(0, 0, 3, "#ffd23f");
-}, 1.6);
-var NF_HEAD = sprite(40, 40, () => {
-	for (let i = 0; i < 8; i++) ell(Math.cos(i / 8 * TAU) * 11, Math.sin(i / 8 * TAU) * 11, 6, 6, i % 2 ? RED : "#ff6a3d");
-	circ(0, 0, 9, GOLD);
-	circ(0, 0, 4, "#fff3da");
-});
-var NF_ICON = {
-	lamp: sprite(44, 44, () => {
-		line(GOLD, 3, 0, -20, 0, -12);
-		ell(0, 0, 17, 14, "#f2452e");
-		ell(0, 0, 8, 14, "#ffb055");
-		rect(GOLD, -8, -16, 16, 4, 1);
-		rect(GOLD, -8, 12, 16, 4, 1);
-		line("#f2452e", 3, 0, 16, 0, 21);
-	}),
-	gong: sprite(44, 44, () => {
-		circ(0, 0, 19, "#a86a14");
-		circ(0, 0, 16, "#f3c04a");
-		circ(0, 0, 7, "#ffe08a");
-	}),
-	crack: sprite(44, 44, () => {
-		g.rotate(-.6);
-		for (const x of [
-			-12,
-			0,
-			12
-		]) {
-			rect("#d92b2f", x - 4.5, -11, 9, 24, 3);
-			rect("#ffd23f", x - 4.5, -11, 9, 5, 1);
-		}
-		line("#7a4a2a", 2.5, -15, -13, 15, -13);
-	})
-};
-var NF_FLOWER = texOf(300, 300, 1.5, () => {
-	const lace = (n, r, a, b, off = 0) => {
-		for (let i = 0; i < n; i++) {
-			const q = (i + off) / n * TAU;
-			ell(Math.cos(q) * r, Math.sin(q) * r, a, b, "#fff", q);
-		}
-	};
-	arc("#fff", 5, 0, 0, 142, 0, TAU);
-	lace(24, 130, 6, 5);
-	arc("#fff", 3, 0, 0, 118, 0, TAU);
-	lace(12, 92, 20, 9);
-	lace(12, 96, 5, 5, .5);
-	arc("#fff", 4, 0, 0, 66, 0, TAU);
-	lace(8, 44, 16, 8);
-	lace(8, 53, 4, 4, .5);
-	g.globalCompositeOperation = "destination-out";
-	lace(12, 94, 11, 3);
-	lace(8, 45, 9, 2.6);
-	g.globalCompositeOperation = "source-over";
-	circ(0, 0, 20, "#fff");
-	g.globalCompositeOperation = "destination-out";
-	circ(0, 0, 9, "#fff");
-	g.globalCompositeOperation = "source-in";
-	const l = g.createRadialGradient(0, 0, 0, 0, 0, 150);
-	l.addColorStop(0, "#ffd27a");
-	l.addColorStop(.55, "#ff7a3a");
-	l.addColorStop(1, "#ff3a2a");
-	g.fillStyle = l;
-	g.fillRect(-150, -150, 300, 300);
-	const m = g.createRadialGradient(0, 0, 0, 0, 0, 150);
-	m.addColorStop(0, "rgba(255,64,30,.62)");
-	m.addColorStop(.7, "rgba(225,24,24,.52)");
-	m.addColorStop(.93, "rgba(200,16,24,.38)");
-	m.addColorStop(1, "rgba(200,16,24,0)");
-	g.globalCompositeOperation = "destination-over";
-	g.fillStyle = m;
-	g.fillRect(-150, -150, 300, 300);
-});
-var NF_FONT = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,serif`;
-function brush$2(s, x, y, z, t, l, col, edge, rot = -.12) {
-	const k = calm ? 1 : t < .12 ? 1.7 - t / .12 * .8 : 1 - .1 * Math.max(0, 1 - (t - .12) * 8) * -1, a = clamp(Math.min(t * 16, (l - t) * 4), 0, 1);
-	if (a <= 0) return;
-	g.save();
-	g.globalAlpha = a;
-	g.translate(x, y);
-	g.rotate(rot);
-	g.scale(k, k);
-	g.font = NF_FONT(z);
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.lineJoin = "round";
-	g.lineWidth = z * .2;
-	g.strokeStyle = edge;
-	g.strokeText(s, 0, 0);
-	g.fillStyle = col;
-	g.fillText(s, 0, 0);
-	g.restore();
-}
-function bubble$1(s, x, y, z = 17) {
-	g.font = `700 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
-	const w = s.length * z + 20;
-	rect(RED, x - w / 2 - 2, y - z - 11, w + 4, z + 16, 12);
-	poly(RED, x - 9, y + 3, x + 9, y + 3, x, y + 15);
-	rect(PAPER, x - w / 2, y - z - 9, w, z + 12, 10);
-	poly(PAPER, x - 6, y + 2, x + 6, y + 2, x, y + 11);
-	g.fillStyle = INK;
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText(s, x, y - z / 2 - 2.5);
-	g.textBaseline = "alphabetic";
-}
-var nfClock = 0, nfLast = 0;
-function nfTick(N) {
-	const now = performance.now(), dt = mode === "play" || mode === "over" ? clamp((now - nfLast) / 1e3, 0, .05) : 0;
-	nfLast = now;
-	nfClock += dt;
-	if (!N.ev.length) return;
-	for (const e of N.ev) e.t += dt;
-	N.ev = N.ev.filter((e) => e.t < e.l);
-}
-var outBack = (q) => q >= 1 ? 1 : 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2;
-function nianLights(add) {
-	const N = P.nian;
-	if (!N) return;
-	for (const o of N.g) {
-		if (o.st === "ready") add(o.x, o.y, o.k === "crack" ? 190 : 130, .75, o.k !== "gong");
-		if (o.st === "fire" && o.k === "lamp") {
-			const q = Math.min(1, o.t * 5, (FEAR.lampT - o.t) * 1.6);
-			add(o.x, o.y, FEAR.lampR * 1.25, q, true);
-			add(o.x, o.y, FEAR.lampR * .8, q, true);
-		}
-		if (o.st === "fire" && o.k === "gong" && o.t < 1) add(o.x, o.y, 330, 1 - o.t, false);
-	}
-	let c = 6;
-	for (let i = N.ev.length - 1; i >= 0 && c > 0; i--) {
-		const e = N.ev[i];
-		if (e.k !== "pop") continue;
-		c--;
-		add(e.x, e.y, e.big ? 260 : 150, (1 - e.t / e.l) * (calm ? .4 : .9), true);
-	}
-}
-function nianGround() {
-	const N = P.nian;
-	if (!N) return;
-	nfTick(N);
-	for (const e of N.ev) if (e.k === "paper") paperDraw(e);
-	for (const o of N.g) if (o.st === "ready" || o.st === "fire" || o.st === "out") gearDraw(N, o);
-	g.globalAlpha = 1;
-}
-var PAPER_V = 5, paperTex = [];
-function paperBits(v, q, x0, y0) {
-	const d = 1 - (1 - q) ** 3;
-	for (let i = 0; i < 6; i++) {
-		const a = hash(i, v) * TAU, r = (14 + 44 * hash(v, i + 9)) * d, x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r * .7 - (calm ? 0 : Math.sin(q * Math.PI) * 34 * hash(i, v + 5)), z = 3.4 + 3 * hash(i + 3, v), c = Math.cos(a * 3 + q * 9) * z, s = Math.sin(a * 3 + q * 9) * z * .7;
-		poly(i % 5 ? i % 2 ? "#e2322f" : "#b81f27" : "#ffcf4a", x - c, y - s, x + s * .8, y - c * .6, x + c, y + s, x - s * .8, y + c * .6);
-	}
-}
-function paperDraw(e) {
-	if (Math.abs(e.x - P.x) > W / 2 + 70 || Math.abs(e.y - P.y) > H / 2 + 70) return;
-	const v = e.i % PAPER_V;
-	g.globalAlpha = Math.min(1, (e.l - e.t) / 3);
-	if (e.t < .5) paperBits(v, e.t / .5, e.x, e.y);
-	else stamp(g, paperTex[v] ??= texOf(136, 104, 2, () => paperBits(v, 1, 0, 0)), e.x, e.y);
-}
-function gearDraw(N, o) {
-	const pop = o.st === "ready" ? outBack(clamp(o.t / .32, 0, 1)) : o.st === "out" ? clamp(1 - o.t / .3, 0, 1) : 1, ready = o.st === "ready";
-	if (pop <= 0) return;
-	const beat = calm ? .5 : .5 + .5 * Math.sin(nfClock * 5);
-	if (ready && o.k !== "crack") {
-		g.globalAlpha = .24 + .14 * beat;
-		ell(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, "#ffd35e");
-		g.globalAlpha = .95;
-		g.strokeStyle = "#ffe9a8";
-		g.lineWidth = 3;
-		g.beginPath();
-		g.ellipse(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, 0, 0, TAU);
-		g.stroke();
-		g.globalAlpha = 1;
-	}
-	if (o.k === "lamp") lampDraw(o, pop);
-	if (o.k === "gong") gongDraw(o, pop);
-	if (o.k === "crack") crackDraw(o, pop, beat);
-	if (ready) {
-		nfLabel(o.x, o.y - (o.k === "crack" ? 34 : 88), FEAR_TXT[o.k], o.t, N.tip);
-	}
-}
-function nfLabel(x, top, s, t, tip) {
-	const y = top - (calm ? 0 : 3 * Math.sin(nfClock * 3 + x)), w = s.length * 19 + 14;
-	g.globalAlpha = clamp(t * 4 - .6, 0, 1);
-	rect(PAPER, x - w / 2 - 3, y - 17, w + 6, 30, 8);
-	rect(RED, x - w / 2, y - 14, w, 24, 6);
-	g.fillStyle = "#ffe9a8";
-	g.font = "800 19px system-ui,\"Microsoft YaHei\",sans-serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText(s, x, y - 1);
-	g.textBaseline = "alphabetic";
-	if (tip) {
-		const b = calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4));
-		poly(PAPER, x - 21, y - 47 - b, x + 21, y - 47 - b, x, y - 19 - b);
-		poly(GOLD, x - 15, y - 44 - b, x + 15, y - 44 - b, x, y - 24 - b);
-	}
-	g.globalAlpha = 1;
-}
-function lampDraw(o, pop) {
-	const lit = o.st === "fire", t = o.t, end = FEAR.lampT - t;
-	if (lit) {
-		const q = 1 - Math.exp(-t * 7), a = Math.min(1, t * 6, end * 1.6);
-		g.save();
-		g.translate(o.x, o.y + 20);
-		g.scale(1, .72);
-		g.globalAlpha = .68 * a;
-		g.rotate(calm ? 0 : t * .22);
-		stamp(g, NF_FLOWER, 0, 0, FEAR.lampR / 142 * q);
-		g.restore();
-		if (t < .5) {
-			g.globalAlpha = 1 - t * 2;
-			g.strokeStyle = "#ffd27a";
-			g.lineWidth = 10 * (1 - t * 2) + 2;
-			g.beginPath();
-			g.ellipse(o.x, o.y + 20, FEAR.lampR * q, FEAR.lampR * .72 * q, 0, 0, TAU);
-			g.stroke();
-		}
-		g.globalAlpha = 1;
-	}
-	ell(o.x, o.y + 72, 50 * pop, 11 * pop, "#0f4f4999");
-	const k = pop * (lit && t < .3 && !calm ? 1 + .16 * Math.sin(t / .3 * Math.PI) : 1), on = lit && end > .25;
-	put(NF_LAMP[on ? 1 : 0], o.x, o.y, k, 1, calm ? 0 : Math.sin(nfClock * 2.2) * .02);
-}
-function gongDraw(o, pop) {
-	const lit = o.st === "fire", t = o.t, sw = lit && !calm ? Math.sin(t * 34) * 7 * Math.exp(-t * 2.4) : 0;
-	ell(o.x, o.y + 70, 62 * pop, 12 * pop, "#0f4f4999");
-	put(NF_FRAME, o.x, o.y, pop);
-	put(NF_GONG, o.x + sw, o.y + 4, pop * (lit ? 1 + .1 * Math.exp(-t * 9) : 1), 1, sw * .012);
-	const a = lit ? t < .08 ? -.9 + t / .08 * .9 : -.9 * Math.min(1, (t - .08) * 3) : -.9;
-	put(NF_MALLET, o.x + 62 - (lit ? 12 * Math.exp(-t * 8) : 0), o.y + 18, pop, -1, -a);
-}
-var strTex = {};
-var stringTex = (o) => strTex[o.a] ??= [texOf(440, 260, 1, () => {
-	g.strokeStyle = "#ffd35e";
-	g.lineWidth = 62;
-	g.lineCap = g.lineJoin = "round";
-	g.beginPath();
-	for (let i = 0; i < FEAR.crackN; i++) g.lineTo(...crackPt({
-		...o,
-		x: 0,
-		y: 0
-	}, i));
-	g.stroke();
-}), texOf(440, 260, 2, () => crackDraw({
-	...o,
-	x: 0,
-	y: 0,
-	st: "fire",
-	n: 0,
-	t: 0,
-	still: true
-}, 1, 0))];
-function crackDraw(o, pop, beat) {
-	const n = FEAR.crackN, L = Array.from({ length: n }, (_, i) => crackPt(o, i)), left = (i) => o.st !== "fire" || (o.rev ? n - 1 - i : i) >= o.n, show = Math.ceil(n * clamp(pop, 0, 1));
-	if (o.st === "ready" && show === n) {
-		const [glow, body] = stringTex(o);
-		g.globalAlpha = .2 + .14 * beat;
-		stamp(g, glow, o.x, o.y);
-		g.globalAlpha = 1;
-		stamp(g, body, o.x, o.y);
-		return;
-	}
-	g.strokeStyle = "#7a4a2a";
-	g.lineWidth = 3;
-	g.beginPath();
-	for (let i = 0; i < show; i++) if (left(i)) g.lineTo(L[i][0], L[i][1] + 1);
-	g.stroke();
-	for (let i = 0; i < show; i++) {
-		if (!left(i)) continue;
-		const [x, y] = L[i], [ax, ay] = L[Math.max(0, i - 1)], [bx, by] = L[Math.min(n - 1, i + 1)];
-		const near = o.st === "fire" && !calm && !o.still && (o.rev ? n - 1 - i : i) - o.n < 5 ? Math.sin(nfClock * 60 + i) * 2 : 0;
-		ell(x, y + 9, 12, 4, "#0f4f4966");
-		put(NF_CRACK, x, y + near, 1.05, 1, Math.atan2(by - ay, bx - ax));
-	}
-	for (const i of [0, n - 1]) if (i < show && left(i)) put(NF_HEAD, ...L[i], 1.1);
-	if (o.st === "fire" && o.n < n && !o.still) {
-		const [x, y] = L[o.rev ? n - 1 - o.n : o.n];
-		for (let i = 0; i < 7; i++) {
-			const a = hash(i, Math.floor(nfClock * 30)) * TAU, r = 8 + 15 * hash(Math.floor(nfClock * 30), i);
-			line(i % 2 ? "#fff3c4" : "#ffb03a", 2.6, x + Math.cos(a) * 4, y + Math.sin(a) * 4, x + Math.cos(a) * r, y + Math.sin(a) * r);
-		}
-		circ(x, y, 6, "#fff8dc");
-	}
-}
-var TEAR_AT = .24;
-var nianSkinOf = (e) => nianLook(e.k, e.layer || 0);
-function nianPose(e) {
-	if (e.flee > 0) {
-		const s = FEAR.flee - e.flee, go = s > FEAR.fleeWait, hop = calm || !go ? 0 : Math.abs(Math.sin(s * 15)) * 15, step = Math.floor(s * 9.5) % 2 ? 1 : -1, jump = s > TEAR_AT && !go && !calm ? Math.sin((s - TEAR_AT) / (FEAR.fleeWait - TEAR_AT) * Math.PI) * 30 : 0;
-		if (go && !calm) for (let i = 1; i < 5; i++) {
-			const q = (s * 6 + i) % 1, d = 26 + (i - 1 + q) * 24;
-			g.globalAlpha = .5 * (1 - (i - 1 + q) / 4);
-			circ(e.x - Math.cos(e.fa) * d + 9 * (hash(i, Math.floor(s * 6 + i)) - .5), e.y + 60 - Math.sin(e.fa) * d * .8, 15 - i * 2 + 5 * q, "#fff3da");
-		}
-		g.globalAlpha = 1;
-		put(nianLook(e.k, e.layer, true), e.x, e.y - hop - jump, 1, step, (go ? Math.cos(e.fa || 0) * .16 : 0) + (calm ? 0 : Math.sin(s * 15) * .07), e.fl > 0);
-		weep(e.x, e.y - hop - jump, s, 24, 12);
-		if (s > .25 && s < 2) bubble$1(e.layer > 1 ? "别过来别过来！" : "哎哟妈呀！", e.x, e.y - e.r - 48 - jump);
-		return true;
-	}
-	if (e.wind > 0) {
-		const q = 1 - e.wind / FEAR.roarWarn, k = 1 + .2 * q + (calm ? 0 : Math.sin(q * 60) * .015 * q);
-		put(nianSkinOf(e), e.x, e.y - 8 * q, k, 1, 0, e.fl > 0);
-		if (e.scare > 0) scareDraw(e);
-		g.lineCap = "round";
-		for (let i = 0; i < 16; i++) {
-			const a = i / 16 * TAU + hash(i, 4), p = (q * 3.2 + hash(i, 8)) % 1, r = 150 - 88 * p;
-			g.globalAlpha = .85 * p;
-			line("#cfeef5", 4, e.x + Math.cos(a) * (r + 20), e.y + 12 + Math.sin(a) * (r + 20) * .85, e.x + Math.cos(a) * r, e.y + 12 + Math.sin(a) * r * .85);
-		}
-		g.globalAlpha = 1;
-		bubble$1("要吼了……", e.x, e.y - e.r * k - 36);
-		arc("#06302d", 8, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU);
-		arc("#9fdcf2", 5, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU * q);
-		return true;
-	}
-	return false;
-}
-function weep(x, y, t, ex, up) {
-	for (let i = 0; i < 10; i++) {
-		const d = i % 2 ? 1 : -1, q = (t * 2.1 + i * .1) % 1, px = x + d * (ex + 62 * q), py = y - up - 60 * q * (1 - q) * 1.7 + 46 * q * q;
-		g.globalAlpha = Math.min(1, (1 - q) * 2);
-		ell(px, py, 5.4 - q * 1.5, 7.6 - q * 2, "#fff", d * (.9 - q));
-		ell(px, py, 3.8 - q * 1.2, 5.8 - q * 1.8, "#5cc0f2", d * (.9 - q));
-	}
-	g.globalAlpha = 1;
-}
-function nianTop() {
-	const N = P.nian;
-	if (!N) return;
-	for (const o of N.g) if (o.st === "fire" && o.k === "gong") gongWave(o);
-	for (const e of N.ev) {
-		if (e.k === "pop") popDraw(e);
-		if (e.k === "roar") roarDraw(e);
-		if (e.k === "away") awayDraw(e);
-	}
-	for (const e of N.ev) if (e.k === "tear") tearDraw(e);
-	g.globalAlpha = 1;
-	if (N.tip && mode === "play") tipArrow(N);
-}
-function gongWave(o) {
-	for (let i = 0; i < 3; i++) {
-		const t = o.t - i * .13, q = t / FEAR.gongT;
-		if (q <= 0 || q >= 1.25) continue;
-		const r = FEAR.gongR * Math.min(1.1, q), a = clamp((1.25 - q) * 1.6, 0, 1);
-		g.beginPath();
-		for (let k = 0; k <= 72; k++) {
-			const an = k / 72 * TAU, rr = r * (1 + .035 * Math.abs(Math.sin(an * 12)));
-			g.lineTo(o.x + Math.cos(an) * rr, o.y + Math.sin(an) * rr);
-		}
-		g.lineJoin = "round";
-		if (!i) {
-			g.globalAlpha = a * .8;
-			g.strokeStyle = "#a8480f";
-			g.lineWidth = 17 * (1 - q * .4);
-			g.stroke();
-		}
-		g.globalAlpha = a;
-		g.strokeStyle = i ? "#f7c548" : "#ffe9a0";
-		g.lineWidth = (i ? 4 : 9) * (1 - q * .4);
-		g.stroke();
-	}
-	brush$2("咣！", o.x, o.y - 96 - 14 * o.t, 74, o.t, 1.1, "#ffe08a", "#9c1c22");
-}
-var popTex = [];
-var popStar = (v) => {
-	for (const [k, c] of [
-		[1, "#e2322f"],
-		[.74, "#ffb52e"],
-		[.42, "#fff8dc"]
-	]) {
-		g.fillStyle = c;
-		g.beginPath();
-		for (let i = 0; i < 18; i++) {
-			const a = i / 18 * TAU + v, rr = 52 * k * (i % 2 ? .58 : .9 + .3 * hash(i, v));
-			g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-		}
-		g.fill();
-	}
-};
-function popDraw(e) {
-	const q = e.t / e.l, z = e.big ? 2.1 : 1, r = (17 + 25 * Math.sqrt(q)) * z;
-	g.globalAlpha = .35 * (1 - q);
-	circ(e.x + 6, e.y - 10 - 26 * q, r * .8, "#e9ddcc");
-	g.globalAlpha = 1 - q;
-	stamp(g, popTex[e.i % 4] ??= texOf(150, 150, 2, () => popStar(e.i % 4)), e.x, e.y, r * (1 - q * .25) / 52);
-	if (e.i % 6 === 2) brush$2("啪", e.x + 20, e.y - 34 - 20 * q, 30, e.t, e.l, "#fff3c4", "#b81f27", e.i % 4 * .1 - .15);
-	if (e.big) brush$2("砰！", e.x, e.y - 60, 60, e.t, e.l, "#ffe08a", "#b81f27");
-}
-function roarDraw(e) {
-	const q = e.t / e.l;
-	for (let i = 0; i < 4; i++) {
-		const p = q * 1.3 - i * .12;
-		if (p <= 0 || p >= 1) continue;
-		g.globalAlpha = (1 - p) * .75;
-		arc("#8fb9e8", 12 * (1 - p) + 2, e.x, e.y, 60 + 420 * p, 0, TAU);
-	}
-	brush$2("吼！", e.x, e.y - 100, 64, e.t, e.l, "#dff2ff", "#28466e", .08);
-}
-function awayDraw(e) {
-	const t = e.t, run = Math.max(0, t - .42), x = e.x + e.d * (330 * run + 260 * run * run), hop = calm ? 0 : run ? Math.abs(Math.sin(run * 14)) * 20 : Math.sin(Math.min(1, t / .42) * Math.PI) * 36, y = e.y - hop - 26 * run;
-	ell(x, e.y - 26 * run + 66, 46 - hop * .6, 12, "#0f4f4988");
-	if (!calm) for (let i = 1; run > 0 && i < 6; i++) {
-		const q = run * 7 % 1, d = 30 + (i + q) * 30;
-		if (d > 330 * run + 40) break;
-		g.globalAlpha = .6 * (1 - (i + q) / 7);
-		circ(x - e.d * d, e.y - 26 * run + 60 - 5 * hash(i, 3), 8 + i * 2.4, "#fff3da");
-	}
-	g.globalAlpha = 1;
-	put(NIAN_SP[e.b].bare[Math.floor(t * 10) % 2], x, y, 1, 1, e.d * (run ? .2 : 0) + (calm ? 0 : Math.sin(t * 20) * .05));
-	weep(x, y, t, 20, 24);
-	if (t > .3) bubble$1("呜呜呜，明年再来！", x, y - 88);
-}
-function tearDraw(e) {
-	const t = e.t, s = nianLook(e.b, e.from), z = tearEdge(11, e.s), h = s.h, w = s.w, ty = (i) => -h / 2 + h * i / 11;
-	const half = (d) => {
-		g.beginPath();
-		g.moveTo(d * w / 2, -h / 2);
-		for (let i = 0; i <= 11; i++) g.lineTo(z[i], ty(i));
-		g.lineTo(d * w / 2, h / 2);
-		g.closePath();
-	};
-	const edge = (upto, wd) => {
-		g.beginPath();
-		for (let i = 0; i <= upto; i++) g.lineTo(z[i], ty(i));
-		g.strokeStyle = "#fffaf0";
-		g.lineWidth = wd;
-		g.lineJoin = "round";
-		g.stroke();
-	};
-	if (t < TEAR_AT) {
-		const q = t / TEAR_AT, sh = calm ? 0 : Math.sin(t * 90) * 4;
-		put(s, e.x + sh, e.y, 1.03);
-		g.save();
-		g.translate(e.x + sh, e.y);
-		edge(Math.ceil(q * 11), 9);
-		g.restore();
-	} else {
-		const p = t - TEAR_AT, q = p / (e.l - TEAR_AT);
-		for (const d of [-1, 1]) {
-			g.save();
-			g.globalAlpha = clamp((1 - q) * 2.4, 0, 1);
-			const o = 1 - Math.exp(-p * 5);
-			g.translate(e.x + d * (14 + 92 * o) + (calm ? 0 : Math.sin(p * 7) * 9), e.y - 46 * o + 190 * p * p);
-			g.rotate(d * (.12 + .95 * o + .3 * p));
-			g.scale(calm ? 1 : Math.cos(p * 3.4) * .35 + .65, 1);
-			g.save();
-			half(d);
-			g.clip();
-			g.drawImage(s.n, -w / 2, -h / 2, w, h);
-			g.restore();
-			edge(11, 6);
-			g.restore();
-		}
-		const cols = nianScrap(e.b, e.from);
-		for (let i = 0; i < 34; i++) {
-			const a = hash(i, e.s) * TAU, v = 70 + 170 * hash(e.s, i), o = 1 - Math.exp(-p * 4), x = e.x + Math.cos(a) * v * o + Math.sin(p * 6 + i) * 6, y = e.y + Math.sin(a) * v * o * .8 - 40 * o + 120 * p * p, r = 4 + 6 * hash(i, 77), c = Math.cos(a + p * 7) * r, n = Math.sin(a + p * 7) * r;
-			g.globalAlpha = clamp((1 - q) * 2.5, 0, 1);
-			poly(i % 4 ? cols[i % cols.length] : "#fffaf0", x - c, y - n, x + n * .7, y - c * .7, x + c, y + n * .6);
-		}
-	}
-	brush$2("刺啦！", e.x + 6, e.y - 122, 72, t, 1.15, "#fff", RED, -.1);
-}
-function tipArrow(N) {
-	let o = null, d = 1e9;
-	for (const q of N.g) {
-		if (q.st !== "ready") continue;
-		const m = Math.hypot(q.x - P.x, q.y - P.y);
-		if (m < d) {
-			d = m;
-			o = q;
-		}
-	}
-	if (!o || d < 90) return;
-	nfArrow(o);
-}
-function nfArrow(o) {
-	g.save();
-	g.translate(P.x, P.y);
-	g.rotate(Math.atan2(o.y - P.y, o.x - P.x));
-	g.translate(62 + (calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4))), 0);
-	poly(PAPER, -5, -13, 14, -13, 14, -25, 44, 0, 14, 25, 14, 13, -5, 13);
-	poly(RED, 0, -8, 19, -8, 19, -15, 36, 0, 19, 15, 19, 8, 0, 8);
-	g.restore();
-}
-function nianOverlay(sign = 1) {
-	const N = P.nian;
-	if (!N) return;
-	const seal = P.door?.seal;
-	for (const o of seal?.st === "ready" ? [...N.g, {
-		...seal,
-		k: "seal"
-	}] : N.g) {
-		if (o.k !== "seal" && o.st !== "ready") continue;
-		const dx = (o.x - P.x) * sign, dy = (o.y - P.y) * sign;
-		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
-		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
-		g.save();
-		g.translate(x, y);
-		circ(0, 0, 25, RED);
-		circ(0, 0, 21, "#ffe9b0");
-		g.rotate(Math.atan2(dy, dx));
-		poly(GOLD, 27, -10, 41, 0, 27, 10);
-		g.restore();
-		put(o.k === "seal" ? SP.couplet : NF_ICON[o.k], x, y, .7);
-	}
-	if (!N.tip || mode !== "play" || !N.g.some((o) => o.st === "ready")) return;
-	const s = FEAR_TXT.tip, z = Math.min(24, W / (s.length + 3)), w = z * (s.length + 1.4), y = H * (W < H ? .65 : .86);
-	rect(PAPER, W / 2 - w / 2 - 3, y - z * .95 - 3, w + 6, z * 1.9 + 6, 12);
-	rect(RED, W / 2 - w / 2, y - z * .95, w, z * 1.9, 10);
-	g.fillStyle = "#ffe9a8";
-	g.font = `800 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText(s, W / 2, y + 1);
-	g.textBaseline = "alphabetic";
-}
-var fearS = "";
-function fearHud(b) {
-	const on = !!b?.fin, n = on ? Math.floor(clamp(b.fear || 0, 0, FEAR.max)) : 0, lay = on ? b.layer || 0 : 0, t = !on ? "" : b.flee > 0 ? "吓坏了！" : b.scare > 0 ? `恐惧 ${n}%　×${FEAR.scare}` : `恐惧 ${n}%`, s = [
-		on,
-		n,
-		lay,
-		t
-	].join();
-	if (s === fearS) return;
-	fearS = s;
-	$("fear").hidden = !on;
-	if (!on) return;
-	$("feart").textContent = t;
-	$("fearf").style.transform = `scaleX(${n / FEAR.max})`;
-	$("fear").className = b.flee > 0 ? "run" : n >= 75 ? "hot" : "";
-	$("fearn").textContent = `已撕 ${lay}/${FEAR.layers} 层`;
-	$("fear").setAttribute("aria-label", `恐惧 ${n}%，涨满撕一层，已撕 ${lay} 层，撕满 ${FEAR.layers} 层就逃走`);
-}
-
-// src/lights.ts
-var glowOf = (stops) => texOf(128, 128, 1, () => {
-	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
-	for (const [p, c] of stops) l.addColorStop(p, c);
-	g.fillStyle = l;
-	g.fillRect(-64, -64, 128, 128);
-});
-var fade = (rgb, a) => glowOf(a.map((v, i) => [i / (a.length - 1), `rgba(${rgb},${v})`]));
-var GL = {
-	warm: fade("255,152,88", [
-		1,
-		.95,
-		.82,
-		.6,
-		.38,
-		.19,
-		.06,
-		0
-	]),
-	soft: fade("214,226,255", [
-		.85,
-		.8,
-		.66,
-		.46,
-		.27,
-		.12,
-		.03,
-		0
-	]),
-	disc: fade("255,150,92", [
-		1,
-		1,
-		1,
-		1,
-		.98,
-		.9,
-		.55,
-		0
-	]),
-	discHot: fade("196,62,16", [
-		1,
-		.82,
-		.68,
-		.6,
-		.62,
-		.9,
-		.6,
-		0
-	]),
-	dark: fade("0,0,0", [
-		1,
-		1,
-		1,
-		1,
-		.98,
-		.8,
-		.3,
-		0
-	]),
-	amber: glowOf([
-		[0, "rgba(222,104,24,1)"],
-		[.16, "rgba(210,88,20,.82)"],
-		[.36, "rgba(196,60,18,.5)"],
-		[.6, "rgba(180,38,20,.22)"],
-		[.82, "rgba(170,30,24,.06)"],
-		[1, "rgba(170,30,24,0)"]
-	]),
-	red: glowOf([
-		[0, "rgba(222,82,24,1)"],
-		[.16, "rgba(210,64,20,.82)"],
-		[.36, "rgba(196,40,20,.52)"],
-		[.6, "rgba(180,26,24,.24)"],
-		[.82, "rgba(170,22,28,.07)"],
-		[1, "rgba(170,22,28,0)"]
-	]),
-	sun: fade("255,86,38", [
-		1,
-		.9,
-		.74,
-		.54,
-		.34,
-		.18,
-		.06,
-		0
-	]),
-	core: fade("255,196,96", [
-		.95,
-		.6,
-		.3,
-		.15,
-		.07,
-		.03,
-		.01,
-		0
-	])
-};
-var FWC = [
-	"255,92,70",
-	"255,200,84",
-	"120,226,190",
-	"255,140,190"
-];
-var fwGlow = FWC.map((c) => fade(c, [
-	.5,
-	.42,
-	.32,
-	.22,
-	.13,
-	.06,
-	.02,
-	0
-]));
-var lampBody = {
-	pole: (on) => () => {
-		const r = on ? "#f0402c" : "#6b4542", r2 = on ? "#ff8a3c" : "#7d5550", y = on ? "#ffd873" : "#857552";
-		line(y, 1.6, 17, -66, 17, -61);
-		ell(17, -48, 14, 13, r);
-		ell(17, -48, 8.5, 13, r2);
-		if (on) ell(17, -47, 5, 9, "#ffe9a0");
-		else line("#6b4542", 1.2, 17, -60, 17, -36);
-		rect(y, 10.5, -62, 13, 3.5, 1);
-		rect(y, 10.5, -37, 13, 3.5, 1);
-		for (const x of [
-			14,
-			17,
-			20
-		]) line(on ? "#ff6a45" : "#6b4542", 1.5, x, -33, x, -25);
-	},
-	box: (on) => () => {
-		const f = on ? "#8a2a1c" : "#7a4a34", p = on ? "#ff5a36" : "#c04a3c", y = on ? "#ffd873" : "#c79a4e";
-		line(f, 3.4, -12, -9, -19, 0);
-		line(f, 3.4, 12, -9, 19, 0);
-		line(f, 3, -5, -8, -7, 1);
-		line(f, 3, 5, -8, 7, 1);
-		line(f, 4, -15, -8, 15, -8);
-		ell(0, -26, 23, 17, p);
-		if (on) ell(0, -26, 15, 15, "#ff9a4a");
-		if (on) ell(0, -26, 8, 13, "#ffe9a0");
-		g.lineWidth = 1.5;
-		g.strokeStyle = on ? "#d8391f" : "#94372f";
-		for (const w of [8, 16]) {
-			g.beginPath();
-			g.ellipse(0, -26, w, 17, 0, 0, TAU);
-			g.stroke();
-		}
-		rect(y, -10, -46, 20, 5, 2);
-		rect(y, -10, -12, 20, 4.5, 2);
-		arc(f, 2, 0, -47, 4, Math.PI, TAU);
-		for (const x of [-25, 25]) {
-			line(y, 1.2, x * .4, -43, x, -38, x, -32);
-			line(on ? "#ff6a45" : "#a5453a", 2.8, x, -31, x, -22);
-		}
-	},
-	lotus: (on) => () => {
-		for (const [x, y, k] of [
-			[
-				-15,
-				-4,
-				.85
-			],
-			[
-				14,
-				-7,
-				.8
-			],
-			[
-				1,
-				6,
-				1
-			]
-		]) {
-			const a = on ? "#e2566c" : "#71606a", b = on ? "#ffa08a" : "#8a7a80";
-			for (const d of [-1, 1]) {
-				ell(x + d * 8 * k, y - 3 * k, 6.5 * k, 3.6 * k, a, d * -.55);
-				ell(x + d * 4 * k, y - 5 * k, 6 * k, 3.6 * k, b, d * -1.05);
-			}
-			ell(x, y - 4 * k, 3.4 * k, 6.4 * k, b);
-			if (on) {
-				ell(x, y - 8 * k, 2.6 * k, 5 * k, "#ffd873");
-				ell(x, y - 7 * k, 1.3 * k, 3 * k, "#fff8dc");
-			}
-		}
-	},
-	mini: (on) => () => {
-		line(on ? "#ffd873" : "#8a7a5a", 1.2, 0, 0, 0, 4);
-		ell(0, 10, 6.5, 6, on ? "#f2452e" : "#6b4542");
-		ell(0, 10, 3.4, 6, on ? "#ffc060" : "#7d5550");
-		line(on ? "#ffd873" : "#8a7a5a", 1.6, -3, 16, 3, 16);
-		line(on ? "#ff6a45" : "#6b4542", 1.2, 0, 16, 0, 21);
-	}
-};
-var lampTex = Object.fromEntries(Object.entries(lampBody).map(([k, f]) => [k, [texOf(80, 150, 2, f(false)), texOf(80, 150, 2, f(true))]]));
-var POLE = texOf(80, 150, 2, () => {
-	ell(3, 1, 20, 6, "#0e423d");
-	line("#5a3324", 5, 0, 0, 0, -70);
-	line("#5a3324", 3.6, 0, -69, 17, -66);
-	line("#7a4a33", 1.6, -1, -2, -1, -68);
-	rect("#6a6f6a", -9, -4, 18, 6, 2);
-});
-var STR_N = 7, STR_W = 236, strAt = (i) => {
-	const q = (i + .5) / STR_N, x = (q - .5) * STR_W;
-	return [x, -58 + 26 * (1 - (2 * q - 1) ** 2)];
-};
-var STRING = texOf(280, 150, 2, () => {
-	for (const d of [-1, 1]) {
-		ell(d * STR_W / 2 + 3, 1, 14, 5, "#0e423d");
-		line("#5a3324", 4.5, d * STR_W / 2, 0, d * STR_W / 2, -62);
-		rect("#6a6f6a", d * STR_W / 2 - 7, -4, 14, 5, 2);
-	}
-	g.strokeStyle = "#4a2c22";
-	g.lineWidth = 2;
-	g.beginPath();
-	for (let i = -.5; i <= STR_N - .5; i += .25) {
-		const [x, y] = strAt(i);
-		g.lineTo(x, y);
-	}
-	g.stroke();
-});
-var eachMini = (fn) => () => {
-	for (let i = 0; i < STR_N; i++) fn(...strAt(i));
-};
-var STR_OFF = texOf(280, 150, 2, () => {
-	stamp(g, STRING, 0, 0);
-	eachMini((x, y) => stamp(g, lampTex.mini[0], x, y))();
-}), STR_ON = texOf(280, 150, 2, eachMini((x, y) => stamp(g, lampTex.mini[1], x, y))), STR_HALO = texOf(320, 150, 1, () => {
-	g.globalCompositeOperation = "lighter";
-	g.globalAlpha = .5;
-	eachMini((x, y) => stamp(g, GL.core, x, y + 10, .42))();
-});
-var WIN_LIT = "rgba(255,170,72,.92)";
-var winLight = (shape, bars, paper) => texOf(270, 150, 1, () => {
-	g.transform(1, 0, -.32, .68, 0, 0);
-	const l = g.createLinearGradient(0, -90, 0, 90);
-	l.addColorStop(0, "rgba(255,180,78,.95)");
-	l.addColorStop(1, "rgba(255,124,44,.5)");
-	g.fillStyle = l;
-	shape();
-	g.globalCompositeOperation = "destination-out";
-	bars();
-	g.globalCompositeOperation = "source-over";
-	paper();
-});
-var octPath = (r) => {
-	g.beginPath();
-	for (let i = 0; i < 8; i++) {
-		const a = (i + .5) / 8 * TAU;
-		g.lineTo(Math.cos(a) * r / .924, Math.sin(a) * r / .924);
-	}
-	g.closePath();
-};
-var winRing = (w, path) => {
-	g.strokeStyle = "#000";
-	g.lineWidth = w;
-	g.lineJoin = "miter";
-	path();
-	g.stroke();
-};
-var fanPath = (r1, r0) => {
-	g.beginPath();
-	g.arc(0, 82, r1, -TAU / 4 - .72, -TAU / 4 + .72);
-	g.arc(0, 82, r0, -TAU / 4 + .72, -TAU / 4 - .72, true);
-	g.closePath();
-};
-var FAN_PLUM = [
-	[-24, -22],
-	[26, -28],
-	[62, -10],
-	[-58, -8]
-];
-var WINDOWS = [
-	winLight(() => {
-		octPath(84);
-		g.fill();
-	}, () => {
-		circ(0, 0, 30, "#000");
-		winRing(4.5, () => octPath(74));
-		winRing(4, () => octPath(50));
-		for (let i = 0; i < 4; i++) {
-			g.save();
-			g.rotate(i / 4 * TAU);
-			for (const x of [-15, 15]) line("#000", 3.6, x, -74, x, -50);
-			line("#000", 3.6, -15, -62, 15, -62);
-			line("#000", 3.6, 0, -50, 0, -30);
-			g.rotate(TAU / 8);
-			line("#000", 3.6, 0, -74, 0, -30);
-			line("#000", 3.6, -13, -62, 13, -62);
-			g.restore();
-		}
-	}, () => {
-		arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
-		for (let i = 0; i < 5; i++) {
-			const a = i / 5 * TAU - TAU / 4;
-			circ(Math.cos(a) * 12, Math.sin(a) * 12, 7.6, WIN_LIT);
-		}
-		g.globalCompositeOperation = "destination-out";
-		circ(0, 0, 5.5, "#000");
-		for (let i = 0; i < 5; i++) {
-			const a = i / 5 * TAU - TAU / 4;
-			line("#000", 1.4, Math.cos(a) * 6, Math.sin(a) * 6, Math.cos(a) * 13, Math.sin(a) * 13);
-		}
-		g.globalCompositeOperation = "source-over";
-		circ(0, 0, 3, WIN_LIT);
-	}),
-	winLight(() => {
-		g.beginPath();
-		g.arc(0, 0, 84, 0, TAU);
-		g.fill();
-	}, () => {
-		circ(0, 0, 30, "#000");
-		arc("#000", 4.5, 0, 0, 74, 0, TAU);
-		for (let i = 0; i < 4; i++) {
-			const a = i / 4 * TAU;
-			arc("#000", 4, Math.cos(a) * 40, Math.sin(a) * 40, 34, a - 1.95, a + 1.95);
-			const b = a + TAU / 8;
-			line("#000", 4, Math.cos(b) * 30, Math.sin(b) * 30, Math.cos(b) * 74, Math.sin(b) * 74);
-			for (const d of [-.2, .2]) line("#000", 3.2, Math.cos(b) * 52, Math.sin(b) * 52, Math.cos(b + d) * 74, Math.sin(b + d) * 74);
-		}
-	}, () => {
-		arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
-		line(WIN_LIT, 3.2, 0, -19, 0, 19);
-		for (const [y, w] of [
-			[-13, 11],
-			[-6, 17],
-			[6, 17],
-			[13, 11]
-		]) line(WIN_LIT, 3, -w, y, w, y);
-		for (const d of [-1, 1]) line(WIN_LIT, 3, d * 17, -6, d * 17, 0, d * 7, 0);
-	}),
-	winLight(() => {
-		fanPath(152, 62);
-		g.fill();
-	}, () => {
-		winRing(4.5, () => fanPath(143, 71));
-		g.save();
-		fanPath(143, 71);
-		g.clip();
-		for (const p of [
-			[
-				-92,
-				-20,
-				-58,
-				-8,
-				-48,
-				-52
-			],
-			[
-				-58,
-				-8,
-				-52,
-				24,
-				-84,
-				30
-			],
-			[
-				-52,
-				24,
-				-34,
-				40
-			],
-			[
-				-58,
-				-8,
-				-24,
-				-22,
-				-48,
-				-52
-			],
-			[
-				-24,
-				-22,
-				-16,
-				10,
-				-52,
-				24
-			],
-			[
-				-24,
-				-22,
-				-4,
-				-46,
-				-12,
-				-72
-			],
-			[
-				-4,
-				-46,
-				26,
-				-28,
-				34,
-				-70
-			],
-			[
-				26,
-				-28,
-				18,
-				6,
-				-16,
-				10
-			],
-			[
-				18,
-				6,
-				34,
-				42
-			],
-			[
-				26,
-				-28,
-				60,
-				-14,
-				66,
-				-58
-			],
-			[
-				60,
-				-14,
-				54,
-				18,
-				18,
-				6
-			],
-			[
-				60,
-				-14,
-				98,
-				-16
-			],
-			[
-				54,
-				18,
-				90,
-				34
-			]
-		]) line("#000", 3.2, ...p);
-		g.restore();
-		for (const [x, y] of FAN_PLUM) circ(x, y, 14, "#000");
-	}, () => {
-		for (const [x, y] of FAN_PLUM) {
-			for (let i = 0; i < 5; i++) {
-				const a = i / 5 * TAU - TAU / 4;
-				circ(x + Math.cos(a) * 7, y + Math.sin(a) * 7, 4.6, WIN_LIT);
-			}
-			g.globalCompositeOperation = "destination-out";
-			circ(x, y, 2.6, "#000");
-			g.globalCompositeOperation = "source-over";
-		}
-	})
-];
-var LAMP_Y = {
-	pole: -48,
-	box: -19,
-	lotus: -4
-}, LAMP_C = 186, WIN_C = 460;
-var lampMap = new Map();
-var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, lampTick = 0, festAt = -1e9, festLen = 0;
-var lampTh = (i, j) => {
-	const v = i * .7548776662 + j * .569840291;
-	return 4 + 90 * (v - Math.floor(v));
-};
-function lampAt(i, j) {
-	const key = (i + 5e4) * 1e5 + j + 5e4;
-	let o = lampMap.get(key);
-	if (!o) {
-		const h = hash(i * 3 + 1, j * 5 + 2);
-		o = {
-			k: h < .46 ? "pole" : h < .68 ? "box" : h < .83 ? "string" : "lotus",
-			x: (i + .22 + .56 * hash(j + 7, i)) * LAMP_C,
-			y: (j + .3 + .56 * hash(i, j + 13)) * LAMP_C,
-			th: lampTh(i, j),
-			s: h * 40,
-			q: 0,
-			at: -1e9,
-			on: false
-		};
-		if (P.mood >= o.th) {
-			o.on = true;
-			o.q = 1;
-		}
-		o.no = yardHit(o.x, o.y, o.k === "string" ? 100 : 20);
-		lampMap.set(key, o);
-	}
-	return o;
-}
-function lightsFest(sec = 6) {
-	festAt = lampClock;
-	festLen = sec;
-}
-var LR = 6;
-var litC = document.createElement("canvas"), hotC = document.createElement("canvas"), litG = litC.getContext("2d"), hotG = hotC.getContext("2d");
-var winL = [];
-var hotNow = 0;
-var ROAR_LIGHT = 5;
-var rgbOf = (a) => `rgb(${a.map((v) => Math.round(clamp(v, 0, 1) * 255)).join()})`;
-function shine(x, y, r, a, t = GL.warm, h = GL.amber, ha = a) {
-	if (a <= .01 || x < -r || y < -r || x > W + r || y > H + r) return;
-	const k = r * 2 / 128;
-	litG.globalAlpha = Math.min(1, a);
-	stamp(litG, t, x, y, k);
-	if (h && ha > .01) {
-		hotG.globalAlpha = Math.min(1, ha);
-		stamp(hotG, h, x, y, k);
-	}
-}
-function nightLite(cx, cy, L, ck, sky, fest, lv) {
-	for (const o of L) {
-		const x = o.x - cx, y = o.y - cy;
-		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
-		else {
-			if (o.k === "pole") stamp(g, POLE, x, y);
-			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
-			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
-		}
-	}
-	const n = sky.night, d = sky.dusk, a = Math.min(.68, .3 * d + .55 * n);
-	if (a > .005) {
-		const c = [
-			255,
-			160,
-			84
-		].map((v, k) => Math.round(v * (1 - n) + [
-			26,
-			42,
-			96
-		][k] * n));
-		g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-		g.fillRect(0, 0, W, H);
-	}
-	g.globalCompositeOperation = "source-over";
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
-		g.globalAlpha = Math.min(1, o.q);
-		if (o.k === "string") {
-			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
-			else for (let k = 0; k < STR_N; k++) {
-				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
-				if (kq <= 0) continue;
-				g.globalAlpha = kq;
-				stamp(g, lampTex.mini[1], x + sx, y + sy);
-			}
-			continue;
-		}
-		stamp(g, lampTex[o.k][1], x, y);
-	}
-	g.globalAlpha = 1;
-	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
-	if (burst.length) fwDraw(burst);
-}
-function nightGround(cx, cy) {
-	const now = performance.now(), dt = clamp((now - lampLast) / 1e3, 0, .05);
-	lampLast = now;
-	if (mode !== "pause" && mode !== "pick") lampClock += dt;
-	const lv = qualNow();
-	let force = false;
-	if (lampRun !== P) {
-		lampRun = P;
-		lampSeen = P.moodN;
-		hotNow = 0;
-		festAt = -1e9;
-		lampMap.clear();
-		force = true;
-	}
-	const born = P.moodN > lampSeen;
-	if (born) {
-		lampSeen = P.moodN;
-		if (!(P.winT > 0)) lightsFest(P.moodN > 1 ? 4.5 : 7);
-	}
-	if (lampMap.size > 400) lampMap.clear();
-	const sky = skyAt(T, !!P.dawn, P.sun), ck = lampClock, heat = clamp(P.mood / 100, 0, 1), fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
-	hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
-	const lr = lv >= 1 ? 12 : LR, nw = Math.ceil(W / lr) + 1, nh = Math.ceil(H / lr) + 1;
-	let resized = false;
-	if (lv < 2 && (litC.width !== nw || litC.height !== nh)) {
-		litC.width = hotC.width = nw;
-		litC.height = hotC.height = nh;
-		resized = true;
-	}
-	lampTick++;
-	const upd = lv === 0 || force || resized || lampTick % 2 === 0;
-	const L = [];
-	for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++) for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
-		const o = lampAt(i, j);
-		if (o.no) continue;
-		const want = P.mood >= o.th;
-		if (want !== o.on) {
-			o.on = want;
-			o.at = ck + (born || !want ? Math.hypot(o.x - P.x, o.y - P.y) / (want ? 700 : 1400) : 0);
-			if (want && !born) sfx("lamp");
-		}
-		const age = ck - o.at;
-		if (o.on && age > 0) o.q = calm ? Math.min(1, age * 1.5) : age < .16 ? age / .16 * 1.5 : 1 + .5 * Math.exp(-(age - .16) * 6);
-		else if (!o.on && age > 0) o.q = Math.max(0, o.q - dt * 2.2);
-		L.push(o);
-	}
-	L.sort((a, b) => a.y - b.y);
-	if (lv >= 2) {
-		nightLite(cx, cy, L, ck, sky, fest, lv);
-		return;
-	}
-	for (const o of L) {
-		const x = o.x - cx, y = o.y - cy;
-		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
-		else {
-			if (o.k === "pole") stamp(g, POLE, x, y);
-			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
-			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
-		}
-	}
-	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
-	if (upd) {
-		const n = sky.night, up = .1 * heat + .1 * hotNow;
-		litG.setTransform(1, 0, 0, 1, 0, 0);
-		hotG.setTransform(1, 0, 0, 1, 0, 0);
-		litG.globalAlpha = hotG.globalAlpha = 1;
-		litG.fillStyle = rgbOf([
-			sky.amb[0] + 2 * up * n,
-			sky.amb[1] - .25 * up * n,
-			sky.amb[2] - .5 * up * n
-		]);
-		litG.fillRect(0, 0, nw, nh);
-		const warm = hotNow * n;
-		hotG.fillStyle = rgbOf([
-			.05 * sky.dusk + .25 * warm,
-			.015 * sky.dusk + .03 * warm,
-			.045 * warm
-		]);
-		hotG.fillRect(0, 0, nw, nh);
-		litG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
-		hotG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
-		if (sky.dusk > .01) {
-			litG.globalAlpha = sky.dusk * .75;
-			stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-			hotG.globalAlpha = sky.dusk * .8;
-			stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-		}
-		if (n > .01) {
-			litG.globalAlpha = n * .3;
-			stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
-		}
-		shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
-		const day = .35 + .65 * n, big = 1 + .22 * hotNow;
-		for (const o of L) {
-			if (o.q <= 0) continue;
-			const x = o.x - cx, y = o.y - cy, br = calm || lv >= 1 ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
-			if (o.k === "string") for (const d of [
-				-78,
-				0,
-				78
-			]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
-			else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
-			else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
-			else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
-		}
-		if (lv < 1) for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
-			const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
-			if (q <= 0) continue;
-			const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
-			winL.push([
-				x,
-				y,
-				q,
-				Math.floor(hash(i + 61, j + 7) * WINDOWS.length)
-			]);
-			shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
-		}
-		let cap = 26;
-		for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
-		if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
-		for (const f of FX) {
-			if (cap <= 0) break;
-			if (f.k !== "boom" && f.k !== "zap") continue;
-			cap--;
-			const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
-			shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
-		}
-		nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
-		const gl = P.glow;
-		if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
-			const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
-			shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
-		}
-		for (const b of burst) {
-			const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
-			if (b.t > 0 && q > 0) {
-				hotG.globalAlpha = q * (.4 + .6 * n);
-				stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
-			}
-		}
-		for (const h of HZ) {
-			if (h.t < 0) continue;
-			const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
-			litG.globalAlpha = .45 * n;
-			hotG.globalAlpha = .9;
-			stamp(litG, GL.dark, x, y, k);
-			stamp(hotG, GL.dark, x, y, k);
-		}
-	}
-	const n = sky.night;
-	g.imageSmoothingEnabled = true;
-	if (n > 0 || sky.dusk > 0 || P.dawn) {
-		g.globalCompositeOperation = "multiply";
-		g.drawImage(litC, 0, 0, nw * lr, nh * lr);
-	}
-	g.globalCompositeOperation = "lighter";
-	g.drawImage(hotC, 0, 0, nw * lr, nh * lr);
-	for (const [x, y, q, k] of winL) {
-		g.globalAlpha = .42 * q;
-		stamp(g, WINDOWS[k], x, y);
-	}
-	winL.length = 0;
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy;
-		if (o.k !== "string") {
-			g.globalAlpha = Math.min(1, .5 * o.q);
-			stamp(g, GL.core, x + (o.k === "pole" ? 17 : 0), y + LAMP_Y[o.k], .95 * Math.max(1, o.q));
-		} else if (!o.on || ck - o.at > 1) {
-			g.globalAlpha = Math.min(1, o.q);
-			stamp(g, STR_HALO, x, y);
-		}
-	}
-	g.globalCompositeOperation = "source-over";
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
-		g.globalAlpha = Math.min(1, o.q);
-		if (o.k === "string") {
-			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
-			else for (let k = 0; k < STR_N; k++) {
-				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
-				if (kq <= 0) continue;
-				g.globalAlpha = kq;
-				stamp(g, lampTex.mini[1], x + sx, y + sy);
-			}
-			continue;
-		}
-		stamp(g, lampTex[o.k][1], x, y);
-		if (!calm && o.on && age > 0 && age < .9) {
-			const p = age / .9, lx = x + (o.k === "pole" ? 17 : 0), ly = y + LAMP_Y[o.k];
-			g.globalAlpha = (1 - p) * .9;
-			for (let k = 0; k < 6; k++) {
-				const d = k / 6 * TAU + o.s;
-				circ(lx + Math.cos(d) * 34 * Math.sqrt(p), ly + Math.sin(d) * 24 * Math.sqrt(p) - 26 * p, 2.2 * (1 - p) + .4, "#ffe08a");
-			}
-		}
-	}
-	g.globalAlpha = 1;
-	g.globalCompositeOperation = "source-over";
-	if (burst.length) fwDraw(burst);
-}
-var popped = -1;
-function fwList(t, len, lv = 0) {
-	const a = [], gap = calm ? .9 : .34, step = lv >= 2 ? 4 : lv >= 1 ? 2 : 1;
-	if (t < .1) popped = -1;
-	for (let n = 0; n * step * gap < len - 1.8; n++) {
-		const i = n * step, at = .45 + n * step * gap + .2 * hash(i, 3), q = t - at;
-		if (q < -.45 || q > 1.9) continue;
-		if (q > 0 && i > popped) {
-			popped = i;
-			sfx("pop");
-		}
-		a.push({
-			x: W * ((i % 2 ? .54 : .06) + .4 * hash(i + festAt, 11)),
-			y: H * (.1 + .62 * hash(i, 23 + festAt)),
-			t: q,
-			c: i % 4,
-			r: 120 + 80 * hash(i, 41),
-			w: i % 3,
-			s: i
-		});
-	}
-	return a;
-}
-function fwDraw(L) {
-	g.save();
-	g.globalCompositeOperation = "lighter";
-	g.lineCap = "round";
-	for (const b of L) {
-		const col = `rgb(${FWC[b.c]})`;
-		if (b.t < 0) {
-			const q = 1 + b.t / .45, y = b.y + 230 * (1 - q) ** 2;
-			g.globalAlpha = .7 * q;
-			line("#ffd98a", 2.6, b.x, y + 34, b.x, y);
-			continue;
-		}
-		const q = b.t / 1.9, out = 1 - Math.exp(-b.t * 3.6), tail = 1 - Math.exp(-Math.max(0, b.t - .3) * 2.6), al = Math.min(1, (1 - q) * 1.7);
-		for (const [n, k, wd] of b.w === 1 ? [
-			[
-				36,
-				1,
-				2
-			],
-			[
-				22,
-				.8,
-				1.8
-			],
-			[
-				14,
-				.42,
-				1.8
-			]
-		] : [
-			[
-				30,
-				1,
-				2
-			],
-			[
-				22,
-				.66,
-				1.8
-			],
-			[
-				12,
-				.34,
-				1.8
-			]
-		]) {
-			const drop = (b.w === 1 ? 62 : 26) * b.t * b.t;
-			g.beginPath();
-			for (let i = 0; i < n; i++) {
-				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), c = Math.cos(a) * v, s = Math.sin(a) * v;
-				g.moveTo(b.x + c * tail, b.y + s * tail + drop * .7);
-				g.lineTo(b.x + c * out, b.y + s * out + drop);
-			}
-			g.strokeStyle = b.w === 2 && k < 1 ? "#ffd35e" : col;
-			g.globalAlpha = .3 * al;
-			g.lineWidth = wd * 3.4;
-			g.stroke();
-			g.globalAlpha = .72 * al;
-			g.lineWidth = wd;
-			g.stroke();
-			g.beginPath();
-			for (let i = 0; i < n; i++) {
-				if (b.t > .7 && hash(i, b.s + Math.floor(b.t * 9)) < .45) continue;
-				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), x = b.x + Math.cos(a) * v * out, y = b.y + Math.sin(a) * v * out + drop;
-				g.moveTo(x, y);
-				g.lineTo(x + .1, y);
-			}
-			g.globalAlpha = al;
-			g.strokeStyle = "#ffe9b8";
-			g.lineWidth = wd * 2;
-			g.stroke();
-		}
-		if (b.t < .5) {
-			g.globalAlpha = (1 - b.t / .5) * .4;
-			stamp(g, GL.core, b.x, b.y, 1.3);
-		}
-	}
-	g.restore();
-}
-var scareShake = (e) => e.scare > 0 && !calm ? Math.sin(T * 46) * 2.6 : 0;
-function scareDraw(e) {
-	if (!(e.scare > 0)) return;
-	for (let i = 0; i < 4; i++) {
-		const q = (T * 1.3 + i * .25) % 1, d = i % 2 ? 1 : -1, x = e.x + d * (e.r * .55 + 34 * q + i * 4), y = e.y - e.r * .75 - 26 * Math.sin(q * Math.PI) + 14 * q;
-		g.globalAlpha = 1 - q * q;
-		ell(x, y, 5.6, 8.4, "#fff", d * -.5);
-		ell(x, y + .6, 3.8, 6.4, "#6cc4ee", d * -.5);
-	}
-	g.globalAlpha = Math.min(1, e.scare * 2);
-	const y = e.y - e.r - 46 + (calm ? 0 : Math.sin(T * 9) * 2);
-	circ(e.x, y, 19, "#fff3da");
-	poly("#fff3da", e.x - 7, y + 14, e.x + 7, y + 14, e.x, y + 27);
-	arc(RED, 2, e.x, y, 16, 0, TAU);
-	g.fillStyle = RED;
-	g.font = "400 23px \"Ma Shan Zheng\",KaiTi,serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText("怕", e.x, y + 1);
-	g.textBaseline = "alphabetic";
-	g.globalAlpha = 1;
 }
 
 // src/leftover.ts
@@ -15903,6 +16124,7 @@ function leftEat(o) {
 		return;
 	}
 	P.eat = (P.eat || 0) + 1;
+	dishAdd(o.k);
 	sfx("level");
 	say(leftName(o), P.x, P.y - 74, "#ffe9a8", 20);
 	say(LEFT_OLD[o.k][1], P.x, P.y - 52, "#fff", 15);
@@ -16280,7 +16502,7 @@ function menu(pg = "main") {
 	if (pg === "log") {
 		if (M.logVer !== "3.4.0") {
 			M.logVer = "3.4.0";
-			save();
+			savePart("logVer");
 		}
 		const lg = $("log");
 		panel("更新日志", "", {
@@ -16309,7 +16531,7 @@ $("menu").onclick = (e) => {
 		return;
 	}
 	syncSave();
-	if (d.up && M.money < cost(d.up) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
+	if (d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up)) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
 	if (d.ch) {
 		if (!M.own[d.ch]) {
 			if (M.money < CH[d.ch].cost) {
@@ -16363,88 +16585,6 @@ $("spd").onclick = (e) => {
 	fastNext();
 	if (e?.currentTarget?.blur) e.currentTarget.blur();
 };
-
-// src/yuanri.ts
-var YR = {
-	boom: 66,
-	show: 2.6,
-	all: 4.5,
-	poem: [
-		"爆竹声中一岁除",
-		"春风送暖入屠苏",
-		"千门万户曈曈日",
-		"总把新桃换旧符"
-	],
-	hint: [
-		"用爆竹或烟花多打跑些妖怪",
-		"喝一碗屠苏酒",
-		"把年味涨满",
-		"上联下联都贴上"
-	]
-};
-var yrNew = () => ({
-	boom: 0,
-	wine: 0,
-	lit: [
-		0,
-		0,
-		0,
-		0
-	],
-	q: [],
-	show: null,
-	done: 0,
-	owe: 0
-});
-function yrKill(e, src) {
-	if (!e.boss && (src === "cracker" || src === "firework" || src === "couplet" && P.cp.l === "fire")) P.yr.boom++;
-}
-function yrLight(i) {
-	const y = P.yr;
-	if (y.lit[i]) return;
-	y.lit[i] = 1;
-	y.q.push(i);
-}
-function yrAll() {
-	const y = P.yr;
-	y.done = 1;
-	y.owe = 1;
-	y.show = {
-		i: 4,
-		t: 0,
-		l: YR.all
-	};
-	for (const e of [...E]) if (e.hp > 0 && !e.boss && !(e.el > 2) && onScreen(e)) die(Object.assign(e, { hp: 0 }));
-	setE(E.filter((e) => e.hp > 0));
-	setEB([]);
-	P.shake = .5;
-	lightsFest(7);
-	sfx("full");
-	ach("yuanri");
-}
-function yrStep(dt) {
-	const y = P.yr;
-	if (y.boom >= YR.boom) yrLight(0);
-	if (y.wine) yrLight(1);
-	if (P.moodOn) yrLight(2);
-	if (cpPair()) yrLight(3);
-	if (y.show && (y.show.t += dt) >= y.show.l) {
-		y.show = null;
-	}
-	if (y.owe && y.show?.i !== 4) {
-		y.owe = 0;
-		P.pend++;
-	}
-	if (!y.show && y.q.length) {
-		y.show = {
-			i: y.q.shift(),
-			t: 0,
-			l: YR.show
-		};
-		sfx("cpheal");
-	}
-	if (!y.done && !y.show && !y.q.length && y.lit.every(Boolean)) yrAll();
-}
 
 // src/lab.ts
 var labBosses = [
@@ -17422,6 +17562,7 @@ var finaleOn = () => !!(P.show && !P.show.done);
 function finaleStart(kind = "win", after) {
 	if (finaleOn()) return;
 	happenStop();
+	hapUnask();
 	pcStop();
 	rivalStop();
 	festClear();
@@ -17684,7 +17825,7 @@ function step(dt, mv = input()) {
 	if (P.winT > 0) return finaleStep(dt, mv);
 	finaleAfter(dt);
 	if (pcBusy()) return pcStep(dt, mv);
-	if ((P.q.length || P.pend > 0 && !zdHot()) && !pcHot()) {
+	if ((P.q.length || P.pend > 0) && !pcHot() && !zdHot()) {
 		if (P.pend > 0) levelUp();
 		else P.q.shift()();
 		return;
@@ -18842,6 +18983,7 @@ function pcCompute(s) {
 	s.gen = null;
 	P.pc.list.push(s.route);
 	if (P.lab) return;
+	freshPart("cuts");
 	M.cuts = [...cutSaved(), s.route].slice(-PC.keep);
 	savePart("cuts");
 }
@@ -19313,6 +19455,7 @@ var zdNew = (k = "") => ({
 	k: zdNorm(k),
 	lv: 0,
 	n: 0,
+	roll: 0,
 	act: null
 });
 var zdAct = () => P?.zo?.act || null;
@@ -19329,6 +19472,7 @@ var zdMoney = () => zdIs("pig") ? ZD.pig.money : 1;
 var zdTough = () => zdIs("sheep") && P.hp < P.mhp * ZD.sheep.low ? ZD.sheep.tough : 1;
 var zdSrc = () => P.zo?.k ? "醒狮吼和" + ZOO[P.zo.k].s : "";
 var zdCanUp = () => !!P.zo?.k && P.zo.lv < ZD.max;
+var zdLuck = () => P.daily ? hash((P.day || 0) % 9973, ++P.zo.roll) : Math.random();
 var zdOpt = () => {
 	const z = P.zo, o = ZOO[z.k];
 	return {
@@ -19382,7 +19526,7 @@ function zdCast() {
 function zdHit(a, e, d, c, kx = 0, ky = 0, stun = 0) {
 	if (e.hp <= 0) return;
 	if (e.boss) {
-		const q = Math.min(c.boss, ZD.cap - (a.cap[e.id] || 0));
+		const q = Math.min(c.boss * zdHard(e), ZD.cap - (a.cap[e.id] || 0));
 		if (q <= 1e-9) return;
 		a.cap[e.id] = (a.cap[e.id] || 0) + q;
 		const n = Math.min(e.hp, q * e.mhp);
@@ -19747,7 +19891,8 @@ function zdSheep(a, dt) {
 		const bites = 5, due = Math.floor(a.t / sec * bites);
 		if (due > a.fed && a.fed < bites) {
 			a.fed++;
-			heal(P.mhp * c.heal[a.lv] / bites);
+			const all = P.mhp * c.heal[a.lv];
+			heal(Math.round(all * a.fed / bites) - Math.round(all * (a.fed - 1) / bites));
 			zdFx(a, "ring", 0, 0, .6, {
 				r: c.ring,
 				soft: 1,
@@ -25268,123 +25413,6 @@ function sealTop() {
 	}
 	g.globalAlpha = 1;
 }
-
-// src/fu-draw.ts
-var fuChar = (size, c = "#ffdf8a") => {
-	g.font = `700 ${size}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillStyle = c;
-	g.fillText("福", 0, size * .04);
-	g.textBaseline = "alphabetic";
-};
-var fuSquare = () => {
-	poly(RED, 0, -22, 22, 0, 0, 22, -22, 0);
-	line(GOLD, 2, 0, -18, 18, 0, 0, 18, -18, 0, 0, -18);
-	fuChar(23);
-};
-var fuSp = [];
-var fuIcon = () => fuSp[fontIn("福")] ??= sprite(46, 46, fuSquare, 2.5);
-function fuPaper(q) {
-	const y = q.y + Math.sin(T * 4) * 4, p = .5 + .5 * Math.sin(T * 5);
-	g.globalAlpha = .3 + .2 * p;
-	circ(q.x, y, 32 + 4 * p, "#ffd873");
-	g.globalAlpha = 1;
-	put(fuIcon(), q.x, y, 1.1, 1, q.flip ? Math.PI : Math.sin(T * 3) * .08);
-}
-function fuEdge(sign) {
-	for (const q of GEM) {
-		if (q.k !== "fu") continue;
-		const dx = (q.x - P.x) * sign, dy = (q.y - P.y) * sign;
-		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
-		const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
-		g.save();
-		g.translate(x, y);
-		circ(0, 0, 22, "#ffe9a8");
-		g.rotate(Math.atan2(dy, dx));
-		poly(RED, 24, -9, 36, 0, 24, 9);
-		g.restore();
-		put(fuIcon(), x, y, .62);
-	}
-}
-var zoneTex = [];
-var zoneArt = () => {
-	const r = FU.r;
-	g.globalAlpha = .34;
-	circ(0, 0, r, "#e8453c");
-	g.globalAlpha = .9;
-	arc(GOLD, 6, 0, 0, r - 3, 0, TAU);
-	arc(RED, 4, 0, 0, r - 11, 0, TAU);
-	arc("#ffe9a8", 2, 0, 0, r - 17, 0, TAU);
-	for (let i = 0; i < 16; i++) {
-		const a = i / 16 * TAU;
-		circ(Math.cos(a) * (r - 27), Math.sin(a) * (r - 27), 4.5, i % 2 ? GOLD : "#fff3c4");
-	}
-	g.globalAlpha = .75;
-	poly(RED, 0, -66, 66, 0, 0, 66, -66, 0);
-	line(GOLD, 4, 0, -57, 57, 0, 0, 57, -57, 0, 0, -57);
-	fuChar(68);
-	g.globalAlpha = 1;
-};
-function fuGround() {
-	const z = P.fu?.zone;
-	if (!z) return;
-	const tex = zoneTex[fontIn("福")] ??= texOf(FU.r * 2 + 8, FU.r * 2 + 8, 1.5, zoneArt);
-	const q = Math.min(1, z.t / .22), k = calm ? 1 : q < 1 ? 1.35 - .35 * q : 1;
-	g.globalAlpha = Math.min(q, (FU.sec - z.t) * 1.2, 1);
-	stamp(g, tex, z.x, z.y, k);
-	g.globalAlpha = 1;
-}
-function fuDizzy() {
-	if (!(P.fu?.flip > 0)) return;
-	let n = 0;
-	for (const e of E) {
-		if (e.boss || !onScreen(e)) continue;
-		if (++n > 30) break;
-		for (let i = 0; i < 2; i++) {
-			const a = T * 7 + i * Math.PI + e.id;
-			circ(e.x + Math.cos(a) * 11, e.y - e.r - 7 + Math.sin(a) * 4, 3, "#ffdf5e");
-		}
-	}
-}
-function plaque(x, y, w, h) {
-	rect(GOLD, x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, 10);
-	rect(RED, x - w / 2, y - h / 2, w, h, 7);
-	for (const d of [-1, 1]) {
-		rect("#8a4b2a", x + d * (w / 2 + 6) - 4, y - h / 2 - 9, 8, h + 18, 3);
-		circ(x + d * (w / 2 + 6), y - h / 2 - 9, 5, GOLD);
-		circ(x + d * (w / 2 + 6), y + h / 2 + 9, 5, GOLD);
-	}
-}
-var verse = (s, x, y, z, c = "#ffe9a8") => {
-	g.font = `400 ${z}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillStyle = c;
-	g.fillText(s, x, y);
-	g.textBaseline = "alphabetic";
-};
-function yrBanner() {
-	const s = P.yr?.show;
-	if (!s) return;
-	const a = clamp(Math.min(s.t * 5, (s.l - s.t) * 3), 0, 1), pop = calm ? 1 : 1 + .18 * Math.max(0, 1 - s.t * 5);
-	if (a <= 0) return;
-	g.save();
-	g.globalAlpha = a;
-	const all = s.i === 4, z = Math.min(all ? 34 : 32, (W - 80) / 9, H / 22), w = z * 9, h = all ? z * 6.6 : z * 2.2, y = all ? H * .29 : H * (BS.length ? .3 : W > H ? .23 : .215);
-	g.translate(W / 2, y);
-	g.scale(pop, pop);
-	plaque(0, 0, w, h);
-	if (all) {
-		verse("《元日》　王安石", 0, -z * 2.5, z * .72, "#ffd873");
-		YR.poem.forEach((t, i) => verse(t, 0, -z * 1.15 + i * z * 1.2, z, i % 2 ? "#fff3c4" : "#ffe08a"));
-	} else {
-		verse(YR.poem[s.i], 0, -z * .28, z);
-		verse(`彩蛋《元日》 ${P.yr.lit.filter(Boolean).length} / 4，暂停能看还差什么`, 0, z * .68, z * .48, "#ffc9a8");
-	}
-	g.restore();
-}
-var fuSign = () => fuFlipped() ? -1 : 1;
 
 // src/zodiac-draw.ts
 var zdTexs = {};

@@ -160,7 +160,7 @@ export type ZdAct = {
   cap: Record<number, number>;
   [k: string]: any;
 };
-export const zdNew = (k: any = '') => ({ k: zdNorm(k), lv: 0, n: 0, act: null as null | ZdAct });
+export const zdNew = (k: any = '') => ({ k: zdNorm(k), lv: 0, n: 0, roll: 0, act: null as null | ZdAct });
 export const zdAct = (): null | ZdAct => P?.zo?.act || null;
 export const zdBusy = () => !!zdAct() && !zdAct().done;
 export const zdHot = () => zdBusy() && zdAct().t < ZD.hold;
@@ -180,6 +180,8 @@ export const zdSrc = () => (P.zo?.k ? '醒狮吼和' + ZOO[P.zo.k].s : '');
 
 // ---------- 局内强化 ----------
 export const zdCanUp = () => !!P.zo?.k && P.zo.lv < ZD.max;
+// 单独的随机：不动升级牌的本局序列，每日一局带不带生肖，大家抽到的武器宝物都一样
+export const zdLuck = () => (P.daily ? hash((P.day || 0) % 9973, ++P.zo.roll) : Math.random());
 export const zdOpt = () => {
   const z = P.zo,
     o = ZOO[z.k];
@@ -232,7 +234,7 @@ export function zdCast() {
 function zdHit(a: ZdAct, e, d: number, c: { elite: number; boss: number }, kx = 0, ky = 0, stun = 0) {
   if (e.hp <= 0) return;
   if (e.boss) {
-    const q = Math.min(c.boss, ZD.cap - (a.cap[e.id] || 0));
+    const q = Math.min(c.boss * zdHard(e), ZD.cap - (a.cap[e.id] || 0));
     if (q <= 1e-9) return;
     a.cap[e.id] = (a.cap[e.id] || 0) + q;
     const n = Math.min(e.hp, q * e.mhp);
@@ -610,7 +612,9 @@ function zdSheep(a: ZdAct, dt: number) {
       due = Math.floor((a.t / sec) * bites);
     if (due > a.fed && a.fed < bites) {
       a.fed++;
-      heal((P.mhp * c.heal[a.lv]) / bites);
+      // 每口取整，差的补在后面，总数和说明一致
+      const all = P.mhp * c.heal[a.lv];
+      heal(Math.round((all * a.fed) / bites) - Math.round((all * (a.fed - 1)) / bites));
       zdFx(a, 'ring', 0, 0, 0.6, { r: c.ring, soft: 1, on: 1 });
     }
     if (a.t >= sec) {

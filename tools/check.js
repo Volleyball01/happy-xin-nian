@@ -1821,6 +1821,24 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const B=quiet();B.x("P.wp={};GEM.length=0;P.bf.candy=9;happenForce('account')");eq(B.x("GEM.filter(q=>q.k==='candy').length"),0,'手边有就不掉');
   const n=B.x('Array.from({length:400},(_,i)=>+sbLucky(i*7919)).reduce((a,b)=>a+b,0)');ok(n>170&&n<270,'约一半 '+n);
 }],
+['审查修复：两个标签页的窗花、撞击次数、生肖、强化等级互不覆盖',()=>{
+  const G=quiet();G.x("M.ramSum=900;M.zo='pig';M.up.hp=4;M.money=5000;save();M.ramSum=960");const put=o=>G.x(`localStorage.setItem('nian2',${JSON.stringify(JSON.stringify({...JSON.parse(G.x("localStorage.getItem('nian2')")),...o}))})`);
+  put({ramSum:950,zo:'tiger',up:{hp:5}});G.x("$('menu').onclick({target:{closest:()=>({dataset:{up:'hp'}})}})");eq(G.x('M.up.hp'),5,'不会买到 6 级');eq(G.x('M.money'),5000,'没扣钱');eq(G.x('M.ramSum'),1010,'次数相加');eq(G.x('M.zo'),'tiger','用最新选的');
+}],
+['审查修复：生肖强化不动升级牌的序列；虎的被动对自己的招有效；羊的回血和说明一致；排队的面板等生肖登场；进巡游收掉旧招',()=>{
+  const S=quiet();S.x("P.wp={};P.zo=zdNew('sheep');P.hp=20;P.mhp=100;P.ult=100;globalThis.__heal=0;ult()");S.x("P.up={};globalThis.__h0=P.hp");for(let i=0;i<400&&S.x('zdBusy()');i++)S.x("P.inv=9;P.pend=0;P.q=[];step(1/60,[0,0])");ok(S.x('P.hp')>=S.x('__h0')+16-.01&&S.x('P.hp')<S.x('__h0')+19,'回 16：'+S.x('P.hp'));
+  const Q=quiet();Q.x("P.wp={};P.zo=zdNew('pig');P.ult=100;ult();P.pend=1;P.q.push(()=>{})");steps(Q,.1);eq(Q.x('mode'),'play','先等等');Q.x('lfStart(()=>{})');ok(!Q.x('zdBusy()'),'巡游开始就收掉');
+  const L=create({seed:4});L.x("labSetup();labDo('preset','clear');labStart();zdSet('pig',2);P.labUlt=1;ult()");steps(L,.5);const n=L.x('P.zo.n');L.x('ult()');eq(L.x('P.zo.n'),n,'没放完不重来');
+  const a=quiet();a.x("P.daily=true;P.day=20261225;P.zo=zdNew('pig');P.lv=9;globalThis.__u=0;rn.up=()=>(__u++,.5);roll()");const u=a.x('__u');a.x("P.zo=zdNew('');__u=0;roll()");eq(a.x('__u'),u,'抽牌次数一样');
+}],
+['审查修复：年夜饭避开返场，被打断能再开；火锅收摊馋鬼散掉；串住叼炮的会掉；换场不弹旧面板；见闻记录不互相覆盖；猜错吃饺子也算一道菜',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=true;P.won=true;P.wonAt=600;T=890;hapState().last=T;P.dishes={dumpling:1,laba:1,candy:1,wine:1,cake:1}");G.x('ownAuto(P.hap)');eq(G.x('P.hap.cur'),null,'返场前不开');G.x('T=700;ownAuto(P.hap)');eq(G.x('P.hap.cur.k'),'feast','平时开');G.x('happenStop()');ok(!G.x('P.hap.had.feast'),'打断不算');
+  G.x("happenForce('hotpot');potWave(P.hap.cur);globalThis.__n0=E.length;happenStop()");eq(G.x('E.filter(e=>e.glut).length'),0,'馋鬼散了');
+  G.x("happenForce('huapao');globalThis.__hs=P.hap.cur;__hs.t=3;__hs.who=__hs.gl[0];__hs.hp=__hs.who.hp;__hs.gl[0].x=P.x+300;__hs.gl[0].skw=T;hpkStep(__hs,1/60)");eq(G.x('__hs.who'),null,'串住就掉');
+  G.x("happenStop();P.q=[];hapAsk(()=>{});P.q.push(()=>{});hapUnask()");eq(G.x('P.q.length'),1,'只清见闻的面板');
+  const M2=quiet();M2.x("save();const d=JSON.parse(localStorage.getItem('nian2'));d.hap={met:{feast:1},left:[]};localStorage.setItem('nian2',JSON.stringify(d));hapMark('snowball')");ok(M2.x("JSON.parse(localStorage.getItem('nian2')).hap.met.feast"),'别的页见过的还在');
+  M2.x("P.dishes={};P.hp=10;dumpPick(3);const w=(dumpPlan(3).end+1)%3;opts[w].go()");ok(M2.x('P.dishes.dumpling'),'算一道菜');
+}],
 ];
 
 let failed=0;

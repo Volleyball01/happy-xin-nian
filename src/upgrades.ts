@@ -5,7 +5,7 @@ import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP, evoNam
 import { sfx } from './audio';
 import { u, ps, sk, note, ach, heal } from './stats';
 import { ask } from './panel';
-import { ZD, zdCanUp, zdOpt } from './zodiac';
+import { ZD, zdCanUp, zdLuck, zdOpt } from './zodiac';
 
 export const wOpt = k => {
   const L = P.wp[k] || 0,
@@ -147,7 +147,7 @@ export function roll() {
     out.push(pool.splice(i, 1)[0][1]());
   }
   // 生肖强化是额外的第四张，不影响武器和宝物出现的机会
-  if (out.length && zdCanUp() && P.lv >= ZD.from && rn.up() < ZD.p) out.push(zdOpt());
+  if (out.length && zdCanUp() && P.lv >= ZD.from && zdLuck() < ZD.p) out.push(zdOpt());
   return out.length ? out : fullOpts();
 }
 // 能升的都升满了：给两个实惠，免得面板空着关不掉

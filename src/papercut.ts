@@ -5,7 +5,7 @@
 import { W, H, P, E, BS, OB, GEM, T, rn, M, setEB, setHZ, setB, setZN, setFX, setOB, setPT, setTX, TX } from './state';
 import { TAU, clamp, BOSS_AT } from './util';
 import { ac, master, tone, hz } from './audio';
-import { mul, savePart } from './save';
+import { mul, savePart, freshPart } from './save';
 import { runner } from './happen2-data';
 import { note, say, pw } from './stats';
 import { THREAT } from './data-world';
@@ -456,6 +456,7 @@ function pcCompute(s: PcShow) {
   s.gen = null;
   P.pc.list.push(s.route);
   if (P.lab) return;
+  freshPart('cuts');
   M.cuts = [...cutSaved(), s.route].slice(-PC.keep);
   savePart('cuts');
 }

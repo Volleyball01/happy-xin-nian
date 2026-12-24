@@ -5,7 +5,8 @@ import { TAU, clamp, BOSS_AT } from './util';
 import { RED, GOLD } from './gfx';
 import { THREAT } from './data-world';
 import { ac, tone } from './audio';
-import { savePart, mul, shuf } from './save';
+import { END_CFG } from './endless';
+import { savePart, freshPart, mul, shuf } from './save';
 import { note, say, spark, size, pw } from './stats';
 import { die, hurt, push, boom, lvD } from './combat';
 import { ask } from './panel';
@@ -529,7 +530,7 @@ export const HAPS: Record<string, HapDef> = {
     n: '灶王爷记账',
     d: `灶王爷把你这局的糗事说成功劳，三条挑一条。手边有糖还能粘他的嘴：下个 Boss 血少 ${Math.round(ACCT.sweet * 100)}%`,
     icon: 'acct',
-    span: 15,
+    span: ACCT.sec,
     wait: () => OB.some(o => o.k === 'gamble'), // 灶王爷正忙着开赌局
     start: s => acctStart(s),
     step: s => acctStep(s),
@@ -543,7 +544,7 @@ export const HAPS: Record<string, HapDef> = {
     span: POT.sec,
     start: s => potStart(s),
     step: (s, dt) => potStep(s, dt),
-    end: () => potEnd(),
+    end: s => potEnd(s),
     ground: s => potGround(s),
     top: s => potTop(s),
     screen: s => potScreen(s),
@@ -575,7 +576,7 @@ export const HAPS: Record<string, HapDef> = {
     n: '饺子里有枚硬币',
     d: `盯住藏硬币的饺子，交换 ${DUMP.swaps} 次后挑一只。猜中 ${DUMP.coin} 铜钱加一次强化；猜错也能吃饺子回 ${DUMP.heal} 血`,
     icon: 'dgCoin',
-    span: 12,
+    span: DUMP.sec,
     start: s => dumpStart(s),
     step: s => dumpStep(s),
     ground: s => dumpGround(s),
@@ -646,6 +647,7 @@ export function hapPick(had: Record<string, number>, r: () => number): string | 
   return c.length ? c[(r() * c.length) | 0] : null;
 }
 export function hapMark(k: string) {
+  freshPart('hap'); // 别的标签页见过的也算
   const h = hapSave();
   h.left = hapLeft().filter(q => q !== k);
   h.met[k] = 1;
@@ -688,6 +690,7 @@ export function happenStop() {
   const h = P?.hap;
   if (!h) return;
   if (h.cur) HAPS[h.cur.k].end?.(h.cur);
+  if (h.cur?.k === 'feast' && !h.cur.done) delete h.had.feast; // 没吃完就被打断，回头再开一桌
   h.cur = null;
   h.card = null;
   side2Stop(h);
@@ -704,7 +707,11 @@ export function happenForce(k: string) {
   happenStart(k);
   return true;
 }
+// 事件里要弹的面板。换场（跨年、天亮）时没弹的就不弹了
+export const hapAsk = (f: () => void) => P.q.push(Object.assign(f, { hap: 1 }));
+export const hapUnask = () => (P.q = P.q.filter(f => !f.hap));
 const bossSoon = (span: number) =>
+  [...END_CFG.returnTimes, END_CFG.dawnAt].some(t => P.won && t >= T && t < T + span) ||
   THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'boss') && t >= T && t < T + span);
 // 剪窗花的摊子或隔壁的狮子在场时，不再往上叠
 const hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some(o => o.k === 'papercut'));
@@ -716,7 +723,8 @@ function ownAuto(h) {
   if (
     !h.had.feast &&
     dishCount() >= FEAST.need &&
-    (P.won || (T >= FEAST.from && T < FEAST.to && !bossSoon(HAPS.feast.span)))
+    !bossSoon(HAPS.feast.span) &&
+    (P.won || (T >= FEAST.from && T < FEAST.to))
   )
     k = 'feast';
   else if (!h.had.snowball && sbLucky(h.seed) && P.wx?.k === 'snow' && P.wx.t > 10 && DUR.wx - P.wx.t >= SNOWBALL.wait)
@@ -737,8 +745,9 @@ function hapAuto(h) {
   if (h.order) {
     const ok = h.order.filter(q => HAPS[q].ok?.() ?? true);
     k = ok.find(q => !h.had[q]) ?? ok[h.nth % ok.length];
-  } else k = hapPick(h.had, h.r);
-  if (!k || HAPS[k].wait?.() || (!later && bossSoon(HAPS[k].span))) return;
+  } else k = h.next || hapPick(h.had, h.r);
+  h.next = k && HAPS[k].wait?.() ? k : ''; // 抽中了但要等的，记着别换
+  if (!k || h.next || bossSoon(HAPS[k].span)) return;
   h.nth++;
   if (later) h.later = T + hapBetween(h.r, HAP.every);
   else h.plan.shift();

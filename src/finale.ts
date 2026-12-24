@@ -32,7 +32,7 @@ import { lightsFest } from './lights';
 import { over, settle } from './results';
 import { nianFight } from './nianfight';
 import { labResume } from './lab';
-import { happenStop } from './happen';
+import { happenStop, hapUnask } from './happen';
 import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { festClear } from './door';
@@ -53,6 +53,7 @@ export const finaleOn = () => !!(P.show && !P.show.done);
 export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   if (finaleOn()) return;
   happenStop();
+  hapUnask();
   pcStop();
   rivalStop();
   festClear();

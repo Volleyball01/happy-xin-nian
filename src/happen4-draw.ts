@@ -3,6 +3,7 @@ import { W, H, P, BS, T } from './state';
 import { TAU, clamp, pct } from './util';
 import { calm } from './dom';
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, put, sprite } from './gfx';
+import { fuSign } from './fu-draw';
 import { SP } from './sprites';
 import { qualNow } from './quality-ui';
 import { ACCT, POT, STOVE, HUAPAO, SNOWBALL, KIN, KIN_ASK, DUMP } from './happen4-data';
@@ -22,8 +23,8 @@ export function h4Text(s: string, x: number, y: number, n: number, c = '#fff', e
 }
 // 画面外的目标，在边上指个方向
 export function h4Arrow(x: number, y: number, sp: any) {
-  const dx = x - P.x,
-    dy = y - P.y;
+  const dx = (x - P.x) * fuSign(),
+    dy = (y - P.y) * fuSign();
   if (Math.abs(dx) <= W / 2 - 10 && Math.abs(dy) <= H / 2 - 10) return;
   const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 110) / Math.abs(dy || 1)),
     px = W / 2 + dx * k,

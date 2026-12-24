@@ -7,8 +7,8 @@ import { ac, tone, sfx } from './audio';
 import { ask, pid } from './panel';
 import { icon } from './sprites';
 import { RED, GOLD } from './gfx';
-import { hapSfx } from './happen';
-import { h4Spot } from './happen4';
+import { hapSfx, hapAsk } from './happen';
+import { h4Spot, dishAdd } from './happen4';
 import { DUMP } from './happen4-data';
 
 export function dumpStart(s) {
@@ -20,7 +20,7 @@ export function dumpStart(s) {
 export function dumpStep(s) {
   if (s.t > 0.8 && Math.hypot(s.x - P.x, s.y - P.y) < DUMP.touch) {
     const seed = s.seed;
-    P.q.push(() => dumpShow(seed));
+    hapAsk(() => dumpShow(seed));
     return true;
   }
   if (s.t < DUMP.sec) return false;
@@ -111,6 +111,7 @@ export function dumpPick(seed: number) {
           sfx('evo');
         } else {
           heal(DUMP.heal);
+          dishAdd('dumpling');
           say('硬币让小年兽叼走啦', P.x, P.y - 74, '#ffd9a0', 17);
           note('没咬着硬币，饺子倒是真香', 26);
           sfx('level');

@@ -10,7 +10,7 @@ import { die, hurt, push, lvD } from './combat';
 import { add } from './spawn';
 import { ask, close } from './panel';
 import { moodAdd, MOOD } from './night';
-import { hapSfx } from './happen';
+import { hapSfx, hapAsk } from './happen';
 import { coinPop } from './happen2';
 import { runner } from './happen2-data';
 import { ACCT, POT, STOVE, HUAPAO, SNOWBALL, KIN, KIN_ASK } from './happen4-data';
@@ -40,7 +40,7 @@ export function acctStart(s) {
 export function acctStep(s) {
   if (s.t > 0.8 && h4Dist(s) < ACCT.touch) {
     const seed = s.seed;
-    P.q.push(() => acctAsk(seed));
+    hapAsk(() => acctAsk(seed));
     return true;
   }
   if (s.t < ACCT.sec) return false;
@@ -179,7 +179,11 @@ export function acctFeed() {
   const k = acctSugar();
   if (!k || P.sweet) return false;
   if (k === 'buff') P.bf.candy = 0;
-  if (k === 'ground') GEM.find(q => q.k === 'candy').got = true;
+  if (k === 'ground')
+    GEM.splice(
+      GEM.findIndex(q => q.k === 'candy'),
+      1,
+    );
   P.sweet = 1;
   say('糖瓜真甜，嘴都粘上啦', P.x, P.y - 66, '#ffe9a8', 20);
   sfx('level');
@@ -270,8 +274,16 @@ export function potStep(s, dt: number) {
   note(s.stay >= POT.full ? '火锅收摊啦，吃得浑身热乎' : '火锅收摊啦', 24);
   return true;
 }
-export function potEnd() {
+export function potEnd(s) {
   P.warm = false;
+  // 锅一收，馋鬼就散了
+  const mine = new Set(s.gl.filter(e => e.hp > 0));
+  for (const e of mine as Set<any>) {
+    e.hp = 0;
+    spark(e.x, e.y, 5, ['#fff3d6'], 160);
+  }
+  setE(E.filter(e => !mine.has(e)));
+  s.gl = [];
 }
 
 // ---------- 灶台火候 ----------
@@ -382,7 +394,7 @@ export function hpkStep(s, dt: number) {
     if (s.who && s.who !== P) {
       const e = s.who;
       // 打中它或者撞上它，花炮就掉了
-      if (e.hp < s.hp || h4Dist(e) < e.r + 22) {
+      if (e.hp < s.hp || e.skw > T - 0.1 || h4Dist(e) < e.r + 22) {
         hpkDrop(s, e.x, e.y);
         e.stun = Math.max(e.stun, 1.4);
         say('掉啦！', e.x, e.y - 34, '#ffe08a', 18);
@@ -391,7 +403,7 @@ export function hpkStep(s, dt: number) {
   }
   for (const e of s.gl) {
     const hold = s.who === e;
-    if (e.stun > 0 || e.root > 0) continue;
+    if (e.stun > 0 || e.root > 0 || e.skw > T - 0.1) continue;
     const tx = s.who === P || hold ? P.x : s.x,
       ty = s.who === P || hold ? P.y : s.y,
       m = Math.hypot(tx - e.x, ty - e.y) || 1,
@@ -465,9 +477,9 @@ function sbBreak(s) {
   if (s.roll < 80) return;
   for (const e of [...E]) {
     if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > SNOWBALL.burst) continue;
+    if (!s.hit.has(e.id)) s.n++;
     if (e.el <= 2 || !s.hit.has(e.id)) sbHit(e, SNOWBALL.d * lvD() * 1.5);
     if (e.hp > 0) push(e, 700, 0.8);
-    else s.n++;
   }
   const c = Math.min(SNOWBALL.coinMax, s.n);
   if (c) coinPop(s.x, s.y, c, c);
@@ -505,6 +517,7 @@ export function sbStep(s, dt: number) {
   if (s.R >= SNOWBALL.hitR && moved > 20 * dt)
     for (const e of [...E]) {
       if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > s.R + e.r || s.t - (s.hit.get(e.id) ?? -9) < 1) continue;
+      if (!s.hit.has(e.id)) s.n++;
       s.hit.set(e.id, s.t);
       sbHit(e, (SNOWBALL.d * lvD() * s.R) / SNOWBALL.r1);
       if (e.hp > 0) {
@@ -512,7 +525,7 @@ export function sbStep(s, dt: number) {
         e.kx += Math.cos(a) * 900;
         e.ky += Math.sin(a) * 900;
         e.stun = Math.max(e.stun, 0.6);
-      } else s.n++;
+      }
       spark(e.x, e.y, 5, ['#fff'], 220);
     }
   if (s.roll >= SNOWBALL.dist || s.t >= SNOWBALL.sec) sbBreak(s);
@@ -594,7 +607,7 @@ export function kinStep(s, dt: number) {
       kinPop(s, k, KIN.coin, '这嗓门，有福气！');
     else if (d < KIN.touch && !k.asked && s.t > 0.8) {
       k.asked = true;
-      P.q.push(() => kinAsk(s, k));
+      hapAsk(() => kinAsk(s, k));
     } else if (d < KIN.near) {
       k.charge += dt / KIN.gong;
       if (k.charge >= 1) {

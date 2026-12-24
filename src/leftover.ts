@@ -1,5 +1,6 @@
 // 剩菜：上一局掉在地上没吃的食物，最多三样带到下一局开局。按本机日期算放了几天：
 // 当天照常；隔了几天换个名字、效果打折；放太久长出两条腿逃跑，追上还有好处。每日一局和练功房不带也不存。
+import { dishAdd } from './happen4';
 import { P, M, GEM, T } from './state';
 import { g, INK, PAPER, line, put } from './gfx';
 import { SP } from './sprites';
@@ -94,6 +95,7 @@ function leftEat(o) {
     return;
   }
   P.eat = (P.eat || 0) + 1;
+  dishAdd(o.k);
   sfx('level');
   say(leftName(o), P.x, P.y - 74, '#ffe9a8', 20);
   say(LEFT_OLD[o.k][1], P.x, P.y - 52, '#fff', 15);
