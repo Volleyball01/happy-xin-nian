@@ -42,6 +42,8 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 addEventListener('keydown', e => {
+  // 用 Tab 选中了按钮时，空格归按钮
+  if (e.code === 'Space' && (e.target as any)?.closest?.('button')) return;
   if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault();
   K[e.code] = true;
   if (e.repeat) return;

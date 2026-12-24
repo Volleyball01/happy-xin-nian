@@ -3900,28 +3900,19 @@ var save = () => {
 		localStorage.setItem("nian2", JSON.stringify(M));
 	} catch {}
 };
-var saveMute = () => {
-	if (labSnap === null) return save();
-	labSnap.mute = M.mute;
+var saveOne = (k) => {
+	const v = M[k];
+	if (labSnap !== null) labSnap[k] = v;
 	try {
 		localStorage.setItem("nian2", JSON.stringify({
-			...labSnap,
+			...labSnap ?? M,
 			...diskSave(),
-			mute: M.mute
+			[k]: v
 		}));
 	} catch {}
 };
-var saveQual = () => {
-	if (labSnap === null) return save();
-	labSnap.qual = M.qual;
-	try {
-		localStorage.setItem("nian2", JSON.stringify({
-			...labSnap,
-			...diskSave(),
-			qual: M.qual
-		}));
-	} catch {}
-};
+var saveMute = () => saveOne("mute");
+var saveQual = () => saveOne("qual");
 var mul = (a) => () => {
 	a = a + 0x6d2b79f5 | 0;
 	let t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -5639,12 +5630,12 @@ function nianTear(b) {
 	nianEvent("tear", b.x, b.y, 1.5, {
 		b: b.k,
 		from,
-		s: b.id + from
+		s: b.no + from
 	});
 	nianSfx("rip");
 	const v = Math.max(2, Math.round(P.need * .7 / FEAR.coins));
 	for (let i = 0; i < FEAR.coins; i++) {
-		const a = i / FEAR.coins * TAU + from, r = 46 + 40 * hash(i, b.id);
+		const a = i / FEAR.coins * TAU + from, r = 46 + 40 * hash(i, b.no);
 		GEM.push({
 			k: "coin",
 			v,
@@ -5678,7 +5669,7 @@ function nianAct(b, dt, dx, dy, m) {
 		b.flee -= dt;
 		b.stun = 0;
 		if (FEAR.flee - b.flee < FEAR.fleeWait) return true;
-		const lim = Math.min(W, H) / 2 - 70, out = m < lim * .75 ? 1 : m > lim ? -.9 : 0, k = Math.floor((FEAR.flee - b.flee) / .62), side = (hash(k, b.id) < .5 ? -1 : 1) * (out > 0 ? .75 : 1);
+		const lim = Math.min(W, H) / 2 - 70, out = m < lim * .75 ? 1 : m > lim ? -.9 : 0, k = Math.floor((FEAR.flee - b.flee) / .62), side = (hash(k, b.no) < .5 ? -1 : 1) * (out > 0 ? .75 : 1);
 		const vx = -dx / m * out - dy / m * side, vy = -dy / m * out + dx / m * side, a = Math.atan2(vy, vx), turn = Math.atan2(Math.sin(a - b.fa), Math.cos(a - b.fa));
 		b.fa += turn * Math.min(1, dt * 9);
 		b.x += Math.cos(b.fa) * FEAR.fleeSp * dt;
@@ -5749,7 +5740,8 @@ var gearNew = (k, t) => ({
 	t: -t,
 	n: 0,
 	rev: false,
-	hit: []
+	hit: [],
+	sum: {}
 });
 function gearFear(o, b, n, x = o.x, y = o.y) {
 	const d = fearAdd(b, n * fearFar(Math.hypot(b.x - x, b.y - y)));
@@ -5761,6 +5753,7 @@ function gearFire(o) {
 	o.t = 0;
 	o.n = 0;
 	o.hit = [];
+	o.sum = {};
 	const N = P.nian;
 	N.used++;
 	if (N.tip && nianBosses().length) {
@@ -5819,7 +5812,7 @@ function gearRun(N, o, dt) {
 	while (o.n < FEAR.crackN && o.t >= .35 + o.n * FEAR.crackGap) {
 		const i = o.rev ? FEAR.crackN - 1 - o.n : o.n, [x, y] = crackPt(o, i), big = o.n === FEAR.crackN - 1;
 		o.n++;
-		for (const b of bs) o.hit[0] = (o.hit[0] || 0) + gearFear(o, b, FEAR.crack / FEAR.crackN, x, y);
+		for (const b of bs) o.sum[b.id] = (o.sum[b.id] || 0) + gearFear(o, b, FEAR.crack / FEAR.crackN, x, y);
 		near(x, y, big ? FEAR.crackR * 1.6 : FEAR.crackR, (e) => {
 			if (e.boss) return;
 			const a = Math.atan2(e.y - y, e.x - x);
@@ -5833,7 +5826,7 @@ function gearRun(N, o, dt) {
 		nianSfx("pop");
 		if (big) {
 			sfx("boom");
-			for (const b of bs) say(`${FEAR_TXT.crack} +${Math.round(o.hit[0])}`, b.x, b.y - b.r - 40, "#ffb35c", 22);
+			for (const b of bs) say(`${FEAR_TXT.crack} +${Math.round(o.sum[b.id] || 0)}`, b.x, b.y - b.r - 40, "#ffb35c", 22);
 		}
 	}
 	return o.n >= FEAR.crackN && o.t >= .35 + FEAR.crackN * FEAR.crackGap + .5;
@@ -5849,7 +5842,7 @@ function nianFight(dt) {
 		tip: !M.seen.fearTip,
 		used: 0
 	};
-	if (on && !N.g.length) N.g = KINDS.map((k, i) => gearNew(k, .5 + i * .35));
+	if (on && N.g.length < KINDS.length) KINDS.forEach((k, i) => N.g.some((o) => o.k === k) || N.g.push(gearNew(k, .5 + i * .35)));
 	for (const o of N.g) {
 		o.t += dt;
 		if (o.st === "wait") {
@@ -7617,6 +7610,7 @@ function finaleEnd() {
 	P.winT = 0;
 	P.shake = 0;
 	P.note = null;
+	P.nian = null;
 	setPT([]);
 	setTX([]);
 	$("panel").classList.add("hold");
@@ -7830,11 +7824,18 @@ function labJump(t, dm) {
 		winT: 0,
 		wx: null
 	});
-	if (t <= BOSS_AT) {
-		P.won = false;
-		P.wonAt = 0;
-	}
+	P.won = false;
+	P.wonAt = 0;
 	labSeek(t);
+	Object.assign(P, {
+		moodHit: -1e9,
+		qkt: -9,
+		glow: null,
+		nofood: 0,
+		nf: Math.min(P.nf, t + 18),
+		ni: Math.min(P.ni, t + 32),
+		nm: Math.min(P.nm, t + 26)
+	});
 	if (dm) {
 		P.dawn = true;
 		P.dm = END_CFG.dawnAt;
@@ -7867,7 +7868,10 @@ function labSeek(toT) {
 }
 function labExit() {
 	labOpenFlag = false;
-	if (P?.lab) setFast(1);
+	if (hasLabSnap()) {
+		setFast(1);
+		Q.level = 0;
+	}
 	if (P && P.lab) P.lab = 0;
 	restoreLabSnap();
 }
@@ -8284,7 +8288,7 @@ function labDo(a, k, v) {
 	}
 	if (a === "show") {
 		labJump(BOSS_AT + 5);
-		finaleStart("win", () => setMode("play"));
+		finaleStart("win", labResume);
 		return;
 	}
 	if (a === "nian") {
@@ -8598,6 +8602,7 @@ $("opts").onclick = (e) => {
 var dmgs = () => Object.keys(P.dmg).sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => [WP[k] ? P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : "") : SRC[k] || k, Math.round(P.dmg[k]).toLocaleString() + " 伤害"]);
 function pause() {
 	if (mode === "play") {
+		if (P.winT > 0) finaleStart();
 		if (P.lab && !(P.winT > 0)) {
 			labOpen();
 			return;
@@ -9448,6 +9453,7 @@ function bossIn(k, keep) {
 		root: 0,
 		slow: 0,
 		id: nextId(),
+		no: P.bossN = (P.bossN || 0) + 1,
 		st: "walk",
 		bt: T
 	};
@@ -12058,6 +12064,7 @@ document.addEventListener("fullscreenchange", () => {
 	fsByUs = false;
 });
 addEventListener("keydown", (e) => {
+	if (e.code === "Space" && e.target?.closest?.("button")) return;
 	if (/^(Arrow|Space)/.test(e.code) && mode === "play") e.preventDefault();
 	K[e.code] = true;
 	if (e.repeat) return;
@@ -12217,7 +12224,11 @@ function frame(now) {
 		qSeen = ql;
 		resize();
 	}
-	for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === "play"; i--) step(dt);
+	for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === "play"; i--) {
+		const show = P.winT > 0;
+		step(dt);
+		if (!show && P.winT > 0) break;
+	}
 	if (mode === "menu") for (const e of E) e.t += dt;
 	music();
 	draw();

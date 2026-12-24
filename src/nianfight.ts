@@ -71,6 +71,7 @@ export type Gear = {
   n: number; // 鞭炮响到第几下
   rev: boolean; // 从尾巴那头点着
   hit: any[];
+  sum: Record<number, number>; // 鞭炮让每只年兽各涨了多少恐惧
 };
 export type NianEv = { k: string; x: number; y: number; t: number; l: number; [k: string]: any };
 export type NianFight = { g: Gear[]; ev: NianEv[]; n: number; tip: boolean; used: number };
@@ -134,13 +135,13 @@ function nianTear(b) {
   setEB([]);
   setHZ([]);
   P.shake = Math.max(P.shake, 0.45);
-  nianEvent('tear', b.x, b.y, 1.5, { b: b.k, from, s: b.id + from });
+  nianEvent('tear', b.x, b.y, 1.5, { b: b.k, from, s: b.no + from });
   nianSfx('rip');
   // 撒一圈铜钱
   const v = Math.max(2, Math.round((P.need * 0.7) / FEAR.coins));
   for (let i = 0; i < FEAR.coins; i++) {
     const a = (i / FEAR.coins) * TAU + from,
-      r = 46 + 40 * hash(i, b.id);
+      r = 46 + 40 * hash(i, b.no);
     GEM.push({ k: 'coin', v, x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r });
   }
   P.money += FEAR.money;
@@ -172,7 +173,7 @@ export function nianAct(b, dt: number, dx: number, dy: number, m: number): boole
     const lim = Math.min(W, H) / 2 - 70,
       out = m < lim * 0.75 ? 1 : m > lim ? -0.9 : 0,
       k = Math.floor((FEAR.flee - b.flee) / 0.62),
-      side = (hash(k, b.id) < 0.5 ? -1 : 1) * (out > 0 ? 0.75 : 1);
+      side = (hash(k, b.no) < 0.5 ? -1 : 1) * (out > 0 ? 0.75 : 1);
     const vx = (-dx / m) * out - (dy / m) * side,
       vy = (-dy / m) * out + (dx / m) * side,
       a = Math.atan2(vy, vx),
@@ -254,6 +255,7 @@ const gearNew = (k: Gear['k'], t: number): Gear => ({
   n: 0,
   rev: false,
   hit: [],
+  sum: {},
 });
 function gearFear(o: Gear, b, n: number, x = o.x, y = o.y) {
   const d = fearAdd(b, n * fearFar(Math.hypot(b.x - x, b.y - y)));
@@ -265,6 +267,7 @@ export function gearFire(o: Gear) {
   o.t = 0;
   o.n = 0;
   o.hit = [];
+  o.sum = {};
   const N: NianFight = P.nian;
   N.used++;
   if (N.tip && nianBosses().length) {
@@ -328,7 +331,7 @@ function gearRun(N: NianFight, o: Gear, dt: number) {
       [x, y] = crackPt(o, i),
       big = o.n === FEAR.crackN - 1;
     o.n++;
-    for (const b of bs) o.hit[0] = (o.hit[0] || 0) + gearFear(o, b, FEAR.crack / FEAR.crackN, x, y);
+    for (const b of bs) o.sum[b.id] = (o.sum[b.id] || 0) + gearFear(o, b, FEAR.crack / FEAR.crackN, x, y);
     near(x, y, big ? FEAR.crackR * 1.6 : FEAR.crackR, e => {
       if (e.boss) return;
       const a = Math.atan2(e.y - y, e.x - x);
@@ -339,7 +342,7 @@ function gearRun(N: NianFight, o: Gear, dt: number) {
     nianSfx('pop');
     if (big) {
       sfx('boom');
-      for (const b of bs) say(`${FEAR_TXT.crack} +${Math.round(o.hit[0])}`, b.x, b.y - b.r - 40, '#ffb35c', 22);
+      for (const b of bs) say(`${FEAR_TXT.crack} +${Math.round(o.sum[b.id] || 0)}`, b.x, b.y - b.r - 40, '#ffb35c', 22);
     }
   }
   return o.n >= FEAR.crackN && o.t >= 0.35 + FEAR.crackN * FEAR.crackGap + 0.5;
@@ -351,7 +354,9 @@ export function nianFight(dt: number) {
   let N: NianFight = P.nian;
   if (!on && !N) return;
   if (!N) N = P.nian = { g: [], ev: [], n: Math.round(T), tip: !M.seen.fearTip, used: 0 };
-  if (on && !N.g.length) N.g = KINDS.map((k, i) => gearNew(k, 0.5 + i * 0.35));
+  // 三样缺哪样补哪样：上一场的灯笼可能还亮着
+  if (on && N.g.length < KINDS.length)
+    KINDS.forEach((k, i) => N.g.some(o => o.k === k) || N.g.push(gearNew(k, 0.5 + i * 0.35)));
   for (const o of N.g) {
     o.t += dt;
     if (o.st === 'wait') {

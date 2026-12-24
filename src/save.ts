@@ -26,20 +26,16 @@ export const save = () => {
     localStorage.setItem('nian2', JSON.stringify(M));
   } catch {}
 };
-export const saveMute = () => {
-  if (labSnap === null) return save();
-  labSnap.mute = M.mute;
+// 只改一项设置：以磁盘上最新的存档为底，别把另一个标签页刚打的成绩盖掉
+const saveOne = (k: string) => {
+  const v = (M as any)[k];
+  if (labSnap !== null) labSnap[k] = v;
   try {
-    localStorage.setItem('nian2', JSON.stringify({ ...labSnap, ...diskSave(), mute: M.mute }));
+    localStorage.setItem('nian2', JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
   } catch {}
 };
-export const saveQual = () => {
-  if (labSnap === null) return save();
-  labSnap.qual = M.qual;
-  try {
-    localStorage.setItem('nian2', JSON.stringify({ ...labSnap, ...diskSave(), qual: M.qual }));
-  } catch {}
-};
+export const saveMute = () => saveOne('mute');
+export const saveQual = () => saveOne('qual');
 export const mul = a => () => {
   a = (a + 0x6d2b79f5) | 0;
   let t = Math.imul(a ^ (a >>> 15), 1 | a);

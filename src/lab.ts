@@ -19,6 +19,7 @@ import { quipTrigger } from './quips';
 import { MOOD, moodAdd, moodRoar } from './night';
 import { END_CFG } from './endless';
 import { setFast } from './speed';
+import { Q } from './quality-ui';
 import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 
@@ -203,11 +204,19 @@ function labJump(t: number, dm?: any) {
     winT: 0,
     wx: null,
   });
-  if (t <= BOSS_AT) {
-    P.won = false;
-    P.wonAt = 0;
-  }
+  P.won = false;
+  P.wonAt = 0;
   labSeek(t);
+  // 记着时刻的冷却按新时间重算，往回跳才不用干等
+  Object.assign(P, {
+    moodHit: -1e9,
+    qkt: -9,
+    glow: null,
+    nofood: 0,
+    nf: Math.min(P.nf, t + 18),
+    ni: Math.min(P.ni, t + 32),
+    nm: Math.min(P.nm, t + 26),
+  });
   if (dm) {
     P.dawn = true;
     P.dm = END_CFG.dawnAt;
@@ -241,7 +250,11 @@ export function labSeek(toT: any) {
 
 export function labExit() {
   labOpenFlag = false;
-  if (P?.lab) setFast(1); // 倍速不带进正式对局
+  if (hasLabSnap()) {
+    // 倍速和自动降过的画质不带进正式对局
+    setFast(1);
+    Q.level = 0;
+  }
   if (P && P.lab) P.lab = 0;
   restoreLabSnap();
 }
@@ -674,7 +687,7 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (a === 'show') {
     labJump(BOSS_AT + 5);
-    finaleStart('win', () => setMode('play'));
+    finaleStart('win', labResume);
     return;
   }
   if (a === 'nian') {

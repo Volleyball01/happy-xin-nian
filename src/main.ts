@@ -86,7 +86,11 @@ function frame(now) {
     resize();
   }
   // 倍速就是一帧多走几步，每步大小不变，玩法和 1 倍一样；弹出面板就停，跨年演出按原速放
-  for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === 'play'; i--) step(dt);
+  for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === 'play'; i--) {
+    const show = P.winT > 0;
+    step(dt);
+    if (!show && P.winT > 0) break; // 刚进演出，这一帧不再多走
+  }
   if (mode === 'menu') for (const e of E) e.t += dt;
   music();
   draw();

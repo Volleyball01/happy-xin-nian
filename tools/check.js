@@ -851,7 +851,7 @@ const tests=[
   const snap=()=>JSON.stringify(G.x('[T,P.kills,P.money,P.lv,P.xp,P.dmg]')),a=snap();let fired=false;
   for(let i=0;i<900&&G.x('mode')==='play';i++){G.x('step(1/60,[0,0])');fired=fired||G.x("P.nian.g.some(o=>o.st==='fire')");if(i%20===0)G.render()}
   ok(fired,'剩下的机关应放响');eq(snap(),a,'演出前后的成绩');eq(G.x('mode'),'over','应弹结算');eq(G.x('M.best[0].w'),1,'记一次通关');
-  G.click('接着守岁');steps(G,1);eq(G.x('P.nian.g.length'),0,'机关应收走');
+  G.click('接着守岁');steps(G,1);eq(G.x('P.nian&&P.nian.g.length||0'),0,'机关应收走');
 }],
 ['自动省电画质：持续慢才降级，偶尔卡、开局头 2 秒、暂停和切后台都不算，只降不升',()=>{
   const G=create({seed:1});
@@ -982,6 +982,32 @@ const tests=[
 ['大门、亭子不挤在出生点，灯不插在它们身上',()=>{
   const G=create({seed:8});eq(G.x('yardHit(0,0,20)'),false,'出生点留空');
   const r=G.x("(()=>{let b=0,h=0;for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){if(bigIn(i,j))b++;const o=lampAt(i,j);if(!!o.no!==yardHit(o.x,o.y,o.k==='string'?100:20))h++}return[b,h]})()");ok(r[0]>250,'应有大件：'+r[0]);eq(r[1],0,'挡住的灯都要收起来');
+}],
+['审查修复：改设置不盖掉别的标签页的成绩；刚赢就切后台也算通关',()=>{
+  const G=quiet();G.x('save()');const d=JSON.parse(G.store.nian2);d.money=777;G.store.nian2=JSON.stringify(d);
+  G.x("qualSet('save')");let r=JSON.parse(G.store.nian2);eq(r.money,777,'切画质后');eq(r.qual,'save','画质已存');G.x('M.mute=true;saveMute()');r=JSON.parse(G.store.nian2);eq(r.money,777,'切静音后');eq(r.mute,true,'静音已存');
+  const H=quiet();H.x("P.wp={};T=600;bossIn('boss');hurt(BS[0],1e12,'item')");ok(H.x('P.won&&P.winT>0'),'应判赢');H.x('pause()');eq(JSON.parse(H.store.nian2).best[0].w,1,'切后台时应已存通关');
+  H.x('pause()');for(let i=0;i<1200&&H.x('mode')==='play';i++)H.x('step(1/60,[0,0])');eq(H.x('mode'),'over','照常演完');eq(H.x('M.best[0].w'),1,'只记一次');
+}],
+['审查修复：旧灯笼还亮着时新年兽也有三样机关；演出后机关不留到死斗；两只年兽各算各的恐惧',()=>{
+  const G=quiet();G.x("P.wp={};P.won=true;P.wonAt=600;T=900;P.inv=1e9;bossIn('boss',true)");steps(G,2);
+  G.x("gearFire(P.nian.g.find(o=>o.k==='lamp'));hurt(BS[0],1e12,'item')");steps(G,1);G.x("P.pend=0;P.q=[];bossIn('boss',true)");steps(G,3);
+  eq(G.x("P.nian.g.map(o=>o.k).sort().join()"),'crack,gong,lamp','机关种类');
+  G.x("bossIn('boss',true);for(const b of BS){b.fear=0;b.x=P.x+200;b.y=P.y;b.stun=99}TX.length=0;gearFire(P.nian.g.find(o=>o.k==='crack'))");
+  let seen=[];for(let i=0;i<240;i++){G.x("P.pend=0;P.q=[];step(1/60,[0,0])");seen=seen.concat(G.x("TX.filter(t=>String(t.s).includes('怕火')).map(t=>t.s)"))}
+  ok(seen.length>0,'应显示怕火');ok(seen.every(s=>+s.split('+')[1]<=24),'每只只显示自己的：'+seen[0]);
+  G.x("gearFire(P.nian.g[0]);finaleStart('dawn',()=>{})");steps(G,1);G.x('finaleSkip(true)');eq(G.x('P.nian'),null,'机关应收走');
+}],
+['审查修复：练功房往回跳重算冷却和通关时间，演出跳过后面板收起，倍速不漏出去',()=>{
+  const G=create({seed:8});G.x("labSetup();labDo('preset','clear');labStart();P.labGod=true;labSeek(960);P.won=true;P.wonAt=960;P.moodHit=960;P.nf=P.ni=P.nm=1000;labOpen('when');labDo('when','1,1')");
+  eq(G.x('P.wonAt'),600,'通关时间');steps(G,5.6);ok(G.x('BS.some(b=>b.ret)'),'15 分钟应返场');
+  G.x("labOpen('when');labDo('when','0,0')");ok(G.x('T-P.moodHit>=MOOD.hitRest&&P.nf<=18&&P.ni<=32&&P.nm<=26'),'冷却应重算');
+  G.x("labOpen('when');labDo('show','win')");steps(G,1);G.x('pause()');G.click('直接看结算');eq(G.x('mode'),'play','应接着练');eq(G.els.panel.hidden,true,'面板应收起');
+  G.x("setFast(3);Q.level=2;reset();menu()");eq(G.x('fast'),1,'倍速');eq(G.x('Q.level'),0,'自动画质');
+}],
+['审查修复：年兽乱窜方向不受之前打过几局影响',()=>{
+  const f=n=>{const G=quiet();G.x(`for(let i=0;i<${n};i++)nextId();P.wp={};T=600;bossIn('boss');BS[0].x=P.x+100;BS[0].y=P.y;P.inv=1e9;BS[0].fear=100`);steps(G,2.5);return G.x('[Math.round(BS[0].x-P.x),Math.round(BS[0].y-P.y)].join()')};
+  eq(f(0),f(37),'乱窜到的位置');
 }],
 ];
 

@@ -110,6 +110,7 @@ export function bossIn(k, keep?) {
       root: 0,
       slow: 0,
       id: nextId(),
+      no: (P.bossN = (P.bossN || 0) + 1), // 本局第几个 Boss：乱窜方向按它算，每日一局人人相同
       st: 'walk',
       bt: T,
     };

@@ -11,7 +11,7 @@ import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
 import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 import { endPauseAct, END_TXT } from './endless';
-import { finaleSkip } from './finale';
+import { finaleSkip, finaleStart } from './finale';
 
 export const dmgs = () =>
   Object.keys(P.dmg)
@@ -22,6 +22,7 @@ export const dmgs = () =>
     ]);
 export function pause() {
   if (mode === 'play') {
+    if (P.winT > 0) finaleStart(); // 刚赢就切后台、关网页：先把成绩存下来
     if (P.lab && !(P.winT > 0)) {
       labOpen();
       return;

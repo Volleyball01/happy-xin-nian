@@ -188,6 +188,7 @@ function finaleEnd() {
   P.winT = 0;
   P.shake = 0;
   P.note = null;
+  P.nian = null; // 没放完的机关收走，别带进守岁和死斗
   setPT([]);
   setTX([]);
   // 正连着点屏幕的人，别一下按到面板按钮上
