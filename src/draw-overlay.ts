@@ -10,6 +10,7 @@ import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
 import { cpEdge, cpPad } from './couplet-draw';
 import { happenScreen } from './happen-draw';
+import { pcScreen } from './papercut-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -53,7 +54,9 @@ export function drawOverlay(cx: number, cy: number) {
       poly(o.boss ? RED : GOLD, 24, -9, 36, 0, 24, 9);
       g.restore();
       put(
-        SP[o.boss ? o.k : { cai: 'cai', market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]],
+        SP[
+          o.boss ? o.k : { cai: 'cai', market: 'stall', gamble: 'stove', riddle: 'riddle', papercut: 'papercut' }[o.k]
+        ],
         x,
         y,
         o.boss ? 0.24 : 0.38,
@@ -65,6 +68,7 @@ export function drawOverlay(cx: number, cy: number) {
     nianOverlay();
   }
   happenScreen(cx, cy);
+  pcScreen();
   finaleScreen();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;

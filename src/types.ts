@@ -190,4 +190,6 @@ export interface SaveData {
   plays: { d: number; n: number };
   /** 随机事件池进度：见过的和本轮剩下的。旧存档没有 */
   hap?: { met: Level; left: string[] };
+  /** 最近剪的几张窗花：份数和路线，不是图片，见 papercut-gen.ts 的 cutPack。旧存档没有 */
+  cuts?: string[];
 }

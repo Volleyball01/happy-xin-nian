@@ -1932,3 +1932,20 @@ body.finale #ult {
 .streak small {
   color: #7a5348;
 }
+.cutpics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: flex-end;
+}
+.cutpics span {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.cutpics img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+}

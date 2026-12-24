@@ -1219,6 +1219,81 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const [m,p]=play(false);eq(m,0,'猜错不给');eq(p,0,'猜错不给');eq(G.x('P.hap.streak'),0,'清零');eq(play(true)[0],S[0][0],'重新从第一连胜算');
   ok(play(true)[2].includes(`${S[2]?S[1][0]:0} 铜钱`),'面板写明奖励');
 }],
+['剪窗花几何：同一条路线永远剪出同一张，存档只存路线，坏路线不报错',()=>{
+  const G=G0();G.x(`globalThis.__rt={line:[[-.7,.1],[.7,.1]],loop:Array.from({length:400},(_,i)=>[.55*Math.cos(i/40),.6*Math.sin(i/57)]),still:[[.2,.1]],none:[]}`);
+  for(const N of[6,8,12])for(const k of['line','loop','still','none']){
+    const code=G.x(`cutPack(${N},__rt.${k})`),u=G.x(`cutUnpack('${code}')`);eq(u.N,N,'份数');ok(code.length<=1+4*G.x('PC_MAX_PT'),'路线要精简：'+code.length);
+    const a=G.x(`cutDone(cutUnpack('${code}').pts,${N})`),b=G.x(`cutDone(cutUnpack('${code}').pts,${N})`);
+    eq(JSON.stringify(a.shapes),JSON.stringify(b.shapes),'同一张');ok(!/null|NaN/.test(JSON.stringify([a.shapes,a.deco,a.decoDots])),`${N} 份 ${k} 的坐标应都有效`);
+    ok(a.shapes.some(q=>q.mine),'应有自己的剪口');ok(G.x('cutName')(a).length>=4,'有名字')}
+  const near=G.x("(()=>{const p=cutUnpack(cutPack(8,__rt.loop)).pts,q=__rt.loop;return Math.max(...p.map(a=>Math.min(...q.map(b=>Math.hypot(a[0]-b[0],a[1]-b[1])))))})()");ok(near<.003,'精简后应贴着原路线：'+near);
+  const frac=G.x("(()=>{const c=cutDone(cutUnpack(cutPack(8,__rt.loop)).pts,8);let m=0,o=0;for(const s of c.shapes){const a=(s.cut||[]).reduce((x,p)=>x+pcArea(p),0);if(s.mine||s.teeth)m+=a;else o+=a}return m/(m+o)})()");ok(frac>.55,'一半以上应是自己剪的：'+frac);
+  for(const bad of[null,7,'','9aaaa','8abc','8ab!d','8'+'a'.repeat(4000)])eq(G.x(`cutUnpack(${JSON.stringify(bad)})`),null,'坏数据');
+}],
+['剪窗花：走进摊子开剪，整场定住，演完变法阵，清掉小怪、重伤精英，第二次放短版',()=>{
+  const G=quiet();G.x("P.wp={};P.need=1e9;T=400;P.th=999;pcState().last=400;P.pc.at=400;P.hap&&(P.hap.plan=[])");steps(G,.1);
+  const o=G.x("OB.find(o=>o.k==='papercut')");ok(o,'应摆出摊子');G.render();
+  G.x(`for(let i=0;i<30;i++){const e=add('nian',P.x+Math.cos(i)*(60+i*9),P.y+Math.sin(i)*(60+i*9));e.sp=0}`);
+  G.x("{const o=OB.find(o=>o.k==='papercut');for(const e of E){e.x+=o.x-P.x;e.y+=o.y-P.y}P.x=o.x;P.y=o.y;EB.push({x:P.x,y:P.y,vx:0,vy:0,r:9,d:50,t:0})}");
+  G.x('step(1/60,[0,0]);step(1/60,[0,0])');eq(G.x('pcShow().st'),'lay','开剪');eq(G.x('EB.length'),0,'子弹收走');
+  const t0=G.x('T'),hp=G.x('P.hp'),long=G.x('pcShow().long'),k0=G.x('P.kills');ok(long,'第一次放完整演出');G.x('P.ult=100;ult();dash()');eq(G.x('P.ult'),100,'这时放不了大招');
+  let n=0,seen=new Set;while(G.x('pcBusy()')&&n++<3000){G.x(`step(1/60,[Math.cos(${n}/40),Math.sin(${n}/40)])`);seen.add(G.x('pcShow().st'));if(n%90===0)G.render()}
+  eq([...seen].join(),'lay,cut,snap,lift,shake,open,hold,array','步骤');eq(G.x('T'),t0,'剪和展开时时间不走');eq(G.x('P.hp'),hp,'不掉血');ok(n/60<18,'完整版别太长：'+(n/60).toFixed(1));
+  ok(G.x('Math.hypot(P.x-pcShow().x,P.y-pcShow().y)')<1e-6,'回到纸心');eq(G.x('M.cuts.length'),1,'存一张');ok(/^8[0-9a-z]+$/.test(JSON.parse(G.store.nian2).cuts[0]),'写进存档的是路线');
+  G.x("globalThis.__el=add('stone',P.x+120,P.y,{el:6,z:2});__el.sp=0;P.labGod=true");steps(G,8);eq(G.x('pcHot()'),false,'应收场');ok(G.x('P.kills')-k0>=25,'小怪应清掉：'+(G.x('P.kills')-k0));
+  ok(G.x('__el.hp<__el.mhp*(1-PC.last.elite*.8)&&__el.hp>0'),'精英重伤');ok(G.x('P.dmg.papercut>0'),'记伤害');ok(G.x("SRC.papercut"),'结算有名字');
+  steps(G,3);eq(G.x('pcShow()'),null,'散场');G.x('pcStart()');eq(G.x('pcShow().long'),false,'第二次短版');let m=0;while(G.x('pcBusy()')&&m++<3000)G.x('step(1/60,[1,0])');ok(m<n-200,'短版应更短');
+}],
+['剪窗花：份数跟下雪和龙凤剪走，对年兽只伤一点点，每批都带升级也不打断',()=>{
+  const G=quiet();G.x('P.wp={}');const f=()=>{G.x('pcStart()');const n=G.x('pcShow().N');G.x('pcStop()');return n};
+  eq(f(),G.x('PC.folds.n'),'平常');G.x("P.wx={k:'snow',t:9}");eq(f(),6,'下雪');G.x('P.evo.scissors=1');eq(f(),12,'龙凤剪');
+  G.x("P.wx=null;P.inv=0;pcStart();while(pcBusy())step(1/60,[1,0]);bossIn('boss');BS[0].x=P.x+100;BS[0].y=P.y;BS[0].sp=0;BS[0].cd=1e9;P.labGod=true;P.pend=1");
+  steps(G,1);eq(G.x('mode'),'play','法阵时不弹升级');G.x('P.pend=0;E=E.filter(e=>e.boss)');for(let i=0;i<400;i++)G.x('BS[0]&&(BS[0].cd=1e9,BS[0].x=P.x+100,BS[0].y=P.y);step(1/60,[0,0])');
+  const q=G.x('BS[0].hp/BS[0].mhp');ok(q>.9&&q<1,'年兽剩血 '+q);
+}],
+['剪窗花出摊：每局 5:30 以后一次，避开 Boss，不去没损失；守岁隔几分钟再来，每日一局时间固定',()=>{
+  const run=(seed,o={})=>{const G=create({seed:1});G.reseed(seed);G.x(`begin(${!!o.daily})`);if(G.x('mode')==='pick')G.x('take(0)');G.x('P.wp={};P.labGod=true;P.th=99;P.fo=99;P.spawn=1e9;P.pend=0');const at=[];let was=false;
+    if(o.won)G.x('T=600;P.won=true;P.wonAt=600;P.end={done:{0:1,1:1,2:1},previewed:{},dmNext:0}');
+    for(let i=0;i<(o.won?1000:595)*5;i++){G.x('P.q=[];P.pend=0;P.th=999;P.fo=999;E=E.filter(e=>e.boss);P.x+=0;step(.2,[0,0])');if(o.boss&&i===o.boss[0]*5)G.x("bossIn('king');BS[0].sp=0;BS[0].cd=1e9");if(o.boss&&i===o.boss[1]*5)G.x('BS=[];E=[]');const on=G.x("OB.some(o=>o.k==='papercut')");if(on&&!was)at.push(G.x('T'));was=on}return at};
+  for(let s=1;s<5;s++){const a=run(s);eq(a.length,1,'只来一次');ok(a[0]>=330&&a[0]<=376,'时间 '+a)}
+  const b=run(1,{boss:[320,430]});eq(b.length,1,'Boss 走了再来');ok(b[0]>=430&&b[0]<440,'等 Boss 走：'+b);
+  const w=run(1,{won:1});ok(w.length>=3,'守岁时不断有：'+w.length);for(let i=1;i<w.length;i++)ok(w[i]-w[i-1]>=169&&w[i]-w[i-1]<=232,'间隔 '+(w[i]-w[i-1]));
+  eq(run(5,{daily:1}).join(),run(99,{daily:1}).join(),'每日一局一样');
+}],
+['剪窗花存档：最多留几张，旧存档和坏字段能读，练功房不写；结算页有小图；各种换场都干净收场',()=>{
+  const cut=G=>G.x("P.pend=0;P.q=[];pcStart();while(pcShow())step(1/30,[Math.sin(P.x),1]),P.pend=0,P.q=[]");
+  for(const cuts of[undefined,null,5,['x',3,'8abcd']]){const G=quiet({storage:{nian2:JSON.stringify({money:8,cuts})}});G.x('P.wp={};P.labGod=true;T=20');cut(G);eq(G.x('M.cuts.length'),Array.isArray(cuts)?2:1,'坏的丢掉');eq(JSON.parse(G.store.nian2).money,G.x('M.money'),'进度还在')}
+  const G=quiet();G.x('P.wp={};P.labGod=true');for(let i=0;i<8;i++)cut(G);eq(G.x('M.cuts.length'),G.x('PC.keep'),'最多几张');ok(JSON.stringify(G.x('M.cuts')).length<4000,'存档要小');
+  G.x('P.pc.pics=[{pic:document.createElement("canvas"),name:"八瓣梅花"}];over(false)');ok(G.els.info.innerHTML.includes('亲手剪的窗花')&&G.els.info.innerHTML.includes('八瓣梅花')&&G.els.info.innerHTML.includes('<img'),'结算小图');
+  const L=create({seed:3});L.x('save()');const raw=L.store.nian2;L.x("labSetup();labStart();labOpen('event')");for(const k of['long','short'])ok(L.els.menu.innerHTML.includes(`data-lab="papercut" data-key="${k}"`),'练功房按钮');
+  L.x("labDo('papercut','long');labResume()");steps(L,.1);eq(L.x('pcShow().long'),true,'触发');L.x('while(pcBusy())step(1/60,[1,0])');L.x('labToMenu()');eq(L.store.nian2,raw,'不写正式存档');
+  const cases={'跨年':G=>G.x("finaleStart('dawn',()=>{})"),'死亡':G=>G.x('over(false)'),'重开':G=>G.x('begin(false)')};
+  for(const until of['cut','open','array'])for(const [n,f] of Object.entries(cases)){const H=quiet();H.x(`P.wp={};pcStart();while(pcShow().st!=='${until}')step(1/60,[1,0])`);H.render();f(H);eq(H.x('pcShow()'),null,until+' 遇到'+n);H.render()}
+}],
+['隔壁村的狮子：一局最多三次，年兽前都碰得上；第一次站着不动也能赢；进度此消彼长',()=>{
+  for(let s=1;s<6;s++){const G=start({seed:s});steps(G,.1);const b=G.x('P.bag'),n=G.x('FORT.length');eq(b.slice(0,n).filter(k=>k==='cai').length,3,'年兽前三次采青');eq(b.length,12,'其他奇遇一个不少')}
+  const G=quiet();G.x("P.wp={};P.need=1e9;P.labGod=true;OB.push({k:'cai',x:P.x,y:P.y,t:0,l:45,p:0})");let i=0,seen=new Set;while(i++<60*40&&G.x('OB.length')){G.x('P.q=[];P.pend=0;E=E.filter(e=>e.held);const _o=OB[0];P.x=_o.x-40;P.y=_o.y;step(1/60,[0,0])');for(const a of G.x('P.rv.L'))seen.add(a.st);if(i%60===0)G.render()}
+  eq(G.x('P.cai'),1,'新手能赢');eq(G.x('P.rv.visits'),1,'来过一次');ok(seen.has('stuck')&&seen.has('ring'),'先被缠住再来抢：'+[...seen]);ok(i/60<16,'别拖太久：'+i/60);
+  const H=quiet();H.x("P.wp={};P.labGod=true;rivalForce('visit')");steps(H,1.2);H.x("P.rv.L[0].t=99;P.x+=3000;P.rv.o.p=2");steps(H,3);ok(H.x('P.rv.o.p<2'),'你不在，进度往它那边走');const m=H.x('P.money');for(let k=0;k<1800&&H.x('P.rv.o');k++)H.x('P.pend=0;step(1/60,[0,0])');
+  eq(H.x('P.cai'),0,'让它采走');eq(H.x('P.money'),m,'没有别的惩罚');ok(H.x('P.rv.friend'),'让过它就算人情');ok(H.x("P.rv.L[0].st==='bow'"),'晃头');H.render();
+}],
+['隔壁村的狮子：翻滚撞出圈；它顶人只推开不掉血；撞两回，第三次师徒三头踢馆，赢了多给',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=false;P.hp=P.mhp;rivalForce('visit');P.rv.visits=1;P.rv.friend=true");steps(G,.2);G.x('P.rv.friend=false;P.rv.L[0].t=9;P.x=P.rv.o.x-30;P.y=P.rv.o.y');steps(G,.4);eq(G.x('P.rv.L[0].st'),'ring','进圈');
+  G.x('E=[];P.inv=0;P.hp=50;P.rv.L[0].bump=0');let mv=0;for(let i=0;i<60;i++){const x=G.x('P.x');G.x('E=[];step(1/60,[0,0])');mv+=Math.abs(G.x('P.x')-x)}ok(mv>40,'应被顶开 '+mv);eq(G.x('P.hp'),50,'不掉血');
+  G.x('{const a=P.rv.L[0];P.x=a.x-20;P.y=a.y;P.dx=1;P.dy=0;P.chg=1;dash()}');steps(G,.6);eq(G.x('P.rv.L[0].st'),'ko','撞飞');ok(G.x('Math.hypot(P.rv.L[0].x-P.rv.o.x,P.rv.L[0].y-P.rv.o.y)>RIV.ring'),'出圈');G.render();
+  G.x('P.rv.o.p=7.99;P.rv.o.q=0;P.x=P.rv.o.x;P.y=P.rv.o.y');steps(G,.1);eq(G.x('P.rv.ram'),1,'记一次');eq(G.x('P.rv.friend'),false,'没有人情');
+  const H=quiet();H.x("P.wp={};P.labGod=true;P.money=0;rivalForce('gang')");steps(H,1.2);eq(H.x('P.rv.L.length'),3,'三头');ok(H.x('P.rv.gang'),'踢馆');H.render();H.x('P.pend=0;P.money=0;P.rv.o.p=7.99;P.rv.o.q=0;for(const a of P.rv.L)a.x+=500;P.x=P.rv.o.x;P.y=P.rv.o.y;step(1/30,[0,0])');
+  eq(H.x('P.money'),25+H.x('RIV.prize.money'),'铜钱更多');eq(H.x('P.pend'),2+H.x('RIV.prize.pend'),'强化更多');H.x('P.pend=0');steps(H,4);eq(H.x('P.rv.L.length'),0,'散了');
+}],
+['隔壁村的狮子：走近帮它解围算人情，年兽登场它来帮忙但伤害打折；收场不残留；练功房三个按钮',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=true;rivalForce('visit')");steps(G,1.2);eq(G.x('P.rv.L[0].st'),'stuck','第一次必被缠住');eq(G.x('P.rv.grab.length'),G.x('RIV.grab'),'缠住它的');G.render();
+  G.x('P.x=P.rv.L[0].x-60;P.y=P.rv.L[0].y;for(const e of P.rv.grab.slice(0,RIV.save))hurt(e,1e9,"item")');steps(G,.05);ok(G.x('P.rv.friend'),'欠你人情');ok(G.x('rivalLine()').includes('来帮你打'),'暂停面板写明');ok(G.x('pauseBoard()').includes('隔壁村的狮子'),'暂停面板有它');
+  G.x("OB=[];E=[];T=600;P.rv.last=T;P.pc&&(P.pc.last=T);bossIn('boss')");for(let i=0;i<60*6;i++)G.x('P.pend=0;P.q=[];BS[0].sp=0;BS[0].cd=1e9;BS[0].x=P.x+120;BS[0].y=P.y;E=BS.slice();step(1/60,[0,0])');eq(G.x('P.rv.L[0].st'),'help','跳下来帮忙');
+  const a=G.x('BS[0].hp');for(let i=0;i<60*10;i++)G.x('P.pend=0;P.q=[];BS[0].cd=1e9;BS[0].x=P.x+120;BS[0].y=P.y;E=BS.slice();step(1/60,[0,0])');const d=(a-G.x('BS[0].hp'))/G.x('BS[0].mhp');ok(d>.003&&d<.06,'十秒打掉年兽 '+(d*100).toFixed(1)+'%');G.render();
+  G.x("finaleStart('dawn',()=>{})");eq(G.x('P.rv.L.length'),0,'演出时收场');
+  const L=create({seed:2,storage:{nian2:'{"money":9}'}});L.x("labSetup();labStart();P.labGod=true");for(const k of['visit','gang','help']){L.x("labOpen('event')");ok(L.els.menu.innerHTML.includes(`data-lab="rival" data-key="${k}"`),'按钮');L.x(`labDo('rival','${k}');labResume()`);steps(L,k==='help'?4:2.5);ok(L.x('P.rv.L.length')>0,k+' 应出现');L.render()}
+  L.x("labOpen('when');labDo('when','0,1')");eq(L.x('P.rv.L.length'),0,'跳时间收场');L.x('labToMenu()');eq(L.store.nian2,'{"money":9}','不写存档');
+}],
 ];
 
 let failed=0;

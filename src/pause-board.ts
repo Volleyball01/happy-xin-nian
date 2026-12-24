@@ -1,4 +1,5 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { rivalLine } from './rival';
 import { P, setP, T, AL } from './state';
 import { clock, pct } from './util';
 import { END_CFG, endGoldOk, endShieldOk } from './endless';
@@ -243,6 +244,7 @@ ${pzMood()}
 ${qualHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
+${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
 ${pzCouplet(sum)}
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}

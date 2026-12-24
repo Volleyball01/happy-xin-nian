@@ -14,6 +14,7 @@ import { levelUp } from './upgrades';
 import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
+import { pcBusy, pcHot, pcStep } from './papercut';
 import { cpAsk, cpEvent, cpStep } from './couplet';
 
 export function pickups(dt) {
@@ -66,7 +67,7 @@ export function input() {
   return m ? [x / m, y / m] : [0, 0];
 }
 export function dash() {
-  if (mode === 'play') {
+  if (mode === 'play' && !pcBusy()) {
     if (P.dash > 0) {
       if (P.chg > 0) P.dbuf = 1;
       return;
@@ -88,7 +89,8 @@ export function step(dt, mv = input()) {
   // 打赢年兽：整个主循环交给跨年演出
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
-  if (P.q.length || P.pend > 0) {
+  if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
+  if (P.q.length || (P.pend > 0 && !pcHot())) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;

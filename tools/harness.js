@@ -4,7 +4,7 @@ const fs=require('fs');
 
 const mulberry=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-const STUBS=['Math','Date','document','matchMedia','addEventListener','requestAnimationFrame','innerWidth','innerHeight','devicePixelRatio','window','navigator','localStorage','performance','setTimeout','clearTimeout','setInterval','clearInterval','__expose'];
+const STUBS=['Math','Date','document','matchMedia','addEventListener','requestAnimationFrame','innerWidth','innerHeight','devicePixelRatio','window','navigator','localStorage','performance','setTimeout','clearTimeout','setInterval','clearInterval','__expose','Path2D'];
 
 function loader(file){
   let src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0];
@@ -32,7 +32,7 @@ function loader(file){
     const document={getElementById:i=>els[i]??=el(),createElement:el,addEventListener(){},querySelector:()=>el(),querySelectorAll:()=>[],hidden:false,body:el()};
     const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
     factory(M,D,document,()=>({matches:false}),()=>{},()=>{},1100,750,1,{},{},localStorage,{now:()=>clk+=1000},
-      f=>(timers.push(f),timers.length),()=>{},()=>0,()=>{},f=>{x=f});
+      f=>(timers.push(f),timers.length),()=>{},()=>0,()=>{},f=>{x=f},class{moveTo(){}lineTo(){}closePath(){}arc(){}});
     if(!x)throw Error('没能接入游戏内部（找不到注入点）');
     const G={x,els,store,
       reseed(s){rng=mulberry(s)},

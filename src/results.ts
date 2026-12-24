@@ -14,6 +14,9 @@ import { endPauseAct, END_TXT } from './endless';
 import { finaleSkip, finaleStart } from './finale';
 import { cpNames } from './couplet';
 import { happenStop } from './happen';
+import { pcStop } from './papercut';
+import { rivalStop } from './rival';
+import { pcInfo } from './papercut-draw';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -107,6 +110,8 @@ export function settle(win, bossDeath = false) {
 }
 export function over(win) {
   happenStop();
+  pcStop();
+  rivalStop();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;
@@ -120,6 +125,7 @@ export function over(win) {
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
     ...(P.daily ? [['每日得分', score()]] : []),
+    ...pcInfo(),
     ...dmgs(),
   ];
   if (lab) {

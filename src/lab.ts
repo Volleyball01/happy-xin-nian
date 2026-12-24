@@ -23,6 +23,8 @@ import { Q } from './quality-ui';
 import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpTextL, cpTextU } from './couplet';
+import { pcStop, pcForce } from './papercut';
+import { rivalStop, rivalForce } from './rival';
 import { happenStop, happenForce, happenButtons, HAPS } from './happen';
 
 export const labBosses: [string, string][] = [
@@ -193,6 +195,8 @@ export function labSetUp(k: string, v: any) {
 let labWhenMin: any = null;
 function labJump(t: number, dm?: any) {
   happenStop();
+  pcStop();
+  rivalStop();
   setE([]);
   setBS([]);
   setEB([]);
@@ -256,6 +260,8 @@ export function labSeek(toT: any) {
 export function labExit() {
   labOpenFlag = false;
   happenStop();
+  pcStop();
+  rivalStop();
   if (hasLabSnap()) {
     // 倍速和自动降过的画质不带进正式对局
     setFast(1);
@@ -526,7 +532,7 @@ function labConsHtml() {
       .map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`)
       .join(
         '',
-      )}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>妖怪</h2><div class="lab-btns">${labThreats
+      )}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>剪窗花</h2><div class="lab-btns"><button type="button" data-lab="papercut" data-key="long"><img alt="" src="${icon('papercut')}">完整演出</button><button type="button" data-lab="papercut" data-key="short">短版</button></div><h2>隔壁村的狮子</h2><div class="lab-btns"><button type="button" data-lab="rival" data-key="visit"><img alt="" src="${icon('rival')}">来抢青</button><button type="button" data-lab="rival" data-key="gang">师徒踢馆</button><button type="button" data-lab="rival" data-key="help">来帮忙打年兽</button></div><h2>妖怪</h2><div class="lab-btns">${labThreats
       .map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`)
       .join('')}</div>`;
   } else if (labTab === 'boss') {
@@ -776,6 +782,16 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (a === 'happen') {
     if (HAPS[k]) labMsg = happenForce(k) ? `触发：${HAPS[k].n}，点“继续”看` : '年兽在场，先打完它';
+    labRender();
+    return;
+  }
+  if (a === 'papercut') {
+    labMsg = pcForce(k === 'long') ? '铺好红纸了，点“继续”开剪' : 'Boss 在场，先打完它';
+    labRender();
+    return;
+  }
+  if (a === 'rival') {
+    labMsg = rivalForce(k) ? '点“继续”看' : '年兽在场，先打完它';
     labRender();
     return;
   }

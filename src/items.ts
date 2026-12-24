@@ -8,6 +8,7 @@ import { pw, say, near, onScreen, note, heal, ach } from './stats';
 import { hurt, die, push, boom, lvD } from './combat';
 import { gods } from './events';
 import { quipTrigger } from './quips';
+import { pcBusy } from './papercut';
 
 export function use(k) {
   M.seen[k] = 1;
@@ -73,7 +74,7 @@ export function edict() {
   }
 }
 export function ult() {
-  if (mode !== 'play' || P.winT > 0 || (!P.labUlt && P.ult < 100)) return;
+  if (mode !== 'play' || P.winT > 0 || pcBusy() || (!P.labUlt && P.ult < 100)) return;
   quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);

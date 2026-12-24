@@ -15,12 +15,17 @@ import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
 import { cpWorld, cpPaper } from './couplet-draw';
 import { happenGround, happenTop } from './happen-draw';
+import { pcView, pcBusy, pcFull } from './papercut';
+import { rivalList } from './rival';
+import { rivalDraw, rivalGround, rivalTop } from './rival-draw';
+import { pcGround, pcTop, pcFullDraw } from './papercut-draw';
 
 export function draw() {
+  if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
   setG(main);
   g.setTransform(S, 0, 0, S, 0, 0);
-  let cx = P.x - W / 2,
-    cy = P.y - H / 2;
+  let cx = pcView().x - W / 2,
+    cy = pcView().y - H / 2;
   if (P.shake && !calm) {
     cx += R(-6, 6) * P.shake * 2;
     cy += R(-6, 6) * P.shake * 2;
@@ -68,11 +73,13 @@ export function draw() {
       g.globalAlpha = 0.3 + 0.15 * Math.sin(T * 4);
       circ(o.x, o.y, 62, '#ffe9a8');
       g.globalAlpha = 1;
-      put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]], o.x, o.y);
+      put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle', papercut: 'papercut' }[o.k]], o.x, o.y);
     }
   }
   nianGround();
-  happenGround();
+  rivalGround();
+  if (!pcBusy()) happenGround();
+  pcGround();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -92,7 +99,7 @@ export function draw() {
       rect('#e23b1a', 0, -48, 520, 96, 10);
       g.restore();
     }
-  if (bf('cake')) {
+  if (bf('cake') && !pcBusy()) {
     g.globalAlpha = 0.16;
     circ(P.x, P.y, 230, '#fffaf0');
     g.globalAlpha = 1;
@@ -130,7 +137,7 @@ export function draw() {
     put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
   }
   const L: any[] = E.filter(e => vis(e, 120));
-  L.push(P, ...AL);
+  L.push(P, ...AL, ...(pcBusy() ? [] : rivalList()));
   if (P.clone) L.push(P.clone);
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
@@ -167,6 +174,10 @@ export function draw() {
     }
     if (e === P.clone) {
       hero(e, 0.6);
+      continue;
+    }
+    if (e.k === 'rival') {
+      rivalDraw(e);
       continue;
     }
     if (e.k === 'guard' || e.k === 'villager') {
@@ -285,7 +296,9 @@ export function draw() {
   }
   cpWorld();
   nianTop();
-  happenTop();
+  rivalTop();
+  if (!pcBusy()) happenTop();
+  pcTop();
   for (const q of EB)
     if (vis(q)) {
       circ(q.x, q.y, q.r + 3, PAPER);
