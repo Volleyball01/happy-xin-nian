@@ -7374,6 +7374,14 @@ document.addEventListener("visibilitychange", () => {
 });
 addEventListener("resize", resize);
 
+// src/visits.ts
+if (typeof location !== "undefined" && location.protocol === "https:") {
+	const s = document.createElement("script");
+	s.defer = true;
+	s.src = "/_vercel/insights/script.js";
+	document.head.append(s);
+}
+
 // src/main.ts
 if (!CH[M.ch]) M.ch = "lion";
 resize();

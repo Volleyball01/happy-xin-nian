@@ -32,6 +32,7 @@ import './menu';
 import './results';
 import './lab';
 import './input';
+import './visits';
 import { W, H, mode, E, M } from './state';
 import { clamp } from './util';
 import { CH } from './data-world';

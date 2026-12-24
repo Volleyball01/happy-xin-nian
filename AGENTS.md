@@ -32,6 +32,7 @@
 - 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 声音与存档：`audio.ts`、`save.ts`
+- 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 
 模块之间允许函数互相引用，但模块顶层执行的代码不能依赖循环引用里的模块。`tools/harness.js` 按名字读取产物里的内部函数，所以构建不压缩、不改名，顶层名字在全部模块里不能重复。
 
