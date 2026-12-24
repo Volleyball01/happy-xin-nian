@@ -22,7 +22,13 @@
 
 ## 改完必做
 
-运行自动玩家，确认不报错，难度没有跑偏：
+先跑行为检查，必须全部通过：
+
+```
+node tools/check.js index.html
+```
+
+再运行自动玩家，确认不报错，难度没有跑偏：
 
 ```
 node tools/sim.js index.html 8 good 0 lion 0 q
@@ -31,7 +37,7 @@ node tools/sim.js index.html 8 good 2 lion 0 q
 node tools/sim.js index.html 8 poor 0 lion 0 q
 ```
 
-没有永久强化时，good 的参考通关率：普通约 90%，困难约 40% 到 60%，噩梦约 25%。poor 在普通约 10%。局数少，波动会很大。
+没有永久强化时，good 的参考通关率：普通约 75% 到 85%，困难约 50% 到 60%，噩梦约 5% 到 15%。poor 在普通约 10%。局数少，波动会很大。
 
 然后在浏览器里看一遍电脑和手机宽度的画面，控制台不能有报错。
 

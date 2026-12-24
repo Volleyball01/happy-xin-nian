@@ -1,0 +1,72 @@
+// sim.js 和 check.js 的公共部分：在桩环境里加载单文件游戏。
+// 每次 create() 都是一份全新的游戏实例（全局状态、计数器、存档互不影响）。
+const fs=require('fs');
+
+const mulberry=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+const STUBS=['Math','Date','document','matchMedia','addEventListener','requestAnimationFrame','innerWidth','innerHeight','devicePixelRatio','window','navigator','localStorage','performance','setTimeout','clearTimeout','setInterval','clearInterval','__expose'];
+
+function loader(file){
+  let src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0];
+  // 在游戏的块级作用域里留一个 eval 入口，测试可以读写任意内部变量
+  const hook=';__expose(__c=>eval(__c));',mark='let last=performance.now();';
+  if(src.includes(mark))src=src.replace(mark,()=>hook+mark);
+  else{const i=src.lastIndexOf('}');src=src.slice(0,i)+hook+src.slice(i)}
+  const factory=new Function(...STUBS,src);
+
+  return function create({seed,storage={}}={}){
+    let rng=seed===undefined?Math.random:mulberry(seed);
+    const M=Object.create(Math);M.random=()=>rng();
+    // 固定种子时日期也固定，否则每日一局会跟着当天变
+    const D=seed===undefined?Date:class extends Date{constructor(...a){super(...(a.length?a:[2026,0,1,12]))}static now(){return new Date(2026,0,1,12).getTime()}};
+    const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:()=>({addColorStop(){}}),set:(t,k,v)=>(t[k]=v,true)});
+    const el=()=>{
+      let html='';
+      const o={style:{},dataset:{},children:[],textContent:'',classList:{toggle(){},add(){},remove(){}},
+        get innerHTML(){return html},set innerHTML(v){html=v;o.children.length=0},
+        addEventListener(){},removeEventListener(){},setAttribute(){},removeAttribute(){},focus(){},blur(){},click(){},remove(){},closest:()=>null,
+        getContext:()=>ctx,toDataURL:()=>'x',append(...a){o.children.push(...a)},appendChild(a){o.children.push(a);return a},replaceChildren(...a){o.children.length=0;o.children.push(...a)},querySelector:()=>o,querySelectorAll:()=>[]};
+      o.firstChild={style:{}};return o};
+    const els={},timers=[],store={...storage};let clk=0,x;
+    const document={getElementById:i=>els[i]??=el(),createElement:el,addEventListener(){},querySelector:()=>el(),querySelectorAll:()=>[],hidden:false,body:el()};
+    const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+    factory(M,D,document,()=>({matches:false}),()=>{},()=>{},1100,750,1,{},{},localStorage,{now:()=>clk+=1000},
+      f=>(timers.push(f),timers.length),()=>{},()=>0,()=>{},f=>{x=f});
+    if(!x)throw Error('没能接入游戏内部（找不到注入点）');
+    const G={x,els,store,
+      reseed(s){rng=mulberry(s)},
+      random:()=>rng(),
+      // 画面里的随机（抖屏等）走单独的序列，不影响玩法的随机序列
+      render(){const old=rng;if(seed!==undefined)rng=mulberry(1);try{x('draw();hud()')}finally{rng=old}},
+      flush(){while(timers.length){const f=timers.shift();if(typeof f==='function')f()}},
+      // 点 #acts 里文字匹配的按钮
+      click(text){const b=(els.acts?.children||[]).find(b=>String(b.textContent).includes(text));if(!b)throw Error(`找不到按钮「${text}」`);b.onclick({target:b,currentTarget:b,preventDefault(){}});return b},
+    };
+    return G;
+  };
+}
+
+// 自动玩家用到的内部对象
+const view=G=>G.x(`({get P(){return P},get E(){return E},get EB(){return EB},get HZ(){return HZ},get GEM(){return GEM},get OB(){return OB},get BS(){return BS},get mode(){return mode},get T(){return T},get opts(){return opts},M,begin,step,take,dash,ult,close,menu})`);
+
+// 自动玩家：走位
+function mover(Z,skill){return function(){const P=Z.P;let x=0,y=0;const rad=skill==='good'?150:95;
+  for(const e of Z.E){const dx=P.x-e.x,dy=P.y-e.y,m=Math.hypot(dx,dy)-e.r;if(m<rad+(e.r>40?120:0)){const w=(1/Math.max(6,m))**1.5*400;x+=dx/(m+e.r)*w;y+=dy/(m+e.r)*w}}
+  for(const b of Z.EB){const dx=P.x-b.x,dy=P.y-b.y,m=Math.hypot(dx,dy);if(m<90){x+=dx/m*12;y+=dy/m*12}}
+  for(const h of Z.HZ){const dx=P.x-h.x,dy=P.y-h.y,m=Math.hypot(dx,dy)||1;if(m<h.r+25){x+=dx/m*25;y+=dy/m*25}}
+  let g=null,d=1e9;for(const q of Z.GEM){const m=Math.hypot(q.x-P.x,q.y-P.y)-(q.k!=='coin'?200:0);if(m<d){d=m;g=q}}
+  for(const o of Z.OB){const m=Math.hypot(o.x-P.x,o.y-P.y);if(m<500&&!(o.k==='cai'&&m<60)){g=o;break}}
+  if(g){const m=Math.hypot(g.x-P.x,g.y-P.y)||1;x+=(g.x-P.x)/m*2.6;y+=(g.y-P.y)/m*2.6}
+  const m=Math.hypot(x,y);if(m>30)Z.dash();if(Z.P.ult>=100&&(Z.E.length>60||Z.BS.length))Z.ult();return m<.1?[0,0]:[x/m,y/m]}}
+
+// 自动玩家：处理一次弹出的选择面板
+function choose(G,Z,skill){
+  const o=Z.opts,t=G.els.title.textContent;let i=o.findIndex(a=>a.evo);
+  if(t==='年货摊'){i=o.findIndex(a=>a.cost<=Z.P.money&&!a.swap);if(i<0){Z.close();return}}
+  if(i<0)i=o.findIndex(a=>/搭档/.test(a.hint||'')&&a.tag==='新宝物');
+  if(i<0&&skill==='good'){let b=-1;o.forEach((a,j)=>{const l=Z.P.wp[a.k]||0;if(l>b&&a.k in Z.P.wp){b=l;i=j}});if(i<0)i=o.findIndex(a=>a.tag==='新武器')}
+  if(i<0)i=G.random()*o.length|0;
+  Z.take(i);
+}
+
+module.exports={loader,view,mover,choose};
