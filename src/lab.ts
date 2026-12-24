@@ -12,6 +12,8 @@ import {
   setBS,
   setEB,
   setHZ,
+  setB,
+  setZN,
   T,
   setT,
   setOpts,
@@ -51,6 +53,7 @@ import { doorDrop, festClear, SEAL } from './door';
 import { fuDrop, FU } from './fu';
 import { yrLight, yrNew } from './yuanri';
 import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
+import { roleNew, roleLabBtns, roleLabDo } from './roles';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -234,6 +237,8 @@ function labJump(t: number, dm?: any) {
   setBS([]);
   setEB([]);
   setHZ([]);
+  setB([]);
+  setZN([]);
   setGEM(GEM.filter(q => q.k !== 'fu' && q.k !== 'couplet')); // 到点会再掉，别攒成两张
   festClear();
   Object.assign(P, {
@@ -308,6 +313,7 @@ export function labExit() {
 }
 
 export function labSetup() {
+  labPeek = '';
   labEnsureCfg();
   if (!hasLabSnap()) setLabSnap(labCopy(M));
   labOpenFlag = false;
@@ -356,7 +362,7 @@ export function labStart() {
   P.ch = c.ch;
   P.df = DF[c.df];
   P.mu = {};
-  P.seg = c.ch === 'dragon' ? Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 })) : [];
+  roleNew(c.ch);
   P.rr = 3;
   P.wp = {};
   for (const k in WP) if (c.wp[k] > 0) P.wp[k] = c.wp[k];
@@ -370,7 +376,7 @@ export function labStart() {
   for (const k in UP) if (c.up[k] > 0) P.up[k] = c.up[k];
   // 等级按配置推算：每一级、每次进化都是升级换来的
   const got = o => Object.values(o as Record<string, number>).reduce((a, b) => a + b, 0);
-  P.lv = Math.max(1, got(P.wp) + got(P.evo) + got(P.ps) + got(P.sk) + got(P.up));
+  P.lv = Math.max(1, got(P.wp) + Object.keys(P.evo).length + got(P.ps) + got(P.sk) + got(P.up));
   P.need = need(P.lv);
   P.cd = {};
   P.syn = {};
@@ -465,15 +471,18 @@ const labZoNext = (k: string, lv: number, key: string): [string, number] => {
   return a === 'k' ? [zdNorm(v), v ? lv : 0] : [k, labInt(v, 0, ZD.max, 0)];
 };
 
+// 正式存档里还没解锁的隐藏角色：先盖着，点了才亮出来
+const labHid = (k: string) => CH[k].hide && !M.own[k] && labCfg.ch !== k;
+let labPeek = ''; // 点了一次问号，等着再点一次
 function labSetupHtml() {
   const c = labCfg;
   return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
 <h2>角色</h2><div class="chs">${Object.keys(CH)
     .map(
       k =>
-        `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? 'on' : ''}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b></button>`,
+        `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? 'on' : ''} ${labHid(k) ? 'hid' : ''}"><img alt="" src="${icon(k)}"><b>${labHid(k) ? '？？？' : CH[k].n}</b></button>`,
     )
-    .join('')}</div><p class="cd">${CH[c.ch].d}</p>
+    .join('')}</div><p class="cd">${labPeek ? '这是还没解锁的隐藏角色。想先试玩就再点一次' : CH[c.ch].d}</p>
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>
 <h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10, 20, 30]
     .map(
@@ -579,7 +588,11 @@ function labConsHtml() {
       )
       .join(
         '',
-      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="ultnow">马上放大招</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
+      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="ultnow">马上放大招</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button>${roleLabBtns()
+      .map(([n, k]) => `<button type="button" class="on" data-lab="role" data-key="${k}">${n}</button>`)
+      .join(
+        '',
+      )}</div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
   } else if (labTab === 'event') {
     h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD)
       .map(
@@ -681,7 +694,10 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (!labOpenFlag) {
     if (a === 'ch') {
-      if (CH[k]) labCfg.ch = k;
+      if (!CH[k]) return;
+      const ask = labHid(k) && labPeek !== k;
+      labPeek = ask ? k : '';
+      if (!ask) labCfg.ch = k;
       labSaveCfg();
       labRender();
       return;
@@ -897,6 +913,11 @@ export function labDo(a: string, k?: any, v?: any) {
   if (a === 'rival') {
     labMsg = rivalForce(k) ? '点“继续”看' : '年兽在场，先打完它';
     labRender();
+    return;
+  }
+  if (a === 'role') {
+    roleLabDo(k);
+    labResume();
     return;
   }
   if (a === 'threat') {

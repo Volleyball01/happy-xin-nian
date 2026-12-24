@@ -45,6 +45,7 @@ import { yrNew } from './yuanri';
 import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
 import { PARADE } from './parade-data';
 import { POT } from './happen4-data';
+import { roleNew, rolePw, roleSpeed } from './roles';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -149,7 +150,7 @@ export function reset(daily?) {
   P.fu = fuNew();
   P.yr = yrNew();
   P.zo = zdNew(zdOpen() ? M.zo : ''); // 生肖，见 zodiac.ts
-  if (ch === 'dragon') P.seg = Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 }));
+  roleNew(ch); // 龙身、灶具、跟班，见 roles.ts
 }
 // 从暂停或面板回来时的 0.6 秒保护；6 秒内只给一次，反复暂停刷不出无敌
 export const guard = () => {
@@ -167,13 +168,18 @@ export const pw = () =>
   (bf('shengshang') ? 2 : 1) *
   (bf('wine') ? 1.5 : 1) *
   (P.warm ? POT.atk : 1) * // 围着火锅
-  P.rage;
+  P.rage *
+  rolePw();
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
   cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1); // 跟着庙会巡游队更快
 export const luck = () => 1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0);
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
-  160 * CH[P.ch].sp * (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) * (bf('candy') ? 1.4 : 1);
+  160 *
+  CH[P.ch].sp *
+  (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) *
+  (bf('candy') ? 1.4 : 1) *
+  roleSpeed();
 // 以下几项由宝物和神明决定，拾取、掉血回复和大招充能共用
 export const ultRate = () => (1 + 0.08 * ps('wind')) * zdCharge(),
   pickMul = () => 1 + 0.3 * ps('bowl'),

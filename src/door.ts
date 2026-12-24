@@ -8,6 +8,8 @@ import { say, note, near, spark } from './stats';
 import { cpPair } from './couplet';
 import { nianBosses, fearAdd, FEAR } from './nianfight';
 import { zdStop } from './zodiac';
+import { roleStop } from './roles';
+import { w2Stop } from './weapons2';
 
 export const DOOR = {
   first: 0.9, // 凑齐一副后多久落下第一道
@@ -47,6 +49,8 @@ export const doorNew = () => ({
 // 跨年演出、倒下、练功房跳时间时收场
 export function festClear() {
   zdStop();
+  roleStop();
+  w2Stop();
   const d = P.door;
   if (d) {
     d.on = d.seal = null;

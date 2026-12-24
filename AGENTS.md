@@ -38,8 +38,10 @@
 - 春联：`couplet.ts`（上联、下联、横批的数值和触发，数值在 `CPS` 和三张表）、`couplet-draw.ts`；`door.ts`（门框和镇年兽的空门框）、`door-draw.ts`；`fu.ts`（福地和倒福，画面倒转时的方向换算也在这）、`fu-draw.ts`；`yuanri.ts`（《元日》彩蛋）
 - 剪窗花：`papercut-gen.ts`（把走过的路线变成花样）、`papercut.ts`（规则，数值在 `PC`）、`papercut-draw.ts`；几何和贴图拆成小任务分帧做，别合回一帧
 - 隔壁村的狮子：`rival.ts`（数值在 `RIV`）、`rival-draw.ts`
-- 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`
+- 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`；第三批（灶王爷、火锅、灶台、花炮、饺子、年夜饭、雪球、亲戚）`happen4-data.ts`、`happen4.ts`、`happen4-draw.ts`、`coin.ts`、`feast.ts`、`feast-draw.ts`，新吃食要在 `FEAST_NAME` 和 `feast-draw.ts` 补上
 - 生肖大招：`zodiac.ts`（五个生肖的招、被动、局内强化，数值在 `ZD`，说明在 `ZOO`）、`zodiac-draw.ts`（贴图开局后一帧做一张）、`sprites-zodiac.ts`
+- 新武器和进化分支：`weapons2.ts`（糖葫芦串、一挂鞭、窜天猴、电网、院里的鞭炮串、第二批连携，数值在 `data-gear.ts`）、`weapons2-draw.ts`
+- 有专门玩法的角色：`roles.ts`（别的模块只从这里接入）、`roles-data.ts`（数值）、`dragon.ts`（舞龙接龙）、`chef.ts`（厨子）、`cub.ts`（隐藏角色小年兽和解锁）、`roles-draw.ts`、`sprites-roles.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
 - 角色台词：`quips.ts`，不参与玩法随机

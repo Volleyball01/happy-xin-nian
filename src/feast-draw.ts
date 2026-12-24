@@ -91,6 +91,18 @@ const DISH: Record<string, () => void> = {
     }
     circ(-12, -3, 3, '#8cc95f');
   },
+  chef: () => {
+    dishPlate('#f0b429');
+    ell(0, 0, 13, 9, '#d9793d');
+    for (const [x, y] of [
+      [-7, 1],
+      [1, -5],
+      [7, 2],
+    ]) {
+      line('#d92b2f', 4, x - 4, y + 2, x + 3, y - 3);
+      circ(x + 4, y - 4, 1.8, '#8cc95f');
+    }
+  },
 };
 const DISH_SP: Record<string, any> = Object.fromEntries(Object.keys(FEAST_NAME).map(k => [k, sprite(46, 40, DISH[k])]));
 SP.feMeat = DISH_SP.stove;

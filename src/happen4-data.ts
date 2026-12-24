@@ -121,7 +121,7 @@ export const FEAST = {
   coin: 25,
   pend: 1,
 };
-// 吃食的名字：FOOD 里的五样，加火锅和灶台菜
+// 吃食的名字：FOOD 里的五样，加火锅、灶台菜和厨子的拿手菜
 export const FEAST_NAME: Record<string, string> = {
   dumpling: '饺子',
   laba: '腊八粥',
@@ -130,4 +130,5 @@ export const FEAST_NAME: Record<string, string> = {
   cake: '年糕',
   pot: '火锅',
   stove: '灶台菜',
+  chef: '拿手菜', // 厨子自己炒的
 };

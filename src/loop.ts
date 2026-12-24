@@ -39,6 +39,7 @@ import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
 import { zdHot, zdMoney, zdStep } from './zodiac';
 import { lfOn, lfStep } from './lantern';
+import { roleStep } from './roles';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -186,6 +187,7 @@ export function step(dt, mv = input()) {
   P.lan = [];
   weapons(dt, P);
   if (P.clone) weapons(dt, P.clone);
+  roleStep(dt); // 舞龙、厨子、小年兽
   allies(dt);
   bullets(dt);
   if (mode !== 'play') return;

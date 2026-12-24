@@ -37,6 +37,7 @@ import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { festClear } from './door';
 import { lfOffer } from './lantern';
+import { dragonFollow } from './dragon';
 
 // 时长（秒）：改节奏只动这里。count 是每个数停多久，一下比一下快
 export const FIN = {
@@ -164,17 +165,7 @@ export function finaleStep(dt: number, mv: number[]) {
     if (Math.abs(mv[0]) > 0.1) P.face = Math.sign(mv[0]);
     P.walk += dt;
   } else P.walk = 0;
-  let q = P;
-  for (const g of P.seg) {
-    const dx = g.x - q.x,
-      dy = g.y - q.y,
-      m = Math.hypot(dx, dy) || 1;
-    if (m > 23) {
-      g.x = q.x + (dx / m) * 23;
-      g.y = q.y + (dy / m) * 23;
-    }
-    q = g;
-  }
+  dragonFollow();
   const slowK = s.t < s.slow ? 0.3 : 1; // 开头慢一下
   for (const p of PT) {
     p.t += dt * slowK;
