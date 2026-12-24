@@ -18,6 +18,7 @@ import { pauseBoard } from './pause-board';
 import { quipTrigger } from './quips';
 import { MOOD, moodAdd, moodRoar } from './night';
 import { END_CFG } from './endless';
+import { setFast } from './speed';
 import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 
@@ -240,6 +241,7 @@ export function labSeek(toT: any) {
 
 export function labExit() {
   labOpenFlag = false;
+  if (P?.lab) setFast(1); // 倍速不带进正式对局
   if (P && P.lab) P.lab = 0;
   restoreLabSnap();
 }

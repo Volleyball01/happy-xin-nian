@@ -977,7 +977,7 @@ const tests=[
   G.x("labOpen('when');labDo('when','1,1')");steps(G,5.6);ok(G.x("BS.some(b=>b.ret)"),'15 分钟应返场');
   G.x("labOpen('when');labDo('whenmin','',12.5);labDo('whengo')");eq(G.x('T'),750,'自填时间');
   G.x("labOpen('when');labDo('show','win')");ok(G.x('finaleOn()'),'应开始演');for(let i=0;i<1500&&G.x('finaleOn()');i++)G.x('step(1/60,[0,0])');ok(!G.x('finaleOn()'),'应演完');eq(G.x('mode'),'play','演完接着练');steps(G,3);
-  G.x('labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');
+  G.x('setFast(3);labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');eq(G.x('fast'),1,'倍速不带进正式对局');
 }],
 ['大门、亭子不挤在出生点，灯不插在它们身上',()=>{
   const G=create({seed:8});eq(G.x('yardHit(0,0,20)'),false,'出生点留空');
