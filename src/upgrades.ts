@@ -127,9 +127,12 @@ export function roll() {
     const L = ps(k);
     if (L ? L < PS_MAX : pn < PS_SLOTS) pool.push([L ? 1.1 : want.has(k) ? 2 : 0.8, () => pOpt(k)]);
   }
-  if (P.lv > 4)
+  // 身手 5 级、小属性 9 级才出现；武器和宝物提前配满时（练功房）提前放开，别误报“都升满了”
+  const few = () => evo.length + pool.length < 3;
+  if (P.lv > 4 || few())
     for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([0.75, () => kOpt(k)]);
-  if (P.lv > 8) for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([0.22, () => uOpt(k)]);
+  if (P.lv > 8 || few())
+    for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([0.22, () => uOpt(k)]);
   const out = evo.slice(0, 3);
   while (out.length < 3 && pool.length) {
     let s = rn.up() * pool.reduce((a, b) => a + b[0], 0),

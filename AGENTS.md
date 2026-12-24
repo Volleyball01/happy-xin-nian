@@ -30,8 +30,9 @@
 - 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
 - 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
 - 除夕夜：`night.ts`（年味和天色的数值、逻辑，不用随机数；改快慢只动 `MOOD` 和 `SKY`）、`lights.ts`（夜色、院灯、烟花、年兽害怕的绘制，只影响地面和背景）
-- 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
+- 绘制：`scenery.ts`、`garden.ts`（花街铺地、大门、月洞门、亭子、太湖石，只是画，不挡路）、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
+- 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；倍速：`speed.ts`（一帧多走几步，不改步长）
 - 声音与存档：`audio.ts`、`save.ts`
 - 年兽战和收尾：`nianfight.ts`（恐惧条、机关、吼叫，数值在 `FEAR`）、`nianfight-draw.ts`、`sprites-nian.ts`（撕层后的样子）、`finale.ts`（跨年倒数和天亮，时长在 `FIN`）、`finale-draw.ts`
 - 角色台词：`quips.ts`，不参与玩法随机

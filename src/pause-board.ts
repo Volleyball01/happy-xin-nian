@@ -66,7 +66,7 @@ function pzTimed() {
   for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
   if (P.clone) add('laotian', '分身', P.clone.t, DUR.clone, '陪你一起打');
   for (const [k, icn, name, text] of [
-    ['villager', 'crowd', '村民', '帮忙放鞭炮'],
+    ['villager', 'crowd', '街坊', '围着你放鞭炮'],
     ['guard', 'huang', '官兵', '护驾杀敌'],
   ]) {
     const a = AL.filter(q => q.k === k);

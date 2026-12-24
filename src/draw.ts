@@ -166,7 +166,8 @@ export function draw() {
       continue;
     }
     if (e.k === 'guard' || e.k === 'villager') {
-      put(SP[e.k], e.x, e.y - Math.abs(Math.sin(e.t * 9)) * 4, 1, 1, e.hit ? 0.5 : 0);
+      const who = e.k === 'villager' ? Math.round((e.a / TAU) * 6) % 3 : 0;
+      put(SP[who ? e.k + who : e.k], e.x, e.y - Math.abs(Math.sin(e.t * 9)) * 4, 1, 1, e.hit ? 0.5 : 0);
       continue;
     }
     const by = e.k === 'bat' || e.k === 'ghost' ? Math.sin(e.t * 6) * 4 : -Math.abs(Math.sin(e.t * 7)) * 3,

@@ -133,6 +133,15 @@ canvas#c {
   place-items: center;
   cursor: pointer;
 }
+#right #spd {
+  font:
+    800 16px/1 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+}
+#right #spd.fast {
+  background: var(--red);
+}
 svg {
   width: 20px;
   height: 20px;
@@ -1286,6 +1295,17 @@ button:focus-visible {
   gap: 8px;
   margin-top: 10px;
   font-size: 14px;
+}
+.lab-cfg .lab-custom button {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
 }
 .lab-custom input {
   width: 76px;

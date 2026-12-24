@@ -6,6 +6,7 @@ import { clamp, hash, TAU } from './util';
 import { g, RED, circ, ell, rect, line, poly, arc, texOf, stamp } from './gfx';
 import { sfx } from './audio';
 import { skyAt } from './night';
+import { yardHit } from './garden';
 import { nianLights } from './nianfight-draw';
 import { qualNow } from './quality-ui';
 
@@ -68,39 +69,36 @@ const lampBody = {
     rect(y, 10.5, -37, 13, 3.5, 1);
     for (const x of [14, 17, 20]) line(on ? '#ff6a45' : '#6b4542', 1.5, x, -33, x, -25);
   },
-  // 落地宫灯：翘檐、红框、圆光，两边挂穗
+  // 落地大灯笼：圆滚滚坐在矮木架上，没点亮也看得出是红灯笼
   box: on => () => {
-    const f = on ? '#b32a1c' : '#5a403b',
-      p = on ? '#ffc65a' : '#716b62',
-      y = on ? '#ffd873' : '#857552';
-    // 灯身上宽下窄
-    poly(p, -14, -36, 14, -36, 10, -8, -10, -8);
-    if (on) ell(0, -23, 9, 10, '#fff0b4');
-    line(f, 2.4, -14, -36, -10, -8);
-    line(f, 2.4, 14, -36, 10, -8);
-    line(f, 1.6, -5, -36, -3.6, -8);
-    line(f, 1.6, 5, -36, 3.6, -8);
-    circ(0, -22, 6.4, f);
-    circ(0, -22, 4.4, on ? '#fff0b4' : '#857d70');
-    // 翘起来的檐角和宝顶
-    g.fillStyle = f;
-    g.beginPath();
-    g.moveTo(-23, -43);
-    g.quadraticCurveTo(-13, -37, -8, -46);
-    g.lineTo(8, -46);
-    g.quadraticCurveTo(13, -37, 23, -43);
-    g.quadraticCurveTo(18, -35, 15, -34);
-    g.lineTo(-15, -34);
-    g.quadraticCurveTo(-18, -35, -23, -43);
-    g.fill();
-    line(y, 1.6, -14, -36, 14, -36);
-    circ(0, -48, 3, y);
-    for (const x of [-21, 21]) {
-      line(y, 1, x, -41, x, -35);
-      line(on ? '#ff6a45' : '#6b4542', 2.6, x, -34, x, -25);
+    const f = on ? '#8a2a1c' : '#7a4a34',
+      p = on ? '#ff5a36' : '#c04a3c',
+      y = on ? '#ffd873' : '#c79a4e';
+    // 木架：一根横档，四条外撇的腿
+    line(f, 3.4, -12, -9, -19, 0);
+    line(f, 3.4, 12, -9, 19, 0);
+    line(f, 3, -5, -8, -7, 1);
+    line(f, 3, 5, -8, 7, 1);
+    line(f, 4, -15, -8, 15, -8);
+    // 灯身
+    ell(0, -26, 23, 17, p);
+    if (on) ell(0, -26, 15, 15, '#ff9a4a');
+    if (on) ell(0, -26, 8, 13, '#ffe9a0');
+    g.lineWidth = 1.5;
+    g.strokeStyle = on ? '#d8391f' : '#94372f';
+    for (const w of [8, 16]) {
+      g.beginPath();
+      g.ellipse(0, -26, w, 17, 0, 0, TAU);
+      g.stroke();
     }
-    rect(f, -13, -9, 26, 4, 1);
-    rect(f, -9, -5, 18, 5, 1);
+    rect(y, -10, -46, 20, 5, 2);
+    rect(y, -10, -12, 20, 4.5, 2);
+    arc(f, 2, 0, -47, 4, Math.PI, TAU);
+    // 两边挂穗
+    for (const x of [-25, 25]) {
+      line(y, 1.2, x * 0.4, -43, x, -38, x, -32);
+      line(on ? '#ff6a45' : '#a5453a', 2.8, x, -31, x, -22);
+    }
   },
   // 纸莲花灯，三盏一组
   lotus: on => () => {
@@ -184,10 +182,10 @@ const STR_OFF = texOf(280, 150, 2, () => {
     g.globalAlpha = 0.5;
     eachMini((x, y) => stamp(g, GL.core, x, y + 10, 0.42))();
   });
-// 中式花窗漏出来的暖光，斜着铺在地上。镂空的是木格，亮的是光。两款：八角灯笼锦、圆形海棠窗
+// 中式花窗漏出来的暖光，斜着铺在地上。镂空的是木格，亮的是光。三款：八角灯笼锦、圆形海棠窗、扇面冰裂梅花窗
 const WIN_LIT = 'rgba(255,170,72,.92)';
 const winLight = (shape: () => void, bars: () => void, paper: () => void) =>
-  texOf(200, 150, 1, () => {
+  texOf(270, 150, 1, () => {
     g.transform(1, 0, -0.32, 0.68, 0, 0);
     const l = g.createLinearGradient(0, -90, 0, 90);
     l.addColorStop(0, 'rgba(255,180,78,.95)');
@@ -196,7 +194,6 @@ const winLight = (shape: () => void, bars: () => void, paper: () => void) =>
     shape();
     g.globalCompositeOperation = 'destination-out';
     bars();
-    circ(0, 0, 30, '#000');
     g.globalCompositeOperation = 'source-over';
     paper(); // 正中贴一张窗花
   });
@@ -215,6 +212,19 @@ const winRing = (w: number, path: () => void) => {
   path();
   g.stroke();
 };
+// 扇面：上宽下窄的一段圆环
+const fanPath = (r1: number, r0: number) => {
+  g.beginPath();
+  g.arc(0, 82, r1, -TAU / 4 - 0.72, -TAU / 4 + 0.72);
+  g.arc(0, 82, r0, -TAU / 4 + 0.72, -TAU / 4 - 0.72, true);
+  g.closePath();
+};
+const FAN_PLUM = [
+  [-24, -22],
+  [26, -28],
+  [62, -10],
+  [-58, -8],
+];
 const WINDOWS = [
   winLight(
     () => {
@@ -222,6 +232,7 @@ const WINDOWS = [
       g.fill();
     },
     () => {
+      circ(0, 0, 30, '#000');
       winRing(4.5, () => octPath(74));
       winRing(4, () => octPath(50));
       for (let i = 0; i < 4; i++) {
@@ -261,6 +272,7 @@ const WINDOWS = [
       g.fill();
     },
     () => {
+      circ(0, 0, 30, '#000');
       arc('#000', 4.5, 0, 0, 74, 0, TAU);
       // 四瓣海棠套着外圈
       for (let i = 0; i < 4; i++) {
@@ -286,13 +298,65 @@ const WINDOWS = [
       for (const d of [-1, 1]) line(WIN_LIT, 3, d * 17, -6, d * 17, 0, d * 7, 0);
     },
   ),
+  winLight(
+    () => {
+      fanPath(152, 62);
+      g.fill();
+    },
+    () => {
+      winRing(4.5, () => fanPath(143, 71));
+      g.save();
+      fanPath(143, 71);
+      g.clip();
+      // 冰裂：碎成大小不一的多边形
+      for (const p of [
+        [-92, -20, -58, -8, -48, -52],
+        [-58, -8, -52, 24, -84, 30],
+        [-52, 24, -34, 40],
+        [-58, -8, -24, -22, -48, -52],
+        [-24, -22, -16, 10, -52, 24],
+        [-24, -22, -4, -46, -12, -72],
+        [-4, -46, 26, -28, 34, -70],
+        [26, -28, 18, 6, -16, 10],
+        [18, 6, 34, 42],
+        [26, -28, 60, -14, 66, -58],
+        [60, -14, 54, 18, 18, 6],
+        [60, -14, 98, -16],
+        [54, 18, 90, 34],
+      ])
+        line('#000', 3.2, ...p);
+      g.restore();
+      for (const [x, y] of FAN_PLUM) circ(x, y, 14, '#000');
+    },
+    () => {
+      for (const [x, y] of FAN_PLUM) {
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * TAU - TAU / 4;
+          circ(x + Math.cos(a) * 7, y + Math.sin(a) * 7, 4.6, WIN_LIT);
+        }
+        g.globalCompositeOperation = 'destination-out';
+        circ(x, y, 2.6, '#000');
+        g.globalCompositeOperation = 'source-over';
+      }
+    },
+  ),
 ];
 
 // ---------- 灯的位置和点亮状态 ----------
 const LAMP_Y = { pole: -48, box: -19, lotus: -4 }, // 灯芯离脚下多高
   LAMP_C = 186, // 每格一盏
   WIN_C = 460; // 窗光稀一些
-type Lamp = { k: string; x: number; y: number; th: number; s: number; q: number; at: number; on: boolean };
+type Lamp = {
+  k: string;
+  x: number;
+  y: number;
+  th: number;
+  s: number;
+  q: number;
+  at: number;
+  on: boolean;
+  no?: boolean;
+};
 const lampMap = new Map<number, Lamp>();
 let lampRun: any = null, // 换一局就清空
   lampClock = 0,
@@ -326,6 +390,7 @@ function lampAt(i, j): Lamp {
       o.on = true;
       o.q = 1;
     }
+    o.no = yardHit(o.x, o.y, o.k === 'string' ? 100 : 20); // 别插在大门、亭子身上
     lampMap.set(key, o);
   }
   return o;
@@ -447,8 +512,9 @@ export function nightGround(cx: number, cy: number) {
   const L: Lamp[] = [];
   for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++)
     for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
-      const o = lampAt(i, j),
-        want = P.mood >= o.th;
+      const o = lampAt(i, j);
+      if (o.no) continue;
+      const want = P.mood >= o.th;
       if (want !== o.on) {
         o.on = want;
         // 满格那一下从身边一圈圈亮出去
@@ -528,7 +594,7 @@ export function nightGround(cx: number, cy: number) {
           if (q <= 0) continue;
           const x = (i + 0.2 + 0.6 * hash(i, j + 3)) * WIN_C - cx,
             y = (j + 0.2 + 0.6 * hash(j, i + 5)) * WIN_C - cy;
-          winL.push([x, y, q, (i + j) & 1]);
+          winL.push([x, y, q, Math.floor(hash(i + 61, j + 7) * WINDOWS.length)]);
           shine(x, y, 130, 0.5 * q, GL.warm, GL.amber, 0.3 * q);
         }
     let cap = 26;

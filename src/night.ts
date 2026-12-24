@@ -9,15 +9,15 @@ import { note, say } from './stats';
 export const MOOD = {
   max: 100,
   // 击退一只小怪涨 kill / (1 + (T / killT) ^ killP)：后期怪多，每只涨得少
-  kill: 0.057,
+  kill: 0.075,
   killT: 200,
-  killP: 1.8,
-  hitRest: 10, // 挨打后这么多秒内，击退小怪不涨年味（写 0 就是没有这条）
-  elite: 2,
+  killP: 1.6,
+  hitRest: 5, // 挨打后这么多秒内，击退小怪不涨年味（写 0 就是没有这条）
+  elite: 3,
   boss: 6,
   cai: 6,
   riddle: 6,
-  roar: 15, // Boss 登场吼一声掉多少
+  roar: 12, // Boss 登场吼一声掉多少
   scareT: 20, // 年兽害怕几秒（这段时间恐惧也涨得更快，见 nianfight.ts 的 FEAR.scare）
   scareSp: 0.8, // 害怕时的移速倍率
   scareHurt: 1.2, // 害怕时受到的伤害倍率

@@ -10,6 +10,7 @@ import { K, dash } from './loop';
 import { take } from './panel';
 import { pause } from './results';
 import { finaleSkip } from './finale';
+import { fastNext } from './speed';
 
 // 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
 let fsByUs = false,
@@ -54,6 +55,7 @@ addEventListener('keydown', e => {
     if (!labEscape()) pause();
   }
   if (e.code === 'KeyM') $('mute').click();
+  if (e.code === 'KeyX' && !e.ctrlKey && !e.metaKey && !e.altKey && mode === 'play') fastNext();
   const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if (n && mode === 'pick') take((n[1] as any) - 1);
 });

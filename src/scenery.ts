@@ -1,15 +1,11 @@
 // 场地和飘雪
 import { W, H } from './state';
 import { R, TAU, hash } from './util';
-import { g, GOLD, circ, ell, rect, line, swirl, texOf, stamp } from './gfx';
+import { g, GOLD, circ, ell, rect, line, texOf, stamp } from './gfx';
+import { CLOUD, pave, yard } from './garden';
 
 // 地上的花纹提前画好，每帧只贴图，省下的时间留给灯光
 const DECO = {
-  swirl: texOf(120, 60, 2, () => {
-    swirl('#2b958b', 4, 0, 0, 18);
-    swirl('#2b958b', 4, 30, 6, 13, -1);
-    line('#2b958b', 4, -30, 19, 50, 19);
-  }),
   flower: [0, 1, 2, 3].map(n =>
     texOf(28, 28, 2, () => {
       for (let k = 0; k < 5; k++) {
@@ -50,13 +46,15 @@ export function ground(cx, cy) {
   g.fillStyle = '#1f8078';
   for (let i = i0; i <= (cx + W) / C + 1; i++)
     for (let j = j0; j <= (cy + H) / C + 1; j++) if ((i + j) % 2 === 0) g.fillRect(i * C - cx, j * C - cy, C, C);
+  pave(cx, cy);
   for (let i = i0; i <= (cx + W) / C + 1; i++)
     for (let j = j0; j <= (cy + H) / C + 1; j++) {
       const h = hash(i, j);
       if (h >= 0.66) continue;
       const x = i * C - cx + hash(j, i) * 70 + 40,
         y = j * C - cy + hash(i + 9, j) * 70 + 40;
-      if (h < 0.2) stamp(g, DECO.swirl, x, y);
+      if (h < 0.14) stamp(g, CLOUD, x, y);
+      else if (h < 0.2) continue;
       else if (h < 0.34) stamp(g, DECO.flower[(h * 100) & 3], x, y);
       else if (h < 0.5)
         for (let k = 0; k < 5; k++) {
@@ -66,5 +64,6 @@ export function ground(cx, cy) {
       else if (h < 0.58) stamp(g, DECO.pot, x, y);
       else stamp(g, DECO.snow, x, y);
     }
+  yard(cx, cy);
 }
 export const SNOW = Array.from({ length: 70 }, () => [Math.random(), Math.random(), R(1.5, 3.5), R(0, 6)]);

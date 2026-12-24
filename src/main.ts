@@ -26,6 +26,7 @@ import './enemies';
 import './nianfight';
 import './finale';
 import './loop';
+import './garden';
 import './scenery';
 import './lights';
 import './nianfight-draw';
@@ -41,7 +42,8 @@ import './results';
 import './lab';
 import './input';
 import './visits';
-import { W, H, mode, E, M } from './state';
+import { W, H, mode, E, M, P } from './state';
+import { fast } from './speed';
 import { clamp } from './util';
 import { CH } from './data-world';
 import { music } from './audio';
@@ -83,8 +85,9 @@ function frame(now) {
     qSeen = ql;
     resize();
   }
-  if (mode === 'play') step(dt);
-  else if (mode === 'menu') for (const e of E) e.t += dt;
+  // 倍速就是一帧多走几步，每步大小不变，玩法和 1 倍一样；弹出面板就停，跨年演出按原速放
+  for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === 'play'; i--) step(dt);
+  if (mode === 'menu') for (const e of E) e.t += dt;
   music();
   draw();
   hud();

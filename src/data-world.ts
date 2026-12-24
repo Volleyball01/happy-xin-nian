@@ -33,7 +33,7 @@ export const FOOD = {
 export const ITEM = {
   bomb: [3, '炸弹', '炸翻一大片'],
   poison: [2, '毒雾', '原地放毒'],
-  crowd: [2, '村民放鞭炮', '村民来帮忙'],
+  crowd: [2, '街坊闹春', `六位街坊围着你放鞭炮，${DUR.villager} 秒`],
   shield: [3, '护盾', '挡 3 次伤害'],
   gold: [1, '金身', `${DUR.gold} 秒无敌`],
   mirror: [1.5, '照妖镜', '子弹弹回去'],

@@ -17,6 +17,9 @@ import { menu, dexHtml } from './menu';
 import { pauseBoard } from './pause-board';
 import { quipTrigger } from './quips';
 import { MOOD, moodAdd, moodRoar } from './night';
+import { END_CFG } from './endless';
+import { finaleStart } from './finale';
+import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -71,7 +74,7 @@ function labNormCfg(raw: any): any {
 let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {} },
   labCfgLoaded = false;
 let labOpenFlag = false;
-let labTab = 'give';
+let labTab = 'when';
 let labMsg = '';
 
 function labEnsureCfg() {
@@ -180,6 +183,37 @@ export function labSetUp(k: string, v: any) {
   labSyncCfgFromP();
 }
 
+// 跳到某一刻接着玩：清掉场上的妖怪和旧阶段的状态。dm 为真时直接进死斗
+let labWhenMin: any = null;
+function labJump(t: number, dm?: any) {
+  setE([]);
+  setBS([]);
+  setEB([]);
+  setHZ([]);
+  Object.assign(P, {
+    nian: null,
+    nianAway: 0,
+    note: null,
+    show: null,
+    sun: 0,
+    end: null,
+    dawn: false,
+    dm: 0,
+    winT: 0,
+    wx: null,
+  });
+  if (t <= BOSS_AT) {
+    P.won = false;
+    P.wonAt = 0;
+  }
+  labSeek(t);
+  if (dm) {
+    P.dawn = true;
+    P.dm = END_CFG.dawnAt;
+  }
+  labWhenMin = null;
+  labResume();
+}
 export function labSeek(toT: any) {
   const t = labNum(toT, 0, 86400, T);
   setT(t);
@@ -271,6 +305,10 @@ export function labStart() {
   for (const k in SK) if (c.sk[k] > 0) P.sk[k] = c.sk[k];
   P.up = {};
   for (const k in UP) if (c.up[k] > 0) P.up[k] = c.up[k];
+  // 等级按配置推算：每一级、每次进化都是升级换来的
+  const got = o => Object.values(o as Record<string, number>).reduce((a, b) => a + b, 0);
+  P.lv = Math.max(1, got(P.wp) + got(P.evo) + got(P.ps) + got(P.sk) + got(P.up));
+  P.need = need(P.lv);
   P.cd = {};
   P.syn = {};
   P.dmg = {};
@@ -337,6 +375,7 @@ ${labSteppers(false)}</div>`;
 }
 
 const labTabs: [string, string][] = [
+  ['when', '跳时间'],
   ['give', '拿东西'],
   ['event', '神明和事件'],
   ['boss', '召唤 Boss'],
@@ -352,6 +391,42 @@ const labEvents: [string, string][] = [
   ['gamble', '灶王爷'],
   ['riddle', '灯谜'],
 ];
+// 想看哪段点哪段：[按钮, 秒, 死斗]
+const labWhen = (): [string, [string, number, number?][]][] => [
+  [
+    '通关前',
+    [
+      ['0:00 黄昏开局', 0],
+      ['1:15 蝙蝠群', 75],
+      ['3:00 夕', 180],
+      ['5:12 小年兽包围', 312],
+      ['6:00 石狮王', 360],
+      ['8:00 月夜', 482],
+      ['9:55 年兽前 5 秒', BOSS_AT - 5],
+    ],
+  ],
+  [
+    '守岁',
+    [
+      ['10:30 刚通关', BOSS_AT + 30],
+      ...END_CFG.returnTimes.map((t, i): [string, number] => [
+        `${clock(t)} 年兽第 ${i + 1} 次返场`,
+        t - END_CFG.preview,
+      ]),
+      ['30:00 天亮', END_CFG.dawnAt - 3],
+    ],
+  ],
+  [
+    '死斗',
+    [
+      ['30:00 死斗开始', END_CFG.dawnAt + 1, 1],
+      ['35:00 护盾失效', END_CFG.dawnAt + END_CFG.dm.shieldUntil - 3, 1],
+      ['40:00 金身失效', END_CFG.dawnAt + END_CFG.dm.goldUntil - 3, 1],
+      ['50:00', 3000, 1],
+      ['60:00', 3600, 1],
+    ],
+  ],
+];
 const labThreats: [string, string][] = [
   ['swarm', '蝙蝠群'],
   ['ring', '包围'],
@@ -364,7 +439,24 @@ function labConsHtml() {
         `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? 'on' : ''}">${n}</button>`,
     )
     .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
-  if (labTab === 'give') {
+  if (labTab === 'when') {
+    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns">${[
+      ['-60', '退 1 分钟'],
+      ['60', '进 1 分钟'],
+      ['300', '进 5 分钟'],
+    ]
+      .map(([k, n]) => `<button type="button" data-lab="hop" data-key="${k}">${n}</button>`)
+      .join(
+        '',
+      )}</div><div class="lab-custom">跳到第 <input type="number" min="0" max="60" step="0.5" inputmode="decimal" aria-label="跳到第几分钟" data-lab="whenmin" value="${Math.floor(T / 30) / 2}"> 分钟 <button type="button" data-lab="whengo">跳过去</button></div>${labWhen()
+      .map(
+        ([n, L], i) =>
+          `<h2>${n}</h2><div class="lab-btns">${L.map((q, j) => `<button type="button" data-lab="when" data-key="${i},${j}">${q[0]}</button>`).join('')}</div>`,
+      )
+      .join(
+        '',
+      )}<h2>演出</h2><div class="lab-btns"><button type="button" data-lab="show" data-key="win">看跨年倒数</button></div>`;
+  } else if (labTab === 'give') {
     h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD)
       .map(
         k => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`,
@@ -389,13 +481,15 @@ function labConsHtml() {
   } else if (labTab === 'boss') {
     h += `<h2>召唤 Boss</h2><div class="lab-btns">${labBosses
       .map(([k, n]) => `<button type="button" data-lab="boss" data-key="${k}">${n}</button>`)
-      .join('')}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p>`;
+      .join(
+        '',
+      )}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p><h2>年兽战</h2><div class="lab-btns"><button type="button" data-lab="nian" data-key="gears">机关马上冒出来</button><button type="button" data-lab="nian" data-key="fear">恐惧涨满</button><button type="button" data-lab="nian" data-key="1">撕到第二层</button><button type="button" data-lab="nian" data-key="2">撕到最后一层</button></div><p class="labhint">先召唤年兽，再点这几个才有用。</p>`;
   } else if (labTab === 'config') {
     h += labSteppers(true);
   } else if (labTab === 'toggle') {
     const tg = (k: string, n: string, on: any) =>
       `<button type="button" data-lab="toggle" data-key="${k}" class="${on ? 'on' : ''}">${n}：${on ? '开' : '关'}</button>`;
-    h += `<h2>开关</h2><div class="lab-btns">${tg('invincible', '无敌', P.labGod)}${tg('nospawn', '停止出怪', P.labNoSpawn)}${tg('slow', '慢速 0.5 倍', P.labSlow)}${tg('ultcd', '大招无冷却', P.labUlt)}</div><h2>场面</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="clear">清场</button><button type="button" data-lab="act" data-key="jump">跳 1 分钟</button></div>`;
+    h += `<h2>开关</h2><div class="lab-btns">${tg('invincible', '无敌', P.labGod)}${tg('nospawn', '停止出怪', P.labNoSpawn)}${tg('slow', '慢速 0.5 倍', P.labSlow)}${tg('ultcd', '大招无冷却', P.labUlt)}</div><h2>场面</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="clear">清场</button></div>`;
   } else if (labTab === 'board') h += pauseBoard();
   return h + '</div>';
 }
@@ -445,8 +539,12 @@ function labPreset(name: string) {
     }
   } else if (name === 'grad') {
     for (const k of ['thunder', 'gong', 'cracker', 'scissors']) o.wp[k] = 6;
-    for (const k of ['thunder', 'gong', 'cracker']) o.evo[k] = 1;
-    for (const k of ['fu', 'gourd', 'clock', 'bowl', 'rope', 'wind']) o.ps[k] = 5;
+    // 照 30 局自动玩家通关前的平均配置：四件全进化、六件宝物、身手约 12 级、小属性约 8 层，总共约 65 级
+    for (const k in o.wp) if (o.wp[k] === 6) o.evo[k] = 1;
+    for (const k in o.evo) if (o.evo[k]) o.ps[WP[k].pair] = 4;
+    o.ps.dump = o.ps.bowl = 4;
+    Object.assign(o.sk, { roll2: 2, rollcd: 2, ram: 2, chain: 2, root: 2, daze: 2 });
+    Object.assign(o.up, { multi: 1, atk: 2, crit: 2, hp: 2, luck: 1 });
   }
   labCfg = labNormCfg(o);
   labSaveCfg();
@@ -552,6 +650,38 @@ export function labDo(a: string, k?: any, v?: any) {
     labRender();
     return;
   }
+  if (a === 'when') {
+    const [i, j] = String(k).split(',').map(Number),
+      q = labWhen()[i]?.[1][j];
+    if (q) labJump(q[1], q[2]);
+    return;
+  }
+  if (a === 'hop') {
+    const t = Math.max(0, T + (Number(k) || 0));
+    labJump(t, P.dm && t >= END_CFG.dawnAt);
+    return;
+  }
+  if (a === 'whengo') {
+    const t = labNum(labWhenMin ?? T / 60, 0, 60, T / 60) * 60;
+    labJump(t, P.dm && t >= END_CFG.dawnAt);
+    return;
+  }
+  if (a === 'whenmin') {
+    labWhenMin = v;
+    return;
+  }
+  if (a === 'show') {
+    labJump(BOSS_AT + 5);
+    finaleStart('win', () => setMode('play'));
+    return;
+  }
+  if (a === 'nian') {
+    if (k === 'gears') nianGears();
+    else if (k === 'fear') nianFear(FEAR.max);
+    else nianLayerTo(Number(k));
+    labResume();
+    return;
+  }
   if (a === 'mood') {
     if (k === 'zero') {
       P.mood = 0;
@@ -632,9 +762,6 @@ export function labDo(a: string, k?: any, v?: any) {
       setEB([]);
       setHZ([]);
       labMsg = '清场了';
-    } else if (k === 'jump') {
-      labSeek(T + 60);
-      labMsg = `时间跳到 ${clock(T)}`;
     }
     labRender();
     return;
@@ -668,6 +795,7 @@ function labMenuClick(e: any) {
   if (d.lab === undefined) return;
   if (d.lab === 'wp' || d.lab === 'ps' || d.lab === 'sk' || d.lab === 'up') labDo(d.lab, d.key, d.dir);
   else if (d.lab === 'timemin') labDo('timemin', b.value);
+  else if (d.lab === 'whenmin') return;
   else labDo(d.lab, d.key);
 }
 function labMenuChange(e: any) {
@@ -676,6 +804,7 @@ function labMenuChange(e: any) {
   const d = t.dataset;
   if (d.lab === 'evo') labDo('evo', d.key, !!t.checked);
   else if (d.lab === 'timemin') labDo('timemin', t.value);
+  else if (d.lab === 'whenmin') labDo('whenmin', '', t.value);
 }
 $('menu').addEventListener('click', labMenuClick);
 $('menu').addEventListener('change', labMenuChange);

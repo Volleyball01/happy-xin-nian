@@ -3,6 +3,60 @@ import { pick, TAU } from './util';
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
 import { SP } from './sprites';
 
+// 街坊的脸：0 瓜皮帽，1 包子头，2 虎头帽
+const folkFace = (x: number, y: number, who: number) => {
+  const hair = '#2b1c1c',
+    cap = ['#26303a', hair, '#f08a2c'][who];
+  if (who === 1)
+    for (const d of [-1, 1]) {
+      circ(x + d * 9, y - 9, 4.6, hair);
+      line(RED, 2.4, x + d * 6, y - 6.5, x + d * 8.6, y - 4.6);
+    }
+  if (who === 2) for (const d of [-1, 1]) circ(x + d * 8, y - 9, 4, cap);
+  circ(x, y, 10, '#f9d3ae');
+  g.fillStyle = cap;
+  g.beginPath();
+  g.arc(x, y - 1, 10.4, Math.PI * 0.98, Math.PI * 2.02);
+  if (who === 1) g.quadraticCurveTo(x + 5, y - 7, x, y - 5);
+  g.closePath();
+  g.fill();
+  if (who === 0) {
+    line(GOLD, 2.4, x - 9.6, y - 3, x + 9.6, y - 3);
+    circ(x, y - 12, 2.6, RED);
+  }
+  if (who === 2) {
+    line(INK, 1.6, x - 3, y - 8, x + 3, y - 8);
+    line(INK, 1.6, x - 2, y - 5.4, x + 2, y - 5.4);
+  }
+  circ(x - 6.4, y + 3, 2, '#f2958a');
+  circ(x + 6.4, y + 3, 2, '#f2958a');
+  arc(INK, 1.5, x - 3.6, y + 1, 1.7, Math.PI, TAU);
+  arc(INK, 1.5, x + 3.6, y + 1, 1.7, Math.PI, TAU);
+  arc(INK, 1.5, x, y + 3.4, 2.4, 0.2, Math.PI - 0.2);
+};
+// 围着玩家转的街坊：棉袄颜色和帽子各不一样，手里举着鞭炮
+const folkSp = (who: number) =>
+  sprite(
+    40,
+    48,
+    () => {
+      const c = ['#2f7f9e', RED, '#3f8f5a'][who];
+      rect('#27323a', -7, 15, 6, 6, 2);
+      rect('#27323a', 1, 15, 6, 6, 2);
+      rect(c, -11, 0, 22, 17, 6);
+      rect('#fff', -11, 13, 22, 3.5, 1.5);
+      line(GOLD, 1.8, 0, 2, 0, 11);
+      line(c, 5, -9, 4, -14, 10);
+      line(c, 5, 9, 4, 14, -7);
+      circ(14.5, -9, 2.8, '#f9d3ae');
+      for (let k = 0; k < 3; k++) rect('#e23b2e', 12, -11 + k * 5.6, 5, 5.2, 1);
+      line(GOLD, 1.2, 14.5, -11, 14.5, -16);
+      circ(14.5, -17, 2.2, '#ffd873');
+      folkFace(0, -8, who);
+    },
+    2,
+  );
+
 Object.assign(SP, {
   laba: sprite(
     34,
@@ -92,20 +146,37 @@ Object.assign(SP, {
     },
     2,
   ),
+  // 街坊闹春：扎包子头的娃娃举着一挂炸开的鞭炮
   crowd: sprite(
-    38,
-    34,
+    46,
+    46,
     () => {
-      for (const [x, c] of [
-        [-10, '#3d7fc4'],
-        [10, '#7d4ea3'],
-        [0, RED],
-      ] as [number, string][]) {
-        rect(c, x - 7, 2, 14, 13, 4);
-        circ(x, -5, 7, '#f7cfa8');
-        rect(INK, x - 7, -12, 14, 5, 2);
-        circ(x - 2, -5, 1.2, INK);
-        circ(x + 2, -5, 1.2, INK);
+      // 鞭炮尾巴炸开的火光
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        line(
+          i % 2 ? GOLD : '#ff8a3c',
+          3,
+          15 + Math.cos(a) * 4,
+          14 + Math.sin(a) * 4,
+          15 + Math.cos(a) * 8,
+          14 + Math.sin(a) * 8,
+        );
+      }
+      rect(RED, -16, 4, 20, 17, 7);
+      rect('#fff', -16, 17, 20, 3.5, 1.5);
+      line(GOLD, 1.8, -6, 6, -6, 15);
+      folkFace(-6, -4, 1);
+      // 举起的手和一挂鞭炮
+      line(RED, 5.5, 1, 9, 10, -8);
+      circ(11, -10, 3.2, '#f7cfa8');
+      line('#8a4b2a', 2, 10, -13, 18, -18);
+      for (let k = 0; k < 4; k++) {
+        const y = -13 + k * 6.2;
+        rect('#e23b2e', 11, y, 5, 5.8, 1.2);
+        rect('#e23b2e', 17, y + 1.5, 5, 5.8, 1.2);
+        line(GOLD, 1.2, 11.5, y + 1.2, 15.5, y + 1.2);
+        line(GOLD, 1.2, 17.5, y + 2.7, 21.5, y + 2.7);
       }
     },
     2,
@@ -197,26 +268,9 @@ Object.assign(SP, {
     },
     2,
   ),
-  villager: sprite(
-    34,
-    46,
-    () => {
-      rect('#27323a', -7, 14, 6, 7);
-      rect('#27323a', 1, 14, 6, 7);
-      rect('#3d7fc4', -10, -1, 20, 17, 5);
-      line('#3d7fc4', 5, 9, 3, 14, -6);
-      rect(RED, 11, -16, 6, 10, 1);
-      circ(0, -8, 9, '#f7cfa8');
-      g.fillStyle = '#5a3a2a';
-      g.beginPath();
-      g.arc(0, -10, 9.5, Math.PI, 0);
-      g.fill();
-      circ(-3, -7, 1.5, INK);
-      circ(3, -7, 1.5, INK);
-      arc(INK, 1.5, 0, -5, 3, 0.3, 2.8);
-    },
-    2,
-  ),
+  villager: folkSp(0),
+  villager1: folkSp(1),
+  villager2: folkSp(2),
   stall: sprite(
     96,
     92,

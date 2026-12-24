@@ -298,7 +298,7 @@ const tests=[
   G.x("P.sh=2;P.rev=1;P.rage=1.69;P.fast=1.2544;GOD.laotian.go();use('crowd');edict();P.wx={k:'snow',t:12};P.nofood=T+40");
   const before=G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])');G.x('pause()');h=G.els.menu.innerHTML;
   eq(G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])'),before,'打开面板后的状态');
-  for(const t of['分身 35 秒','村民 6 人 10 秒','官兵 4 人 25 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
+  for(const t of['分身 35 秒','街坊 6 人 10 秒','官兵 4 人 25 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
   ok(!/undefined|NaN/.test(h),'面板里出现了 undefined 或 NaN');
 }],
 ['暂停面板：武器进化状态和换下武器的伤害',()=>{
@@ -425,9 +425,9 @@ const tests=[
   eq(H.x('labCfg.evo.thunder'),1,'雷符应进化');
   eq(H.x('labCfg.evo.gong'),1,'铜锣应进化');
   eq(H.x('labCfg.evo.cracker'),1,'爆竹应进化');
-  eq(H.x('labCfg.evo.scissors'),undefined,'剪刀不进化');
-  eq(H.x('labCfg.ps.fu'),5,'毕业配置福字');
-  eq(H.x('labCfg.ps.wind'),5,'毕业配置风车');
+  eq(H.x('labCfg.evo.scissors'),1,'剪刀也进化');
+  eq(H.x('labCfg.ps.fu'),4,'毕业配置福字');
+  eq(H.x('labCfg.ps.shoes'),4,'毕业配置剪刀的搭档');
   eq(H.store.nian2,undefined,'配置页不应写 nian2');
   const saved=H.store.nian2lab;
   ok(saved,'应写入单独的 nian2lab');
@@ -483,7 +483,7 @@ const tests=[
   G.x('P.inv=0;P.dash=0;P.bf={};ouch(E[0].dmg)');eq(G.x('mode'),'over','60 分钟应一碰就倒');
 }],
 ['满配升级不会卡死：没东西可升时给回血或铜钱，选了能继续',()=>{
-  const G=create({seed:8});G.x("labSetup();labDo('preset','max');labStart();P.pend=1;P.lv=2;P.hp=100;P.money=0;levelUp()");
+  const G=create({seed:8});G.x("labSetup();labDo('preset','max');labStart();P.up.hp=P.up.atk=99;for(const k in UP)P.up[k]=UP[k].m;P.pend=1;P.lv=2;P.hp=100;P.money=0;levelUp()");
   ok(G.x('opts.length')>0,'升级面板不能没有选项');G.x("opts.find(o=>o.k==='packet').go();close()");
   eq(G.x('mode'),'play','选完应继续');eq(G.x('P.money'),30,'红包给 30 铜钱');
 }],
@@ -951,6 +951,37 @@ const tests=[
   G.x('labToMenu()');
   eq(JSON.stringify(G.x('M')),m0,'退出练功房后正式存档不变');
   eq(G.store.nian2,raw,'练功房操作不应改写正式存档');
+}],
+['没升满就不出热饺子和红包：武器宝物提前配满、等级还低时，身手和小属性提前放开',()=>{
+  const G=create({seed:8});G.x("labSetup();labDo('preset','clear');labStart();for(const k of['thunder','gong','cracker','scissors']){P.wp[k]=6;P.evo[k]=1}for(const k of['fu','gourd','clock','bowl','rope','wind'])P.ps[k]=5");
+  for(const lv of[1,2,3,4,5,8,9]){G.x('P.lv='+lv);const o=G.x('roll().map(o=>o.k)');eq(o.length,3,lv+' 级的选项数');ok(!o.includes('dumpling')&&!o.includes('packet'),lv+' 级不该说都升满了')}
+  const N=create({seed:8});N.x("begin(false)");N.take&&N.take(0);N.x("P.lv=3");for(let i=0;i<60;i++)ok(!N.x('roll().some(o=>o.k in SK||o.k in UP)'),'正常开局 3 级不该提前出身手和小属性');
+}],
+['毕业配置：四件武器全进化，宝物不超过格子，等级按配置推算',()=>{
+  const G=create({seed:8});G.x("labSetup();labDo('preset','grad');labStart()");
+  eq(G.x('Object.keys(P.wp).length'),4,'武器数');eq(G.x('Object.keys(P.evo).length'),4,'进化数');eq(G.x('Object.keys(P.ps).length'),6,'宝物数');ok(G.x('Object.keys(P.evo).every(k=>P.ps[WP[k].pair]>0)'),'进化搭档都在');
+  ok(G.x('P.lv')>=55&&G.x('P.lv')<=75,'等级应接近真实通关：'+G.x('P.lv'));eq(G.x('P.need'),G.x('need(P.lv)'),'升级所需经验');
+}],
+['倍速：1、2、3 倍循环，一帧走几步，弹面板就停，跨年演出按原速',()=>{
+  const G=create({seed:8});G.x('setFast(1)');eq(G.els.spd.textContent,'1×','初始');for(const n of[2,3,1]){G.x('fastNext()');eq(G.x('fast'),n,'倍速');eq(G.els.spd.textContent,n+'×','按钮')}
+  const run=(n,pre='')=>{const Q=create({seed:8});Q.x("labSetup();labDo('preset','clear');labStart();P.labGod=true;P.labNoSpawn=true;"+pre+"setFast("+n+");globalThis.__t0=T;last=0");Q.x('for(let i=1;i<=30;i++)frame(last+20)');return Q};
+  const t=n=>{const Q=run(n);return Q.x('T-globalThis.__t0')};const a=t(1);ok(Math.abs(t(3)/a-3)<.05,'3 倍应走 3 倍时间');
+  const show=n=>run(n,"finaleStart('win',()=>{});").x('P.show.t');ok(Math.abs(show(3)-show(1))<.03,'演出不加速');
+}],
+['练功房跳时间：清场、往回跳能重打年兽、直达死斗、看跨年倒数不记成绩',()=>{
+  const G=create({seed:8}),old=G.x('JSON.stringify(M)');G.x("labSetup();labDo('preset','clear');labStart();P.labGod=true");
+  const L=G.x('labWhen().map(g=>g[1].map(q=>[q[1],q[2]||0]))');
+  L.forEach((g,i)=>g.forEach(([t,dm],j)=>{G.x("for(let i=0;i<5;i++)add('nian',50,50);labOpen('when')");G.x(`labDo('when','${i},${j}')`);eq(G.x('T'),t,'时间');eq(G.x('mode'),'play','跳完直接玩');eq(G.x('E.length'),0,'清场');eq(!!G.x('P.dm'),!!dm,'死斗');eq(G.x('P.won'),t>600,'是否已通关')}));
+  G.x("labOpen('when');labDo('when','0,2')");steps(G,.5);ok(G.x("BS.some(b=>b.k==='xi')"),'3:00 夕应登场');
+  G.x("labOpen('when');labDo('when','0,6')");steps(G,5.6);ok(G.x("BS.some(b=>b.k==='boss')"),'往回跳后年兽应再次登场');
+  G.x("labOpen('when');labDo('when','1,1')");steps(G,5.6);ok(G.x("BS.some(b=>b.ret)"),'15 分钟应返场');
+  G.x("labOpen('when');labDo('whenmin','',12.5);labDo('whengo')");eq(G.x('T'),750,'自填时间');
+  G.x("labOpen('when');labDo('show','win')");ok(G.x('finaleOn()'),'应开始演');for(let i=0;i<1500&&G.x('finaleOn()');i++)G.x('step(1/60,[0,0])');ok(!G.x('finaleOn()'),'应演完');eq(G.x('mode'),'play','演完接着练');steps(G,3);
+  G.x('labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');
+}],
+['大门、亭子不挤在出生点，灯不插在它们身上',()=>{
+  const G=create({seed:8});eq(G.x('yardHit(0,0,20)'),false,'出生点留空');
+  const r=G.x("(()=>{let b=0,h=0;for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){if(bigIn(i,j))b++;const o=lampAt(i,j);if(!!o.no!==yardHit(o.x,o.y,o.k==='string'?100:20))h++}return[b,h]})()");ok(r[0]>250,'应有大件：'+r[0]);eq(r[1],0,'挡住的灯都要收起来');
 }],
 ];
 

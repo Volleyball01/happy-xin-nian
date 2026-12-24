@@ -46,11 +46,11 @@ export const finaleOn = () => !!(P.show && !P.show.done);
 // kind 为 'dawn' 时是 30 分钟天亮，after 是演完要弹的面板
 export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   if (finaleOn()) return;
-  if (kind === 'win' && P.lab) {
-    P.winT = 0; // 练功房不演
+  if (kind === 'win' && P.lab && !after) {
+    P.winT = 0; // 练功房打赢不演；练功台里点“看跨年倒数”才演
     return;
   }
-  const short = Object.values(M.best || {}).some((b: any) => b?.w > 0),
+  const short = !after && Object.values(M.best || {}).some((b: any) => b?.w > 0),
     c = short ? FIN.short : FIN.long,
     marks: number[] = [];
   let hello = 0,
@@ -93,7 +93,7 @@ export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   Object.assign(P, { wx: null, glow: null, quip: null, note: null, dbuf: 0, dash: 0, inv: 0, shake: 0.35, sun: 0 });
   if (kind === 'win') {
     // 打赢就先记账存档，演出中关掉网页也不会白打；演完只弹面板
-    P.winPay = settle(true);
+    if (!after) P.winPay = settle(true);
     moodAdd(100);
     P.note = null; // 倒数要独占画面
   }
@@ -193,8 +193,8 @@ function finaleEnd() {
   // 正连着点屏幕的人，别一下按到面板按钮上
   $('panel').classList.add('hold');
   setTimeout(() => $('panel').classList.remove('hold'), 450);
-  if (s.kind === 'win') over(true);
-  else s.after();
+  if (s.after) s.after();
+  else over(true);
 }
 
 // 点屏幕、按空格、暂停里直接看结算。返回 true 表示这一下归演出管，别再当翻滚
