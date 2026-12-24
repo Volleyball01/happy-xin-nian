@@ -1,4 +1,5 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { ACCT } from './happen4-data';
 import { rivalLine } from './rival';
 import { P, setP, T, AL } from './state';
 import { clock, pct } from './util';
@@ -100,7 +101,9 @@ function pzKept() {
                 ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效`
                 : '死斗里已失效',
           )
-        : '') + (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : ''),
+        : '') +
+      (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : '') +
+      (P.sweet ? pzChip('tanggua', '灶王爷的好话', `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ''),
     run = [
       P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
       P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,

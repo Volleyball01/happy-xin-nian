@@ -2370,6 +2370,48 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 #shot button:disabled {
   opacity: 0.5;
 }
+
+/* 饺子里有枚硬币：三只饺子来回换位置 */
+#menu .dg {
+  position: relative;
+  width: min(330px, 100%);
+  height: 148px;
+  margin: 0 auto;
+}
+.dg-d {
+  position: absolute;
+  left: 0;
+  top: 44px;
+  width: 33.33%;
+  transform: translateX(calc(var(--x) * 100%));
+  transition: transform 0.34s ease-in-out;
+  text-align: center;
+}
+.dg.calm .dg-d {
+  transition: none;
+}
+.dg-d > img {
+  width: 80%;
+  max-width: 88px;
+}
+.dg-d i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40px;
+}
+.dg-d i img {
+  width: 40px;
+}
+.dg p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -6402,6 +6444,168 @@ function quipDraw(sz = 1) {
 	g.restore();
 }
 
+// src/happen4-data.ts
+var ACCT = {
+	sec: 35,
+	touch: 58,
+	sweet: .18,
+	atk: 1,
+	money: 30,
+	hp: 10,
+	rr: 2,
+	mood: 15
+};
+var POT = {
+	sec: 28,
+	r: 92,
+	heal: .025,
+	atk: 1.2,
+	first: 1.5,
+	every: 5,
+	n: 7,
+	from: 330,
+	dmg: .6,
+	coinMax: 25,
+	full: 6
+};
+var STOVE = {
+	sec: 32,
+	near: 60,
+	far: 240,
+	lo: .42,
+	hi: .72,
+	need: 6,
+	burn: 4,
+	meatHeal: .3,
+	fishCoin: 30,
+	riceP: 1,
+	rawCoin: 8,
+	smokeR: 290,
+	smokeStun: 3,
+	smokeD: 30,
+	smokeCoin: 10
+};
+var HUAPAO = {
+	sec: 35,
+	drop: 1.2,
+	touch: 34,
+	goal: 56,
+	n: 2,
+	hp: 5,
+	sp: 112,
+	flee: .55,
+	again: 5,
+	safe: 1.2,
+	coin: 35,
+	pend: 1,
+	heal: .15,
+	miss: 8
+};
+var SNOWBALL = {
+	sec: 20,
+	r0: 22,
+	r1: 64,
+	grow: .055,
+	dist: 1500,
+	hitR: 22,
+	d: 80,
+	elite: .25,
+	burst: 180,
+	coinMax: 20,
+	heal: .1,
+	wait: 2,
+	p: .55
+};
+var KIN = {
+	sec: 28,
+	near: 135,
+	gong: 1.6,
+	touch: 46,
+	sp: 46,
+	coin: 12,
+	reply: 16,
+	heal: .15
+};
+var KIN_ASK = [
+	[
+		"啥时候放假呀？",
+		"年兽放了我就放",
+		"您一发红包我就放",
+		"这孩子嘴真甜！"
+	],
+	[
+		"又长高啦？",
+		"是福气长高了",
+		"是您看我的眼光高了",
+		"哎哟，说得好！"
+	],
+	[
+		"吃了没呀？",
+		"就等您这顿呢",
+		"吃了，还能再吃三碗",
+		"能吃是福！"
+	],
+	[
+		"还认得我不？",
+		"认得！发红包最大方那位",
+		"认得，越活越年轻那位",
+		"哈哈哈算你认得！"
+	],
+	[
+		"穿这么少不冷啊？",
+		"心里热乎",
+		"院里打妖怪打热了",
+		"真精神！"
+	],
+	[
+		"春联贴了没？",
+		"贴了，可正了",
+		"就等您来夸呢",
+		"好好好，都好！"
+	]
+];
+var DUMP = {
+	sec: 30,
+	touch: 50,
+	swaps: 5,
+	show: 900,
+	gap: 460,
+	calmGap: 900,
+	coin: 40,
+	pend: 1,
+	heal: 30
+};
+var FEAST = {
+	need: 5,
+	from: 300,
+	to: 560,
+	sec: 22,
+	rise: 1.6,
+	dist: 155,
+	R: 96,
+	ring: 190,
+	base: .55,
+	gear: 3.6,
+	max: 7,
+	step: .62,
+	speed: 430,
+	life: .95,
+	d: 42,
+	elite: .25,
+	heal: .3,
+	coin: 25,
+	pend: 1
+};
+var FEAST_NAME = {
+	dumpling: "饺子",
+	laba: "腊八粥",
+	candy: "糖葫芦",
+	wine: "屠苏酒",
+	cake: "年糕",
+	pot: "火锅",
+	stove: "灶台菜"
+};
+
 // src/night.ts
 var MOOD = {
 	max: 100,
@@ -8063,6 +8267,1075 @@ SP.scratch = sprite(30, 40, () => {
 	h2Text("刮", 0, 3, 13, "#a81a22");
 });
 
+// src/happen4.ts
+var h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
+function h4Spot(r, lo, hi, a = r() * TAU) {
+	const d = lo + r() * (hi - lo), mx = Math.max(130, W / 2 - 75), my = Math.max(150, H / 2 - 130);
+	return {
+		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+		y: P.y + clamp(Math.sin(a) * d, -my, my),
+		a
+	};
+}
+var dishAdd = (k) => {
+	(P.dishes ||= {})[k] = 1;
+};
+function acctStart(s) {
+	const q = h4Spot(s.r, 130, 190);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		seed: s.r() * 4294967296 | 0
+	});
+	if (!acctSugar()) GEM.push({
+		k: "candy",
+		x: (P.x + q.x) / 2,
+		y: (P.y + q.y) / 2
+	});
+	note("灶王爷翻开了小账本，过去瞧瞧", 28);
+	hapSfx("get");
+}
+function acctStep(s) {
+	if (s.t > .8 && h4Dist(s) < ACCT.touch) {
+		const seed = s.seed;
+		P.q.push(() => acctAsk(seed));
+		return true;
+	}
+	if (s.t < ACCT.sec) return false;
+	note("灶王爷合上账本，回灶台去了", 24);
+	return true;
+}
+var acctUp = (k, n = ACCT.atk) => {
+	P.up[k] = (P.up[k] || 0) + n;
+};
+var acctMoney = (n) => {
+	P.money += n;
+};
+var acctHp = () => {
+	P.mhp += ACCT.hp;
+	P.hp += ACCT.hp;
+};
+function acctRows() {
+	const dumps = GEM.filter((q) => q.k === "dumpling").length, rolls = P.rolls | 0, cash = P.money | 0;
+	return [
+		{
+			id: "hurt",
+			ok: P.hurtN > 0,
+			bad: `挨了 ${P.hurtN} 下打`,
+			good: "替全村挡了灾",
+			get: `生命上限 +${ACCT.hp}`,
+			go: acctHp
+		},
+		{
+			id: "roll",
+			ok: rolls >= 5,
+			bad: `满院打滚 ${rolls} 回`,
+			good: "闻鸡起舞，勤练身法",
+			get: "走路快一点",
+			go: () => acctUp("spd")
+		},
+		{
+			id: "still",
+			ok: !rolls && T > 60,
+			bad: "一个跟头都不肯翻",
+			good: "稳如泰山，有大将之风",
+			get: "少受一点伤",
+			go: () => acctUp("arm")
+		},
+		{
+			id: "dump",
+			ok: dumps > 0,
+			bad: `地上撂着 ${dumps} 盘饺子不吃`,
+			good: "勤俭持家，年年有余粮",
+			get: "运气好一点",
+			go: () => acctUp("luck")
+		},
+		{
+			id: "kill",
+			ok: P.kills >= 100,
+			bad: `撵着 ${P.kills} 只妖怪闹了半宿`,
+			good: "热热闹闹，年味十足",
+			get: `年味 +${ACCT.mood}，伤害高一点`,
+			go: () => {
+				moodAdd(ACCT.mood);
+				acctUp("atk");
+			}
+		},
+		{
+			id: "broke",
+			ok: cash < 15,
+			bad: `兜里只剩 ${cash} 铜钱`,
+			good: "两袖清风，为官清廉",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "riddle",
+			ok: P.ridNo > 0,
+			bad: `灯谜猜错 ${P.ridNo} 回`,
+			good: "不耻下问，虚心好学",
+			get: `换一批次数 +${ACCT.rr}`,
+			go: () => {
+				P.rr += ACCT.rr;
+			}
+		},
+		{
+			id: "thief",
+			ok: P.thiefGot > 0,
+			bad: `让小毛贼摸走 ${P.thiefGot} 铜钱`,
+			good: "散财积德，福气在后头",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "eat",
+			ok: P.eat >= 6,
+			bad: `一晚偷吃了 ${P.eat} 回`,
+			good: "从不浪费一粒米",
+			get: `生命上限 +${ACCT.hp}`,
+			go: acctHp
+		},
+		{
+			id: "hello",
+			ok: false,
+			spare: true,
+			bad: "见了灶王爷也不请安",
+			good: "不见外，像一家人",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "sweep",
+			ok: false,
+			spare: true,
+			bad: "院子一晚上没扫",
+			good: "财气一点没往外扫",
+			get: `换一批次数 +${ACCT.rr}`,
+			go: () => {
+				P.rr += ACCT.rr;
+			}
+		},
+		{
+			id: "soot",
+			ok: false,
+			spare: true,
+			bad: "灶台上的灰三天没擦",
+			good: "留着人间烟火气",
+			get: `年味 +${ACCT.mood}`,
+			go: () => moodAdd(ACCT.mood)
+		}
+	];
+}
+var acctSugar = () => bf("candy") ? "buff" : GEM.some((q) => q.k === "candy") ? "ground" : P.wp.skewer ? "wp" : "";
+function acctFeed() {
+	const k = acctSugar();
+	if (!k || P.sweet) return false;
+	if (k === "buff") P.bf.candy = 0;
+	if (k === "ground") GEM.find((q) => q.k === "candy").got = true;
+	P.sweet = 1;
+	say("糖瓜真甜，嘴都粘上啦", P.x, P.y - 66, "#ffe9a8", 20);
+	sfx("level");
+	return true;
+}
+function acctAsk(seed) {
+	const r = mul(seed), all = acctRows(), rows = shuf(all.filter((o) => o.ok), r).concat(shuf(all.filter((o) => o.spare), r)).slice(0, 3);
+	const acts = [];
+	if (!P.sweet && acctSugar()) acts.push([
+		`先给他塞块糖瓜：下个 Boss 血少 ${pct(ACCT.sweet)}`,
+		() => {
+			acctFeed();
+			acctAsk(seed);
+		},
+		1
+	]);
+	ask("灶王爷记账", P.sweet ? "灶王爷嘴甜了：上天一定替你说好话。挑一条功劳" : "“这些事，我上天可以这么说……”挑一条功劳", rows.map((o) => ({
+		k: "acct",
+		n: o.good,
+		tag: o.get,
+		d: `账本原话：${o.bad}`,
+		go: () => {
+			o.go();
+			say("记上功劳啦", P.x, P.y - 58, "#ffe9a8", 20);
+			sfx("evo");
+		}
+	})), { acts });
+}
+function potStart(s) {
+	const q = h4Spot(s.r, 160, 230);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		wave: POT.first,
+		stay: 0,
+		gl: [],
+		coins: 0,
+		near: false
+	});
+	note("围炉火锅开锅啦！站过去回血，小心馋鬼", 28);
+	hapSfx("get");
+}
+function potWave(s) {
+	const a0 = s.r() * TAU;
+	for (let i = 0; i < POT.n; i++) {
+		const a = a0 + i / POT.n * TAU * .8, e = add("nian", s.x + Math.cos(a) * POT.from, s.y + Math.sin(a) * POT.from);
+		e.glut = 1;
+		e.dmg *= POT.dmg;
+		s.gl.push(e);
+	}
+	say("好香啊！", s.x, s.y - 76, "#ffd9a0", 18);
+}
+function potStep(s, dt) {
+	s.near = h4Dist(s) < POT.r;
+	P.warm = s.near;
+	if (s.near) {
+		s.stay += dt;
+		P.hp = Math.min(P.mhp, P.hp + P.mhp * POT.heal * dt);
+		if (s.stay >= POT.full) dishAdd("pot");
+		s.wave -= dt;
+		if (s.wave <= 0 && s.t < POT.sec - 3) {
+			s.wave = POT.every;
+			potWave(s);
+		}
+	}
+	s.gl = s.gl.filter((e) => {
+		if (e.hp > 0) return true;
+		if (s.coins < POT.coinMax) {
+			s.coins++;
+			coinPop(e.x, e.y, 1, 1);
+		}
+		return false;
+	});
+	if (s.t < POT.sec) return false;
+	note(s.stay >= POT.full ? "火锅收摊啦，吃得浑身热乎" : "火锅收摊啦", 24);
+	return true;
+}
+function potEnd() {
+	P.warm = false;
+}
+function stoveStart(s) {
+	const q = h4Spot(s.r, 170, 210);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		heat: 0,
+		cook: 0,
+		burn: 0,
+		on: false,
+		dish: s.r() * 3 | 0,
+		out: "",
+		at: 0
+	});
+	note("灶台生火啦！走近火旺，走远火小，停在绿圈里", 28);
+	hapSfx("get");
+}
+var stoveBand = () => [STOVE.hi, STOVE.lo].map((v) => STOVE.far - v * (STOVE.far - STOVE.near));
+function stoveServe(s, out) {
+	s.out = out;
+	s.at = s.t;
+	if (out === "good") {
+		dishAdd("stove");
+		if (s.dish === 0) {
+			heal(P.mhp * STOVE.meatHeal);
+			P.bf.laba = 10;
+			note("红烧肉出锅！红红火火，回血", 30);
+		} else if (s.dish === 1) {
+			coinPop(s.x, s.y - 30, STOVE.fishCoin, 18);
+			note(`清蒸鱼出锅！年年有余 +${STOVE.fishCoin} 铜钱`, 30);
+		} else {
+			P.pend += STOVE.riceP;
+			note("八宝饭出锅！多选一次强化", 30);
+		}
+		spark(s.x, s.y - 30, 26, [
+			GOLD,
+			RED,
+			"#fff"
+		], 280);
+		sfx("evo");
+		return;
+	}
+	if (out === "burnt") {
+		for (const e of [...E]) {
+			if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > STOVE.smokeR) continue;
+			hurt(e, runner(e) ? 1 : STOVE.smokeD * lvD(), "item", 0, 0, 1);
+			e.stun = Math.max(e.stun, STOVE.smokeStun);
+		}
+		FX.push({
+			k: "wave",
+			x: s.x,
+			y: s.y,
+			r: STOVE.smokeR,
+			t: 0,
+			l: .8,
+			c: "#6b5a52"
+		});
+		coinPop(s.x, s.y - 30, STOVE.smokeCoin);
+		note("糊啦！黑烟一冒，妖怪熏得找不着北", 28);
+		hapSfx("empty");
+		return;
+	}
+	coinPop(s.x, s.y - 30, STOVE.rawCoin);
+	note("火候欠一点，也挺香的", 24);
+}
+function stoveStep(s, dt) {
+	if (s.out) return s.t - s.at > 1.8;
+	const d = h4Dist(s);
+	if (d < STOVE.far) s.on = true;
+	s.heat += (clamp((STOVE.far - d) / (STOVE.far - STOVE.near), 0, 1) - s.heat) * Math.min(1, dt * 4);
+	if (s.heat > STOVE.hi) s.burn += dt / STOVE.burn;
+	else if (s.heat >= STOVE.lo) s.cook += dt / STOVE.need;
+	if (s.cook >= 1) stoveServe(s, "good");
+	else if (s.burn >= 1) stoveServe(s, "burnt");
+	else if (s.t >= STOVE.sec) {
+		if (!s.on) return true;
+		stoveServe(s, "raw");
+	}
+	return false;
+}
+function hpkAdd(s) {
+	const a = s.r() * TAU, q = Math.min(Math.max(W, H) / 2, 340), e = add("nian", s.x + Math.cos(a) * q, s.y + Math.sin(a) * q);
+	Object.assign(e, {
+		snatch: 1,
+		sp: 0,
+		dmg: 0,
+		z: 1.35,
+		r: e.r * 1.3,
+		hp: e.hp * HUAPAO.hp,
+		mhp: e.hp * HUAPAO.hp
+	});
+	s.gl.push(e);
+}
+function hpkStart(s) {
+	const q = h4Spot(s.r, 170, 240), g = h4Spot(s.r, 220, 300, q.a + Math.PI + (s.r() - .5) * 1.2);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		gx: g.x,
+		gy: g.y,
+		who: null,
+		safe: 0,
+		gl: [],
+		wait: [],
+		had: false,
+		won: 0
+	});
+	for (let i = 0; i < HUAPAO.n; i++) hpkAdd(s);
+	note("花炮落下来啦！抢到手送进终点圈", 28);
+	hapSfx("tick");
+}
+function hpkDrop(s, x, y) {
+	s.who = null;
+	s.x = x;
+	s.y = y;
+	s.safe = .7;
+}
+function hpkStep(s, dt) {
+	if (s.won) return s.t - s.won > 1.6;
+	s.safe = Math.max(0, s.safe - dt);
+	s.gl = s.gl.filter((e) => {
+		if (e.hp > 0 && E.includes(e)) return true;
+		if (s.who === e) hpkDrop(s, e.x, e.y);
+		s.wait.push(HUAPAO.again);
+		return false;
+	});
+	s.wait = s.wait.map((v) => v - dt);
+	while (s.wait.length && s.wait[0] <= 0) {
+		s.wait.shift();
+		hpkAdd(s);
+	}
+	if (s.t >= HUAPAO.drop) {
+		if (!s.who && h4Dist(s) < HUAPAO.touch + 10 * size() && !(s.safe > .3)) {
+			s.who = P;
+			s.had = true;
+			s.safe = HUAPAO.safe;
+			say("抢到啦！快送到终点", P.x, P.y - 66, "#ffe08a", 19);
+			hapSfx("get");
+		}
+		if (s.who && s.who !== P) {
+			const e = s.who;
+			if (e.hp < s.hp || h4Dist(e) < e.r + 22) {
+				hpkDrop(s, e.x, e.y);
+				e.stun = Math.max(e.stun, 1.4);
+				say("掉啦！", e.x, e.y - 34, "#ffe08a", 18);
+			}
+		}
+	}
+	for (const e of s.gl) {
+		const hold = s.who === e;
+		if (e.stun > 0 || e.root > 0) continue;
+		const tx = s.who === P || hold ? P.x : s.x, ty = s.who === P || hold ? P.y : s.y, m = Math.hypot(tx - e.x, ty - e.y) || 1, v = (hold ? m < 250 && s.t % 3 < 2.2 ? -speed() * HUAPAO.flee : 0 : HUAPAO.sp) * (e.slow > 0 ? .5 : 1);
+		e.x += (tx - e.x) / m * v * dt;
+		e.y += (ty - e.y) / m * v * dt;
+		if (s.t < HUAPAO.drop || s.safe > 0) continue;
+		if (!s.who && h4Dist(e, s.x, s.y) < e.r + 12 || s.who === P && P.dash <= 0 && m < e.r + 18) {
+			s.who = e;
+			s.hp = e.hp;
+			s.safe = .3;
+			say("叼走啦！", e.x, e.y - 34, "#ff9d94", 18);
+			hapSfx("empty");
+		}
+	}
+	if (s.who) {
+		s.x = s.who.x;
+		s.y = s.who.y;
+	}
+	if (s.who === P && h4Dist(P, s.gx, s.gy) < HUAPAO.goal) {
+		s.won = s.t;
+		s.who = null;
+		s.x = s.gx;
+		s.y = s.gy;
+		coinPop(s.gx, s.gy, HUAPAO.coin, 26);
+		P.pend += HUAPAO.pend;
+		heal(P.mhp * HUAPAO.heal);
+		moodAdd(MOOD.cai);
+		note("花炮进圈，头彩是你的！", 32);
+		for (const c of [
+			GOLD,
+			RED,
+			"#fff"
+		]) spark(s.gx, s.gy, 16, [c], 360);
+		P.shake = .4;
+		sfx("full");
+		return false;
+	}
+	if (s.t < HUAPAO.sec) return false;
+	if (s.had) coinPop(P.x, P.y, HUAPAO.miss);
+	note("花炮散场啦，下回再抢", 24);
+	return true;
+}
+function hpkEnd(s) {
+	const mine = new Set(s.gl.filter((e) => e.hp > 0));
+	for (const e of mine) e.hp = 0;
+	setE(E.filter((e) => !mine.has(e)));
+	s.gl = [];
+}
+function sbStart(s) {
+	Object.assign(s, {
+		x: P.x + P.dx * 60,
+		y: P.y + P.dy * 60,
+		R: SNOWBALL.r0,
+		vx: 0,
+		vy: 0,
+		roll: 0,
+		hit: new Map(),
+		n: 0,
+		boom: 0
+	});
+	note("下雪啦！推着雪球滚起来，越滚越大", 28);
+	hapSfx("get");
+}
+function sbHit(e, d) {
+	if (runner(e)) hurt(e, 1, "item", 0, 0, 1);
+	else if (e.el > 2) hurt(e, e.mhp * SNOWBALL.elite / pw(), "item", 0, 0, 1);
+	else hurt(e, d, "item", 0, 0, 1);
+}
+function sbBreak(s) {
+	s.boom = s.t || .01;
+	if (s.roll < 80) return;
+	for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > SNOWBALL.burst) continue;
+		if (e.el <= 2 || !s.hit.has(e.id)) sbHit(e, SNOWBALL.d * lvD() * 1.5);
+		if (e.hp > 0) push(e, 700, .8);
+		else s.n++;
+	}
+	const c = Math.min(SNOWBALL.coinMax, s.n);
+	if (c) coinPop(s.x, s.y, c, c);
+	heal(P.mhp * SNOWBALL.heal);
+	FX.push({
+		k: "wave",
+		x: s.x,
+		y: s.y,
+		r: SNOWBALL.burst,
+		t: 0,
+		l: .6,
+		c: "#ffffff"
+	});
+	spark(s.x, s.y, 40, ["#fff", "#d8ecf5"], 420);
+	note(`雪球开花！撞飞 ${s.n} 只`, 30);
+	P.shake = .5;
+	sfx("boom");
+}
+function sbStep(s, dt) {
+	if (s.boom) return s.t - s.boom > .8;
+	const reach = s.R + 18, d = h4Dist(s), ox = s.x, oy = s.y;
+	if (d < reach) {
+		const ux = d > .1 ? (s.x - P.x) / d : P.dx, uy = d > .1 ? (s.y - P.y) / d : P.dy;
+		s.x = P.x + ux * reach;
+		s.y = P.y + uy * reach;
+		s.vx = clamp((s.x - ox) / (dt || 1), -300, 300);
+		s.vy = clamp((s.y - oy) / (dt || 1), -300, 300);
+	} else {
+		const f = Math.exp(-1.6 * dt);
+		s.vx *= f;
+		s.vy *= f;
+		s.x += s.vx * dt;
+		s.y += s.vy * dt;
+	}
+	const moved = Math.hypot(s.x - ox, s.y - oy);
+	s.roll += moved;
+	s.R = Math.min(SNOWBALL.r1, SNOWBALL.r0 + s.roll * SNOWBALL.grow);
+	if (s.R >= SNOWBALL.hitR && moved > 20 * dt) for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > s.R + e.r || s.t - (s.hit.get(e.id) ?? -9) < 1) continue;
+		s.hit.set(e.id, s.t);
+		sbHit(e, SNOWBALL.d * lvD() * s.R / SNOWBALL.r1);
+		if (e.hp > 0) {
+			const a = Math.atan2(e.y - s.y, e.x - s.x);
+			e.kx += Math.cos(a) * 900;
+			e.ky += Math.sin(a) * 900;
+			e.stun = Math.max(e.stun, .6);
+		} else s.n++;
+		spark(e.x, e.y, 5, ["#fff"], 220);
+	}
+	if (s.roll >= SNOWBALL.dist || s.t >= SNOWBALL.sec) sbBreak(s);
+	return false;
+}
+function kinStart(s) {
+	const n = s.r() < .4 ? 1 : 2, a = s.r() * TAU, asks = shuf(KIN_ASK.map((_, i) => i), s.r), first = s.r() * 2 | 0;
+	Object.assign(s, {
+		glow: P.glow?.t ?? -1,
+		L: Array.from({ length: n }, (_, i) => {
+			const q = h4Spot(s.r, 210, 280, a + i * 2.4);
+			return {
+				x: q.x,
+				y: q.y,
+				who: (first + i) % 2,
+				ask: asks[i],
+				charge: 0,
+				asked: false,
+				happy: 0,
+				back: ""
+			};
+		})
+	});
+	note("亲戚来串门啦！走近敲锣，或放大招，震碎问题气泡", 30);
+	hapSfx("get");
+}
+function kinPop(s, k, coin, line) {
+	if (k.happy) return;
+	k.happy = s.t || .01;
+	k.back = line || KIN_ASK[k.ask][3];
+	coinPop(k.x, k.y - 20, coin, 14);
+	say("红包 +" + coin, k.x, k.y - 62, "#ffe08a", 19);
+	spark(k.x, k.y - 80, 18, [
+		"#fff",
+		GOLD,
+		RED
+	], 260);
+	sfx("evo");
+	if (s.L.every((q) => q.happy)) {
+		heal(P.mhp * KIN.heal);
+		note("亲戚高高兴兴走啦", 24);
+	}
+}
+function kinAsk(s, k) {
+	if (k.happy) return close();
+	const [q, a, b] = KIN_ASK[k.ask];
+	ask("亲戚问你话呢", `“${q}”`, [a, b].map((t) => ({
+		k: "kin",
+		n: t,
+		tag: "俏皮回嘴",
+		d: `逗乐了，红包 ${KIN.reply} 铜钱`,
+		go: () => kinPop(s, k, KIN.reply)
+	})), { acts: [[
+		"敲锣打个哈哈",
+		() => (close(), kinPop(s, k, KIN.coin, "热闹！热闹！")),
+		1
+	]] });
+}
+function kinGong() {
+	if (!ac) return;
+	const t = ac.currentTime;
+	tone(196, t, .9, .14, "sawtooth", 185);
+	tone(392, t, .6, .05, "triangle");
+}
+function kinStep(s, dt) {
+	const roared = P.glow && P.glow.t > s.glow;
+	if (roared) s.glow = P.glow.t;
+	for (const k of s.L) {
+		const d = h4Dist(k), m = d || 1;
+		if (k.happy) {
+			k.x += (k.x - P.x) / m * 90 * dt;
+			k.y += (k.y - P.y) / m * 90 * dt;
+			continue;
+		}
+		if (d > 74 && s.t < KIN.sec) {
+			k.x += (P.x - k.x) / m * KIN.sp * dt;
+			k.y += (P.y - k.y) / m * KIN.sp * dt;
+		}
+		if (roared && Math.abs(k.x - P.x) < W / 2 && Math.abs(k.y - P.y) < H / 2) kinPop(s, k, KIN.coin, "这嗓门，有福气！");
+		else if (d < KIN.touch && !k.asked && s.t > .8) {
+			k.asked = true;
+			P.q.push(() => kinAsk(s, k));
+		} else if (d < KIN.near) {
+			k.charge += dt / KIN.gong;
+			if (k.charge >= 1) {
+				kinGong();
+				FX.push({
+					k: "wave",
+					x: P.x,
+					y: P.y,
+					r: KIN.near,
+					t: 0,
+					l: .5,
+					c: GOLD
+				});
+				kinPop(s, k, KIN.coin, "锣敲得真响，喜庆！");
+			}
+		} else k.charge = Math.max(0, k.charge - dt);
+	}
+	if (s.L.every((k) => k.happy && s.t - k.happy > 2.6)) return true;
+	if (s.t < KIN.sec + 3) return false;
+	return true;
+}
+
+// src/happen4-draw.ts
+function h4Text(s, x, y, n, c = "#fff", edge = INK) {
+	g.font = `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	g.lineWidth = n / 4.5;
+	g.strokeStyle = edge;
+	g.strokeText(s, x, y);
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+}
+function h4Arrow(x, y, sp) {
+	const dx = x - P.x, dy = y - P.y;
+	if (Math.abs(dx) <= W / 2 - 10 && Math.abs(dy) <= H / 2 - 10) return;
+	const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 110) / Math.abs(dy || 1)), px = W / 2 + dx * k, py = H / 2 + dy * k;
+	g.save();
+	g.translate(px, py);
+	circ(0, 0, 22, PAPER);
+	g.rotate(Math.atan2(dy, dx));
+	poly(RED, 24, -9, 36, 0, 24, 9);
+	g.restore();
+	put(sp, px, py, Math.min(.8, 34 / sp.w));
+}
+var bob = (v = 3, f = 4) => calm ? 0 : Math.sin(T * f) * v;
+var shade = (x, y, r) => ell(x, y, r, r * .3, "#06302d66");
+var halo = (x, y, r, c = "#ffe9a8") => {
+	const a = g.globalAlpha;
+	g.globalAlpha = a * (.24 + bob(.08, 5));
+	circ(x, y, r, c);
+	g.globalAlpha = a;
+};
+var fadeInOut = (t, len) => clamp(Math.min(t * 3, (len - t) * 2), 0, 1);
+var bar = (x, y, w, v, c) => {
+	rect("#3a1416", x - w / 2 - 2, y - 2, w + 4, 11, 5);
+	rect(c, x - w / 2, y, w * clamp(v, 0, 1), 7, 3.5);
+};
+var ledger = () => {
+	rect("#8f1a22", -15, -18, 30, 36, 3);
+	rect("#c9252d", -12, -18, 27, 36, 3);
+	rect(PAPER, -5, -13, 12, 24, 2);
+	for (const y of [
+		-9,
+		-3,
+		3
+	]) line(INK, 1.4, -2, y, 4, y);
+	for (const y of [
+		-12,
+		-2,
+		8
+	]) line(GOLD, 1.6, -15, y, -9, y);
+};
+SP.acct = sprite(34, 40, ledger);
+SP.zaowang = sprite(76, 90, () => {
+	poly("#c9252d", -28, 40, -20, -2, 0, -10, 20, -2, 28, 40);
+	rect(GOLD, -28, 36, 56, 6, 2);
+	line(GOLD, 3, 0, -4, 0, 36);
+	circ(0, 14, 7, GOLD);
+	circ(0, 14, 3.5, "#2f9e8f");
+	circ(0, -18, 17, "#ffd9b0");
+	rect(INK, -16, -40, 32, 14, 5);
+	rect(INK, -32, -34, 64, 6, 3);
+	circ(0, -40, 4.5, GOLD);
+	for (const d of [-1, 1]) {
+		line(INK, 2.4, d * 10, -24, d * 3, -22);
+		circ(d * 7, -18, 2, INK);
+		circ(d * 11, -12, 3.4, "#ff9d94");
+	}
+	poly("#4a3028", -12, -9, 0, -12, 12, -9, 8, 10, 0, 18, -8, 10);
+	ell(0, -7, 4.5, 2.6, "#b4473f");
+	g.save();
+	g.translate(24, 14);
+	g.rotate(.18);
+	g.scale(.8, .8);
+	ledger();
+	g.restore();
+});
+SP.tanggua = sprite(26, 22, () => {
+	ell(0, 2, 11, 8, "#f3c56a");
+	for (const x of [
+		-6,
+		0,
+		6
+	]) ell(x, 2, 2, 8, "#e0a84a");
+	ell(-4, -2, 3, 2, "#fff3da");
+});
+SP.hpPot = sprite(76, 66, () => {
+	rect("#8a4b2a", -22, 20, 44, 10, 4);
+	ell(0, 27, 14, 5, "#f0762c");
+	poly("#d98a3d", -34, -6, 34, -6, 24, 22, -24, 22);
+	ell(0, -6, 34, 11, "#f0b060");
+	ell(0, -6, 29, 8.5, "#c9252d");
+	rect("#b5733f", -7, -28, 14, 22, 3);
+	ell(0, -28, 9, 3.5, "#5a3324");
+	for (const [x, y, c] of [
+		[
+			-19,
+			-7,
+			"#8cc95f"
+		],
+		[
+			-14,
+			-3,
+			PAPER
+		],
+		[
+			16,
+			-8,
+			PAPER
+		],
+		[
+			20,
+			-4,
+			"#d96a4a"
+		],
+		[
+			10,
+			-2,
+			"#ffd75e"
+		]
+	]) circ(x, y, 3.4, c);
+	for (const d of [-1, 1]) arc(GOLD, 3.5, d * 35, 2, 7, 0, TAU);
+	line("#fff3da88", 2.5, -22, 6, -18, 16);
+});
+SP.stoveFire = sprite(82, 70, () => {
+	rect("#c96a48", -34, -2, 68, 34, 6);
+	for (const y of [8, 20]) line("#a14c32", 1.6, -34, y, 34, y);
+	for (const [x, y] of [
+		[-18, -2],
+		[14, -2],
+		[-4, 8],
+		[24, 8],
+		[-24, 20],
+		[6, 20]
+	]) line("#a14c32", 1.6, x, y, x, y + 10);
+	rect(INK, -13, 10, 26, 22, 9);
+	rect("#b5532f", -38, -8, 76, 9, 3);
+	ell(0, -12, 30, 12, "#3d4a52");
+	ell(0, -17, 27, 8, "#1f282e");
+	line("#7d8f9a", 2, -20, -12, -8, -7);
+	rect(RED, 24, 2, 11, 22, 2);
+	h4Text("福", 29.5, 13, 9, GOLD, RED);
+});
+var LID = sprite(56, 26, () => {
+	ell(0, 4, 26, 8, "#c98b4a");
+	ell(0, 0, 22, 8, "#e0a862");
+	rect("#8a4b2a", -6, -10, 12, 8, 3);
+});
+SP.huapao = sprite(36, 58, () => {
+	rect("#d92b2f", -13, -18, 26, 44, 6);
+	rect("#ff6a55", -10, -15, 6, 38, 3);
+	for (const y of [-18, 20]) rect(GOLD, -15, y, 30, 7, 3);
+	circ(0, 4, 10, GOLD);
+	h4Text("头彩", 0, 4.5, 9, RED, GOLD);
+	line(INK, 2.4, 0, -18, 3, -26);
+	poly("#ffd23f", 3, -32, 6, -27, 11, -28, 7, -24, 9, -20, 3, -23);
+});
+SP.sbBall = sprite(64, 64, () => {
+	circ(0, 0, 31, "#eef7fb");
+	ell(6, 9, 22, 18, "#cfe4ef");
+	circ(-3, -3, 24, "#f8fdff");
+	for (const [x, y, r] of [
+		[
+			-14,
+			-10,
+			4
+		],
+		[
+			10,
+			-14,
+			3
+		],
+		[
+			14,
+			8,
+			3.5
+		],
+		[
+			-8,
+			14,
+			2.6
+		],
+		[
+			-18,
+			6,
+			2
+		]
+	]) circ(x, y, r, "#dcebf3");
+	ell(-12, -16, 6, 3.5, "#fff", -.6);
+});
+var kinArt = (who) => () => {
+	const coat = who ? "#2f6f9e" : "#d0455a";
+	for (const x of [-8, 8]) rect(INK, x - 5, 27, 11, 7, 3);
+	poly(coat, -20, 29, -15, 0, 0, -6, 15, 0, 20, 29);
+	line(GOLD, 2, 0, -2, 0, 28);
+	for (const y of [
+		6,
+		14,
+		22
+	]) circ(0, y, 2, GOLD);
+	for (const d of [-1, 1]) {
+		line(coat, 8, d * 13, 2, d * 21, 16);
+		circ(d * 22, 18, 4, "#ffd9b0");
+	}
+	rect(who ? GOLD : "#2f9e8f", -12, -5, 24, 7, 3);
+	if (!who) for (let i = 0; i < 9; i++) circ(Math.cos(Math.PI + i / 8 * Math.PI) * 15, -19 + Math.sin(Math.PI + i / 8 * Math.PI) * 14, 7, "#4a3028");
+	circ(0, -17, 14, "#ffd9b0");
+	if (who) {
+		ell(0, -28, 15, 9, "#5a5f66");
+		rect("#5a5f66", -15, -29, 30, 6, 3);
+		rect("#44494f", -17, -25, 24, 4, 2);
+	} else {
+		for (let i = 0; i < 5; i++) circ(-10 + i * 5, -29 + Math.abs(i - 2) * 1.5, 5, "#4a3028");
+	}
+	for (const d of [-1, 1]) {
+		arc(INK, 1.8, d * 5.5, -17, 3, Math.PI, TAU);
+		circ(d * 9, -12, 3, "#ff9d94");
+	}
+	arc("#a33", 2, 0, -12, 4.5, .2, Math.PI - .2);
+};
+var KIN_SP = [sprite(56, 78, kinArt(0)), sprite(56, 78, kinArt(1))];
+SP.kin = sprite(44, 50, () => {
+	g.scale(.66, .66);
+	kinArt(0)();
+});
+var PLATE = sprite(66, 40, () => {
+	ell(0, 6, 31, 13, "#e9f2ee");
+	ell(0, 5, 25, 9, "#cfe0e6");
+	for (const [x, y] of [
+		[-13, 2],
+		[2, -4],
+		[13, 3],
+		[-2, 7]
+	]) {
+		ell(x, y, 10, 7, "#fff3da");
+		for (const d of [
+			-5,
+			0,
+			5
+		]) line("#e0c896", 1.4, x + d, y - 6, x + d * .6, y - 2);
+	}
+});
+SP.dgCoin = sprite(30, 30, () => {
+	circ(0, 0, 13, GOLD);
+	circ(0, 0, 9, "#ffd966");
+	rect("#a8741a", -4, -4, 8, 8, 1);
+});
+function acctGround(s) {
+	g.globalAlpha = fadeInOut(s.t, ACCT.sec);
+	halo(s.x, s.y, ACCT.touch);
+	shade(s.x, s.y + 40, 34);
+	put(SP.zaowang, s.x, s.y - 4 + bob(2));
+	h4Text("灶王爷记账，走近看看", s.x, s.y - 62, 19, "#fff", RED);
+	g.globalAlpha = 1;
+}
+var acctScreen = (s) => h4Arrow(s.x, s.y, SP.acct);
+function sweetTop() {
+	for (const b of BS) if (b.sweet && b.hp > 0) put(SP.tanggua, b.x, b.y + b.r * .25, b.r / 34);
+}
+function potGround(s) {
+	g.globalAlpha = fadeInOut(s.t, POT.sec);
+	halo(s.x, s.y, POT.r, s.near ? "#ffc25c" : "#ffe9a8");
+	arc(GOLD, 2.5, s.x, s.y, POT.r, 0, TAU);
+	shade(s.x, s.y + 30, 40);
+	put(SP.hpPot, s.x, s.y);
+	const n = qualNow() ? 3 : 7;
+	for (let i = 0; i < n; i++) {
+		const u = calm ? i / n : (T * .55 + i / n) % 1;
+		g.globalAlpha = fadeInOut(s.t, POT.sec) * (1 - u) * .55;
+		circ(s.x + Math.sin(u * 5 + i * 2) * 14 + (i - n / 2) * 5, s.y - 16 - u * 58, 5 + u * 9, "#fff");
+	}
+	g.globalAlpha = 1;
+}
+function potTop(s) {
+	if (s.t > POT.sec - .4) return;
+	h4Text(s.near ? `暖和！回血，伤害 +${pct(POT.atk - 1)}` : "围炉火锅，站过来", s.x, s.y - 92, 19, "#fff", RED);
+	bar(s.x, s.y + 42, 56, 1 - s.t / POT.sec, GOLD);
+	for (const e of s.gl) if (e.hp > 0) {
+		ell(e.x + 8, e.y + 10 + bob(2, 9), 3, 5.5, "#bfe6ff");
+		h4Text("馋", e.x, e.y - e.r - 12, 15, "#ffe08a");
+	}
+}
+var potScreen = (s) => h4Arrow(s.x, s.y, SP.hpPot);
+function stoveGround(s) {
+	g.globalAlpha = clamp(Math.min(s.t * 3, s.out ? (s.at + 1.8 - s.t) * 3 : 1), 0, 1);
+	const [a, b] = stoveBand(), ok = s.heat >= STOVE.lo && s.heat <= STOVE.hi;
+	if (!s.out) {
+		g.fillStyle = ok ? "#7fdc8a55" : "#7fdc8a2e";
+		g.beginPath();
+		g.arc(s.x, s.y, b, 0, TAU);
+		g.arc(s.x, s.y, a, 0, TAU, true);
+		g.fill();
+		arc("#9df0b0", 2.5, s.x, s.y, a, 0, TAU);
+		arc("#9df0b0", 2.5, s.x, s.y, b, 0, TAU);
+		halo(s.x, s.y + 8, 30 + s.heat * 34, "#ff8a3a");
+	}
+	shade(s.x, s.y + 33, 44);
+	put(SP.stoveFire, s.x, s.y);
+	const k = .25 + s.heat * .9 + bob(.08, 14);
+	if (!s.out) {
+		poly("#ff6a2a", s.x - 10 * k, s.y + 30, s.x - 4 * k, s.y + 30 - 14 * k, s.x, s.y + 30 - 6 * k, s.x + 3 * k, s.y + 30 - 19 * k, s.x + 10 * k, s.y + 30);
+		poly("#ffd23f", s.x - 5 * k, s.y + 30, s.x, s.y + 30 - 10 * k, s.x + 5 * k, s.y + 30);
+	}
+	if (s.out !== "good") put(LID, s.x, s.y - 22 + (s.heat > STOVE.hi ? bob(2.5, 22) : 0));
+	const n = qualNow() ? 3 : 7;
+	if (s.out || s.cook > 0 || s.burn > 0) for (let i = 0; i < n; i++) {
+		const u = calm ? i / n : (T * .6 + i / n) % 1, dark = s.out === "burnt" || !s.out && s.heat > STOVE.hi;
+		const al = g.globalAlpha;
+		g.globalAlpha = al * (1 - u) * .6;
+		circ(s.x + Math.sin(u * 6 + i) * 16, s.y - 28 - u * 60, 6 + u * 12, dark ? "#4a3c36" : "#fff");
+		g.globalAlpha = al;
+	}
+	if (s.out === "good") put(SP[[
+		"feMeat",
+		"feFish",
+		"feRice"
+	][s.dish]], s.x, s.y - 44 - Math.min(1, (s.t - s.at) * 3) * 18, 1.2);
+	g.globalAlpha = 1;
+}
+function stoveTop(s) {
+	if (s.out) {
+		h4Text({
+			good: "出锅啦！",
+			burnt: "糊啦！",
+			raw: "欠点火候"
+		}[s.out], s.x, s.y - 98, 28, "#ffe36e", RED);
+		return;
+	}
+	const hot = s.heat > STOVE.hi, ok = s.heat >= STOVE.lo && !hot, x = s.x - 62, y = s.y - 74;
+	rect(INK, x - 3, y - 3, 130, 16, 8);
+	rect("#8a6a5a", x, y, 124, 10, 5);
+	rect("#7fdc8a", x + STOVE.lo * 124, y, (STOVE.hi - STOVE.lo) * 124, 10);
+	rect("#ff6a55", x + STOVE.hi * 124, y, (1 - STOVE.hi) * 124, 10, 3);
+	poly("#fff", x + s.heat * 124, y + 3, x + s.heat * 124 - 7, y - 10, x + s.heat * 124 + 7, y - 10);
+	h4Text(!s.on ? "走近灶台看火" : hot ? "太旺了，退一点" : ok ? "正好！别动" : "火小了，靠近点", s.x, y - 24, 20, hot ? "#ffb0a0" : ok ? "#c8ffd0" : "#fff");
+	bar(s.x, s.y + 44, 64, s.cook, "#7fdc8a");
+	if (s.burn > .02) bar(s.x, s.y + 57, 64, s.burn, "#8a5a4a");
+}
+var stoveScreen = (s) => h4Arrow(s.x, s.y, SP.stoveFire);
+function hpkGround(s) {
+	g.globalAlpha = clamp(Math.min(s.t * 3, s.won ? (s.won + 1.6 - s.t) * 2 : (HUAPAO.sec - s.t) * 2), 0, 1);
+	halo(s.gx, s.gy, HUAPAO.goal, s.who === P ? "#ffd35e" : "#ffe9a8");
+	arc(RED, 6, s.gx, s.gy, HUAPAO.goal, 0, TAU);
+	arc(GOLD, 2, s.gx, s.gy, HUAPAO.goal, 0, TAU);
+	for (const d of [-1, 1]) {
+		const x = s.gx + d * HUAPAO.goal;
+		line("#8a4b2a", 6, x, s.gy + 6, x, s.gy - 62);
+		ell(x, s.gy - 64, 10, 11, RED);
+		ell(x, s.gy - 64, 4, 11, "#ff7a4a");
+	}
+	rect(RED, s.gx - 32, s.gy - 88, 64, 24, 6);
+	h4Text("终点", s.gx, s.gy - 76, 19, GOLD, RED);
+	if (!s.who && !s.won) {
+		const q = clamp(s.t / HUAPAO.drop, 0, 1);
+		shade(s.x, s.y + 26, 8 + 18 * q);
+		if (q >= 1) halo(s.x, s.y, HUAPAO.touch + 8, "#ffd35e");
+		put(SP.huapao, s.x, s.y - (1 - q * q) * 260 + (q >= 1 ? bob(3, 6) : 0), 1, 1, calm || q >= 1 ? 0 : q * TAU);
+	}
+	g.globalAlpha = 1;
+}
+function hpkTop(s) {
+	if (s.won) {
+		h4Text("头彩到手！", s.gx, s.gy - 110, 28, "#ffe36e", RED);
+		for (let i = 0; i < 8; i++) {
+			const a = i / 8 * TAU, r = 30 + Math.min(1, (s.t - s.won) * 2) * 60;
+			circ(s.gx + Math.cos(a) * r, s.gy - 30 + Math.sin(a) * r, 4, i % 2 ? GOLD : "#ff6a55");
+		}
+		return;
+	}
+	if (s.who) {
+		const o = s.who, y = o.y - (o === P ? 62 : 44) + bob(3, 9);
+		put(SP.huapao, o.x, y, .8, 1, .3);
+	}
+	for (const e of s.gl) if (e.hp > 0) h4Text("抢", e.x, e.y - e.r - 14, 18, "#fff", RED);
+	if (s.who !== P && s.t > HUAPAO.drop) h4Text(s.who ? "打中它，花炮就掉" : "快抢花炮！", s.x, s.y - (s.who ? 76 : 46), 18, "#fff", RED);
+	if (s.who === P) h4Text("送进终点圈！", P.x, P.y - 96, 19, "#ffe36e", RED);
+	bar(s.gx, s.gy + HUAPAO.goal + 10, 60, 1 - s.t / HUAPAO.sec, GOLD);
+}
+function hpkScreen(s) {
+	if (s.won) return;
+	h4Arrow(s.gx, s.gy, SP.lantern);
+	if (s.who !== P) h4Arrow(s.x, s.y, SP.huapao);
+}
+function sbGround(s) {
+	if (s.boom) return;
+	const k = s.R / 31;
+	ell(s.x + 3, s.y + s.R * .85, s.R, s.R * .34, "#06302d55");
+	g.globalAlpha = .45;
+	const m = Math.hypot(s.vx, s.vy);
+	if (m > 30) for (let i = 1; i < 5; i++) ell(s.x - s.vx / m * i * s.R * .6, s.y - s.vy / m * i * s.R * .6 + s.R * .8, s.R * (.6 - i * .1), s.R * .2, "#fff");
+	g.globalAlpha = 1;
+	put(SP.sbBall, s.x, s.y, k, 1, s.roll / (s.R + 8));
+}
+function sbTop(s) {
+	if (s.boom) return;
+	if (s.roll < 80) h4Text("推着它走！", s.x, s.y - s.R - 18, 20, "#fff", "#2f6f9e");
+	bar(s.x, s.y + s.R + 8, 48, 1 - s.roll / SNOWBALL.dist, "#d8ecf5");
+}
+var sbScreen = (s) => !s.boom && h4Arrow(s.x, s.y, SP.sbBall);
+function kinGround(s) {
+	for (const k of s.L) {
+		g.globalAlpha = k.happy ? clamp((2.6 - (s.t - k.happy)) * 2, 0, 1) : clamp(Math.min(s.t * 3, KIN.sec + 3 - s.t), 0, 1);
+		shade(k.x, k.y + 36, 24);
+		put(KIN_SP[k.who], k.x, k.y + (calm ? 0 : -Math.abs(Math.sin(T * (k.happy ? 9 : 5))) * 4), 1, k.x > P.x ? -1 : 1);
+	}
+	g.globalAlpha = 1;
+}
+function bubble$2(x, y, text, edge) {
+	g.font = "700 15px system-ui,\"Microsoft YaHei\",sans-serif";
+	const w = g.measureText(text)?.width || text.length * 15, half = w / 2 + 12, cx = clamp(x, P.x - W / 2 + half + 4, P.x + W / 2 - half - 4);
+	rect(edge, cx - half - 3, y - 20, half * 2 + 6, 38, 14);
+	rect(PAPER, cx - half, y - 17, half * 2, 32, 12);
+	poly(PAPER, x - 6, y + 13, x + 6, y + 13, x, y + 27);
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(text, cx, y);
+	g.textBaseline = "alphabetic";
+}
+function kinTop(s) {
+	s.L.forEach((k, i) => {
+		if (s.t > KIN.sec + 2) return;
+		if (k.happy) {
+			const age = s.t - k.happy;
+			if (age > 2.4) return;
+			bubble$2(k.x, k.y - 70 - i * 6, k.back, GOLD);
+			put(SP.hongbao, k.x + 26, k.y - 24 - Math.min(1, age * 3) * 16, .9, 1, bob(.2, 7));
+			return;
+		}
+		const shake = calm ? 0 : Math.sin(T * 40) * k.charge * 3;
+		bubble$2(k.x + shake, k.y - 70 - i * 40 + bob(2), KIN_ASK[k.ask][0], RED);
+		if (k.charge > .02) arc(GOLD, 5, k.x, k.y, 40, -Math.PI / 2, -Math.PI / 2 + k.charge * TAU);
+	});
+}
+function kinScreen(s) {
+	for (const k of s.L) if (!k.happy) h4Arrow(k.x, k.y, SP.kin);
+}
+function dumpGround(s) {
+	g.globalAlpha = fadeInOut(s.t, DUMP.sec);
+	halo(s.x, s.y, DUMP.touch);
+	shade(s.x, s.y + 20, 32);
+	put(PLATE, s.x, s.y + 2);
+	put(SP.dgCoin, s.x, s.y - 34 + bob(4), .8);
+	h4Text("饺子里有枚硬币", s.x, s.y - 62, 19, "#fff", RED);
+	g.globalAlpha = 1;
+}
+var dumpScreen = (s) => h4Arrow(s.x, s.y, SP.dumpling);
+
 // src/happen-draw.ts
 var hapFont = (n) => `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
 function hapText(s, x, y, n, c, edge) {
@@ -8395,6 +9668,7 @@ function happenGround() {
 }
 function happenTop() {
 	hapCur()?.top?.(P.hap.cur);
+	sweetTop();
 	if (P.hap?.thief) thiefTop(P.hap.thief);
 	if (P.hap?.pops) popsTop(P.hap.pops);
 }
@@ -9078,11 +10352,529 @@ function phScreen(s) {
 	g.globalAlpha = 1;
 }
 
+// src/coin.ts
+function dumpStart(s) {
+	const q = h4Spot(s.r, 130, 200);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		seed: s.r() * 4294967296 | 0
+	});
+	note("有一盘饺子，里头藏着枚硬币", 28);
+	hapSfx("get");
+}
+function dumpStep(s) {
+	if (s.t > .8 && Math.hypot(s.x - P.x, s.y - P.y) < DUMP.touch) {
+		const seed = s.seed;
+		P.q.push(() => dumpShow(seed));
+		return true;
+	}
+	if (s.t < DUMP.sec) return false;
+	note("饺子让小年兽端走啦", 24);
+	return true;
+}
+function dumpPlan(seed) {
+	const r = mul(seed), start = r() * 3 | 0, swaps = [];
+	let at = start, last = -1;
+	for (let i = 0; i < DUMP.swaps; i++) {
+		let k = r() * 3 | 0;
+		if (k === last) k = (k + 1) % 3;
+		last = k;
+		const [a, b] = [
+			[0, 1],
+			[1, 2],
+			[0, 2]
+		][k];
+		swaps.push([a, b]);
+		at = at === a ? b : at === b ? a : at;
+	}
+	return {
+		start,
+		swaps,
+		end: at
+	};
+}
+var DUMP_SPOT = [
+	"左边",
+	"中间",
+	"右边"
+];
+var dumpHtml = (msg, coin = -1) => `<div class="dg${calm ? " calm" : ""}">${[
+	0,
+	1,
+	2
+].map((i) => `<div class="dg-d" style="--x:${i}">${i === coin ? `<i><img alt="硬币" src="${icon("dgCoin")}"></i>` : ""}<img alt="饺子" src="${icon("dumpling")}"></div>`).join("")}<p>${msg}</p></div>`;
+function dumpShow(seed) {
+	const plan = dumpPlan(seed), gap = calm ? DUMP.calmGap : DUMP.gap;
+	ask("硬币饺子", "盯住藏硬币的那只", [], {
+		html: dumpHtml("硬币在这只里", plan.start),
+		acts: [[
+			"不看了，直接猜",
+			() => dumpPick(seed),
+			1
+		]]
+	});
+	const mine = pid, spot = [
+		0,
+		1,
+		2
+	];
+	const box = () => Array.from($("menu").querySelectorAll(".dg-d"));
+	const later = (ms, f) => setTimeout(() => pid === mine && f(), ms);
+	later(DUMP.show, () => {
+		const el = box();
+		el.forEach((o) => o.querySelector("i")?.remove());
+		const p = $("menu").querySelector("p");
+		if (p) p.textContent = "换啦换啦……";
+	});
+	plan.swaps.forEach(([a, b], n) => later(DUMP.show + 300 + n * gap, () => {
+		const el = box(), i = spot.indexOf(a), j = spot.indexOf(b);
+		spot[i] = b;
+		spot[j] = a;
+		el[i]?.style.setProperty("--x", String(b));
+		el[j]?.style.setProperty("--x", String(a));
+		if (calm) {
+			const p = $("menu").querySelector("p");
+			if (p) p.textContent = `第 ${n + 1} 次：${DUMP_SPOT[a]} 和 ${DUMP_SPOT[b]} 对调`;
+		}
+		if (ac) tone(520 + n * 60, ac.currentTime, .08, .05, "triangle");
+	}));
+	later(DUMP.show + 300 + DUMP.swaps * gap + 200, () => dumpPick(seed));
+}
+function dumpPick(seed) {
+	const { end } = dumpPlan(seed);
+	ask("硬币在哪只里？", "挑一只咬下去", DUMP_SPOT.map((n, i) => ({
+		k: "dumpling",
+		n: n + "这只",
+		go: () => {
+			if (i === end) {
+				P.money += DUMP.coin;
+				P.pend += DUMP.pend;
+				note(`咬到硬币啦！财运到 +${DUMP.coin} 铜钱，多选一次强化`, 30);
+				spark(P.x, P.y, 26, [
+					GOLD,
+					RED,
+					"#fff"
+				], 300);
+				sfx("evo");
+			} else {
+				heal(DUMP.heal);
+				say("硬币让小年兽叼走啦", P.x, P.y - 74, "#ffd9a0", 17);
+				note("没咬着硬币，饺子倒是真香", 26);
+				sfx("level");
+			}
+		}
+	})), { html: dumpHtml("手机点按钮，键盘按 1、2、3") });
+}
+
+// src/feast.ts
+var dishCount = () => Object.keys(P.dishes || {}).filter((k) => k in FEAST_NAME).length;
+function feastStart(s) {
+	const eaten = Object.keys(P.dishes || {}).filter((k) => k in FEAST_NAME), all = [...eaten, ...Object.keys(FEAST_NAME).filter((k) => !eaten.includes(k))].slice(0, 6);
+	Object.assign(s, {
+		x: P.x,
+		y: P.y - FEAST.dist,
+		dishes: all,
+		a: 0,
+		w: FEAST.base,
+		turn: 0,
+		th: null,
+		next: 0,
+		shots: [],
+		n: 0,
+		push: 0,
+		pdir: 1,
+		kick: 2.5,
+		done: 0,
+		out: 0
+	});
+	note("年夜饭开席啦！绕着圆桌跑，菜就甩出去", 32);
+	sfx("full");
+}
+function feastFling(s, i) {
+	const a = s.a + i / s.dishes.length * TAU, r = FEAST.R * .64;
+	s.shots.push({
+		x: s.x + Math.cos(a) * r,
+		y: s.y + Math.sin(a) * r * .8,
+		vx: Math.cos(a) * FEAST.speed,
+		vy: Math.sin(a) * FEAST.speed,
+		k: s.dishes[i],
+		t: 0,
+		hit: new Set()
+	});
+	s.out++;
+	if (ac && s.out % 2) tone([
+		523,
+		587,
+		659,
+		784,
+		880
+	][s.out % 5], ac.currentTime, .12, .04, "triangle");
+}
+function feastShots(s, dt) {
+	for (const q of s.shots) {
+		q.t += dt;
+		q.x += q.vx * dt;
+		q.y += q.vy * dt;
+		for (const e of [...E]) {
+			if (e.boss || e.hp <= 0 || q.hit.has(e.id) || Math.hypot(e.x - q.x, e.y - q.y) > e.r + 16) continue;
+			q.hit.add(e.id);
+			hurt(e, runner(e) ? 1 : FEAST.d * lvD(), "item", q.vx * .5, q.vy * .5, 1);
+		}
+	}
+	s.shots = s.shots.filter((q) => q.t < FEAST.life);
+}
+function feastEnd(s) {
+	s.done = s.t;
+	for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
+		if (runner(e)) hurt(e, 1, "item", 0, 0, 1);
+		else if (e.el > 2) hurt(e, e.mhp * FEAST.elite / pw(), "item", 0, 0, 1);
+		else {
+			e.hp = 0;
+			die(e);
+		}
+	}
+	heal(P.mhp * FEAST.heal);
+	coinPop(s.x, s.y, FEAST.coin, 30);
+	P.pend += FEAST.pend;
+	moodAdd(MOOD.cai * 2);
+	note("团团圆圆！年年有今日", 36);
+	say("多选一次强化", P.x, P.y - 66, "#ffe08a", 19);
+	FX.push({
+		k: "wave",
+		x: s.x,
+		y: s.y,
+		r: 700,
+		t: 0,
+		l: .9,
+		c: GOLD
+	});
+	for (const c of [
+		GOLD,
+		RED,
+		"#fff",
+		"#8cc95f"
+	]) spark(s.x, s.y - 20, 22, [c], 460);
+	P.shake = .6;
+	sfx("evo");
+}
+function feastStep(s, dt) {
+	feastShots(s, dt);
+	if (s.done) return s.t - s.done > 2;
+	if (s.t < FEAST.rise) return false;
+	const dx = P.x - s.x, dy = P.y - s.y, d = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+	let turn = 0;
+	if (s.th != null && d < FEAST.R + FEAST.ring && d > 20) turn = (th - s.th + 3 * Math.PI) % TAU - Math.PI;
+	s.th = th;
+	s.kick -= dt;
+	if (s.kick <= 0) {
+		s.kick = 4;
+		s.push = 1.2;
+		s.pdir = s.r() < .5 ? -1 : 1;
+		say("我来转！", s.x + s.pdir * FEAST.R, s.y - 40, "#ffd9a0", 18);
+	}
+	s.push = Math.max(0, s.push - dt);
+	const want = clamp(FEAST.base + turn / (dt || 1) * FEAST.gear + (s.push > 0 ? s.pdir * 2.2 : 0), -FEAST.max, FEAST.max);
+	s.w += (want - s.w) * Math.min(1, dt * 3.5);
+	s.a += s.w * dt;
+	s.turn += Math.abs(s.w) * dt;
+	while (s.turn >= FEAST.step) {
+		s.turn -= FEAST.step;
+		feastFling(s, s.n % s.dishes.length);
+		if (Math.abs(s.w) > 3) feastFling(s, (s.n + 3) % s.dishes.length);
+		s.n++;
+	}
+	if (s.t >= FEAST.rise + FEAST.sec) feastEnd(s);
+	return false;
+}
+
+// src/feast-draw.ts
+var dishPlate = (rim = "#2f6f9e") => {
+	ell(0, 4, 22, 14, "#e9f2ee");
+	arc(rim, 1.6, 0, 1, 17, .2, Math.PI - .2);
+	ell(0, 2, 16, 9, "#f8fbfa");
+};
+var bowl = (soup) => {
+	poly("#e9f2ee", -19, -4, 19, -4, 12, 15, -12, 15);
+	line("#2f6f9e", 2, -15, 5, 15, 5);
+	ell(0, -4, 19, 8, "#cfe0e6");
+	ell(0, -4, 15.5, 6, soup);
+};
+var DISH = {
+	dumpling: () => {
+		dishPlate();
+		for (const [x, y] of [
+			[-8, 1],
+			[8, 1],
+			[0, -5]
+		]) {
+			ell(x, y, 9, 6.5, "#fff3da");
+			line("#d9b97e", 1.4, x - 5, y - 3, x, y - 6, x + 5, y - 3);
+		}
+	},
+	laba: () => {
+		bowl("#8a4b2a");
+		for (const [x, y, c] of [
+			[
+				-7,
+				-5,
+				"#d9622b"
+			],
+			[
+				0,
+				-3,
+				PAPER
+			],
+			[
+				7,
+				-5,
+				"#c9252d"
+			],
+			[
+				3,
+				-7,
+				"#ffd75e"
+			]
+		]) circ(x, y, 2.6, c);
+	},
+	candy: () => {
+		dishPlate(RED);
+		line("#b5733f", 2.4, -18, 10, 18, -12);
+		for (const [x, y] of [
+			[-9, 5],
+			[0, -.5],
+			[9, -6]
+		]) {
+			circ(x, y, 7, "#d92b2f");
+			circ(x - 2, y - 2, 2, "#ff9d94");
+		}
+	},
+	wine: () => {
+		ell(-4, 4, 13, 14, "#2f9e8f");
+		rect("#2f9e8f", -9, -16, 10, 10, 3);
+		rect(RED, -11, -19, 14, 6, 3);
+		circ(-4, 4, 7, PAPER);
+		h4Text("酒", -4, 4.5, 10, RED, PAPER);
+		ell(14, 11, 7, 6, "#e9f2ee");
+		ell(14, 8, 7, 2.6, "#ffd75e");
+	},
+	cake: () => {
+		dishPlate();
+		for (const [x, y] of [
+			[-9, 1],
+			[4, -3],
+			[8, 5]
+		]) {
+			rect("#fff3da", x - 7, y - 6, 14, 10, 3);
+			rect("#f0b429", x - 7, y - 6, 14, 3, 1.5);
+		}
+	},
+	pot: () => {
+		bowl("#c9252d");
+		rect("#b5733f", -4, -18, 8, 14, 2);
+		for (const x of [-10, 9]) circ(x, -5, 2.8, "#8cc95f");
+	},
+	stove: () => {
+		dishPlate(RED);
+		for (const [x, y] of [
+			[-8, 2],
+			[3, -3],
+			[8, 4],
+			[-2, 5]
+		]) {
+			rect("#a0432c", x - 6, y - 6, 12, 10, 3);
+			rect("#d9793d", x - 6, y - 6, 12, 3, 1.5);
+		}
+		circ(-12, -3, 3, "#8cc95f");
+	}
+};
+var DISH_SP = Object.fromEntries(Object.keys(FEAST_NAME).map((k) => [k, sprite(46, 40, DISH[k])]));
+SP.feMeat = DISH_SP.stove;
+SP.feFish = sprite(50, 36, () => {
+	dishPlate(RED);
+	ell(-2, 0, 17, 8.5, "#e07a3a");
+	poly("#e07a3a", 12, 0, 23, -9, 23, 9);
+	circ(-10, -2, 2.4, INK);
+	for (const x of [-2, 5]) arc("#ffd75e", 1.5, x, 0, 6, -1, 1);
+});
+SP.feRice = sprite(46, 36, () => {
+	dishPlate();
+	ell(0, 0, 14, 10, "#fff3da");
+	for (const [x, y, c] of [
+		[
+			0,
+			-6,
+			"#c9252d"
+		],
+		[
+			-7,
+			-1,
+			"#8cc95f"
+		],
+		[
+			7,
+			-1,
+			"#f0b429"
+		],
+		[
+			-3,
+			4,
+			"#c9252d"
+		],
+		[
+			5,
+			4,
+			"#8a4b2a"
+		]
+	]) circ(x, y, 2.6, c);
+});
+var TABLE = texOf(230, 230, 2, () => {
+	const R = FEAST.R;
+	ell(0, 20, R + 12, R * .82, "#06302d66");
+	ell(0, 12, R + 4, R * .82, "#8f1a22");
+	for (let i = 0; i < 20; i++) {
+		const a = i / 19 * Math.PI;
+		circ(Math.cos(a) * (R + 2), 12 + Math.sin(a) * R * .8, 9, "#8f1a22");
+		circ(Math.cos(a) * (R + 2), 17 + Math.sin(a) * R * .8, 3, GOLD);
+	}
+	ell(0, 0, R, R * .8, "#c9252d");
+	g.strokeStyle = GOLD;
+	g.lineWidth = 3;
+	g.beginPath();
+	g.ellipse(0, 0, R - 6, R * .8 - 6, 0, 0, TAU);
+	g.stroke();
+});
+var LAZY = texOf(170, 170, 2, () => {
+	const r = FEAST.R * .8;
+	circ(0, 0, r, "#ffe3ae");
+	circ(0, 0, r - 5, "#f7cf86");
+	arc(GOLD, 2.5, 0, 0, r - 10, 0, TAU);
+	for (let i = 0; i < 12; i++) {
+		const a = i / 12 * TAU;
+		line("#e2ac55", 2, Math.cos(a) * 20, Math.sin(a) * 20, Math.cos(a) * (r - 14), Math.sin(a) * (r - 14));
+	}
+	circ(0, 0, 20, RED);
+	h4Text("福", 0, 1, 24, GOLD, RED);
+});
+SP.feast = sprite(50, 46, () => {
+	ell(0, 6, 23, 15, "#8f1a22");
+	ell(0, 0, 23, 14, "#c9252d");
+	ell(0, -1, 17, 9, "#f7cf86");
+	for (const [x, y, c] of [
+		[
+			-9,
+			-2,
+			PAPER
+		],
+		[
+			0,
+			-6,
+			"#d9793d"
+		],
+		[
+			9,
+			-2,
+			"#8cc95f"
+		],
+		[
+			0,
+			3,
+			"#e07a3a"
+		]
+	]) ell(x, y, 5, 3.5, c);
+});
+function feastGround(s) {
+	const q = clamp(s.t / FEAST.rise, 0, 1), out = s.done ? clamp((s.done + 2 - s.t) * 1.5, 0, 1) : 1, pop = calm || q >= 1 ? q : q + Math.sin(q * Math.PI) * .18;
+	g.save();
+	g.translate(s.x, s.y);
+	if (q < 1) {
+		ell(0, 14, FEAST.R * 1.15, FEAST.R * .5 * (.4 + q), "#06302d88");
+		for (let i = 0; i < 14; i++) {
+			const a = i / 14 * TAU;
+			circ(Math.cos(a) * (FEAST.R + 18 * q), 14 + Math.sin(a) * FEAST.R * .5, 9 * (1 - q) + 3, "#d9c7a0");
+		}
+	}
+	if (q >= 1 && !s.done) {
+		g.globalAlpha = .16;
+		circ(0, 0, FEAST.R + FEAST.ring * .45, "#ffe9a8");
+		g.globalAlpha = 1;
+		const rr = FEAST.R + 34;
+		for (let i = 0; i < 3; i++) {
+			const a = (calm ? 0 : T * .9) + i / 3 * TAU;
+			arc(GOLD, 5, 0, 6, rr, a, a + .9);
+			const x = Math.cos(a + .9) * rr, y = 6 + Math.sin(a + .9) * rr;
+			g.save();
+			g.translate(x, y);
+			g.rotate(a + .9 + Math.PI / 2);
+			poly(GOLD, -2, -9, 12, 0, -2, 9);
+			g.restore();
+		}
+	}
+	g.globalAlpha = out;
+	g.translate(0, (1 - q) * 46);
+	g.scale(.3 + .7 * pop, .3 + .7 * pop);
+	stamp(g, TABLE, 0, 0);
+	g.save();
+	g.scale(1, .8);
+	g.rotate(s.a);
+	stamp(g, LAZY, 0, 0);
+	g.restore();
+	const n = s.dishes.length;
+	for (let i = 0; i < n; i++) {
+		const a = s.a + i / n * TAU, r = FEAST.R * .57;
+		put(DISH_SP[s.dishes[i]], Math.cos(a) * r, Math.sin(a) * r * .8 - 3, .92);
+	}
+	g.restore();
+	g.globalAlpha = 1;
+	if (q >= 1 && !s.done) for (let i = 0; i < 3; i++) {
+		const a = s.a * .55 + i / 3 * TAU, hop = calm ? 0 : -Math.abs(Math.sin(T * 9 + i * 2)) * 8, x = s.x + Math.cos(a) * (FEAST.R + 10), y = s.y + Math.sin(a) * (FEAST.R * .8 + 10) + 6;
+		ell(x, y + 16, 12, 4, "#06302d66");
+		put(SP.nian, x, y + hop, .85, Math.cos(a) > 0 ? -1 : 1, calm ? 0 : Math.sin(T * 9 + i) * .15);
+	}
+}
+function feastTop(s) {
+	for (const q of s.shots) {
+		const fade = clamp((FEAST.life - q.t) * 4, 0, 1);
+		if (!qualNow()) {
+			g.globalAlpha = fade * .45;
+			line("#ffd35e", 9, q.x - q.vx * .09, q.y - q.vy * .09, q.x, q.y);
+		}
+		g.globalAlpha = fade;
+		put(DISH_SP[q.k], q.x, q.y, .95, 1, calm ? 0 : q.t * 11);
+	}
+	g.globalAlpha = 1;
+	if (s.done) {
+		const k = Math.min(1, (s.t - s.done) * 3);
+		h4Text("团团圆圆", s.x, s.y - 40 - k * 30, 30 + k * 16, "#ffe36e", RED);
+		return;
+	}
+	const y = s.y - FEAST.R - 52;
+	if (s.t > FEAST.rise * .6) {
+		rect(GOLD, s.x - 72, y - 19, 144, 38, 9);
+		rect(RED, s.x - 68, y - 15, 136, 30, 7);
+		h4Text("年夜饭", s.x, y + 1, 26, "#ffe36e", RED);
+		for (const d of [-1, 1]) {
+			const x = s.x + d * 90;
+			line(GOLD, 2, x, y - 20, x, y - 12);
+			ell(x, y, 13, 14, RED);
+			ell(x, y, 6, 14, "#ff7a4a");
+			rect(GOLD, x - 8, y - 15, 16, 4, 2);
+			rect(GOLD, x - 8, y + 11, 16, 4, 2);
+			line(GOLD, 2, x, y + 15, x, y + 24);
+		}
+		h4Text(Math.abs(s.w) > 2.5 ? "转得好！" : "绕着桌子跑！", s.x, s.y + FEAST.R + 46, 22, "#fff", RED);
+		rect(INK, s.x - 47, s.y + FEAST.R + 62, 94, 9, 4);
+		rect(GOLD, s.x - 45, s.y + FEAST.R + 64, 90 * clamp(1 - (s.t - FEAST.rise) / FEAST.sec, 0, 1), 5, 2);
+	}
+}
+var feastScreen = (s) => !s.done && h4Arrow(s.x, s.y, SP.feast);
+
 // src/happen.ts
 var HAP = {
 	from: 95,
 	to: 555,
-	per: [2, 3],
+	per: [3, 4],
 	room: 50,
 	afterWin: [60, 100],
 	every: [170, 230],
@@ -9504,6 +11296,97 @@ var HAPS = {
 		ground: (s) => phGround(s),
 		top: (s) => phTop(s),
 		screen: (s) => phScreen(s)
+	},
+	account: {
+		n: "灶王爷记账",
+		d: `灶王爷把你这局的糗事说成功劳，三条挑一条。手边有糖还能粘他的嘴：下个 Boss 血少 ${Math.round(ACCT.sweet * 100)}%`,
+		icon: "acct",
+		span: 15,
+		wait: () => OB.some((o) => o.k === "gamble"),
+		start: (s) => acctStart(s),
+		step: (s) => acctStep(s),
+		ground: (s) => acctGround(s),
+		screen: (s) => acctScreen(s)
+	},
+	hotpot: {
+		n: "围炉火锅",
+		d: `站在锅边每秒回血 ${+(POT.heal * 100).toFixed(1)}%、伤害 +${Math.round((POT.atk - 1) * 100)}%。馋鬼一波波扑来抢，打跑掉铜钱，最多 ${POT.coinMax}。${POT.sec} 秒收摊`,
+		icon: "hpPot",
+		span: POT.sec,
+		start: (s) => potStart(s),
+		step: (s, dt) => potStep(s, dt),
+		end: () => potEnd(),
+		ground: (s) => potGround(s),
+		top: (s) => potTop(s),
+		screen: (s) => potScreen(s)
+	},
+	stove: {
+		n: "灶台火候",
+		d: `靠近火旺、走远火小。停在绿圈里攒够 ${STOVE.need} 秒出好菜；太旺会糊，黑烟把妖怪熏晕 ${STOVE.smokeStun} 秒`,
+		icon: "stoveFire",
+		span: STOVE.sec,
+		start: (s) => stoveStart(s),
+		step: (s, dt) => stoveStep(s, dt),
+		ground: (s) => stoveGround(s),
+		top: (s) => stoveTop(s),
+		screen: (s) => stoveScreen(s)
+	},
+	huapao: {
+		n: "抢花炮",
+		d: `花炮落下，抢到手送进终点圈，得 ${HUAPAO.coin} 铜钱和一次强化。小年兽会来抢，打中它就掉。限时 ${HUAPAO.sec} 秒`,
+		icon: "huapao",
+		span: HUAPAO.sec,
+		start: (s) => hpkStart(s),
+		step: (s, dt) => hpkStep(s, dt),
+		end: (s) => hpkEnd(s),
+		ground: (s) => hpkGround(s),
+		top: (s) => hpkTop(s),
+		screen: (s) => hpkScreen(s)
+	},
+	coin: {
+		n: "饺子里有枚硬币",
+		d: `盯住藏硬币的饺子，交换 ${DUMP.swaps} 次后挑一只。猜中 ${DUMP.coin} 铜钱加一次强化；猜错也能吃饺子回 ${DUMP.heal} 血`,
+		icon: "dgCoin",
+		span: 12,
+		start: (s) => dumpStart(s),
+		step: (s) => dumpStep(s),
+		ground: (s) => dumpGround(s),
+		screen: (s) => dumpScreen(s)
+	},
+	kin: {
+		n: "亲戚来串门",
+		d: `亲戚头上冒问题气泡：走近敲锣、放大招震碎，或贴上去回一句俏皮话，都掉红包（${KIN.coin} 到 ${KIN.reply} 铜钱）。全哄高兴了回血 ${Math.round(KIN.heal * 100)}%`,
+		icon: "kin",
+		span: KIN.sec,
+		start: (s) => kinStart(s),
+		step: (s, dt) => kinStep(s, dt),
+		ground: (s) => kinGround(s),
+		top: (s) => kinTop(s),
+		screen: (s) => kinScreen(s)
+	},
+	snowball: {
+		n: "滚雪球",
+		d: `下雪时才有。推着雪球走越滚越大，滚进怪堆撞飞一片，最后碎开，撞飞的掉铜钱（最多 ${SNOWBALL.coinMax}）`,
+		icon: "sbBall",
+		span: SNOWBALL.sec,
+		own: true,
+		start: (s) => sbStart(s),
+		step: (s, dt) => sbStep(s, dt),
+		ground: (s) => sbGround(s),
+		top: (s) => sbTop(s),
+		screen: (s) => sbScreen(s)
+	},
+	feast: {
+		n: "年夜饭",
+		d: `一局吃过 ${FEAST.need} 种不同的东西就开席，一局一次。绕着圆桌跑来转桌子，菜朝四面八方甩出去；吃完团圆：清小怪、回血 ${Math.round(FEAST.heal * 100)}%、${FEAST.coin} 铜钱和一次强化`,
+		icon: "feast",
+		span: FEAST.sec + FEAST.rise,
+		own: true,
+		start: (s) => feastStart(s),
+		step: (s, dt) => feastStep(s, dt),
+		ground: (s) => feastGround(s),
+		top: (s) => feastTop(s),
+		screen: (s) => feastScreen(s)
 	}
 };
 function hapSave() {
@@ -9512,13 +11395,14 @@ function hapSave() {
 	if (!Array.isArray(h.left)) h.left = [];
 	return h;
 }
+var hapPool = () => Object.keys(HAPS).filter((k) => !HAPS[k].own);
 function hapLeft() {
-	const h = hapSave(), left = h.left.filter((k) => k in HAPS);
-	for (const k in HAPS) if (!h.met[k] && !left.includes(k)) left.push(k);
-	return left.length ? left : Object.keys(HAPS);
+	const h = hapSave(), left = h.left.filter((k) => k in HAPS && !HAPS[k].own);
+	for (const k of hapPool()) if (!h.met[k] && !left.includes(k)) left.push(k);
+	return left.length ? left : hapPool();
 }
 function hapPick(had, r) {
-	const all = Object.keys(HAPS).filter((k) => HAPS[k].ok?.() ?? true), met = hapSave().met;
+	const all = hapPool().filter((k) => HAPS[k].ok?.() ?? true), met = hapSave().met;
 	let c = hapLeft().filter((k) => all.includes(k) && !had[k]);
 	if (!c.length) c = all.filter((k) => !had[k]);
 	if (!c.length) c = all;
@@ -9539,7 +11423,7 @@ function hapState() {
 	return P.hap = {
 		r,
 		plan: Array.from({ length: n }, (_, i) => HAP.from + seg * i + r() * Math.max(0, seg - HAP.room)).filter((at) => at >= T),
-		order: P.daily ? shuf(Object.keys(HAPS), r) : null,
+		order: P.daily ? shuf(hapPool(), r) : null,
 		nth: 0,
 		had: {},
 		cur: null,
@@ -9556,7 +11440,7 @@ function happenStart(k) {
 	const h = hapState(), s = {
 		k,
 		t: 0,
-		r: mul(h.r() * 4294967296 | 0)
+		r: mul(HAPS[k].own ? h.seed ^ k.length * 7919 : h.r() * 4294967296 | 0)
 	};
 	h.cur = s;
 	h.had[k] = 1;
@@ -9582,6 +11466,17 @@ function happenForce(k) {
 	return true;
 }
 var bossSoon = (span) => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
+var hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some((o) => o.k === "papercut"));
+var sbLucky = (seed) => mul(seed ^ 40503)() < SNOWBALL.p;
+function ownAuto(h) {
+	if (h.cur || BS.length || P.dm || hapCrowded()) return;
+	let k = "";
+	if (!h.had.feast && dishCount() >= FEAST.need && (P.won || T >= FEAST.from && T < FEAST.to && !bossSoon(HAPS.feast.span))) k = "feast";
+	else if (!h.had.snowball && sbLucky(h.seed) && P.wx?.k === "snow" && P.wx.t > 10 && DUR.wx - P.wx.t >= SNOWBALL.wait) k = "snowball";
+	if (!k) return;
+	if (!h.order) hapMark(k);
+	happenStart(k);
+}
 function hapAuto(h) {
 	const later = P.won && T > BOSS_AT;
 	if (later) {
@@ -9589,13 +11484,13 @@ function hapAuto(h) {
 		if (!h.later) h.later = T + hapBetween(h.r, HAP.afterWin);
 	} else if (T > HAP.to) h.plan.length = 0;
 	const due = later ? T >= h.later : h.plan.length && T >= h.plan[0];
-	if (!due || h.cur || BS.length) return;
+	if (!due || h.cur || BS.length || hapCrowded()) return;
 	let k;
 	if (h.order) {
 		const ok = h.order.filter((q) => HAPS[q].ok?.() ?? true);
 		k = ok.find((q) => !h.had[q]) ?? ok[h.nth % ok.length];
 	} else k = hapPick(h.had, h.r);
-	if (!k || !later && bossSoon(HAPS[k].span)) return;
+	if (!k || HAPS[k].wait?.() || !later && bossSoon(HAPS[k].span)) return;
 	h.nth++;
 	if (later) h.later = T + hapBetween(h.r, HAP.every);
 	else h.plan.shift();
@@ -9625,7 +11520,10 @@ function happenTick(dt) {
 		}
 	}
 	side2Tick(h, dt);
-	if (!P.lab && !P.labNoSpawn) hapAuto(h);
+	if (!P.lab && !P.labNoSpawn) {
+		ownAuto(h);
+		hapAuto(h);
+	}
 }
 var streakPrize = (n) => STREAK[Math.min(n, STREAK.length) - 1];
 var streakTxt = ([money, pend]) => `${money} 铜钱、多选 ${pend} 次强化`;
@@ -10217,6 +12115,7 @@ function use(k) {
 	const it = FOOD[k] || ITEM[k];
 	if (FOOD[k]) {
 		P.eat = (P.eat || 0) + 1;
+		dishAdd(k);
 		if (P.eat >= 30) ach("eat30");
 		quipTrigger("eat");
 	}
@@ -10992,6 +12891,10 @@ function fuTake(q) {
 		y: P.y,
 		t: 0
 	};
+	if (!M.seen.fuTip) {
+		if (!P.lab) M.seen.fuTip = 1;
+		note(`福地：站在福字上每秒回 ${FU.heal} 血，挡子弹，妖怪进来变慢，${FU.sec} 秒`, 24);
+	}
 	say("福地！", P.x, P.y - 58, "#ffdf5e", 24);
 	sfx("slap");
 	spark(P.x, P.y, 24, ["#ffd23e", "#c9252d"], 300);
@@ -18313,7 +20216,7 @@ function pzTimed() {
 	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
 }
 function pzKept() {
-	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : ""), run = [
+	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : "") + (P.sweet ? pzChip("tanggua", "灶王爷的好话", `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ""), run = [
 		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
 		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
 		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
@@ -20880,6 +22783,7 @@ function shop() {
 			d: "生命回满",
 			go() {
 				P.hp = P.mhp;
+				dishAdd("dumpling");
 			}
 		},
 		{
@@ -21207,7 +23111,12 @@ function bossIn(k, keep) {
 	};
 	BS.push(b);
 	E.push(b);
-	note(c[0] + "来了！", 34);
+	if (P.sweet) {
+		P.sweet = 0;
+		b.sweet = 1;
+		b.hp = b.mhp = hp * (1 - ACCT.sweet);
+		note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
+	} else note(c[0] + "来了！", 34);
 	moodBossIn(b);
 	sfx("roar");
 	P.shake = .8;
@@ -21302,7 +23211,7 @@ function spawnTick(dt) {
 		threat(ev ? ev[1] : ENDLESS_THREAT[rn.en() * ENDLESS_THREAT.length | 0]);
 	}
 	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
-	if (T >= f) {
+	if (T >= f && !(P.hap?.cur?.k === "account" && P.bag[P.fo % P.bag.length] === "gamble")) {
 		fortune(P.bag[P.fo % P.bag.length]);
 		P.fo++;
 	}
@@ -21587,6 +23496,7 @@ function ouch(d, bullet, by) {
 	}
 	d *= armor() * (bullet && P.ch === "stilts" ? 1.5 : 1);
 	P.hp -= d;
+	P.hurtN = (P.hurtN || 0) + 1;
 	P.moodHit = T;
 	P.hitBy = by;
 	cpEvent("hurt");
@@ -22336,7 +24246,7 @@ var guard = () => {
 };
 var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
-var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * P.rage;
+var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * (P.warm ? POT.atk : 1) * P.rage;
 var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1);
 var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0);
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");

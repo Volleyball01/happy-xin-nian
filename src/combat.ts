@@ -212,6 +212,7 @@ export function ouch(d, bullet?, by?: string) {
   }
   d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
+  P.hurtN = (P.hurtN || 0) + 1; // 灶王爷记账用
   P.moodHit = T;
   P.hitBy = by; // 守岁简报里写是谁打的
   cpEvent('hurt');

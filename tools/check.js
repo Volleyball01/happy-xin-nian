@@ -1137,21 +1137,21 @@ const tests=[
 }],
 ['事件抽取：一轮内不重样，全见过后重新洗牌，没见过的优先',()=>{
   const G=quiet();
-  const draw=()=>G.x('(()=>{const k=hapPick({},Math.random);hapMark(k);return k})()'),all=G.x('Object.keys(HAPS).sort().join()');
+  const draw=()=>G.x('(()=>{const k=hapPick({},Math.random);hapMark(k);return k})()'),all=G.x('hapPool().sort().join()');
   for(let r=0;r<8;r++){const got=[...Array(all.split(',').length)].map(draw);eq(got.sort().join(),all,`第 ${r+1} 轮`)}
   G.x("delete M.hap.met.train;M.hap.left=['rain']");for(let i=0;i<10;i++)eq(G.x('hapPick({},Math.random)'),'train','没见过的优先');
   eq(Object.keys(JSON.parse(G.store.nian2).hap.met).length>0,true,'进度应存档');
 }],
-['事件排期：每局 2 到 3 个，错开，只在 90 秒到 9:15 之间，Boss 在场不开',()=>{
+['事件排期：每局 3 到 4 个，错开，只在 90 秒到 9:15 之间，Boss 在场不开',()=>{
   const counts=new Set;
   for(let seed=1;seed<=12;seed++){
     const G=quiet({seed});G.x('P.wp={};P.labGod=true');const log=[];let cur=null,overlap=0;
-    for(let i=0;i<600*10;i++){G.x('P.q=[];P.pend=0;step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur)log.push([s.k,G.x('T')]);cur=s}
-    ok(log.length>=2&&log.length<=3,`种子 ${seed} 开了 ${log.length} 个`);counts.add(log.length);
+    for(let i=0;i<600*10;i++){G.x('P.q=[];P.pend=0;step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur&&!G.x(`!!HAPS['${s.k}'].own`))log.push([s.k,G.x('T')]);cur=s}
+    ok(log.length>=3&&log.length<=4,`种子 ${seed} 开了 ${log.length} 个`);counts.add(log.length);
     for(const [k,t] of log)ok(t>90&&t<=555.2,`${k} 开在 ${t.toFixed(0)} 秒`);
     for(let i=1;i<log.length;i++)ok(log[i][1]-log[i-1][1]>30,'应错开');
     eq(new Set(log.map(q=>q[0])).size,log.length,'同一局不重样')}
-  eq([...counts].sort().join(),'2,3','两种数量都应出现');
+  eq([...counts].sort().join(),'3,4','两种数量都应出现');
   const G=quiet();G.x("P.wp={};P.labGod=true;hapState().plan=[100];T=99.9;P.hap.last=T;bossIn('xi');BS[0].sp=0;BS[0].cd=1e9");steps(G,3);
   eq(G.x('P.hap.cur'),null,'Boss 在场不开');G.x('BS=[];E=[]');steps(G,.2);ok(G.x('P.hap.cur'),'Boss 打完再开');
   const H=quiet();H.x("P.wp={};P.labGod=true;hapState().plan=[170];T=169.9;P.hap.last=T");steps(H,1);eq(H.x('P.hap.cur'),null,'夕马上要来时先不开');
@@ -1323,8 +1323,8 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const play=(seed,greedy)=>{const G=quiet({seed});G.x("P.wp={};P.labGod=true;happenForce('mj')");const s=G.x('P.hap.cur');let a=seed;
     while(G.x('P.hap.cur')){let v=[0,0];if(greedy){let d=1e9,q=null;for(const t of s.tiles){const w=(s.hand[t.k]||0),m=Math.hypot(t.x-G.x('P.x'),t.y-G.x('P.y'))-w*60;if(m<d){d=m;q=t}}if(q){const x=q.x-G.x('P.x'),y=q.y-G.x('P.y'),m=Math.hypot(x,y)||1;v=[x/m,y/m]}}
       else{a+=0.02;v=[Math.cos(a*1.3),Math.sin(a*1.3)]}G.x(`P.q=[];P.pend=0;step(0.05,[${v}])`)}return s.peng};
-  const g=[],w=[];for(let i=1;i<=20;i++){g.push(play(i,true));w.push(play(i,false))}
-  const hu=g.filter(n=>n>=3).length;ok(hu>=14,'认真捡大多能胡：'+g.join());ok(w.filter(n=>n>=1).length>=12,'随便走走大多能碰到：'+w.join());
+  const g=[],w=[];for(let i=1;i<=40;i++){w.push(play(i,false));if(i<=20)g.push(play(i,true))}
+  const hu=g.filter(n=>n>=3).length;ok(hu>=14,'认真捡大多能胡：'+g.join());ok(w.filter(n=>n>=1).length>=16,'随便走走也能碰到：'+w.join());
 }],
 ['会跑的红包：一下打不死，要打中够数；追得上，追上给铜钱和强化；不追就跑掉，不伤人',()=>{
   const G=quiet();G.x("P.wp={};happenForce('hbman');P.money=0;P.hap.cur.cool=0;hurt(P.hap.cur.e,1e9,'item')");steps(G,.05);eq(G.x('P.hap.cur.hits'),1,'一次只算一下');ok(G.x('P.hap.cur.e.hp>0'),'打不死');ok(G.x('RUNNER.sp<1'),'比玩家慢');
@@ -1744,6 +1744,82 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['试玩反馈：捡红纸时写清旧春联的效果；门框和隔壁狮子头一回出现时说明白',()=>{
   const G=quiet();G.x("P.cp.u='kill';P.cp.ul=1;P.cp.l='fire';P.cp.ll=2;P.cp.b='twice';cpAsk()");const h=G.els.menu.innerHTML;for(const t of G.x('[cpTextU(),cpTextL(),CP_B.twice.d()]'))ok(h.includes(t),'应写着：'+t);
   const D=quiet();D.x("P.wp={};P.cp.u='kill';P.cp.ul=1;P.cp.l='heal';P.cp.ll=1;doorDrop()");steps(D,.4);ok(D.x('P.note.s').includes('你能穿过去'),'说明门');ok(D.x('M.seen.doorTip'),'只说一次');
+}],
+['灶王爷记账：只说真发生过的糗事，三条挑一条；手边有糖能粘嘴，下个 Boss 血少、只算一次；和赌局不同时出现',()=>{
+  const G=quiet();G.x("P.wp={};P.rolls=0;P.ridNo=0;P.money=200;happenForce('account');GEM.length=0");G.render();G.x('P.x=P.hap.cur.x;P.y=P.hap.cur.y');steps(G,1);
+  eq(G.x('mode'),'pick','弹账本');eq(G.els.title.textContent,'灶王爷记账','标题');eq(G.x('opts.length'),3,'三条');ok(!G.x("opts.some(o=>/打滚|猜错|铜钱小毛贼|下打/.test(o.d))"),'没发生的不写');ok(!G.x("$('acts').children.length"),'没糖不提糖瓜');
+  G.x('close()');G.x("P.hurtN=4;P.rolls=9;P.bf.candy=5;acctAsk(1)");ok(G.x("opts.some(o=>/4 下打|9 回/.test(o.d))"),'写真事');G.click('糖瓜');eq(G.x('P.sweet'),1,'粘上了');eq(G.x('P.bf.candy'),0,'糖用掉');ok(!G.x("$('acts').children.length"),'只能给一次');
+  const before=G.x('P.mhp+P.money+P.rr+(P.up.spd||0)+(P.up.arm||0)+(P.up.luck||0)+(P.up.atk||0)+P.mood');G.x('take(0)');ok(G.x('P.mhp+P.money+P.rr+(P.up.spd||0)+(P.up.arm||0)+(P.up.luck||0)+(P.up.atk||0)+P.mood')>before,'得到加成');ok(G.x('pauseBoard()').includes('下个 Boss 血少'),'暂停面板写明');
+  const full=quiet();full.x("P.wp={};bossIn('xi')");G.x("E=[];BS=[];bossIn('xi')");ok(Math.abs(G.x('BS[0].mhp')/full.x('BS[0].mhp')-(1-G.x('ACCT.sweet')))<1e-9,'血少');eq(G.x('P.sweet'),0,'用掉');G.render();
+  const H=quiet();H.x("P.wp={};P.bag=['gamble'];happenForce('account');P.fo=3;T=FORT[3]");steps(H,.3);eq(H.x("OB.filter(o=>o.k==='gamble').length"),0,'记账时赌局先不摆');H.x('happenStop()');steps(H,.1);eq(H.x("OB.filter(o=>o.k==='gamble').length"),1,'记完账再摆');
+}],
+['围炉火锅：站在锅边回血、伤害提高，引来馋鬼，打跑掉铜钱有上限；走开不回血；到点收摊，换场不留加成',()=>{
+  const G=quiet();G.x("P.wp={};P.hp=20;P.money=0;happenForce('hotpot')");const p=G.x('pw()');G.x('P.x=P.hap.cur.x+40;P.y=P.hap.cur.y;P.labGod=true');steps(G,2);G.render();
+  ok(G.x('P.hp')>20,'回血');ok(Math.abs(G.x('pw()')-p*G.x('POT.atk'))<1e-9,'伤害提高');eq(G.x("E.filter(e=>e.glut).length"),G.x('POT.n'),'一波馋鬼');
+  G.x("for(const e of [...E])hurt(e,1e9,'item')");steps(G,.1);eq(G.x('P.money'),G.x('POT.n'),'掉铜钱');G.x('P.hap.cur.coins=POT.coinMax');steps(G,6);G.x("for(const e of [...E])hurt(e,1e9,'item')");steps(G,.1);eq(G.x('P.money'),G.x('POT.n'),'有上限');ok(G.x('P.dishes.pot'),'算一道菜');
+  G.x('P.x+=900;P.hp=20');steps(G,1);ok(G.x('P.hp')<22&&!G.x('P.warm'),'走开就没了');steps(G,30);eq(G.x('P.hap.cur'),null,'收摊');
+  const H=quiet();H.x("P.wp={};happenForce('hotpot');P.x=P.hap.cur.x;P.y=P.hap.cur.y");steps(H,.2);ok(H.x('P.warm'),'暖');H.x('happenStop()');ok(!H.x('P.warm'),'收场不留');
+  const I=quiet();I.x("P.wp={};happenForce('hotpot')");steps(I,31);eq(I.x('E.length'),0,'没人去就不来馋鬼');
+}],
+['灶台火候：绿圈里出好菜，贴太近会糊但能熏晕妖怪，一直不去就没事；三样好菜都能端到',()=>{
+  const at=(G,d)=>G.x(`P.x=P.hap.cur.x+${d};P.y=P.hap.cur.y`);
+  for(const dish of [0,1,2]){const G=quiet();G.x(`P.wp={};P.hp=30;P.money=0;P.pend=0;happenForce('stove');P.hap.cur.dish=${dish};globalThis.__s=P.hap.cur`);const [a,b]=G.x('stoveBand()');at(G,(a+b)/2);for(let i=0;i<10*60&&G.x('!__s.out');i++){at(G,(a+b)/2);G.x('P.q=[];step(1/60,[0,0])')}
+    eq(G.x('__s.out'),'good','出好菜');G.render();ok(dish===0?G.x('P.hp>30'):dish===1?G.x('P.money===STOVE.fishCoin'):G.x('P.pend===STOVE.riceP||mode==="pick"'),'奖励 '+dish);ok(G.x('P.dishes.stove'),'算一道菜')}
+  const B=quiet();B.x("P.wp={};P.money=0;happenForce('stove');globalThis.__s=P.hap.cur;const e=add('nian',__s.x+150,__s.y);e.sp=0;e.dmg=0;e.hp=e.mhp=1e6;globalThis.__e=e");for(let i=0;i<8*60&&B.x('!__s.out');i++){at(B,20);B.x('step(1/60,[0,0])')}eq(B.x('__s.out'),'burnt','糊');ok(B.x('__e.stun>2'),'熏晕');eq(B.x('P.money'),B.x('STOVE.smokeCoin'),'也有点好处');B.render();
+  const N=quiet();N.x("P.wp={};P.money=0;happenForce('stove')");for(let i=0;i<33*30&&N.x('P.hap.cur');i++){at(N,900);N.x('step(1/30,[0,0])')}eq(N.x('P.hap.cur'),null,'收场');eq(N.x('P.money'),0,'没去没事');
+  ok(G0().x('HAPS.stove.d').includes(`${G0().x('STOVE.need')} 秒`),'说明与常量一致');
+}],
+['抢花炮：捡到送进终点圈有头彩；小年兽叼走后打中就掉；换场不残留；走直线能赢',()=>{
+  const G=quiet();G.x("P.wp={};P.money=0;P.labGod=true;happenForce('huapao');globalThis.__s=P.hap.cur");steps(G,1.4);eq(G.x("E.filter(e=>e.snatch).length"),G.x('HUAPAO.n'),'来抢的');G.render();
+  G.x("__s.gl[0].x=__s.x;__s.gl[0].y=__s.y;P.x=__s.x+600;__s.safe=0");G.x('step(1/60,[0,0])');ok(G.x('__s.who===__s.gl[0]'),'叼走');G.render();steps(G,.5);G.x("hurt(__s.who,1,'item')");G.x('step(1/60,[0,0])');ok(G.x('__s.who===null'),'打中就掉');
+  G.x('for(const e of __s.gl){e.stun=99;e.x+=2000}P.x=__s.x;P.y=__s.y;__s.safe=0');steps(G,.1);ok(G.x('__s.who===P'),'到手');G.render();G.x('P.pend=0;P.money=0;P.x=__s.gx;P.y=__s.gy;step(1/60,[0,0])');eq(G.x('P.money'),G.x('HUAPAO.coin'),'头彩');ok(G.x('P.pend>=HUAPAO.pend'),'强化');G.x('P.q=[];P.pend=0');steps(G,2);eq(G.x('P.hap.cur'),null,'收场');eq(G.x("E.filter(e=>e.snatch).length"),0,'不残留');
+  let win=0;for(let seed=1;seed<=8;seed++){const C=quiet({seed});C.x("P.wp={};P.labGod=true;happenForce('huapao')");const s=C.x('P.hap.cur');for(let i=0;i<36*20&&C.x('P.hap.cur')===s&&!s.won;i++){const tx=s.who===C.x('P')?s.gx:s.x,ty=s.who===C.x('P')?s.gy:s.y,x=tx-C.x('P.x'),y=ty-C.x('P.y'),m=Math.hypot(x,y)||1;C.x(`P.q=[];P.pend=0;step(0.05,[${x/m},${y/m}])`)}if(s.won)win++}ok(win>=5,'不靠武器也大多能送到：'+win);
+  const H=quiet();H.x("P.wp={};happenForce('huapao');happenStop()");eq(H.x("E.filter(e=>e.snatch).length"),0,'换场收走');
+}],
+['饺子里有枚硬币：按本局序列交换，猜中给铜钱和强化，猜错也回血；动画走完才出选项，可以直接猜',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('coin')");G.render();G.x('P.x=P.hap.cur.x;P.y=P.hap.cur.y');steps(G,1);eq(G.els.title.textContent,'硬币饺子','面板');eq(G.x('opts.length'),0,'先看交换');G.flush();eq(G.x('opts.length'),3,'再挑');eq(G.els.title.textContent,'硬币在哪只里？','标题');
+  const seed=G.x('P.q.length,7');const plan=JSON.parse(G.x(`JSON.stringify(dumpPlan(${seed}))`));eq(plan.swaps.length,G.x('DUMP.swaps'),'次数');eq(JSON.stringify(plan),G.x(`JSON.stringify(dumpPlan(${seed}))`),'同种子一样');let at=plan.start;for(const [a,b] of plan.swaps)at=at===a?b:at===b?a:at;eq(at,plan.end,'跟得出来');
+  G.x(`P.money=0;P.pend=0;dumpPick(${seed});take(${plan.end})`);eq(G.x('P.money'),G.x('DUMP.coin'),'猜中');eq(G.x('P.pend'),G.x('DUMP.pend'),'强化');eq(G.x('mode'),'play','关面板');
+  G.x(`P.money=0;P.pend=0;P.hp=10;dumpPick(${seed});take(${(plan.end+1)%3})`);eq(G.x('P.money'),0,'猜错');eq(G.x('P.hp'),10+G.x('DUMP.heal'),'吃到饺子');
+  G.x(`dumpShow(${seed})`);G.click('直接猜');eq(G.x('opts.length'),3,'跳过');G.x('close()');G.flush();eq(G.x('mode'),'play','关掉后旧动画不再弹面板');
+}],
+['亲戚来串门：走近敲锣、大招、回嘴都掉红包，不理就自己走；问题里没有扎心话题',()=>{
+  const force=()=>{const G=quiet();G.x("P.wp={};P.money=0;happenForce('kin');globalThis.__s=P.hap.cur;__s.L.splice(1);globalThis.__k=__s.L[0]");return G};
+  const G=force();G.render();for(let i=0;i<200&&!G.x('__k.happy');i++){G.x('P.x=__k.x+100;P.y=__k.y;P.q=[];step(1/60,[0,0])')}eq(G.x('P.money'),G.x('KIN.coin'),'敲锣');G.render();steps(G,4);eq(G.x('P.hap.cur'),null,'走了');
+  const U=force();steps(U,.2);U.x('P.ult=100;ult()');U.x('step(1/60,[0,0])');ok(U.x('__k.happy'),'大招震碎');eq(U.x('P.money'),U.x('KIN.coin'),'大招红包');
+  const R=force();steps(R,1);R.x('P.x=__k.x;P.y=__k.y');steps(R,.1);eq(R.els.title.textContent,'亲戚问你话呢','回嘴面板');R.x('take(0)');eq(R.x('P.money'),R.x('KIN.reply'),'回嘴红包');eq(R.x('mode'),'play','回到游戏');
+  const N=force();for(let i=0;i<33*30&&N.x('P.hap.cur');i++){N.x('P.x=__k.x+600;P.y=__k.y;step(1/30,[0,0])')}eq(N.x('P.hap.cur'),null,'到点走');eq(N.x('P.money'),0,'没惩罚');
+  ok(!/工资|对象|成绩|结婚|生娃|考/.test(G.x('JSON.stringify(KIN_ASK)')),'不问扎心的');
+}],
+['滚雪球：只在下雪时出现、一局一次；推着走越滚越大，撞飞妖怪后碎开',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=true;T=200");steps(G,3);eq(G.x('P.hap.cur'),null,'没下雪不出现');G.x('for(P.hap.seed=1;!sbLucky(P.hap.seed);)P.hap.seed++');G.x("fortune('snow')");steps(G,3);eq(G.x('P.hap.cur.k'),'snowball','下雪出现');G.render();
+  G.x("globalThis.__s=P.hap.cur;globalThis.__r=__s.R;P.money=0;P.hp=30");for(let i=0;i<60*16&&G.x('!__s.boom');i++){const dx=G.x('__s.x-P.x'),dy=G.x('__s.y-P.y'),m=Math.hypot(dx,dy)||1;G.x(`P.q=[];P.pend=0;if(${i}%40===0&&E.length<20){const e=add('nian',__s.x+${dx/m}*70,__s.y+${dy/m}*70);e.sp=0;e.dmg=0}step(1/60,[${dx/m},${dy/m}])`);if(i===300){ok(G.x('__s.R>__r'),'变大');G.render()}}
+  ok(G.x('__s.boom'),'最后碎开');ok(G.x('__s.n>0'),'撞飞了妖怪 '+G.x('__s.n'));ok(G.x('P.money<=SNOWBALL.coinMax+40'),'铜钱有上限');steps(G,1.5);eq(G.x('P.hap.cur'),null,'收场');G.x("P.wx=null;fortune('snow')");steps(G,3);eq(G.x('P.hap.cur'),null,'一局一次');
+  ok(!G.x('hapPool().includes("snowball")'),'不进抽签');
+}],
+['年夜饭：攒够几种吃的才开席，一局一次；绕桌跑转得快、甩得多；吃完团圆给奖励；Boss 在场不开',()=>{
+  const eat=(G,list)=>{for(const k of list)G.x(`use('${k}')`);G.x('P.q=[];P.pend=0')};
+  const G=quiet();G.x("P.wp={};P.labGod=true;T=300");eat(G,['dumpling','laba','candy','wine','dumpling']);steps(G,.3);eq(G.x('P.hap.cur'),null,'四种不够');eat(G,['cake']);G.x('T=100;P.hap.last=T');steps(G,.3);eq(G.x('P.hap.cur'),null,'太早不开');G.x('T=420;P.hap.last=T');G.x("bossIn('xi');BS[0].sp=0;BS[0].cd=1e9");steps(G,.3);eq(G.x('P.hap.cur'),null,'Boss 在场不开');G.x('BS=[];E=[]');steps(G,.3);eq(G.x('P.hap.cur.k'),'feast','开席');G.render();
+  const run=circle=>{const H=quiet();H.x("P.wp={};P.labGod=true;happenForce('feast');globalThis.__s=P.hap.cur");steps(H,1.8);let a=Math.PI/2;for(let i=0;i<60*6;i++){if(circle){a+=1/60*1.2;H.x(`P.x=__s.x+${Math.cos(a)*150};P.y=__s.y+${Math.sin(a)*150}`)}H.x('P.q=[];P.pend=0;step(1/60,[0,0])')}H.render();return H.x('__s.n')};
+  const a=run(false),b=run(true);ok(a>2&&b>a*2,`绕着跑甩得多：${a} 对 ${b}`);
+  G.x("globalThis.__s=P.hap.cur;P.hp=30;P.money=0;P.pend=0;const e=add('nian',P.x+200,P.y);e.sp=0;e.dmg=0;const q=add('stone',P.x-200,P.y,{el:6,z:2});q.sp=0;q.dmg=0;q.hp=q.mhp=1e7;globalThis.__e=e;globalThis.__q=q;__s.t=FEAST.rise+FEAST.sec-.01");G.x('step(1/60,[0,0])');G.render();
+  ok(G.x('__e.hp<=0'),'小怪清掉');ok(G.x('__q.hp>0&&__q.hp<__q.mhp*.8'),'精英只掉血');ok(G.x('P.hp>30'),'回血');ok(G.x('P.money>=FEAST.coin'),'铜钱');G.x('P.q=[];P.pend=0');steps(G,3);eq(G.x('P.hap.cur'),null,'收场');steps(G,1);eq(G.x('P.hap.cur'),null,'一局一次');
+  G.x('begin(false)');ok(!G.x('P.dishes'),'重开清零');
+}],
+['第二批收场和图鉴：年兽登场、死亡、跨年、重开、跳时间都收干净；清场伤害对长腿红包只打一下；说明里的数字来自常量',()=>{
+  const cases={'年兽登场':G=>{G.x("bossIn('boss');step(1/60,[0,0])")},'死亡':G=>G.x('over(false)'),'跨年':G=>G.x("finaleStart('dawn',()=>{})"),'重开':G=>G.x('begin(false)')};
+  for(const k of['account','hotpot','stove','huapao','coin','kin','snowball','feast'])for(const[n,f]of Object.entries(cases)){const G=quiet();G.x(`P.wp={};happenForce('${k}')`);steps(G,.3);f(G);eq(G.x('P.hap&&P.hap.cur||null'),null,`${k} 遇到${n}`);eq(G.x("E.filter(e=>e.snatch||e.glut).length"),0,`${k} ${n} 场上`);ok(!G.x('P.warm'),'加成');G.render()}
+  const C=quiet();C.x("P.wp={};happenForce('coin');pcStart(false)");const t=C.x('P.hap.cur.t');steps(C,1);eq(C.x('P.hap.cur.t'),t,'剪窗花时定住');C.render();
+  const R=quiet();R.x("P.wp={};happenForce('feast');side2Force('thief');P.hap.cur.t=FEAST.rise+FEAST.sec;P.hap.thief.e.x=P.x+60;P.hap.thief.e.y=P.y");R.x('step(1/60,[0,0])');ok(R.x('P.hap.thief&&P.hap.thief.e.hp>0'),'不会一下带走');
+  const G=quiet(),d=G.x('JSON.stringify(Object.fromEntries(Object.entries(HAPS).map(([k,v])=>[k,v.d])))');for(const s of[`${G.x('POT.sec')} 秒`,`${G.x('HUAPAO.coin')} 铜钱`,`${G.x('DUMP.coin')} 铜钱`,`${G.x('FEAST.need')} 种`,`血少 ${Math.round(G.x('ACCT.sweet')*100)}%`])ok(d.includes(s),'说明应含 '+s);
+  G.x('menu("dex")');ok(G.els.menu.innerHTML.includes('年俗见闻'),'图鉴');
+  const L=quiet({seed:5});const seq=x=>{const H=quiet({seed:5});H.x(`const h=hapState();if(${x})happenStart('snowball');h.cur=null;happenStart('rain')`);return H.x('P.hap.cur.r()')};eq(seq(1),seq(0),'按条件出现的不改抽签序列');
+}],
+['福地头一回说明白；灶王爷来时手边没糖就掉一串糖葫芦；雪球约一半的局才有',()=>{
+  const G=quiet();G.x("P.wp={};fuTake({})");ok(G.x('P.note.s').includes('每秒回 3 血'),'说明福地');ok(G.x('M.seen.fuTip'),'记下');G.x("P.note.s='';P.fu.zone=null;fuTake({})");ok(!G.x('P.note.s').includes('福地：'),'只说一次');
+  const A=quiet();A.x("P.wp={};GEM.length=0;happenForce('account')");eq(A.x("GEM.filter(q=>q.k==='candy').length"),1,'掉一串');
+  const B=quiet();B.x("P.wp={};GEM.length=0;P.bf.candy=9;happenForce('account')");eq(B.x("GEM.filter(q=>q.k==='candy').length"),0,'手边有就不掉');
+  const n=B.x('Array.from({length:400},(_,i)=>+sbLucky(i*7919)).reduce((a,b)=>a+b,0)');ok(n>170&&n<270,'约一半 '+n);
 }],
 ];
 

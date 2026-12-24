@@ -63,7 +63,9 @@ function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;con
 
 // 自动玩家：处理一次弹出的选择面板
 function choose(G,Z,skill){
-  const o=Z.opts,t=G.els.title.textContent;let i=o.findIndex(a=>a.evo);
+  const o=Z.opts,t=G.els.title.textContent;
+  // 只放动画、没有选项的面板（饺子硬币）：点它下面的按钮
+  if(!o.length){G.els.acts.children[0].onclick();return}let i=o.findIndex(a=>a.evo);
   if(t==='年货摊'){i=o.findIndex(a=>a.cost<=Z.P.money&&!a.swap);if(i<0){Z.close();return}}
   if(t==='捡到红纸'&&skill==='good'){i=o.findIndex(a=>/→/.test(a.tag));if(i<0||G.random()<.5){const j=o.findIndex(a=>a.tag==='新横批');if(j>=0)i=j}}
   if(i<0)i=o.findIndex(a=>/搭档/.test(a.hint||'')&&a.tag==='新宝物');

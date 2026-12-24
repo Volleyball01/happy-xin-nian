@@ -12,6 +12,7 @@ import { quipTrigger } from './quips';
 import { pcBusy } from './papercut';
 import { zdCast } from './zodiac';
 import { lfOn } from './lantern';
+import { dishAdd } from './happen4';
 
 export function use(k) {
   M.seen[k] = 1;
@@ -19,6 +20,7 @@ export function use(k) {
   const it = FOOD[k] || ITEM[k];
   if (FOOD[k]) {
     P.eat = (P.eat || 0) + 1;
+    dishAdd(k);
     if (P.eat >= 30) ach('eat30');
     quipTrigger('eat');
   }

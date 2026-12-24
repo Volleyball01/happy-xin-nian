@@ -12,6 +12,7 @@ import { endShieldOk } from './endless';
 import { moodAdd, MOOD } from './night';
 import { riddleWin, riddleLose, riddleBar } from './happen';
 import { SP } from './sprites';
+import { dishAdd } from './happen4';
 
 export function gods() {
   const o = shuf(
@@ -55,6 +56,7 @@ export function shop() {
       d: '生命回满',
       go() {
         P.hp = P.mhp;
+        dishAdd('dumpling');
       },
     },
     {

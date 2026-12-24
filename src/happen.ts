@@ -1,6 +1,6 @@
 // 随机事件池和第一批事件（红包雨、绿皮火车、没打完的电话），以及灯谜连胜。这里只有逻辑和数值，绘制在 happen-draw.ts。
 // 加新事件：在 HAPS 里加一项。随机全部从 rn.ev 派生的本局序列里取，每日一局人人相同；纯装饰不动它。
-import { W, H, P, E, BS, T, rn, M } from './state';
+import { W, H, P, E, BS, OB, T, rn, M } from './state';
 import { TAU, clamp, BOSS_AT } from './util';
 import { RED, GOLD } from './gfx';
 import { THREAT } from './data-world';
@@ -29,12 +29,54 @@ import { wfStart, wfStep, wfGround } from './happen3';
 import { PARADE, PHOTO } from './parade-data';
 import { parStart, parStep, parEnd, parGround, parTop } from './parade';
 import { phStart, phStep, phGround, phTop, phScreen } from './photo';
+import { ACCT, POT, STOVE, HUAPAO, SNOWBALL, KIN, DUMP, FEAST } from './happen4-data';
+import {
+  acctStart,
+  acctStep,
+  potStart,
+  potStep,
+  potEnd,
+  stoveStart,
+  stoveStep,
+  hpkStart,
+  hpkStep,
+  hpkEnd,
+  sbStart,
+  sbStep,
+  kinStart,
+  kinStep,
+} from './happen4';
+import { dumpStart, dumpStep } from './coin';
+import { feastStart, feastStep, dishCount } from './feast';
+import {
+  acctGround,
+  acctScreen,
+  potGround,
+  potTop,
+  potScreen,
+  stoveGround,
+  stoveTop,
+  stoveScreen,
+  hpkGround,
+  hpkTop,
+  hpkScreen,
+  sbGround,
+  sbTop,
+  sbScreen,
+  kinGround,
+  kinTop,
+  kinScreen,
+  dumpGround,
+  dumpScreen,
+} from './happen4-draw';
+import { feastGround, feastTop, feastScreen } from './feast-draw';
+import { DUR } from './data-world';
 
 // 数值都在这里
 export const HAP = {
   from: 95, // 开局这么多秒后才会有
   to: 555, // 9:15 以后不再开新的
-  per: [2, 3], // 一局抽几个
+  per: [3, 4], // 一局抽几个
   room: 50, // 相邻两个时间段末尾留的空
   afterWin: [60, 100], // 通关接着守岁后，过多久来第一个
   every: [170, 230], // 之后每隔多久一个
@@ -138,6 +180,8 @@ export type HapDef = {
   icon: string;
   span: number; // 大约占多少秒：这段时间里有 Boss 要来就先不开
   ok?: () => boolean; // 现在能不能抽到
+  wait?: () => boolean; // 轮到了但场面不合适：先等等，不换别的
+  own?: boolean; // 按自己的条件出现，不进抽签，也不占名额
   start: (s: any) => void;
   step: (s: any, dt: number) => boolean; // 返回 true 就收场
   end?: (s: any) => void;
@@ -481,6 +525,97 @@ export const HAPS: Record<string, HapDef> = {
     top: s => phTop(s),
     screen: s => phScreen(s),
   },
+  account: {
+    n: '灶王爷记账',
+    d: `灶王爷把你这局的糗事说成功劳，三条挑一条。手边有糖还能粘他的嘴：下个 Boss 血少 ${Math.round(ACCT.sweet * 100)}%`,
+    icon: 'acct',
+    span: 15,
+    wait: () => OB.some(o => o.k === 'gamble'), // 灶王爷正忙着开赌局
+    start: s => acctStart(s),
+    step: s => acctStep(s),
+    ground: s => acctGround(s),
+    screen: s => acctScreen(s),
+  },
+  hotpot: {
+    n: '围炉火锅',
+    d: `站在锅边每秒回血 ${+(POT.heal * 100).toFixed(1)}%、伤害 +${Math.round((POT.atk - 1) * 100)}%。馋鬼一波波扑来抢，打跑掉铜钱，最多 ${POT.coinMax}。${POT.sec} 秒收摊`,
+    icon: 'hpPot',
+    span: POT.sec,
+    start: s => potStart(s),
+    step: (s, dt) => potStep(s, dt),
+    end: () => potEnd(),
+    ground: s => potGround(s),
+    top: s => potTop(s),
+    screen: s => potScreen(s),
+  },
+  stove: {
+    n: '灶台火候',
+    d: `靠近火旺、走远火小。停在绿圈里攒够 ${STOVE.need} 秒出好菜；太旺会糊，黑烟把妖怪熏晕 ${STOVE.smokeStun} 秒`,
+    icon: 'stoveFire',
+    span: STOVE.sec,
+    start: s => stoveStart(s),
+    step: (s, dt) => stoveStep(s, dt),
+    ground: s => stoveGround(s),
+    top: s => stoveTop(s),
+    screen: s => stoveScreen(s),
+  },
+  huapao: {
+    n: '抢花炮',
+    d: `花炮落下，抢到手送进终点圈，得 ${HUAPAO.coin} 铜钱和一次强化。小年兽会来抢，打中它就掉。限时 ${HUAPAO.sec} 秒`,
+    icon: 'huapao',
+    span: HUAPAO.sec,
+    start: s => hpkStart(s),
+    step: (s, dt) => hpkStep(s, dt),
+    end: s => hpkEnd(s),
+    ground: s => hpkGround(s),
+    top: s => hpkTop(s),
+    screen: s => hpkScreen(s),
+  },
+  coin: {
+    n: '饺子里有枚硬币',
+    d: `盯住藏硬币的饺子，交换 ${DUMP.swaps} 次后挑一只。猜中 ${DUMP.coin} 铜钱加一次强化；猜错也能吃饺子回 ${DUMP.heal} 血`,
+    icon: 'dgCoin',
+    span: 12,
+    start: s => dumpStart(s),
+    step: s => dumpStep(s),
+    ground: s => dumpGround(s),
+    screen: s => dumpScreen(s),
+  },
+  kin: {
+    n: '亲戚来串门',
+    d: `亲戚头上冒问题气泡：走近敲锣、放大招震碎，或贴上去回一句俏皮话，都掉红包（${KIN.coin} 到 ${KIN.reply} 铜钱）。全哄高兴了回血 ${Math.round(KIN.heal * 100)}%`,
+    icon: 'kin',
+    span: KIN.sec,
+    start: s => kinStart(s),
+    step: (s, dt) => kinStep(s, dt),
+    ground: s => kinGround(s),
+    top: s => kinTop(s),
+    screen: s => kinScreen(s),
+  },
+  snowball: {
+    n: '滚雪球',
+    d: `下雪时才有。推着雪球走越滚越大，滚进怪堆撞飞一片，最后碎开，撞飞的掉铜钱（最多 ${SNOWBALL.coinMax}）`,
+    icon: 'sbBall',
+    span: SNOWBALL.sec,
+    own: true,
+    start: s => sbStart(s),
+    step: (s, dt) => sbStep(s, dt),
+    ground: s => sbGround(s),
+    top: s => sbTop(s),
+    screen: s => sbScreen(s),
+  },
+  feast: {
+    n: '年夜饭',
+    d: `一局吃过 ${FEAST.need} 种不同的东西就开席，一局一次。绕着圆桌跑来转桌子，菜朝四面八方甩出去；吃完团圆：清小怪、回血 ${Math.round(FEAST.heal * 100)}%、${FEAST.coin} 铜钱和一次强化`,
+    icon: 'feast',
+    span: FEAST.sec + FEAST.rise,
+    own: true,
+    start: s => feastStart(s),
+    step: (s, dt) => feastStep(s, dt),
+    ground: s => feastGround(s),
+    top: s => feastTop(s),
+    screen: s => feastScreen(s),
+  },
 };
 
 // ---------- 抽取和排期 ----------
@@ -491,15 +626,17 @@ function hapSave(): { met: Record<string, number>; left: string[] } {
   if (!Array.isArray(h.left)) h.left = [];
   return h;
 }
+// 进抽签的事件
+export const hapPool = () => Object.keys(HAPS).filter(k => !HAPS[k].own);
 function hapLeft(): string[] {
   const h = hapSave(),
-    left = h.left.filter(k => k in HAPS);
-  for (const k in HAPS) if (!h.met[k] && !left.includes(k)) left.push(k);
-  return left.length ? left : Object.keys(HAPS);
+    left = h.left.filter(k => k in HAPS && !HAPS[k].own);
+  for (const k of hapPool()) if (!h.met[k] && !left.includes(k)) left.push(k);
+  return left.length ? left : hapPool();
 }
 // 没见过的优先，其次这一轮还没轮到的；同一局尽量不重样
 export function hapPick(had: Record<string, number>, r: () => number): string | null {
-  const all = Object.keys(HAPS).filter(k => HAPS[k].ok?.() ?? true),
+  const all = hapPool().filter(k => HAPS[k].ok?.() ?? true),
     met = hapSave().met;
   let c = hapLeft().filter(k => all.includes(k) && !had[k]);
   if (!c.length) c = all.filter(k => !had[k]);
@@ -525,7 +662,7 @@ export function hapState(): any {
     plan: Array.from({ length: n }, (_, i) => HAP.from + seg * i + r() * Math.max(0, seg - HAP.room)).filter(
       at => at >= T,
     ),
-    order: P.daily ? shuf(Object.keys(HAPS), r) : null, // 每日一局的顺序按日期固定，不看个人进度
+    order: P.daily ? shuf(hapPool(), r) : null, // 每日一局的顺序按日期固定，不看个人进度
     nth: 0,
     had: {},
     cur: null,
@@ -540,7 +677,8 @@ export function hapState(): any {
 }
 export function happenStart(k: string) {
   const h = hapState(),
-    s: any = { k, t: 0, r: mul((h.r() * 4294967296) | 0) };
+    // 按条件出现的事件另起随机序列，出没出现都不影响抽签那条
+    s: any = { k, t: 0, r: mul(HAPS[k].own ? h.seed ^ (k.length * 7919) : (h.r() * 4294967296) | 0) };
   h.cur = s;
   h.had[k] = 1;
   HAPS[k].start(s);
@@ -568,6 +706,25 @@ export function happenForce(k: string) {
 }
 const bossSoon = (span: number) =>
   THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'boss') && t >= T && t < T + span);
+// 剪窗花的摊子或隔壁的狮子在场时，不再往上叠
+const hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some(o => o.k === 'papercut'));
+export const sbLucky = (seed: number) => mul(seed ^ 40503)() < SNOWBALL.p;
+// 年夜饭和滚雪球按自己的条件出现，一局各一次
+function ownAuto(h) {
+  if (h.cur || BS.length || P.dm || hapCrowded()) return;
+  let k = '';
+  if (
+    !h.had.feast &&
+    dishCount() >= FEAST.need &&
+    (P.won || (T >= FEAST.from && T < FEAST.to && !bossSoon(HAPS.feast.span)))
+  )
+    k = 'feast';
+  else if (!h.had.snowball && sbLucky(h.seed) && P.wx?.k === 'snow' && P.wx.t > 10 && DUR.wx - P.wx.t >= SNOWBALL.wait)
+    k = 'snowball';
+  if (!k) return;
+  if (!h.order) hapMark(k);
+  happenStart(k);
+}
 function hapAuto(h) {
   const later = P.won && T > BOSS_AT;
   if (later) {
@@ -575,13 +732,13 @@ function hapAuto(h) {
     if (!h.later) h.later = T + hapBetween(h.r, HAP.afterWin);
   } else if (T > HAP.to) h.plan.length = 0;
   const due = later ? T >= h.later : h.plan.length && T >= h.plan[0];
-  if (!due || h.cur || BS.length) return;
+  if (!due || h.cur || BS.length || hapCrowded()) return;
   let k: string;
   if (h.order) {
     const ok = h.order.filter(q => HAPS[q].ok?.() ?? true);
     k = ok.find(q => !h.had[q]) ?? ok[h.nth % ok.length];
   } else k = hapPick(h.had, h.r);
-  if (!k || (!later && bossSoon(HAPS[k].span))) return;
+  if (!k || HAPS[k].wait?.() || (!later && bossSoon(HAPS[k].span))) return;
   h.nth++;
   if (later) h.later = T + hapBetween(h.r, HAP.every);
   else h.plan.shift();
@@ -613,7 +770,10 @@ export function happenTick(dt: number) {
     }
   }
   side2Tick(h, dt);
-  if (!P.lab && !P.labNoSpawn) hapAuto(h);
+  if (!P.lab && !P.labNoSpawn) {
+    ownAuto(h);
+    hapAuto(h);
+  }
 }
 
 // ---------- 灯谜连胜 ----------

@@ -2360,3 +2360,45 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 #shot button:disabled {
   opacity: 0.5;
 }
+
+/* 饺子里有枚硬币：三只饺子来回换位置 */
+#menu .dg {
+  position: relative;
+  width: min(330px, 100%);
+  height: 148px;
+  margin: 0 auto;
+}
+.dg-d {
+  position: absolute;
+  left: 0;
+  top: 44px;
+  width: 33.33%;
+  transform: translateX(calc(var(--x) * 100%));
+  transition: transform 0.34s ease-in-out;
+  text-align: center;
+}
+.dg.calm .dg-d {
+  transition: none;
+}
+.dg-d > img {
+  width: 80%;
+  max-width: 88px;
+}
+.dg-d i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40px;
+}
+.dg-d i img {
+  width: 40px;
+}
+.dg p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}

@@ -1,6 +1,7 @@
 // 出怪与事件
 import { W, H, mode, P, E, setE, BS, setBS, OB, setOB, T, rn, nextId, M } from './state';
-import { R, pick, TAU } from './util';
+import { R, pick, TAU, pct } from './util';
+import { ACCT } from './happen4-data';
 import { RED, GOLD } from './gfx';
 import { TYPE, THREAT, FORT, DUR } from './data-world';
 import { sfx } from './audio';
@@ -120,7 +121,13 @@ export function bossIn(k, keep?) {
     };
   BS.push(b);
   E.push(b);
-  note(c[0] + '来了！', 34);
+  // 灶王爷吃过糖瓜，替你说了好话
+  if (P.sweet) {
+    P.sweet = 0;
+    (b as any).sweet = 1;
+    b.hp = b.mhp = hp * (1 - ACCT.sweet);
+    note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
+  } else note(c[0] + '来了！', 34);
   moodBossIn(b);
   sfx('roar');
   P.shake = 0.8;
@@ -189,7 +196,8 @@ function spawnTick(dt) {
     threat(ev ? ev[1] : ENDLESS_THREAT[(rn.en() * ENDLESS_THREAT.length) | 0]);
   }
   const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
-  if (T >= f) {
+  // 灶王爷记账时，他的赌局晚点摆
+  if (T >= f && !(P.hap?.cur?.k === 'account' && P.bag[P.fo % P.bag.length] === 'gamble')) {
     fortune(P.bag[P.fo % P.bag.length]);
     P.fo++;
   }

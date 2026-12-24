@@ -1,6 +1,6 @@
 // 福字：2 分半以后偶尔掉一张，捡起来贴成一块福地；少数是“倒福”，画面颠倒几秒。绘制在 fu-draw.ts。
 // 什么时候掉、是不是倒福都由春联的种子算出来：每日一局人人相同。
-import { P, E, GEM, BS, T, rn } from './state';
+import { P, E, GEM, BS, T, rn, M } from './state';
 import { TAU } from './util';
 import { calm } from './dom';
 import { sfx } from './audio';
@@ -54,6 +54,10 @@ export function fuTake(q) {
     return;
   }
   f.zone = { x: P.x, y: P.y, t: 0 };
+  if (!M.seen.fuTip) {
+    if (!P.lab) M.seen.fuTip = 1;
+    note(`福地：站在福字上每秒回 ${FU.heal} 血，挡子弹，妖怪进来变慢，${FU.sec} 秒`, 24);
+  }
   say('福地！', P.x, P.y - 58, '#ffdf5e', 24);
   sfx('slap');
   spark(P.x, P.y, 24, ['#ffd23e', '#c9252d'], 300);

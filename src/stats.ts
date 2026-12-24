@@ -44,6 +44,7 @@ import { fuNew } from './fu';
 import { yrNew } from './yuanri';
 import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
 import { PARADE } from './parade-data';
+import { POT } from './happen4-data';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -165,6 +166,7 @@ export const pw = () =>
   (1 + 0.1 * ps('fu') + 0.05 * u('atk') + 0.04 * (P.mu.atk || 0)) *
   (bf('shengshang') ? 2 : 1) *
   (bf('wine') ? 1.5 : 1) *
+  (P.warm ? POT.atk : 1) * // 围着火锅
   P.rage;
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
   cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1); // 跟着庙会巡游队更快
