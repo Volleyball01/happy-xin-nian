@@ -1578,6 +1578,21 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const E2=quiet({storage:{nian2:'{"money":5,"lantern":"x"}'}});E2.x('P.wp={};P.cp={};for(const f of KS_STEPS)f(ksData(false))');
   const D=createRaw({seed:2});D.x('begin(true)');D.x('if(mode==="pick")take(0)');eq(D.x('ksData(true).code'),'','每日一局不印口令');
 }],
+['审查修复：见闻只写自己那一项存档；长腿红包和小毛贼不会被清场一下带走；空红包不改后面的掉落',()=>{
+  const G=quiet();G.x("M.bank=100;localStorage.setItem('nian2',JSON.stringify({...M,bank:500}));hapMark('rain')");eq(JSON.parse(G.x("localStorage.getItem('nian2')")).bank,500,'别的标签页存的钱还在');ok(JSON.parse(G.x("localStorage.getItem('nian2')")).hap.met.rain,'见闻记下了');
+  const R=quiet();R.x("P.wp={};P.money=0;happenForce('hbman');globalThis.__e=P.hap.cur.e;__e.hp=0;die(__e)");steps(R,.8);ok(R.x('E.includes(__e)&&P.hap.cur.hits<=2&&P.pend===0'),'只算打中一下');
+  const run=pick=>{const D=quiet();D.x("P.wp={};happenForce('rain');P.hap.cur.r=mul(7)");const o=[];for(let i=0;i<600;i++){D.x(`step(1/60,[0,0]);P.inv=9;${pick?"for(const q of P.hap.cur?.drops||[])if(q.t>=0&&q.k==='empty'&&!q.gone)rainOpen(P.hap.cur,q)":''}`);if(D.x('P.hap.cur?.drops.length'))o.push(D.x('P.hap.cur.drops.at(-1).a').toFixed(6))}return [...new Set(o)].slice(0,20).join()};eq(run(1),run(0),'捡不捡空包都一样');
+}],
+['审查修复：Boss 到场后不能再开剪；跳时间清掉排队的事；法阵转着时不弹面板；写完福字当场给奖励',()=>{
+  const G=quiet();G.x("P.wp={};OB=[{k:'papercut',x:P.x,y:P.y,t:1,l:9,p:0,gone:1}]");steps(G,.1);eq(G.x('P.q.length'),0,'收摊了不能进');
+  G.x("OB=[];pcAsk();bossIn('xi');P.q.shift()()");ok(!G.x('P.pc?.show'),'Boss 在场不开剪');
+  const L=create({seed:4});L.x("labSetup();labDo('preset','clear');labStart();pcForce(true);pcForce(false)");eq(L.x('P.q.length'),1,'只排一个');L.x('labJump(100)');eq(L.x('P.q.length'),0,'跳时间清掉');
+  const A=quiet();A.x("P.wp={};pcStart(false);P.pc.show.st='array';P.pc.show.tt=0;P.q.push(()=>{globalThis.__q=1})");A.x('step(1/60,[0,0])');ok(!A.x('globalThis.__q'),'法阵时先等等');
+  const F=quiet();F.x("P.wp={};P.pend=0;happenForce('fuzi');globalThis.__s=P.hap.cur;__s.ink=WF.strokes.map((_,i)=>i?1:.6);const q=WF.strokes[0][0];wfKill({x:__s.x+(q[0]-50)*__s.z,y:__s.y+(q[1]-50)*__s.z})");eq(F.x('P.pend'),1,'当场给');F.x('happenStop()');eq(F.x('P.pend'),1,'收场不丢');
+}],
+['元宵巡游：点屏幕要连点两下才跳，隔久了重新算',()=>{
+  const G=quiet();G.x("P.beaten=[];lfStart(()=>{globalThis.__a=1})");steps(G,1);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'点一下不跳');G.render();steps(G,2);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'隔久了不算');steps(G,.3);G.x('lfSkip(false,true)');ok(!G.x('lfOn()'),'连点两下跳过');eq(G.x('globalThis.__a'),1,'接着往下走');
+}],
 ];
 
 let failed=0;

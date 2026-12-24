@@ -43,6 +43,7 @@ export const wfDone = s => s.ink.filter(v => v >= 1).length;
 function wfInk(s, i: number, v: number) {
   s.ink[i] = Math.min(1, s.ink[i] + v);
   if (s.ink[i] < 1) return;
+  if (wfDone(s) >= WF.strokes.length) return wfAll(s); // 当场兑现，换场也不会丢
   const n = wfDone(s);
   if (ac)
     tone(
@@ -67,6 +68,7 @@ export function wfKill(e) {
   if (i >= 0) wfInk(s, i, WF.kill);
 }
 function wfAll(s) {
+  if (s.full) return;
   s.full = T;
   for (const e of [...E]) {
     if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
@@ -90,7 +92,7 @@ export function wfStep(s, dt: number) {
   const i = wfNear(s, P.x, P.y + 14, WF.foot);
   if (i >= 0) wfInk(s, i, WF.walk * dt);
   const n = wfDone(s);
-  if (n >= WF.strokes.length) {
+  if (s.full || n >= WF.strokes.length) {
     wfAll(s);
     return false;
   }

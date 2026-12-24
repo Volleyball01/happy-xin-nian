@@ -34,6 +34,10 @@ const saveOne = (k: string) => {
     localStorage.setItem('nian2', JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
   } catch {}
 };
+// 对局中途记一笔（年俗见闻、窗花）用这个，练功房不写
+export const savePart = (k: string) => {
+  if (!P?.lab) saveOne(k);
+};
 export const saveMute = () => saveOne('mute');
 export const saveQual = () => saveOne('qual');
 export const saveFlag = () => saveOne('flag');

@@ -13,6 +13,7 @@ import { endGoldOk, endShieldOk } from './endless';
 import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
 import { cpEvent, cpLoot, cpOwn } from './couplet';
+import { runner } from './happen2-data';
 import { phoneSave } from './happen';
 import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
@@ -95,6 +96,11 @@ export function drop(k, x, y) {
     GEM.push({ k, x, y });
 }
 export function die(e) {
+  // 火车、法阵这类一下清场的，对追着打的家伙只算打中一下
+  if (runner(e)) {
+    e.hp = e.mhp - 1;
+    return;
+  }
   P.kills++;
   moodKill(e);
   wfKill(e);
