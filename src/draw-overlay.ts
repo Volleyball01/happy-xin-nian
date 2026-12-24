@@ -86,12 +86,14 @@ export function drawOverlay(cx: number, cy: number) {
     const cut = n.s.length > (W < 900 ? 16 : 22) ? Math.max(n.s.indexOf('：'), n.s.indexOf('！')) + 1 : 0,
       ls = cut > 1 && cut < n.s.length ? [n.s.slice(0, cut), n.s.slice(cut)] : [n.s],
       fs = Math.min(n.z * 1.5, W / (Math.max(...ls.map(t => t.length)) + 1));
+    // 小屏上 Boss 血条占着这一行，往下让一让
+    const y0 = H * (BS.length && (innerWidth <= 620 || innerHeight <= 520) ? 0.42 : 0.34);
     g.font = `400 ${fs}px "Ma Shan Zheng",KaiTi,serif`;
     g.lineWidth = 8;
     g.strokeStyle = RED;
-    ls.forEach((t, i) => g.strokeText(t, W / 2, H * 0.34 + i * fs * 1.25));
+    ls.forEach((t, i) => g.strokeText(t, W / 2, y0 + i * fs * 1.25));
     g.fillStyle = '#fff';
-    ls.forEach((t, i) => g.fillText(t, W / 2, H * 0.34 + i * fs * 1.25));
+    ls.forEach((t, i) => g.fillText(t, W / 2, y0 + i * fs * 1.25));
     g.globalAlpha = 1;
   }
   if (joy && mode === 'play') {

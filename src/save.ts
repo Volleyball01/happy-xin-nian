@@ -77,6 +77,7 @@ export const savePart = (k: string) => {
 };
 export const saveMute = () => saveOne('mute');
 export const saveQual = () => saveOne('qual');
+export const saveHand = () => saveOne('hand');
 export const saveFlag = () => saveOne('flag');
 export const mul = a => () => {
   a = (a + 0x6d2b79f5) | 0;

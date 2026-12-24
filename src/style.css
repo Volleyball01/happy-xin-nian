@@ -2479,3 +2479,330 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
     animation: none;
   }
 }
+
+/* 快速体验的“下一段”，挨着练功台 */
+#tourbtn {
+  position: fixed;
+  left: 116px;
+  bottom: 32px;
+  min-width: 88px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--paper);
+  background: var(--red);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 2;
+}
+#tourbtn[hidden] {
+  display: none;
+}
+#menu .lab-tour .hid img {
+  filter: brightness(0) opacity(0.3);
+}
+#menu .pz-qual + .pz-qual,
+#menu .cd + .pz-qual {
+  margin-top: 10px;
+}
+#menu h2 small {
+  font:
+    400 13px/1.4 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #7a5348;
+}
+@media (max-width: 620px) {
+  #tourbtn {
+    left: 12px;
+    bottom: 78px;
+    min-width: 76px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+/* 左撇子：翻滚、大招换到左边，练功台换到右边 */
+.lefty #dash {
+  right: auto;
+  left: 22px;
+}
+.lefty #ult {
+  right: auto;
+  left: 24px;
+}
+.lefty #labbtn {
+  left: auto;
+  right: 16px;
+}
+.lefty #tourbtn {
+  left: auto;
+  right: 116px;
+}
+@media (max-width: 620px) {
+  .lefty #tourbtn {
+    right: 16px;
+  }
+}
+/* 横着拿的手机：两个大按钮并排靠角落，血条贴着时间，面板的按钮放到右边一列 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #dash {
+    right: 18px;
+    bottom: 18px;
+  }
+  #ult {
+    right: 114px;
+    bottom: 18px;
+  }
+  .lefty #dash {
+    left: 18px;
+  }
+  .lefty #ult {
+    left: 114px;
+  }
+  #labbtn {
+    left: 30px;
+    bottom: 16px;
+  }
+  #tourbtn {
+    left: 128px;
+    bottom: 16px;
+  }
+  .lefty #labbtn {
+    right: 30px;
+  }
+  .lefty #tourbtn {
+    right: 128px;
+  }
+  .cps {
+    top: auto;
+    bottom: 68px;
+    translate: none;
+  }
+  #cpr {
+    right: 3px;
+    bottom: 108px;
+  }
+  .lefty #cpr {
+    bottom: 68px;
+  }
+  .lefty #cpl {
+    bottom: 108px;
+  }
+  #row {
+    padding: 5px 12px;
+  }
+  #time {
+    font-size: 21px;
+  }
+  #lv,
+  #stat {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #hpb {
+    width: 160px;
+    height: 19px;
+  }
+  #hpt {
+    line-height: 15px;
+  }
+  #slots {
+    max-width: 200px;
+    gap: 3px;
+  }
+  #slots span {
+    width: 25px;
+    height: 25px;
+    border-radius: 6px;
+  }
+  #slots img {
+    width: 19px;
+    height: 19px;
+  }
+  #slots small {
+    font-size: 11px;
+  }
+  #boss {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    translate: -50% 0;
+    width: 40%;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #boss div {
+    height: 10px;
+  }
+  #mid:has(#cpb:not([hidden])) #cpb {
+    position: fixed;
+    top: 14px;
+    left: 30%;
+    margin: 0;
+  }
+  #bfs {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    translate: -50% 0;
+    width: 44%;
+    padding: 0;
+  }
+  #boss:not([hidden]) ~ #bfs {
+    top: 118px;
+  }
+  #panel {
+    padding: 8px;
+  }
+  #card,
+  #card:has(.pz, .lab-cfg) {
+    padding: 14px 20px;
+    outline-offset: -7px;
+  }
+  #card:has(.pz, .lab-cfg) {
+    max-height: calc(100dvh - 16px);
+  }
+  #card h1,
+  #card:has(.pz, .lab-cfg) h1 {
+    margin: 0;
+    font-size: 30px;
+  }
+  #full {
+    top: 6px;
+    left: 6px;
+  }
+  #lead {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  #opts {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .opt {
+    padding: 8px;
+    gap: 2px;
+  }
+  .opt img {
+    width: 38px;
+    height: 38px;
+  }
+  .opt strong {
+    font-size: 22px;
+  }
+  .opt span {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .opt u {
+    font-size: 12px;
+  }
+  #acts {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #acts button,
+  #card:has(.pz, .lab-cfg) #acts button {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  /* 有内容又有按钮的面板：左边内容自己滚，右边按钮一直看得见 */
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0 14px;
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead, #menu, #opts, #info) {
+    grid-column: 1;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #menu {
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #e6c793 transparent;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-height: calc(100dvh - 44px);
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts button {
+    min-height: 40px;
+    padding: 0 6px;
+    font-size: 15px;
+  }
+  #card:has(.ver) #acts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 30px !important;
+    align-content: start !important;
+  }
+  #card:has(.ver) {
+    grid-template-columns: minmax(0, 1fr) 166px !important;
+  }
+  #card:has(.ver) #acts button {
+    padding: 0 2px !important;
+    font-size: 14px !important;
+  }
+  #card:has(.ver) #acts button:first-child {
+    grid-column: 1 / -1;
+    min-height: 50px !important;
+    font-size: 19px !important;
+  }
+  #info {
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 0 22px;
+    width: auto !important;
+    max-width: none;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  #info li {
+    padding: 0;
+    border: 0;
+  }
+  #menu .chs {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .chs button {
+    padding: 4px 2px !important;
+  }
+  .chs img,
+  #menu:has(.zds) .chs img {
+    height: 42px;
+  }
+  .chs b {
+    font-size: 12px;
+  }
+  .chs small {
+    font-size: 11px;
+  }
+  .cd {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .seg {
+    margin-top: 6px;
+  }
+  .seg button {
+    min-height: 38px;
+  }
+}

@@ -66,6 +66,7 @@ export function hud() {
     lt.textContent = P.lab ? '练功房' : '';
   }
   if (lb) lb.hidden = !P.lab || mode !== 'play';
+  $('tourbtn').hidden = !P.lab || !P.tour || mode !== 'play';
   const b = BS.find(q => q.k === 'boss' || q.k === 'boss2') || BS.at(-1);
   $('boss').hidden = !b;
   fearHud(b);

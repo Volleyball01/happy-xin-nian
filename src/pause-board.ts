@@ -11,6 +11,7 @@ import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, 
 import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
+import { ctlHtml } from './controls';
 import { flagBoard } from './flag';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
 import { DOOR, SEAL } from './door';
@@ -292,7 +293,7 @@ export function pauseBoard() {
 ${pzNian()}
 ${flagBoard()}
 ${pzMood()}
-${qualHtml()}
+${qualHtml()}${ctlHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}

@@ -3,7 +3,7 @@ import { mode, joy, setJoy, M } from './state';
 import { $, cv, canFs } from './dom';
 import { master, muted, setMuted } from './audio';
 import { saveMute } from './save';
-import { labToggleKey, labEscape } from './lab';
+import { labToggleKey, labEscape, tourNext } from './lab';
 import { resize } from './stats';
 import { ult } from './items';
 import { K, dash } from './loop';
@@ -53,6 +53,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' && !finaleSkip()) dash();
   if (e.code === 'KeyQ' || e.code === 'KeyE') ult();
   if (e.code === 'KeyT' && labToggleKey()) return;
+  if (e.code === 'KeyN' && tourNext()) return;
   if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
   // 有的浏览器退出全屏的那次 Esc 也会传进来，别让它把刚补的暂停又取消
   if (e.code === 'Escape' && performance.now() - fsLeftAt < 300) return;
@@ -133,4 +134,7 @@ setMute();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'play') pause();
 });
-addEventListener('resize', resize);
+addEventListener('resize', () => {
+  setJoy(null); // 转屏后摇杆的起点就不对了
+  resize();
+});

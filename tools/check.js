@@ -1915,6 +1915,14 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const C=quiet({ch:'chef'});C.x("P.dishes={};chefLab('meat')");steps(C,2);ok(C.x('P.dishes.chef'),'算一样');ok(C.x("Object.keys(FEAST_NAME).every(q=>DISH_SP[q])"),'每样都有图');
   for(const ch of['dragon','chef','cub'])for(const h of['hotpot','stove','huapao','snowball','feast']){const G=quiet({ch});G.x(`P.labGod=true;P.wp={cracker:6,lantern:3};P.dishes={dumpling:1,laba:1,candy:1,wine:1,cake:1};roleLabDo('dough');happenForce('${h}')`);for(let i=0;i<20;i++){steps(G,.5);if(i%5===0)G.render()}ok(G.x('[P.x,P.y,P.hp,...E.flatMap(e=>[e.x,e.y,e.hp])].every(Number.isFinite)'),ch+h)}
 }],
+['操作设置和快速体验：换手能存、旧存档默认右边；每一段都能跑、画得出，不弹升级，不动存档和自己的配置，能一路点“下一段”',()=>{
+  const A=create({seed:1,storage:{nian2:JSON.stringify({money:7,own:{lion:1}})}});ok(!A.x('lefty()'),'默认右边');A.x("handSet('l')");eq(JSON.parse(A.store.nian2).hand,'l','存下来');eq(JSON.parse(A.store.nian2).money,7,'别的不动');ok(A.x('handTip()').includes('左下角'),'提示跟着变');A.x("handSet('r')");ok(!A.x('lefty()'),'换回来');
+  const G=create({seed:2});G.x("save();labSetup();labCfg.wp={gong:3};labSaveCfg()");const raw=G.store.nian2,L=G.x('tourList().map(s=>s.k)');eq(new Set(L).size,L.length,'不重名');ok(G.x('tourList().every(s=>SP[s.icon])'),'都有图标');ok(!G.els.menu.innerHTML.includes('守岁小年兽'),'不剧透');
+  G.x(`tourGo('${L[0]}')`);
+  for(let i=0;i<L.length;i++){const k=L[i];eq(G.x('P.tour'),k,'第几段');if(k==='win')ok(G.x('P.winT>0'),'跨年在播');if(k==='lantern')ok(G.x('lfOn()'),'在巡游');if(G.x(`!!HAPS['${k}']`))eq(G.x('P.hap.cur?.k||P.hap.cur?.id||"有"')!=='',true,k);
+    for(let j=0;j<4;j++){steps(G,.5);G.render()}ok(G.x('[P.x,P.y,P.hp].every(Number.isFinite)'),k);G.x("if(mode!=='play'){labOpenFlag=false;close()}");ok(G.x('tourNext()'),k+' 能接下一段')}
+  eq(G.x('P.tour'),L[0],'转一圈回到头');eq(G.x('labCfg.wp.gong'),3,'自己的配置还在');eq(G.x('Object.keys(labCfg.wp).length'),1,'没混进体验装备');G.x('labToMenu()');eq(G.store.nian2,raw,'存档没动');
+}],
 ];
 
 let failed=0;

@@ -186,6 +186,8 @@ export interface SaveData {
   df: number;
   mute: boolean;
   qual: string;
+  /** 触屏按钮在哪边：'l' 是左边，空着是右边。旧存档没有 */
+  hand: string;
   logVer: string;
   winStreak: number;
   bossStreak: number;

@@ -1,0 +1,130 @@
+// 快速体验：每段直接跳到有看头的地方，配好装备、开无敌、不弹升级。只在练功房里用，不动正式存档。
+import { P } from './state';
+import { CH } from './data-world';
+import { HAPS, happenForce } from './happen';
+import { pcForce } from './papercut';
+import { rivalForce } from './rival';
+import { doorDrop } from './door';
+import { nianGears } from './nianfight';
+import { bossIn } from './spawn';
+import { roleLabDo } from './roles';
+import { ult } from './items';
+import { M } from './state';
+
+export type Stop = {
+  k: string;
+  n: () => string;
+  tip: string;
+  icon: string;
+  cfg?: any; // 盖在默认装备上的练功房配置
+  go: () => void;
+  self?: 1; // 自己会换场，不用再补状态
+};
+const GEAR = {
+  wp: { cracker: 5, lantern: 4, gong: 3 },
+  evo: {},
+  ps: { shoes: 3, bowl: 2 },
+  sk: {},
+  up: {},
+  zo: '',
+  zl: 0,
+  ch: 'lion',
+  df: 0,
+  startMin: 2,
+};
+export const tourGear = (s: Stop) => ({ ...GEAR, ...s.cfg });
+const CP = { u: 'run', ul: 3, l: 'fire', ll: 3, b: 'twice' };
+const role = (ch: string, tip: string, k: string, more = {}): Stop => ({
+  k: ch,
+  n: () => (CH[ch].hide && !M.own[ch] ? '？？？' : CH[ch].n),
+  tip,
+  icon: ch,
+  cfg: { ch, ...more },
+  go: () => roleLabDo(k),
+});
+export const TOUR: [string, Stop[]][] = [
+  [
+    '大场面',
+    [
+      {
+        k: 'nian',
+        n: () => '打年兽',
+        tip: '去碰红灯笼、铜锣、长鞭炮，把它吓跑',
+        icon: 'boss',
+        cfg: { startMin: 9, cp: CP },
+        go: () => {
+          bossIn('boss');
+          nianGears();
+        },
+      },
+      { k: 'win', n: () => '跨年和天亮', tip: '倒数、烟花、街坊拜年', icon: 'firework', go: () => {}, self: 1 },
+      { k: 'lantern', n: () => '元宵大巡游', tip: '走过去碰灯，灯会亮', icon: 'lantern', go: () => {}, self: 1 },
+      {
+        k: 'papercut',
+        n: () => '剪窗花',
+        tip: '踩着红纸走，走过的路就是剪刀的路',
+        icon: 'papercut',
+        go: () => void pcForce(true),
+      },
+      {
+        k: 'couplet',
+        n: () => '春联和大门',
+        tip: '跑起来就会触发春联，大门能挡妖怪',
+        icon: 'couplet',
+        cfg: { cp: CP },
+        go: () => void doorDrop(),
+      },
+      { k: 'rival', n: () => '隔壁村的狮子', tip: '跟它抢青菜', icon: 'rival', go: () => void rivalForce('visit') },
+    ],
+  ],
+  [
+    '角色和武器',
+    [
+      role('dragon', '长满的金龙，翻滚试试甩尾', 'full', {
+        wp: { cracker: 6, lantern: 4, gong: 4 },
+        evo: { cracker: 1 },
+      }),
+      role('chef', '捡食材自动支锅，先送你一锅饺子', 'dough'),
+      role('cub', '小妖怪跟着走，凑够 6 只吼一声', 'full'),
+      {
+        k: 'zodiac',
+        n: () => '生肖大招',
+        tip: '大招没有冷却，按大招随便放。练功台里能换生肖',
+        icon: 'zd_tiger',
+        cfg: { zo: 'tiger', zl: 3 },
+        go: () => {
+          P.labUlt = true;
+          P.ult = 100;
+          ult();
+        },
+      },
+      {
+        k: 'weapons',
+        n: () => '新武器',
+        tip: '糖葫芦串、一挂鞭、窜天猴、雷符电网一起上',
+        icon: 'skewer',
+        cfg: {
+          wp: { skewer: 6, cracker: 6, firework: 6, thunder: 6 },
+          evo: { skewer: 1, cracker: 2, firework: 2, thunder: 1 },
+          sk: { chain: 3 },
+          startMin: 4,
+        },
+        go: () => {},
+      },
+    ],
+  ],
+  [
+    '年俗见闻',
+    Object.keys(HAPS).map((k): Stop => ({
+      k,
+      n: () => HAPS[k].n,
+      tip: '',
+      icon: HAPS[k].icon,
+      go: () => {
+        if (k === 'feast') P.dishes = { dumpling: 1, laba: 1, candy: 1, wine: 1, cake: 1 };
+        happenForce(k);
+      },
+    })),
+  ],
+];
+export const tourList = (): Stop[] => TOUR.flatMap(([, L]) => L);

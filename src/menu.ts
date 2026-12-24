@@ -1,6 +1,8 @@
 // 开局和主菜单
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
+import { handTip, ctlHtml, turnHtml } from './controls';
+import { qualHtml } from './quality-ui';
 import { clock } from './util';
 import { icon } from './sprites';
 import { WP, PS, SK, UP, SY } from './data-gear';
@@ -193,26 +195,23 @@ export function menu(pg = 'main') {
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${zdPick()}`;
     const b = M.best[M.df],
       dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : '';
-    panel(
-      '年兽来了',
-      touch ? '拖动屏幕移动，右下角翻滚和放大招' : 'WASD 移动，空格翻滚，Q 放大招' + (canFs ? '，F 全屏' : ''),
-      {
-        html: h,
-        info: [
-          ['压岁钱', M.money | 0],
-          ...(b ? [[DF[M.df].n + '最好成绩', `${clock(b.t)}，击退 ${b.k}${b.w ? `，通关 ${b.w} 次` : ''}`]] : []),
-        ],
-        acts: [
-          ['开始守岁', begin],
-          ['每日一局' + (dd ? '（' + dd + '）' : ''), () => begin(true), 1],
-          ['庙会商店', () => menu('shop'), 1],
-          ['图鉴成就', () => menu('dex'), 1],
-          ['练功房', () => labSetup(), 1],
-          ...flagEntry(() => menu('flag')),
-          ['收拜年帖', () => menu('card'), 1],
-        ],
-      },
-    );
+    panel('年兽来了', touch ? handTip() : 'WASD 移动，空格翻滚，Q 放大招' + (canFs ? '，F 全屏' : ''), {
+      html: h,
+      info: [
+        ['压岁钱', M.money | 0],
+        ...(b ? [[DF[M.df].n + '最好成绩', `${clock(b.t)}，击退 ${b.k}${b.w ? `，通关 ${b.w} 次` : ''}`]] : []),
+      ],
+      acts: [
+        ['开始守岁', begin],
+        ['每日一局' + (dd ? '（' + dd + '）' : ''), () => begin(true), 1],
+        ['庙会商店', () => menu('shop'), 1],
+        ['图鉴成就', () => menu('dex'), 1],
+        ['练功房', () => labSetup(), 1],
+        ...flagEntry(() => menu('flag')),
+        ['收拜年帖', () => menu('card'), 1],
+        ...(touch ? [['操作设置', () => menu('ctl'), 1]] : []),
+      ],
+    });
   }
   if (pg === 'shop') {
     h = `<div class="lst">${Object.keys(META)
@@ -236,6 +235,11 @@ export function menu(pg = 'main') {
       html: flagPage(DF[M.df].coin),
       acts: [['返回', () => menu()]],
     });
+  if (pg === 'ctl')
+    panel('操作设置', '按住画面任何地方拖动都能走，哪只手都行', {
+      html: ctlHtml() + turnHtml() + qualHtml(),
+      acts: [['返回', () => menu()]],
+    });
   if (pg === 'card') cardPage();
   if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
   if (pg === 'log') {
@@ -251,7 +255,7 @@ $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.lab !== undefined || d.qual !== undefined) return;
+  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn) return;
   if (d.copy) {
     cardCopy(b);
     return;

@@ -26,7 +26,7 @@ import { clamp, clock, BOSS_AT } from './util';
 import { icon } from './sprites';
 import { WP, PS, SK, UP, evoName } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, THREAT, FORT } from './data-world';
-import { reset, maxChg, need } from './stats';
+import { reset, maxChg, need, note } from './stats';
 import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
 import { audio } from './audio';
 import { panel, close } from './panel';
@@ -54,6 +54,7 @@ import { fuDrop, FU } from './fu';
 import { yrLight, yrNew } from './yuanri';
 import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 import { roleNew, roleLabBtns, roleLabDo } from './roles';
+import { TOUR, tourGear, tourList } from './tour';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -474,9 +475,53 @@ const labZoNext = (k: string, lv: number, key: string): [string, number] => {
 // 正式存档里还没解锁的隐藏角色：先盖着，点了才亮出来
 const labHid = (k: string) => CH[k].hide && !M.own[k] && labCfg.ch !== k;
 let labPeek = ''; // 点了一次问号，等着再点一次
+// 快速体验：点一段看一段，看完点“下一段”
+const tourHtml = () =>
+  `<h2>快速体验 <small>点一个直接看，自带装备和无敌</small></h2>${TOUR.map(
+    ([n, L]) =>
+      `<p class="labhint">${n}</p><div class="lab-btns lab-tour">${L.map(s => `<button type="button" data-lab="tour" data-key="${s.k}" class="${P?.tour === s.k ? 'on' : ''} ${s.n() === '？？？' ? 'hid' : ''}"><img alt="" src="${icon(s.icon)}">${s.n()}</button>`).join('')}</div>`,
+  ).join('')}`;
+export function tourGo(k: string) {
+  const s = tourList().find(q => q.k === k);
+  if (!s) return;
+  labEnsureCfg();
+  const mine = labCfg; // 自己配的那份留着
+  if (P?.lab) {
+    // 正看着上一段：把它的场面收干净
+    happenStop();
+    pcStop();
+    rivalStop();
+    P.lf = null;
+  }
+  labCfg = labNormCfg(tourGear(s));
+  labStart();
+  labCfg = mine;
+  labSaveCfg();
+  P.labGod = true;
+  P.need = 1e9; // 不弹升级
+  P.tour = s.k;
+  if (s.self) {
+    labOpenFlag = true; // 这两段走练功台的入口，演完会自己收起
+    labDo('show', s.k);
+  } else {
+    s.go();
+    if (s.tip) note(s.tip, 24);
+  }
+}
+export function tourNext() {
+  if (!P?.lab || !P.tour || mode !== 'play') return false;
+  const L = tourList(),
+    i = L.findIndex(q => q.k === P.tour);
+  tourGo(L[(i + 1) % L.length].k);
+  return true;
+}
+$('tourbtn').onclick = e => {
+  tourNext();
+  e?.currentTarget?.blur?.();
+};
 function labSetupHtml() {
   const c = labCfg;
-  return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
+  return `<div class="lab-cfg">${tourHtml()}<h2>自己配 <small>往下选好，再点“开始练功”</small></h2><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
 <h2>角色</h2><div class="chs">${Object.keys(CH)
     .map(
       k =>
@@ -497,6 +542,7 @@ ${labZodiac(labCfg.zo, labCfg.zl, false)}${labCouplet(labCfg.cp)}${labSteppers(f
 }
 
 const labTabs: [string, string][] = [
+  ['tour', '快速体验'],
   ['when', '跳时间'],
   ['give', '拿东西'],
   ['event', '神明和事件'],
@@ -562,7 +608,8 @@ function labConsHtml() {
         `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? 'on' : ''}">${n}</button>`,
     )
     .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
-  if (labTab === 'when') {
+  if (labTab === 'tour') h += tourHtml();
+  else if (labTab === 'when') {
     h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button><button type="button" data-lab="show" data-key="lantern">看元宵巡游</button></div><div class="lab-btns">${[
       ['-60', '退 1 分钟'],
       ['60', '进 1 分钟'],
@@ -685,6 +732,7 @@ function labPreset(name: string) {
 }
 
 export function labDo(a: string, k?: any, v?: any) {
+  if (a === 'tour') return tourGo(k);
   if (a === 'tab') {
     if (labOpenFlag) {
       labTab = k || 'give';

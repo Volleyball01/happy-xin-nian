@@ -33,6 +33,8 @@
 - 绘制：`scenery.ts`、`garden.ts`（花街铺地、大门、月洞门、亭子、太湖石，只是画，不挡路）、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；倍速：`speed.ts`（一帧多走几步，不改步长）
+- 触屏：`controls.ts`（按钮放左边还是右边、转横屏）；手机横屏的布局都在 `style.css` 末尾那段 `orientation: landscape`
+- 快速体验：`tour.ts`（每段的装备和入口，做了新玩法在这里加一段，方便试玩）
 - 声音与存档：`audio.ts`、`save.ts`
 - 年兽战和收尾：`nianfight.ts`（恐惧条、机关、吼叫，数值在 `FEAR`）、`nianfight-draw.ts`、`sprites-nian.ts`（撕层后的样子）、`finale.ts`（跨年倒数和天亮，时长在 `FIN`）、`finale-draw.ts`
 - 春联：`couplet.ts`（上联、下联、横批的数值和触发，数值在 `CPS` 和三张表）、`couplet-draw.ts`；`door.ts`（门框和镇年兽的空门框）、`door-draw.ts`；`fu.ts`（福地和倒福，画面倒转时的方向换算也在这）、`fu-draw.ts`；`yuanri.ts`（《元日》彩蛋）

@@ -125,6 +125,7 @@ export const M: SaveData = {
   df: 0,
   mute: false,
   qual: 'auto',
+  hand: '',
   logVer: '',
   winStreak: 0,
   bossStreak: 0,
