@@ -24,6 +24,7 @@ import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpTextL, cpTextU } from './couplet';
 import { happenStop, happenForce, happenButtons, HAPS } from './happen';
+import { side2Force } from './happen2';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -776,6 +777,7 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (a === 'happen') {
     if (HAPS[k]) labMsg = happenForce(k) ? `触发：${HAPS[k].n}，点“继续”看` : '年兽在场，先打完它';
+    else labMsg = side2Force(k) || labMsg;
     labRender();
     return;
   }

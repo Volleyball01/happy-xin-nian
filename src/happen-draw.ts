@@ -4,6 +4,7 @@ import { TAU, clamp } from './util';
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, put, sprite, texOf, stamp } from './gfx';
 import { SP } from './sprites';
 import { HAP, HAPS, RAIN, TRAIN, PHONE, CALLS, STREAK } from './happen';
+import { popsTop, thiefTop, huScreen } from './happen2-draw';
 
 const hapFont = (n: number) => `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
 function hapText(s: string, x: number, y: number, n: number, c: string, edge?: string) {
@@ -369,9 +370,12 @@ export function happenGround() {
 }
 export function happenTop() {
   hapCur()?.top?.(P.hap.cur);
+  if (P.hap?.thief) thiefTop(P.hap.thief);
+  if (P.hap?.pops) popsTop(P.hap.pops);
 }
 export function happenScreen(cx: number, cy: number) {
   if (P.winT > 0) return;
   hapCur()?.screen?.(P.hap.cur, cx, cy);
   if (P.hap?.card) phoneCard(P.hap.card);
+  if (P.hap?.hu != null) huScreen(T - P.hap.hu);
 }

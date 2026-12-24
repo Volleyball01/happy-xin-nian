@@ -1942,6 +1942,86 @@ body.finale #ult {
 .streak small {
   color: #7a5348;
 }
+/* 刮刮乐卡片：银灰涂层从左到右刮开，点一下直接露出 */
+.hsc {
+  position: relative;
+  overflow: hidden;
+  width: min(360px, 100%);
+  margin: 14px auto 0;
+  padding: 18px 12px;
+  border: 3px solid var(--gold);
+  border-radius: 14px;
+  background: #fff3c4;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+.hsc b {
+  font:
+    400 30px/1.15 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: #7a5348;
+}
+.hsc-win b {
+  color: var(--red);
+}
+.hsc span {
+  font-weight: 700;
+}
+.hsc div,
+.hsc i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.hsc div {
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(115deg, #b9bfc6 0 9px, #d8dde2 9px 18px);
+  color: #6a4a40;
+  font-weight: 700;
+  animation: hsc-wipe 0.9s 0.25s ease-in-out forwards;
+}
+.hsc i {
+  left: -30px;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 4px double #a86a10;
+  animation: hsc-coin 0.9s 0.25s ease-in-out forwards;
+}
+.hsc.done div,
+.hsc.done i {
+  display: none;
+}
+@keyframes hsc-wipe {
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes hsc-coin {
+  30% {
+    transform: translate(110px, -18px);
+  }
+  55% {
+    transform: translate(170px, 18px);
+  }
+  to {
+    opacity: 0;
+    transform: translate(420px, -10px);
+  }
+}
+/* 只有一个选项时放中间 */
+@media (min-width: 621px) {
+  #opts .opt:only-child {
+    grid-column: 2;
+  }
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -5584,6 +5664,1591 @@ function levelUp() {
 	show();
 }
 
+// src/happen2-data.ts
+var MJ = {
+	sec: 30,
+	kinds: [
+		"zhong",
+		"fa",
+		"bai",
+		"tong",
+		"wan"
+	],
+	names: [
+		"红中",
+		"发财",
+		"白板",
+		"一筒",
+		"八万"
+	],
+	batch: 4,
+	first: 8,
+	gap: .85,
+	lie: 12,
+	need: 3,
+	r: 210,
+	d: 45,
+	pengCoin: 8,
+	elite: .25,
+	huCoin: 20,
+	huPend: 1,
+	leftCoin: 5
+};
+var RUNNER = {
+	sec: 20,
+	hits: 10,
+	cool: .25,
+	sp: .82,
+	rest: [3.2, .9],
+	drip: 1.2,
+	coin: 30,
+	pend: 1,
+	face: 1.4
+};
+var THIEF = {
+	times: [
+		185,
+		300,
+		430
+	],
+	jitter: 60,
+	third: .5,
+	hits: 6,
+	cool: .2,
+	sp: 150,
+	flee: .8,
+	run: 8,
+	wait: 20,
+	rate: .2,
+	cap: 15,
+	back: 2
+};
+var SCRATCH = [
+	{
+		n: "稳稳当当",
+		tag: "肯定有奖",
+		out: [{
+			p: 1,
+			money: 15
+		}]
+	},
+	{
+		n: "试试手气",
+		tag: "中等",
+		out: [{
+			p: .5,
+			money: 35
+		}, {
+			p: .5,
+			money: 5
+		}]
+	},
+	{
+		n: "搏一搏",
+		tag: "大奖或惠顾",
+		out: [{
+			p: .25,
+			money: 20,
+			pend: 1
+		}, {
+			p: .75,
+			money: 5,
+			miss: true
+		}]
+	}
+];
+var scratchPrize = (o) => o.miss ? `谢谢惠顾，安慰奖 ${o.money} 铜钱` : (o.pend ? `多选 ${o.pend} 次强化 + ` : "") + `${o.money} 铜钱`;
+var scratchTxt = (i) => SCRATCH[i].out.map((o) => `${Math.round(o.p * 100)}%：${scratchPrize(o)}`).join("；");
+var SCRATCH_MISS = [
+	"谢谢惠顾，福气先欠着",
+	"谢谢惠顾，手气留给年夜饭",
+	"谢谢惠顾，再接再厉过大年",
+	"谢谢惠顾，这张刮得很圆"
+];
+
+// src/happen2-draw.ts
+var h2Font = (n) => `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
+function h2Text(s, x, y, n, c, edge) {
+	g.font = h2Font(n);
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	if (edge) {
+		g.strokeStyle = edge;
+		g.lineWidth = n / 4.5;
+		g.lineJoin = "round";
+		g.strokeText(s, x, y);
+	}
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+}
+function mjFace(k) {
+	rect("#1f8a5b", -18, -23, 36, 46, 6);
+	rect("#fffaf0", -18, -23, 36, 40, 6);
+	g.strokeStyle = "#d8c9a4";
+	g.lineWidth = 1.5;
+	g.strokeRect(-16, -21, 32, 36);
+	if (k === "zhong") h2Text("中", 0, -2, 31, "#d0202a", "#d0202a55");
+	if (k === "fa") h2Text("發", 0, -2, 30, "#117a45", "#117a4555");
+	if (k === "bai") {
+		g.strokeStyle = "#2a62a8";
+		g.lineWidth = 3.5;
+		g.strokeRect(-11, -17, 22, 28);
+		g.lineWidth = 1.5;
+		g.strokeRect(-6.5, -12.5, 13, 19);
+	}
+	if (k === "tong") {
+		circ(0, -3, 13, "#2a62a8");
+		circ(0, -3, 9.5, "#fffaf0");
+		circ(0, -3, 7.5, "#117a45");
+		for (let i = 0; i < 8; i++) circ(Math.cos(i / 8 * TAU) * 5, -3 + Math.sin(i / 8 * TAU) * 5, 1.5, "#fffaf0");
+		circ(0, -3, 3.2, "#d0202a");
+	}
+	if (k === "wan") {
+		h2Text("八", 0, -11, 19, INK);
+		h2Text("萬", 0, 7, 19, "#d0202a");
+	}
+}
+var mjCache = {};
+var mjTile = (k) => mjCache[k] ||= sprite(36, 46, () => mjFace(k), 2);
+SP.hapMj = sprite(36, 46, () => mjFace("zhong"), 2);
+function mjGround(s) {
+	for (const q of s.tiles) {
+		ell(q.x, q.y + 24, 19, 6, "#06302d77");
+		if (q.t < 0) continue;
+		const two = s.hand[q.k] === 2;
+		g.globalAlpha = two ? .55 + .25 * Math.sin(T * 9) : .22;
+		circ(q.x, q.y, two ? 33 : 27, "#ffe08a");
+		g.globalAlpha = 1;
+	}
+}
+function mjTop(s) {
+	for (const q of s.tiles) {
+		if (q.t > MJ.lie - 2 && Math.sin(q.t * 16) < 0) continue;
+		const up = q.t < 0 ? -q.t / q.fall : 0;
+		put(mjTile(q.k), q.x, q.y - up * 200 + Math.sin(T * 3 + q.x) * 2, 1, 1, Math.sin(q.x + q.t * 2) * .08 + up);
+	}
+	if (s.flash) h2Text("碰！", P.x, P.y - 128, 56, "#fff", RED);
+}
+var mjY = 108, mjYAt = -1;
+function mjBarY(t) {
+	if (Math.abs(t - mjYAt) > .3) {
+		mjYAt = t;
+		mjY = Math.max(108, ($("bfs").getBoundingClientRect?.().bottom || 0) + 8);
+	}
+	return mjY;
+}
+function mjScreen(s) {
+	const u = W / innerWidth, w = Math.min(innerWidth - 16, 340), x = innerWidth / 2 - w / 2, y = mjBarY(s.t);
+	g.save();
+	g.scale(u, u);
+	rect(GOLD, x - 3, y - 3, w + 6, 92, 14);
+	rect("#8f1a22", x, y, w, 86, 12);
+	h2Text(`麻将三刻 ${Math.max(0, Math.ceil(MJ.sec - s.t))} 秒`, x + 72, y + 16, 19, "#ffe08a");
+	h2Text(`碰 ${s.peng}/${MJ.need} 就胡`, x + w - 98, y + 16, 17, "#fff");
+	for (let i = 0; i < MJ.need; i++) circ(x + w - 40 + i * 13, y + 16, 5, i < s.peng ? "#ffd23f" : "#ffffff40");
+	const step = (w - 12) / MJ.kinds.length;
+	MJ.kinds.forEach((k, i) => {
+		const cx = x + 6 + step * (i + .5), n = s.flash?.k === k ? 3 : s.hand[k] || 0;
+		if (!n) {
+			g.globalAlpha = .25;
+			put(mjTile(k), cx, y + 54, .82);
+			g.globalAlpha = 1;
+		}
+		for (let j = 0; j < n; j++) put(mjTile(k), cx + (j - (n - 1) / 2) * 15, y + 54 - (s.flash?.k === k ? 6 : 0), .82);
+		if (n === 2) h2Text("差一张", cx, y + 78, 12, "#ffe08a");
+		if (s.flash?.k === k) h2Text("碰！", cx, y + 54, 27, "#fff", RED);
+	});
+	if (s.t < 5) h2Text("走过去捡牌，三张一样就碰！", innerWidth / 2, y + 104, 20, "#fff", RED);
+	g.restore();
+}
+function hbBody(back) {
+	rect("#d92b2f", -19, -26, 38, 50, 6);
+	poly("#b01f26", -19, -22, 0, -5, 19, -22, 19, -26, -19, -26);
+	line(GOLD, 2, -19, -22, 0, -5, 19, -22);
+	for (const x of [-8, 8]) {
+		circ(x, -15, 4.5, "#fff");
+		circ(x + 1.5, -15, 2.4, INK);
+	}
+	circ(0, 8, 11, GOLD);
+	g.save();
+	if (back) g.scale(-1, 1);
+	h2Text("福", 0, 9, 17, "#b01f26");
+	g.restore();
+}
+SP.hbman = Object.assign(sprite(40, 54, () => hbBody(false)), { l: sprite(40, 54, () => hbBody(true)) });
+SP.thief = sprite(52, 44, () => {
+	circ(-13, -2, 14, "#c99a5b");
+	poly("#c99a5b", -19, -14, -13, -22, -7, -14);
+	line("#7a5a3a", 3, -18, -14, -8, -14);
+	circ(-13, -1, 6, GOLD);
+	rect("#8a6410", -15, -3, 4, 4);
+	ell(6, 3, 14, 14, "#4b6478");
+	poly("#4b6478", -4, -5, -2, -18, 6, -9);
+	poly("#4b6478", 10, -10, 18, -18, 19, -5);
+	rect(INK, -5, -5, 26, 9, 4);
+	for (const x of [3, 14]) {
+		circ(x, -1, 3, "#fff");
+		circ(x + 1, -1, 1.6, INK);
+	}
+	line("#fff", 1.6, 4, 9, 9, 11, 14, 9);
+	for (const x of [0, 12]) rect("#35485a", x - 3, 15, 7, 6, 2);
+});
+function legs(e, run, dy, c) {
+	const k = run ? Math.sin(e.t * 18) : 0;
+	for (const s of [-1, 1]) {
+		const x = e.x + s * 8, fx = x + s * k * 10, fy = e.y + dy + 16 - Math.max(0, s * k) * 7;
+		line(c, 4, x, e.y + dy, fx, fy);
+		ell(fx + s * 3, fy + 1, 6, 3.5, c);
+	}
+}
+function hbmanGround(s) {
+	if (s.e.hp > 0) legs(s.e, s.moving, 21, INK);
+}
+function hbmanTop(s) {
+	const e = s.e;
+	if (e.hp <= 0) return;
+	if (s.bye) {
+		ell(e.x, e.y - 2, 6, 8, "#ff8aa0");
+		line("#d65a74", 1.5, e.x, e.y - 6, e.x, e.y + 3);
+		h2Text("略略略～", e.x, e.y - 50, 24, "#fff", RED);
+		return;
+	}
+	const w = 64, y = e.y - 44;
+	rect("#06302d", e.x - w / 2 - 2, y - 2, w + 4, 11, 4);
+	rect(GOLD, e.x - w / 2, y, w * (1 - s.hits / RUNNER.hits), 7, 3);
+	h2Text(`追我呀 ${Math.max(0, Math.ceil(RUNNER.sec - s.t))}`, e.x, y - 14, 20, "#ffe08a", INK);
+}
+function thiefTop(q) {
+	const e = q.e;
+	if (e.hp <= 0) return;
+	const run = q.got != null;
+	h2Text("小毛贼", e.x, e.y - 40, 19, "#fff", "#35485a");
+	if (run) {
+		h2Text(q.got ? `偷了 ${q.got}，快追！` : "白跑一趟", e.x, e.y - 60, 18, "#ffe08a", INK);
+		for (let i = 0; i < THIEF.hits; i++) circ(e.x + (i - (THIEF.hits - 1) / 2) * 8, e.y - 26, 2.8, i < THIEF.hits - q.hits ? GOLD : "#06302d99");
+	}
+}
+function popsTop(list) {
+	for (const p of list) {
+		const k = clamp(T - p.t, 0, 1);
+		for (let i = 0; i < p.n; i++) {
+			const a = i * 2.4 + p.x, d = 26 + i * 37 % 55, out = Math.min(1, k * 2.6), back = clamp((k - .55) / .45, 0, 1) ** 2, x = p.x + Math.cos(a) * d * out, y = p.y + Math.sin(a) * d * .6 * out - Math.sin(out * Math.PI) * 34;
+			put(SP.coin[0], x + (P.x - x) * back, y + (P.y - y) * back, 1.25);
+		}
+	}
+}
+function huScreen(since) {
+	if (since < 0 || since > 2.2) return;
+	h2Text("胡了！", W / 2, H * .42, 70 + 30 * Math.max(0, 1 - since * 5), "#ffe08a", RED);
+	for (let i = 0; i < 11; i++) {
+		const k = (since - i * .13) / .8;
+		if (k < 0 || k > 1) continue;
+		const x = W * (.12 + i * .618 % 1 * .76), y = H * (.16 + i * .377 % 1 * .55), r = 26 + 80 * Math.sqrt(k), c = [
+			GOLD,
+			"#ff5a4a",
+			"#ff9ac0",
+			"#7fe0c8"
+		][i % 4];
+		g.globalAlpha = 1 - k;
+		for (let j = 0; j < 14; j++) {
+			const a = j / 14 * TAU + i, cx = Math.cos(a), cy = Math.sin(a);
+			line(c, 3.5, x + cx * r * .55, y + cy * r * .55 + k * k * 24, x + cx * r, y + cy * r + k * k * 34);
+			circ(x + cx * r * 1.12, y + cy * r * 1.12 + k * k * 38, 2.5, PAPER);
+		}
+		g.globalAlpha = 1;
+	}
+}
+var scratchArt = (word, c) => sprite(46, 46, () => {
+	rect(c, -21, -21, 42, 42, 8);
+	g.strokeStyle = GOLD;
+	g.lineWidth = 2.5;
+	g.strokeRect(-17, -17, 34, 34);
+	circ(0, 0, 13, "#ffe08a");
+	h2Text(word, 0, 1, 19, "#8f1a22");
+	for (const x of [-17, 17]) for (const y of [-17, 17]) arc(GOLD, 1.5, x, y, 4, 0, TAU);
+});
+SP.hs0 = scratchArt("稳", "#1f8a5b");
+SP.hs1 = scratchArt("试", "#d9772b");
+SP.hs2 = scratchArt("搏", "#c9252d");
+SP.scratch = sprite(30, 40, () => {
+	rect(GOLD, -15, -19, 30, 38, 5);
+	rect("#d92b2f", -12, -16, 24, 32, 3);
+	poly("#a81a22", -12, -16, 12, -16, 0, -4);
+	circ(0, 2, 8.5, GOLD);
+	h2Text("刮", 0, 3, 13, "#a81a22");
+});
+
+// src/happen-draw.ts
+var hapFont = (n) => `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
+function hapText(s, x, y, n, c, edge) {
+	g.font = hapFont(n);
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	if (edge) {
+		g.strokeStyle = edge;
+		g.lineWidth = n / 5;
+		g.lineJoin = "round";
+		g.strokeText(s, x, y);
+	}
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+}
+SP.hongbao = sprite(30, 40, () => {
+	rect("#d92b2f", -14, -19, 28, 38, 4);
+	poly("#b01f26", -14, -15, 0, -1, 14, -15, 14, -19, -14, -19);
+	line(GOLD, 1.5, -14, -15, 0, -1, 14, -15);
+	circ(0, 0, 8, GOLD);
+	hapText("福", 0, 1, 12, "#b01f26");
+});
+SP.hbBang = sprite(36, 46, () => {
+	rect("#d92b2f", -13, -15, 26, 34, 4);
+	circ(0, 2, 7, GOLD);
+	hapText("福", 0, 3, 11, "#b01f26");
+	for (const x of [-12, 12]) {
+		rect("#ff6a55", x - 4, -12, 8, 22, 3);
+		rect("#ffd23f", x - 4, -12, 8, 4, 1);
+		rect("#ffd23f", x - 4, 6, 8, 4, 1);
+	}
+	line("#3a1416", 2, -12, -12, -2, -21, 4, -18);
+});
+var lampSmall = (on) => sprite(26, 36, () => {
+	line(GOLD, 2, 0, -17, 0, -12);
+	ell(0, 0, 12, 11, on ? "#ff4a30" : "#9c4440");
+	ell(0, 0, 7, 11, on ? "#ff8a4a" : "#ab524c");
+	ell(0, 0, 2.5, 11, on ? "#ffd27a" : "#b96159");
+	rect(on ? GOLD : "#b9914a", -7, -13, 14, 4, 2);
+	rect(on ? GOLD : "#b9914a", -7, 9, 14, 4, 2);
+	for (const x of [
+		-3,
+		0,
+		3
+	]) line(on ? "#ffd23f" : "#9c4440", 1.5, x, 13, x, 18);
+});
+SP.hlOn = lampSmall(true);
+SP.hlOff = lampSmall(false);
+var HAP_PHONE_BODY = sprite(48, 34, () => {
+	poly("#c9252d", -22, 15, -17, -6, 17, -6, 22, 15);
+	rect("#8f1a22", -23, 12, 46, 5, 2);
+	rect("#8f1a22", -15, -12, 5, 8, 1);
+	rect("#8f1a22", 10, -12, 5, 8, 1);
+	circ(0, 4, 10, PAPER);
+	for (let i = 0; i < 8; i++) circ(Math.cos(i / 8 * TAU) * 7, 4 + Math.sin(i / 8 * TAU) * 7, 1.6, "#8f1a22");
+	circ(0, 4, 3, GOLD);
+});
+var HAP_PHONE_HAND = sprite(56, 18, () => {
+	g.strokeStyle = "#c9252d";
+	g.lineWidth = 7;
+	g.lineCap = "round";
+	g.beginPath();
+	g.moveTo(-20, 3);
+	g.quadraticCurveTo(0, -12, 20, 3);
+	g.stroke();
+	ell(-20, 3, 8, 5.5, "#b01f26");
+	ell(20, 3, 8, 5.5, "#b01f26");
+	line(GOLD, 1.5, -9, -4, 9, -4);
+});
+SP.phone = sprite(56, 48, () => {
+	g.drawImage(HAP_PHONE_BODY.n, -29, -12, HAP_PHONE_BODY.w, HAP_PHONE_BODY.h);
+	g.drawImage(HAP_PHONE_HAND.n, -33, -24, HAP_PHONE_HAND.w, HAP_PHONE_HAND.h);
+});
+var HAP_TABLE = sprite(78, 46, () => {
+	rect("#6b3318", -32, -8, 7, 30, 2);
+	rect("#6b3318", 25, -8, 7, 30, 2);
+	rect("#a85b2c", -38, -18, 76, 11, 3);
+	rect("#c97a40", -38, -18, 76, 4, 2);
+	poly("#c9252d", -24, -8, 24, -8, 22, 12, 0, 18, -22, 12);
+	line(GOLD, 2, -22, -3, 22, -3);
+	for (const x of [
+		-12,
+		0,
+		12
+	]) line(GOLD, 1.5, x - 3, 2, x + 3, 2, x + 3, 8, x - 1, 8, x - 1, 5);
+});
+var TRAIN_ART = {
+	loco: 190,
+	car: 176
+};
+var HAP_CAR = texOf(TRAIN_ART.car, 112, 2, () => {
+	const w = TRAIN_ART.car - 8;
+	rect("#1f3d2a", -w / 2 - 4, 18, w + 8, 12, 3);
+	for (const x of [
+		-60,
+		-36,
+		36,
+		60
+	]) {
+		circ(x, 34, 11, "#2a2a2e");
+		circ(x, 34, 4, "#9a9a9a");
+	}
+	rect("#2f6b42", -w / 2, -40, w, 62, 9);
+	rect("#24523a", -w / 2, -48, w, 12, 6);
+	rect("#f2c53d", -w / 2, -32, w, 4);
+	rect("#f2c53d", -w / 2, 5, w, 6);
+	for (const x of [
+		-62,
+		-34,
+		-6,
+		22
+	]) {
+		rect("#f2c53d", x - 1.5, -23, 23, 24, 3);
+		rect("#ffe6b0", x, -21.5, 20, 21, 2);
+		for (let i = 0; i < 4; i++) ell(x + 10 + Math.cos(i / 4 * TAU) * 4, -11 + Math.sin(i / 4 * TAU) * 4, 4, 4, RED);
+		circ(x + 10, -11, 2, GOLD);
+	}
+	rect("#1f4a31", 53, -25, 24, 46, 3);
+	poly(RED, 65, -17, 75, -7, 65, 3, 55, -7);
+});
+var HAP_LOCO = texOf(TRAIN_ART.loco, 128, 2, () => {
+	rect("#1f3d2a", -94, 26, 184, 12, 3);
+	for (const x of [
+		-72,
+		-46,
+		30,
+		56
+	]) {
+		circ(x, 42, 12, "#2a2a2e");
+		circ(x, 42, 4.5, "#c9252d");
+	}
+	poly("#2f6b42", -92, -40, 52, -40, 84, -12, 90, 30, -92, 30);
+	rect("#24523a", -92, -50, 138, 14, 6);
+	rect("#f2c53d", -92, -8, 178, 7);
+	poly("#f2c53d", -92, 14, 90, 14, 90, 20, -92, 20);
+	poly("#ffe6b0", 36, -34, 52, -34, 72, -14, 36, -14);
+	for (const x of [-78, -50]) rect("#ffe6b0", x, -32, 20, 20, 3);
+	circ(80, 2, 7, "#fff3c4");
+	for (let i = 0; i < 8; i++) ell(8 + Math.cos(i / 8 * TAU) * 11, 4 + Math.sin(i / 8 * TAU) * 11, 8, 8, i % 2 ? "#e8453c" : RED);
+	circ(8, 4, 8, GOLD);
+	line(RED, 6, 2, 12, -10, 34);
+	line(RED, 6, 14, 12, 26, 34);
+	rect(RED, -36, -34, 56, 18, 3);
+});
+SP.hapTrain = sprite(56, 48, () => {
+	g.drawImage(HAP_LOCO.c, -28, -19, 56, 38);
+});
+var hapRail;
+var hapRailTex = () => hapRail ||= texOf(120, TRAIN.half * 2 + 8, 2, () => {
+	const h = TRAIN.half;
+	g.fillStyle = "#5b5348cc";
+	g.fillRect(-60, -h, 120, h * 2);
+	for (let x = -54; x < 60; x += 24) rect("#6b3f22", x - 5, -h + 6, 11, h * 2 - 12, 2);
+	for (const y of [-h + 18, h - 18]) {
+		g.fillStyle = "#3a3a40";
+		g.fillRect(-60, y - 3, 120, 7);
+		g.fillStyle = "#d8dce0";
+		g.fillRect(-60, y - 3, 120, 3);
+	}
+});
+var HAP_SIGN = texOf(216, 120, 2, () => {
+	for (const x of [-70, 70]) rect("#7a3f22", x - 4, 20, 8, 38, 2);
+	rect("#c9252d", -92, -30, 184, 62, 6);
+	g.strokeStyle = GOLD;
+	g.lineWidth = 3;
+	g.strokeRect(-86, -24, 172, 50);
+	g.fillStyle = "#2f6b5e";
+	g.beginPath();
+	g.moveTo(-106, -44);
+	g.quadraticCurveTo(-84, -30, -70, -48);
+	g.lineTo(70, -48);
+	g.quadraticCurveTo(84, -30, 106, -44);
+	g.quadraticCurveTo(100, -28, 90, -28);
+	g.lineTo(-90, -28);
+	g.quadraticCurveTo(-100, -28, -106, -44);
+	g.fill();
+	line(GOLD, 3, -68, -49, 68, -49);
+	circ(0, -52, 5, GOLD);
+});
+function rainGround(s) {
+	for (const q of s.drops) {
+		if (q.t < 0) {
+			const k = 1 + q.t / q.fall;
+			g.globalAlpha = .25 + .4 * k;
+			ell(q.x, q.y + 14, 8 + 13 * k, 4 + 5 * k, "#06302d");
+			g.globalAlpha = 1;
+			arc(q.k === "cracker" ? "#ffb35c" : "#ffe08a", 2, q.x, q.y + 8, 22 - 6 * k, 0, TAU);
+		} else {
+			ell(q.x, q.y + 17, 16, 5, "#06302d88");
+			g.globalAlpha = .3 + .2 * Math.sin(T * 6 + q.a);
+			circ(q.x, q.y, 25, "#ffe9a8");
+			g.globalAlpha = 1;
+		}
+	}
+}
+function rainTop(s) {
+	for (const q of s.drops) {
+		const sp = q.k === "cracker" && q.t >= 0 ? SP.hbBang : SP.hongbao;
+		if (q.t < 0) {
+			const up = -q.t / q.fall;
+			put(sp, q.x + Math.sin(q.t * 7 + q.a) * 12 * up, q.y - up * 340, 1, 1, Math.sin(q.t * 8 + q.a) * .4);
+			continue;
+		}
+		if (q.t > RAIN.lie - 1.5 && Math.sin(q.t * 18) < 0) continue;
+		const shake = q.k === "cracker" ? Math.sin(q.t * 60) * .12 : Math.sin(T * 3 + q.a) * .08;
+		put(sp, q.x, q.y + Math.min(0, -12 * Math.sin(Math.min(1, q.t * 4) * Math.PI)), 1, 1, shake);
+		if (q.k === "cracker") for (let i = 0; i < 5; i++) {
+			const a = q.t * 20 + i * 1.3;
+			circ(q.x + 5 + Math.cos(a) * 7, q.y - 20 + Math.sin(a) * 6, 2.2, i % 2 ? "#fff" : "#ffdf5e");
+		}
+	}
+	for (const a of s.thieves) if (a.has && a.e.hp > 0) put(SP.hongbao, a.e.x, a.e.y - a.e.r - 18 + Math.sin(T * 9) * 3, .75, 1, .25);
+}
+function trainGround(s) {
+	const appear = clamp(s.t * 2, 0, 1), x0 = P.x - W / 2 - 140, x1 = P.x + W / 2 + 140;
+	g.globalAlpha = appear;
+	for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) stamp(g, hapRailTex(), x + 60, s.y);
+	if (!s.go) {
+		const q = .5 + .5 * Math.sin(s.t * (s.left < 3 ? 14 : 6));
+		g.globalAlpha = appear * (.1 + .16 * q);
+		g.fillStyle = "#ff3b24";
+		g.fillRect(x0, s.y - TRAIN.half, x1 - x0, TRAIN.half * 2);
+		g.globalAlpha = appear;
+		for (const y of [s.y - TRAIN.half, s.y + TRAIN.half]) {
+			g.fillStyle = "#ffd23f";
+			for (let x = Math.floor(x0 / 34) * 34; x < x1; x += 34) g.fillRect(x, y - 3, 20, 6);
+		}
+		const k = s.t * 90 % 90;
+		for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) {
+			const ax = x + k * s.dir;
+			line("#fff3daaa", 6, ax - 10 * s.dir, s.y - 13, ax + 6 * s.dir, s.y, ax - 10 * s.dir, s.y + 13);
+		}
+	}
+	g.globalAlpha = 1;
+}
+var trainWords = (s) => s.jumped && s.left > TRAIN.lateAt ? "晚点啦" : "K1230 次";
+function trainSign(s, x, y, k = 1) {
+	stamp(g, HAP_SIGN, x, y, k);
+	hapText(trainWords(s), x, y - 11 * k, 20 * k, "#ffe08a");
+	hapText(`还有 ${Math.max(1, Math.ceil(s.left))} 秒进站`, x, y + 13 * k, 23 * k, "#fff");
+}
+function trainTop(s) {
+	if (!s.go) {
+		const x = clamp(s.x0 - 120, P.x - W / 2 + 112, P.x + W / 2 - 112);
+		trainSign(s, x, s.y - TRAIN.half - 56);
+		return;
+	}
+	g.save();
+	g.translate(s.head, s.y - 10);
+	g.scale(s.dir, 1);
+	const bob = (i) => Math.sin(T * 30 + i * 2) * 1.5;
+	for (let i = TRAIN.cars - 1; i >= 0; i--) stamp(g, HAP_CAR, -TRAIN_ART.loco - TRAIN_ART.car * (i + .5), 4 + bob(i));
+	stamp(g, HAP_LOCO, -TRAIN_ART.loco / 2, bob(9));
+	g.restore();
+	const word = (t, back, dx, dy, n, c) => hapText(t, s.head - s.dir * (back - dx), s.y - 10 + dy, n, c);
+	word("迎春号", TRAIN_ART.loco / 2, -8, -24 + bob(9), 14, "#ffe08a");
+	for (let i = 0; i < TRAIN.cars; i++) {
+		const back = TRAIN_ART.loco + TRAIN_ART.car * (i + .5);
+		word("福", back, 65, -2 + bob(i), 13, "#ffe08a");
+		word("K1230", back, -20, 19 + bob(i), 12, "#f2e6b8");
+	}
+	for (const q of s.riders) put(q.sp, s.head - s.dir * q.at, s.y - 62 + Math.sin(T * 14 + q.at) * 6, .9, 1, -.3 * s.dir);
+	for (let i = 0; i < 7; i++) {
+		const k = (T * 3 + i / 7) % 1;
+		g.globalAlpha = .7 * (1 - k);
+		circ(s.head - s.dir * (130 + k * 190), s.y - 66 - k * 44 - i % 2 * 8, 9 + k * 20, PAPER);
+	}
+	g.globalAlpha = 1;
+}
+function trainScreen(s, cx, cy) {
+	const sy = s.y - cy;
+	if (s.go || sy > 60 && sy < H - 40) return;
+	const y = sy <= 60 ? 190 : H - 150;
+	trainSign(s, W / 2, y, .8);
+	poly("#ffd23f", W / 2 + 92, y - 10, W / 2 + 112, y - 10, W / 2 + 102, y + (sy <= 60 ? -28 : 8));
+}
+function phoneGround(s) {
+	const ringing = s.t % 1.7 < .85, fade = s.t > PHONE.sec - 5 ? .55 + .45 * Math.sin(T * 10) : 1;
+	g.globalAlpha = fade;
+	ell(s.x, s.y + 30, 42, 10, "#06302d88");
+	g.globalAlpha = fade * (.25 + .15 * Math.sin(T * 5));
+	circ(s.x, s.y, PHONE.touch, "#ffe9a8");
+	g.globalAlpha = fade;
+	put(HAP_TABLE, s.x, s.y + 12);
+	put(HAP_PHONE_BODY, s.x, s.y - 17);
+	const j = ringing ? Math.sin(s.t * 55) : 0;
+	put(HAP_PHONE_HAND, s.x + j * 2, s.y - 32 - Math.abs(j) * 4, 1, 1, j * .18);
+	if (ringing) for (const d of [-1, 1]) for (const r of [36, 46]) arc("#ffe08a", 3, s.x, s.y - 22, r, d > 0 ? -.55 : Math.PI - .55, d > 0 ? .55 : Math.PI + .55);
+	hapText(ringing ? "叮铃铃！" : "有电话", s.x, s.y - 62, 22, "#fff", RED);
+	g.globalAlpha = 1;
+}
+function phoneScreen(s, cx, cy) {
+	const dx = s.x - P.x, dy = s.y - P.y;
+	if (Math.abs(dx) <= W / 2 - 10 && Math.abs(dy) <= H / 2 - 10) return;
+	const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
+	g.save();
+	g.translate(x, y);
+	circ(0, 0, 22, PAPER);
+	g.rotate(Math.atan2(dy, dx));
+	poly(RED, 24, -9, 36, 0, 24, 9);
+	g.restore();
+	put(SP.phone, x, y, .65);
+}
+function phoneCard(c) {
+	const fs = 23, w = Math.min(W - 36, 520), n = Math.max(8, Math.floor((w - 56) / fs)), text = CALLS[c.i].b, lines = [];
+	for (let i = 0; i < text.length;) {
+		let j = i + n;
+		while (j < text.length && "，。！？：”".includes(text[j])) j++;
+		lines.push(text.slice(i, j));
+		i = j;
+	}
+	const h = 62 + lines.length * (fs + 8), x = W / 2 - w / 2, y = Math.min(H * .58, H - h - 24);
+	g.globalAlpha = clamp(Math.min(c.t * 5, (HAP.card - c.t) * 2), 0, 1);
+	rect(RED, x - 4, y - 4, w + 8, h + 8, 16);
+	rect(PAPER, x, y, w, h, 13);
+	put(SP.phone, x + 36, y + 26, .8);
+	hapText("铃声又响了", W / 2, y + 28, 27, RED);
+	lines.forEach((s, i) => hapText(s, W / 2, y + 62 + i * (fs + 8), fs, INK));
+	g.globalAlpha = 1;
+}
+var hapCur = () => P.hap?.cur ? HAPS[P.hap.cur.k] : null;
+function happenGround() {
+	const n = P.hap?.streak || 0;
+	for (const o of OB) if (o.k === "riddle") {
+		line("#7a3f22", 3, o.x - 40, o.y - 96, o.x + 40, o.y - 96);
+		STREAK.forEach((_, i) => put(i < n ? SP.hlOn : SP.hlOff, o.x + (i - (STREAK.length - 1) / 2) * 30, o.y - 81, .9));
+	}
+	hapCur()?.ground?.(P.hap.cur);
+}
+function happenTop() {
+	hapCur()?.top?.(P.hap.cur);
+	if (P.hap?.thief) thiefTop(P.hap.thief);
+	if (P.hap?.pops) popsTop(P.hap.pops);
+}
+function happenScreen(cx, cy) {
+	if (P.winT > 0) return;
+	hapCur()?.screen?.(P.hap.cur, cx, cy);
+	if (P.hap?.card) phoneCard(P.hap.card);
+	if (P.hap?.hu != null) huScreen(T - P.hap.hu);
+}
+
+// src/happen.ts
+var HAP = {
+	from: 95,
+	to: 555,
+	per: [2, 3],
+	room: 50,
+	afterWin: [60, 100],
+	every: [170, 230],
+	card: 5.5
+};
+var RAIN = {
+	sec: 12,
+	gap: .36,
+	warn: .9,
+	lie: 6,
+	coin: 2,
+	empty: .14,
+	cracker: .14,
+	fuse: .8,
+	boomR: 105,
+	boomD: 45,
+	thieves: 3,
+	see: 230,
+	run: 140
+};
+var TRAIN = {
+	warn: 8,
+	late: .4,
+	lateAt: 3,
+	lateTo: 6,
+	half: 46,
+	clear: 30,
+	speed: 1300,
+	cars: 7,
+	elite: .45
+};
+var PHONE = {
+	sec: 30,
+	touch: 56,
+	dist: [200, 280],
+	heal: .25,
+	inv: 2,
+	pushR: 260,
+	push: 900
+};
+var STREAK = [
+	[20, 1],
+	[30, 1],
+	[45, 2]
+];
+var RAIN_EMPTY = [
+	"空的！心意到了",
+	"里面是张“恭喜发财”",
+	"只有一张超市小票",
+	"忘装钱了",
+	"抖三下还是空的"
+];
+var TRAIN_LATE = [
+	"前方年货太多，列车晚点",
+	"司机下车贴了个福字",
+	"车上饺子还没下完",
+	"临时停车，让一让舞龙队"
+];
+var CALLS = [
+	{
+		a: "妈：没什么大事。锅里给你留了饺子，猜猜什么馅的——",
+		r: ["韭菜鸡蛋！", "只要别是硬币馅"],
+		b: "——是三鲜的！多放了两个虾仁。快起来吃，凉了妈再给你热。"
+	},
+	{
+		a: "爸：那个……遥控器你上回放哪儿了？算了不急。跟你说个事——",
+		r: ["沙发缝里找找", "爸，您直说吧"],
+		b: "——给你买了挂最响的鞭炮。别告诉你妈多少钱。"
+	},
+	{
+		a: "奶奶：穿秋裤了没有？没穿吧，我就知道。奶奶跟你说——",
+		r: ["穿了穿了", "穿了两条呢！"],
+		b: "——秋裤给你缝了个兜，里头塞着压岁钱。洗之前记得掏！"
+	},
+	{
+		a: "爷爷：春联贴好啦，就是分不清哪边是上联。我念给你听——",
+		r: ["您念，我听着", "贴反了也喜庆"],
+		b: "——“平安二字值千金”！爷爷不图别的，就图你平安。站稳喽！"
+	},
+	{
+		a: "姥姥：鱼炖上了，猫一直盯着我。我先说正事啊——",
+		r: ["先把锅盖盖上", "给猫也来一口"],
+		b: "——猫轰走了。鱼肚子那块给你留着，年年有余，少一口都不行！"
+	},
+	{
+		a: "表弟：我把福字倒着贴了，大人还夸我！还有件事——",
+		r: ["干得漂亮", "你是不是闯祸了"],
+		b: "——我的摔炮分你一半。就一半啊，不能再多了！"
+	},
+	{
+		a: "老舅：过年好！猜我给你带了啥？提示一下，圆的——",
+		r: ["汤圆？", "大冬天的西瓜？"],
+		b: "——是个大橘子！大吉大利。接好了，别掉地上！"
+	},
+	{
+		a: "姑姑：我学会发红包啦！一不小心发到广场舞群里了，你听我说——",
+		r: ["抢回来没有？", "下回发给我"],
+		b: "——下回单发给你！这回先送一句：红红火火，摔一跤也爬得起来！"
+	}
+];
+function hapSfx(k) {
+	if (!ac) return;
+	const t = ac.currentTime;
+	if (k === "land") tone(720, t, .1, .05, "triangle", 300);
+	if (k === "get") {
+		tone(1047, t, .09, .06, "triangle");
+		tone(1568, t + .07, .14, .05, "triangle");
+	}
+	if (k === "empty") tone(330, t, .22, .07, "triangle", 165);
+	if (k === "ring") for (const d of [0, .42]) for (let i = 0; i < 7; i++) tone(i % 2 ? 1320 : 1760, t + d + i * .04, .05, .035, "square");
+	if (k === "tick") tone(660, t, .08, .05, "sine", 620);
+	if (k === "horn") for (const [f, v] of [
+		[277, .09],
+		[349, .08],
+		[554, .03]
+	]) {
+		tone(f * .96, t, .18, v, "sawtooth", f);
+		tone(f, t + .16, 1.3, v, "sawtooth", f * .985);
+	}
+	if (k === "rumble") for (let i = 0; i < 10; i++) tone(i % 2 ? 90 : 70, t + i * .13, .11, .14, "square", 45);
+}
+function rainDrop(s, x, y, kind, fall) {
+	s.drops.push({
+		x,
+		y,
+		k: kind,
+		t: -fall,
+		fall,
+		a: (x * 7 + y * 3) % TAU
+	});
+}
+function rainStart(s) {
+	Object.assign(s, {
+		drops: [],
+		thieves: [],
+		next: 0,
+		grab: 1.5
+	});
+	note("天上掉红包啦！", 34);
+	hapSfx("get");
+}
+function rainOpen(s, q) {
+	q.gone = true;
+	if (q.k === "cracker") {
+		boom(q.x, q.y, RAIN.boomR, RAIN.boomD * lvD(), "item", true);
+		return;
+	}
+	if (q.k === "empty") {
+		say(RAIN_EMPTY[s.r() * RAIN_EMPTY.length | 0], q.x, q.y - 26, "#ffd9a0", 17);
+		hapSfx("empty");
+		return;
+	}
+	P.money += RAIN.coin;
+	say("铜钱 +" + RAIN.coin, q.x, q.y - 26, "#ffe08a", 17);
+	spark(q.x, q.y, 7, [GOLD, RED], 120);
+	hapSfx("get");
+}
+function rainStep(s, dt) {
+	if (s.t < RAIN.sec) {
+		s.next -= dt;
+		while (s.next <= 0) {
+			s.next += RAIN.gap;
+			const c = s.r(), kind = c < RAIN.cracker ? "cracker" : c < RAIN.cracker + RAIN.empty ? "empty" : "coin";
+			rainDrop(s, P.x + (s.r() - .5) * clamp(W - 90, 280, 640), P.y + (s.r() - .5) * clamp(H - 260, 300, 540), kind, RAIN.warn);
+		}
+	}
+	for (const q of s.drops) {
+		const was = q.t;
+		q.t += dt;
+		if (q.t < 0) continue;
+		if (was < 0) hapSfx("land");
+		if (Math.hypot(q.x - P.x, q.y - P.y) < 24 + 12 * size()) rainOpen(s, q);
+		else if (q.k === "cracker" && q.t >= RAIN.fuse) rainOpen(s, q);
+		else if (q.t >= RAIN.lie) q.gone = true;
+	}
+	s.drops = s.drops.filter((q) => !q.gone);
+	s.grab -= dt;
+	if (s.grab <= 0 && s.thieves.length < RAIN.thieves) {
+		s.grab = 1.1;
+		let best = null, d = RAIN.see;
+		for (const q of s.drops) if (q.t >= 0 && q.k !== "cracker" && !s.thieves.some((a) => a.q === q)) for (const e of E) {
+			if (e.k !== "nian" || e.boss || e.el > 2 || e.hp <= 0 || s.thieves.some((a) => a.e === e)) continue;
+			const m = Math.hypot(e.x - q.x, e.y - q.y);
+			if (m < d) {
+				d = m;
+				best = {
+					e,
+					q,
+					has: false
+				};
+			}
+		}
+		if (best) s.thieves.push(best);
+	}
+	s.thieves = s.thieves.filter((a) => {
+		const e = a.e;
+		if (e.hp <= 0) {
+			if (a.has) {
+				rainDrop(s, e.x, e.y, a.q.k, .25);
+				say("掉出来了！", e.x, e.y - 30, "#ffe08a", 16);
+			}
+			return false;
+		}
+		if (a.has) return true;
+		if (a.q.gone || !s.drops.includes(a.q)) return false;
+		const dx = a.q.x - e.x, dy = a.q.y - e.y, m = Math.hypot(dx, dy) || 1;
+		if (m < 18) {
+			a.has = true;
+			s.drops = s.drops.filter((q) => q !== a.q);
+			say("抢到啦！", e.x, e.y - 30, "#ff9d94", 16);
+		} else if (!(e.stun > 0 || e.root > 0)) {
+			e.x += dx / m * RAIN.run * dt;
+			e.y += dy / m * RAIN.run * dt;
+		}
+		return true;
+	});
+	return s.t >= RAIN.sec && (!s.drops.length && !s.thieves.some((a) => a.has) || s.t >= RAIN.sec + 10);
+}
+function trainStart(s) {
+	Object.assign(s, {
+		y: P.y + (s.r() - .5) * 150,
+		dir: s.r() < .5 ? 1 : -1,
+		late: s.r() < TRAIN.late,
+		why: TRAIN_LATE[s.r() * TRAIN_LATE.length | 0],
+		left: TRAIN.warn,
+		x0: P.x,
+		jumped: false,
+		horn: false,
+		go: false,
+		head: 0,
+		hit: new Set(),
+		riders: []
+	});
+	note("绿皮火车要进站了", 30);
+	hapSfx("tick");
+}
+var trainLen = () => TRAIN_ART.loco + TRAIN.cars * TRAIN_ART.car;
+function trainStep(s, dt) {
+	if (!s.go) {
+		const was = Math.ceil(s.left);
+		s.left -= dt;
+		if (s.late && !s.jumped && s.left <= TRAIN.lateAt) {
+			s.jumped = true;
+			s.left = TRAIN.lateTo;
+			note(s.why, 26);
+			hapSfx("empty");
+		} else if (Math.ceil(s.left) < was && s.left > 1) hapSfx("tick");
+		if (!s.horn && s.left <= 1.3) {
+			s.horn = true;
+			hapSfx("horn");
+		}
+		if (s.left <= 0) {
+			s.go = true;
+			s.head = P.x - s.dir * (W / 2 + 60);
+			hapSfx("rumble");
+		}
+		return false;
+	}
+	s.head += s.dir * TRAIN.speed * dt;
+	P.shake = Math.max(P.shake, .12);
+	const back = (x) => (s.head - x) * s.dir, under = (x, pad) => back(x) > -pad && back(x) < trainLen() + pad;
+	for (const e of [...E]) {
+		if (e.hp <= 0 || e.boss || s.hit.has(e.id) || Math.abs(e.y - s.y) > TRAIN.half + e.r || !under(e.x, e.r)) continue;
+		s.hit.add(e.id);
+		spark(e.x, e.y, 5, [GOLD, "#fff"], 260);
+		if (e.el > 2) {
+			hurt(e, e.mhp * TRAIN.elite / pw(), "item", 0, 0, 1);
+			if (e.hp > 0) e.y = s.y + (e.y >= s.y ? 1 : -1) * (TRAIN.half + e.r + 4);
+		} else {
+			if (s.riders.length < 14) s.riders.push({
+				sp: skinOf(e),
+				at: 14 + s.riders.length * 97 % (trainLen() - 120)
+			});
+			e.hp = 0;
+			die(e);
+		}
+	}
+	if (under(P.x, 240)) {
+		const side = P.y >= s.y ? 1 : -1, need = TRAIN.half + TRAIN.clear - Math.abs(P.y - s.y);
+		if (need > 0) P.y += side * Math.min(need, 520 * dt);
+	}
+	return back(P.x) > trainLen() + W / 2 + 80;
+}
+function phoneStart(s) {
+	const a = s.r() * TAU, d = PHONE.dist[0] + s.r() * (PHONE.dist[1] - PHONE.dist[0]);
+	Object.assign(s, {
+		x: P.x + Math.cos(a) * Math.min(d, Math.max(160, W / 2 - 60)),
+		y: P.y + Math.sin(a) * d,
+		call: s.r() * CALLS.length | 0,
+		ring: 0
+	});
+	note("哪儿来的电话铃？", 30);
+}
+function phoneAsk(i) {
+	const c = CALLS[i];
+	ask("没打完的电话", c.a, c.r.map((t) => ({
+		k: "phone",
+		n: t,
+		go() {
+			P.hap.call = i;
+			note("先忙吧，回头再打", 28);
+		}
+	})));
+}
+function phoneStep(s, dt) {
+	s.ring -= dt;
+	if (s.ring <= 0) {
+		s.ring = 1.7;
+		hapSfx("ring");
+	}
+	if (s.t > .6 && Math.hypot(s.x - P.x, s.y - P.y) < PHONE.touch) {
+		const i = s.call;
+		P.q.push(() => phoneAsk(i));
+		return true;
+	}
+	return s.t >= PHONE.sec;
+}
+function phoneSave() {
+	const h = P.hap;
+	if (!h || h.call == null || h.used || P.dm) return false;
+	h.used = true;
+	P.hp = Math.max(1, P.mhp * PHONE.heal);
+	P.inv = Math.max(P.inv, PHONE.inv);
+	for (const e of E) if (!e.boss && Math.hypot(e.x - P.x, e.y - P.y) < PHONE.pushR) push(e, PHONE.push, 1.2);
+	h.card = {
+		t: 0,
+		i: h.call
+	};
+	spark(P.x, P.y, 24, [
+		GOLD,
+		RED,
+		"#fff"
+	], 300);
+	hapSfx("ring");
+	return true;
+}
+var HAPS = {
+	rain: {
+		n: "红包雨",
+		d: `天上掉 ${RAIN.sec} 秒红包。多半是铜钱，也有空的；冒烟的是鞭炮，只炸妖怪。小年兽会来抢，打倒就掉出来`,
+		icon: "hongbao",
+		span: RAIN.sec + 6,
+		start: rainStart,
+		step: rainStep,
+		ground: (s) => rainGround(s),
+		top: (s) => rainTop(s)
+	},
+	train: {
+		n: "绿皮火车",
+		d: "K1230 次横穿院子：带走小怪，重伤精英，只把你挤到一边。偶尔晚点",
+		icon: "hapTrain",
+		span: TRAIN.warn + 6,
+		start: trainStart,
+		step: trainStep,
+		ground: (s) => trainGround(s),
+		top: (s) => trainTop(s),
+		screen: (s, cx, cy) => trainScreen(s, cx, cy)
+	},
+	phone: {
+		n: "没打完的电话",
+		d: "路边的红座机响了，是家里打来的。走过去接一下吧",
+		icon: "phone",
+		span: PHONE.sec,
+		ok: () => !P.dm && P.hap?.call == null,
+		start: phoneStart,
+		step: phoneStep,
+		ground: (s) => phoneGround(s),
+		screen: (s, cx, cy) => phoneScreen(s, cx, cy)
+	},
+	mj: {
+		n: "麻将三刻",
+		d: `${MJ.sec} 秒满地麻将牌，走过去就捡。三张一样就“碰”，掀飞一圈妖怪；碰 ${MJ.need} 次“胡了”，清一大片还多一次强化`,
+		icon: "hapMj",
+		span: MJ.sec + 6,
+		start: (s) => mjStart(s),
+		step: (s, dt) => mjStep(s, dt),
+		ground: (s) => mjGround(s),
+		top: (s) => mjTop(s),
+		screen: (s) => mjScreen(s)
+	},
+	hbman: {
+		n: "会跑的红包",
+		d: `大红包长了腿，边跑边掉铜钱。${RUNNER.sec} 秒内追着打中 ${RUNNER.hits} 下，爆一地铜钱加一次强化`,
+		icon: "hbman",
+		span: RUNNER.sec + 6,
+		start: (s) => hbmanStart(s),
+		step: (s, dt) => hbmanStep(s, dt),
+		end: (s) => hbmanEnd(s),
+		ground: (s) => hbmanGround(s),
+		top: (s) => hbmanTop(s)
+	}
+};
+function hapSave() {
+	const h = M.hap && typeof M.hap === "object" ? M.hap : M.hap = {};
+	if (!h.met || typeof h.met !== "object") h.met = {};
+	if (!Array.isArray(h.left)) h.left = [];
+	return h;
+}
+function hapLeft() {
+	const h = hapSave(), left = h.left.filter((k) => k in HAPS);
+	for (const k in HAPS) if (!h.met[k] && !left.includes(k)) left.push(k);
+	return left.length ? left : Object.keys(HAPS);
+}
+function hapPick(had, r) {
+	const all = Object.keys(HAPS).filter((k) => HAPS[k].ok?.() ?? true), met = hapSave().met;
+	let c = hapLeft().filter((k) => all.includes(k) && !had[k]);
+	if (!c.length) c = all.filter((k) => !had[k]);
+	if (!c.length) c = all;
+	const fresh = c.filter((k) => !met[k]);
+	if (fresh.length) c = fresh;
+	return c.length ? c[r() * c.length | 0] : null;
+}
+function hapMark(k) {
+	const h = hapSave();
+	h.left = hapLeft().filter((q) => q !== k);
+	h.met[k] = 1;
+	save();
+}
+var hapBetween = (r, [a, b]) => a + r() * (b - a);
+function hapState() {
+	if (P.hap) return P.hap;
+	const r = mul(rn.ev() * 4294967296 | 0), n = HAP.per[0] + (r() * (HAP.per[1] - HAP.per[0] + 1) | 0), seg = (HAP.to - HAP.from) / n;
+	return P.hap = {
+		r,
+		plan: Array.from({ length: n }, (_, i) => HAP.from + seg * i + r() * Math.max(0, seg - HAP.room)).filter((at) => at >= T),
+		order: P.daily ? shuf(Object.keys(HAPS), r) : null,
+		nth: 0,
+		had: {},
+		cur: null,
+		later: 0,
+		last: T,
+		call: null,
+		used: false,
+		card: null,
+		streak: 0,
+		seed: r() * 4294967296 | 0
+	};
+}
+function happenStart(k) {
+	const h = hapState(), s = {
+		k,
+		t: 0,
+		r: mul(h.r() * 4294967296 | 0)
+	};
+	h.cur = s;
+	h.had[k] = 1;
+	HAPS[k].start(s);
+}
+function happenStop() {
+	const h = P?.hap;
+	if (!h) return;
+	if (h.cur) HAPS[h.cur.k].end?.(h.cur);
+	h.cur = null;
+	h.card = null;
+	side2Stop(h);
+}
+function happenForce(k) {
+	if (!HAPS[k] || P.winT > 0 || BS.some((b) => b.fin)) return false;
+	happenStop();
+	const h = hapState();
+	if (k === "phone") {
+		h.call = null;
+		h.used = false;
+	}
+	happenStart(k);
+	return true;
+}
+var bossSoon = (span) => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
+function hapAuto(h) {
+	const later = P.won && T > BOSS_AT;
+	if (later) {
+		h.plan.length = 0;
+		if (!h.later) h.later = T + hapBetween(h.r, HAP.afterWin);
+	} else if (T > HAP.to) h.plan.length = 0;
+	const due = later ? T >= h.later : h.plan.length && T >= h.plan[0];
+	if (!due || h.cur || BS.length) return;
+	let k;
+	if (h.order) {
+		const ok = h.order.filter((q) => HAPS[q].ok?.() ?? true);
+		k = ok.find((q) => !h.had[q]) ?? ok[h.nth % ok.length];
+	} else k = hapPick(h.had, h.r);
+	if (!k || !later && bossSoon(HAPS[k].span)) return;
+	h.nth++;
+	if (later) h.later = T + hapBetween(h.r, HAP.every);
+	else h.plan.shift();
+	if (!h.order) hapMark(k);
+	happenStart(k);
+}
+function happenTick(dt) {
+	const h = hapState();
+	if (Math.abs(T - h.last) > 2) {
+		h.plan = h.plan.filter((at) => at >= T);
+		h.later = 0;
+	}
+	h.last = T;
+	if (h.card && (h.card.t += dt) > HAP.card) h.card = null;
+	if (BS.some((b) => b.fin)) {
+		const card = h.card;
+		happenStop();
+		h.card = card;
+		return;
+	}
+	const s = h.cur;
+	if (s) {
+		s.t += dt;
+		if (HAPS[s.k].step(s, dt)) {
+			HAPS[s.k].end?.(s);
+			h.cur = null;
+		}
+	}
+	side2Tick(h, dt);
+	if (!P.lab && !P.labNoSpawn) hapAuto(h);
+}
+var streakPrize = (n) => STREAK[Math.min(n, STREAK.length) - 1];
+var streakTxt = ([money, pend]) => `${money} 铜钱、多选 ${pend} 次强化`;
+function riddleWin() {
+	const h = hapState(), [money, pend] = streakPrize(++h.streak);
+	P.money += money;
+	P.pend += pend;
+	note((h.streak > 1 ? `${h.streak} 连胜！` : "猜对了！") + "得" + streakTxt([money, pend]));
+}
+function riddleLose() {
+	hapState().streak = 0;
+}
+function riddleBar(on, off) {
+	const n = hapState().streak, lamps = STREAK.map((_, i) => `<img alt="" src="${i < n ? on : off}">`).join("");
+	return `<div class="streak"><div>${lamps}</div><p>${n ? `已经连对 ${n} 次，` : ""}猜对这题是第 ${n + 1} 连胜：${streakTxt(streakPrize(n + 1))}</p><small>${STREAK.map((p, i) => `${i + 1}${i === STREAK.length - 1 ? " 连胜起" : " 连胜"}：${streakTxt(p)}`).join("；")}</small></div>`;
+}
+function happenDex(all) {
+	const met = M.hap?.met || {};
+	return `<h2>年俗见闻</h2><div class="dex">${Object.entries(HAPS).map(([k, v]) => {
+		const on = all || met[k];
+		return `<div class="${on ? "" : "no"}"><img alt="" src="${icon(v.icon)}"><b>${on ? v.n : "？？？"}</b><span>${on ? v.d : "还没碰上"}</span></div>`;
+	}).join("")}</div>`;
+}
+var happenButtons = () => Object.entries(HAPS).map(([k, v]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`).join("") + [["thief", "小毛贼"], ["scratch", "刮刮乐"]].map(([k, n]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(k)}">${n}</button>`).join("");
+
+// src/happen2.ts
+function coinPop(x, y, money, n = 8) {
+	P.money += money;
+	const h = hapState();
+	(h.pops ||= []).push({
+		x,
+		y,
+		t: T,
+		n
+	});
+	if (h.pops.length > 24) h.pops.shift();
+	sfx("coin");
+}
+function mjDrop(s, fall, near, far) {
+	if (!s.bag.length) {
+		const kinds = shuf(MJ.kinds, s.r).slice(0, MJ.batch);
+		s.bag = shuf([
+			...kinds,
+			...kinds,
+			...kinds
+		], s.r);
+	}
+	const a = s.r() * TAU, d = near + s.r() * (far - near), mx = clamp(W / 2 - 36, 120, 320), my = clamp(H / 2 - 110, 130, 270);
+	s.tiles.push({
+		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+		y: P.y + clamp(Math.sin(a) * d, -my, my),
+		k: s.bag.pop(),
+		t: -fall,
+		fall
+	});
+}
+function mjStart(s) {
+	Object.assign(s, {
+		tiles: [],
+		bag: [],
+		hand: {},
+		peng: 0,
+		next: MJ.gap,
+		flash: null
+	});
+	for (let i = 0; i < MJ.first; i++) mjDrop(s, .5 + i * .08, 80, 260);
+	hapSfx("get");
+}
+function mjSfx(k) {
+	if (!ac) return;
+	const t = ac.currentTime;
+	if (k === "clack") {
+		tone(1900, t, .04, .05, "square", 700);
+		tone(1300, t + .03, .05, .035, "triangle", 600);
+	}
+	if (k === "peng") [
+		523,
+		659,
+		784
+	].forEach((f, i) => tone(f, t + i * .05, .3, .09, "square", f * .98));
+	if (k === "hu") {
+		[
+			523,
+			659,
+			784,
+			1047,
+			784,
+			1047,
+			1319
+		].forEach((f, i) => tone(f, t + i * .1, .35, .09, "triangle"));
+		for (let i = 0; i < 6; i++) tone(160, t + .2 + i * .22, .25, .12, "sawtooth", 45);
+	}
+}
+function mjClear(e, d, kx, ky) {
+	hurt(e, d, "item", kx, ky, 1);
+}
+function mjPeng(s, k) {
+	s.hand[k] = 0;
+	s.peng++;
+	s.flash = {
+		k,
+		t: 0
+	};
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: MJ.r,
+		t: 0,
+		l: .5,
+		c: GOLD
+	});
+	for (const e of [...E]) {
+		const dx = e.x - P.x, dy = e.y - P.y, m = Math.hypot(dx, dy) || 1;
+		if (e.boss || e.hp <= 0 || m > MJ.r + e.r) continue;
+		mjClear(e, MJ.d * lvD(), dx / m * 300, dy / m * 300);
+		if (e.hp > 0) push(e, 700, .6);
+	}
+	coinPop(P.x, P.y, MJ.pengCoin, 10);
+	say("铜钱 +" + MJ.pengCoin, P.x, P.y - 66, "#ffe08a", 18);
+	P.shake = Math.max(P.shake, .3);
+	if (s.peng < MJ.need) {
+		mjSfx("peng");
+		return;
+	}
+	mjSfx("hu");
+	for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
+		if (e.el > 2) mjClear(e, e.mhp * MJ.elite / pw(), 0, 0);
+		else if (e.k === "hbman" || e.k === "thief") mjClear(e, 1, 0, 0);
+		else {
+			e.hp = 0;
+			die(e);
+		}
+	}
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: 700,
+		t: 0,
+		l: .8,
+		c: RED
+	});
+	P.shake = .8;
+	P.pend += MJ.huPend;
+	coinPop(P.x, P.y, MJ.huCoin, 24);
+	hapState().hu = T;
+}
+function mjStep(s, dt) {
+	if (s.flash && (s.flash.t += dt) > .7) s.flash = null;
+	if (s.t < MJ.sec - 3) {
+		s.next -= dt;
+		while (s.next <= 0) {
+			s.next += MJ.gap;
+			mjDrop(s, .6, 60, 320);
+		}
+	}
+	for (const q of s.tiles) {
+		q.t += dt;
+		if (q.t < 0 || s.peng >= MJ.need) continue;
+		if (Math.hypot(q.x - P.x, q.y - P.y) < 26 + 14 * size()) {
+			q.gone = true;
+			s.hand[q.k] = (s.hand[q.k] || 0) + 1;
+			say(MJ.names[MJ.kinds.indexOf(q.k)], q.x, q.y - 30, "#fff", 18);
+			mjSfx("clack");
+			if (s.hand[q.k] >= 3) mjPeng(s, q.k);
+		} else if (q.t >= MJ.lie) q.gone = true;
+	}
+	s.tiles = s.tiles.filter((q) => !q.gone);
+	if (s.peng >= MJ.need) return true;
+	if (s.t < MJ.sec) return false;
+	if (s.peng) {
+		coinPop(P.x, P.y, s.peng * MJ.leftCoin);
+		note(`收摊啦，碰了 ${s.peng} 次，再得 ${s.peng * MJ.leftCoin} 铜钱`, 24);
+	} else note("收摊啦，下回再摸两圈", 24);
+	return true;
+}
+var RUN_HP = 1e12;
+function runnerAdd(k, x, y) {
+	const e = add("nian", x, y);
+	Object.assign(e, {
+		k,
+		hp: RUN_HP,
+		mhp: RUN_HP,
+		sp: 0,
+		dmg: 0,
+		r: 19
+	});
+	return e;
+}
+function runnerGone(e) {
+	e.hp = 0;
+	setE(E.filter((q) => q !== e));
+}
+function runnerHit(q, dt, cool) {
+	const e = q.e;
+	q.cool -= dt;
+	const touched = e.hp < e.mhp || Math.hypot(e.x - P.x, e.y - P.y) < 24 + 12 * size();
+	e.hp = e.mhp;
+	e.kx = e.ky = e.wkx = e.wky = 0;
+	if (!touched || q.cool > 0) return false;
+	q.cool = cool;
+	q.hits++;
+	e.fl = .09;
+	return true;
+}
+function runnerFlee(q, v, dt) {
+	const e = q.e;
+	if (e.stun > 0 || e.root > 0) return;
+	const a = Math.atan2(e.y - P.y, e.x - P.x) + Math.sin(q.t * 1.7 + q.ph) * .8;
+	if (e.slow > 0) v *= .5;
+	e.x += Math.cos(a) * v * dt;
+	e.y += Math.sin(a) * v * dt;
+}
+var runnerFar = () => clamp(Math.min(W, H) / 2 - 70, 170, 300);
+function hbmanStart(s) {
+	const a = s.r() * TAU;
+	Object.assign(s, {
+		e: runnerAdd("hbman", P.x + Math.cos(a) * 170, P.y + Math.sin(a) * 170),
+		ph: s.r() * TAU,
+		hits: 0,
+		cool: .6,
+		drip: RUNNER.drip,
+		moving: false,
+		bye: 0
+	});
+	note("大红包长腿了，快追！", 30);
+	hapSfx("get");
+}
+function hbmanStep(s, dt) {
+	const e = s.e;
+	if (e.hp > 0 && !E.includes(e)) return true;
+	if (s.bye) {
+		s.bye += dt;
+		e.hp = e.mhp;
+		e.kx = e.ky = e.wkx = e.wky = 0;
+		if (s.bye < RUNNER.face) return false;
+		spark(e.x, e.y, 14, ["#fff", GOLD], 160);
+		return true;
+	}
+	const dead = e.hp <= 0;
+	if (!dead && runnerHit(s, dt, RUNNER.cool)) spark(e.x, e.y, 6, [RED, GOLD], 200);
+	if (dead || s.hits >= RUNNER.hits) {
+		coinPop(e.x, e.y, RUNNER.coin, 28);
+		P.pend += RUNNER.pend;
+		say("铜钱 +" + RUNNER.coin, e.x, e.y - 34, "#ffe08a", 20);
+		note("追上啦！", 36);
+		spark(e.x, e.y, 30, [
+			RED,
+			GOLD,
+			"#fff"
+		], 340);
+		sfx("evo");
+		return true;
+	}
+	if (s.t >= RUNNER.sec) {
+		s.bye = .01;
+		note("略略略，没追着！", 28);
+		hapSfx("empty");
+		return false;
+	}
+	const rest = s.t % (RUNNER.rest[0] + RUNNER.rest[1]) > RUNNER.rest[0];
+	s.moving = !rest && Math.hypot(e.x - P.x, e.y - P.y) < runnerFar();
+	if (!s.moving) return false;
+	runnerFlee(s, speed() * RUNNER.sp, dt);
+	s.drip -= dt;
+	if (s.drip <= 0) {
+		s.drip += RUNNER.drip;
+		coinPop(e.x, e.y + 8, 1, 1);
+	}
+	return false;
+}
+function hbmanEnd(s) {
+	runnerGone(s.e);
+}
+function thiefPlan(h) {
+	const r = mul(h.seed ^ 29719), n = THIEF.times.length - (r() < THIEF.third ? 0 : 1);
+	return {
+		r,
+		at: THIEF.times.slice(0, n).map((t) => t + r() * THIEF.jitter)
+	};
+}
+function thiefSpawn(h) {
+	const plan = h.thiefPlan ||= thiefPlan(h), a = plan.r() * TAU, d = clamp(Math.min(W, H) / 2 - 20, 220, 340);
+	h.thief = {
+		e: runnerAdd("thief", P.x + Math.cos(a) * d, P.y + Math.sin(a) * d),
+		ph: plan.r() * TAU,
+		hits: 0,
+		cool: 0,
+		t: 0,
+		got: null
+	};
+	note("小毛贼盯上你的铜钱了！", 26);
+	hapSfx("tick");
+}
+function thiefStep(h, dt) {
+	const q = h.thief, e = q.e;
+	q.t += dt;
+	if (e.hp > 0 && !E.includes(e)) {
+		h.thief = null;
+		return;
+	}
+	const dead = e.hp <= 0;
+	if (!dead) runnerHit(q, dt, THIEF.cool);
+	if (dead || q.hits >= THIEF.hits) {
+		if (q.got) {
+			const back = q.got * THIEF.back;
+			coinPop(e.x, e.y, back, 16);
+			say(`还回来啦 +${back}`, e.x, e.y - 34, "#ffe08a", 20);
+			sfx("evo");
+		} else say("没偷成！", e.x, e.y - 34, "#ffe08a", 18);
+		spark(e.x, e.y, 16, [GOLD, "#fff"], 260);
+		runnerGone(e);
+		h.thief = null;
+		return;
+	}
+	const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
+	if (q.got == null) {
+		if (m < 40) {
+			q.got = Math.max(0, Math.min(THIEF.cap, Math.floor(P.money * THIEF.rate)));
+			P.money -= q.got;
+			q.t = 0;
+			q.hits = 0;
+			q.cool = .8;
+			say(q.got ? `铜钱 -${q.got}` : "兜里比我还干净", P.x, P.y - 52, "#ff9d94", 19);
+			hapSfx("empty");
+		} else if (q.t > THIEF.wait) {
+			runnerGone(e);
+			h.thief = null;
+		} else if (!(e.stun > 0 || e.root > 0)) {
+			e.x += dx / m * THIEF.sp * dt;
+			e.y += dy / m * THIEF.sp * dt;
+		}
+		return;
+	}
+	if (q.t > THIEF.run || Math.abs(dx) > W / 2 + 80 || Math.abs(dy) > H / 2 + 80) {
+		if (q.got) say("小毛贼溜了", P.x, P.y - 52, "#ff9d94", 18);
+		spark(e.x, e.y, 10, ["#fff"], 140);
+		runnerGone(e);
+		h.thief = null;
+	} else if (q.t % 2.6 < 2) runnerFlee(q, speed() * THIEF.flee, dt);
+}
+function side2Tick(h, dt) {
+	if (h.pops?.length) h.pops = h.pops.filter((p) => T - p.t < 1);
+	if (h.thief) thiefStep(h, dt);
+	if (P.lab || P.labNoSpawn || P.won) return;
+	const plan = h.thiefPlan ||= thiefPlan(h);
+	while (plan.at.length && T > plan.at[0] + 5) plan.at.shift();
+	if (plan.at.length && T >= plan.at[0] && !h.thief) {
+		plan.at.shift();
+		thiefSpawn(h);
+	}
+}
+function side2Stop(h) {
+	if (h.thief) runnerGone(h.thief.e);
+	h.thief = null;
+	h.pops = [];
+	h.hu = null;
+}
+function scratchSfx() {
+	if (!ac) return;
+	const t = ac.currentTime;
+	for (let i = 0; i < 9; i++) tone(i % 2 ? 2600 : 3200, t + i * .09, .06, .012, "sawtooth", 1500);
+}
+function scratchRoll(seed, n, i) {
+	let u = mul(seed ^ Math.imul(n * SCRATCH.length + i + 1, 0x9e3779b1) | 0)();
+	const out = SCRATCH[i].out;
+	return out.find((o) => (u -= o.p) < 0) ?? out[out.length - 1];
+}
+function scratchOpen(n, i) {
+	const h = hapState(), o = scratchRoll(h.seed, n, i);
+	P.money += o.money;
+	P.pend += o.pend || 0;
+	const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? "大奖！" : "中啦！", body = o.miss ? `安慰奖 ${o.money} 铜钱` : scratchPrize(o);
+	ask("刮刮乐", `「${SCRATCH[i].n}」这张，点卡片可以直接看结果`, [{
+		k: "packet",
+		n: "收下",
+		tag: "然后请神明",
+		d: "红包里原来的那位神明照请",
+		go: gods
+	}], { html: `<div class="hsc${o.miss ? "" : " hsc-win"}"><b>${head}</b><span>${body}</span><div>恭喜发财　刮开有喜</div><i></i></div>` });
+	const el = $("menu").querySelector(".hsc");
+	if (el) el.onclick = () => el.classList.add("done");
+	scratchSfx();
+}
+function scratchAsk() {
+	const h = hapState(), n = h.scratchN = (h.scratchN || 0) + 1;
+	ask("开红包！", "三张刮刮乐挑一张，刮完照常请神明", SCRATCH.map((c, i) => ({
+		k: "hs" + i,
+		n: c.n,
+		tag: c.tag,
+		d: scratchTxt(i),
+		go: () => scratchOpen(n, i)
+	})));
+}
+function side2Force(k) {
+	if (k === "scratch") {
+		P.q.push(scratchAsk);
+		return "红包到手，点“继续”开刮";
+	}
+	if (k === "thief") {
+		if (BS.some((b) => b.fin)) return "年兽在场，先打完它";
+		const h = hapState();
+		side2Stop(h);
+		thiefSpawn(h);
+		return "小毛贼来了，点“继续”看";
+	}
+	return "";
+}
+
 // src/items.ts
 function use(k) {
 	M.seen[k] = 1;
@@ -5645,6 +7310,7 @@ function use(k) {
 		for (const o of GEM) if (o.k === "coin") o.fly = 300;
 	}
 	if (k === "packet") P.q.push(gods);
+	if (k === "scratch") P.q.push(scratchAsk);
 }
 function edict() {
 	setEB([]);
@@ -7985,862 +9651,6 @@ function scareDraw(e) {
 	g.globalAlpha = 1;
 }
 
-// src/happen-draw.ts
-var hapFont = (n) => `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
-function hapText(s, x, y, n, c, edge) {
-	g.font = hapFont(n);
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	if (edge) {
-		g.strokeStyle = edge;
-		g.lineWidth = n / 5;
-		g.lineJoin = "round";
-		g.strokeText(s, x, y);
-	}
-	g.fillStyle = c;
-	g.fillText(s, x, y);
-	g.textBaseline = "alphabetic";
-}
-SP.hongbao = sprite(30, 40, () => {
-	rect("#d92b2f", -14, -19, 28, 38, 4);
-	poly("#b01f26", -14, -15, 0, -1, 14, -15, 14, -19, -14, -19);
-	line(GOLD, 1.5, -14, -15, 0, -1, 14, -15);
-	circ(0, 0, 8, GOLD);
-	hapText("福", 0, 1, 12, "#b01f26");
-});
-SP.hbBang = sprite(36, 46, () => {
-	rect("#d92b2f", -13, -15, 26, 34, 4);
-	circ(0, 2, 7, GOLD);
-	hapText("福", 0, 3, 11, "#b01f26");
-	for (const x of [-12, 12]) {
-		rect("#ff6a55", x - 4, -12, 8, 22, 3);
-		rect("#ffd23f", x - 4, -12, 8, 4, 1);
-		rect("#ffd23f", x - 4, 6, 8, 4, 1);
-	}
-	line("#3a1416", 2, -12, -12, -2, -21, 4, -18);
-});
-var lampSmall = (on) => sprite(26, 36, () => {
-	line(GOLD, 2, 0, -17, 0, -12);
-	ell(0, 0, 12, 11, on ? "#ff4a30" : "#9c4440");
-	ell(0, 0, 7, 11, on ? "#ff8a4a" : "#ab524c");
-	ell(0, 0, 2.5, 11, on ? "#ffd27a" : "#b96159");
-	rect(on ? GOLD : "#b9914a", -7, -13, 14, 4, 2);
-	rect(on ? GOLD : "#b9914a", -7, 9, 14, 4, 2);
-	for (const x of [
-		-3,
-		0,
-		3
-	]) line(on ? "#ffd23f" : "#9c4440", 1.5, x, 13, x, 18);
-});
-SP.hlOn = lampSmall(true);
-SP.hlOff = lampSmall(false);
-var HAP_PHONE_BODY = sprite(48, 34, () => {
-	poly("#c9252d", -22, 15, -17, -6, 17, -6, 22, 15);
-	rect("#8f1a22", -23, 12, 46, 5, 2);
-	rect("#8f1a22", -15, -12, 5, 8, 1);
-	rect("#8f1a22", 10, -12, 5, 8, 1);
-	circ(0, 4, 10, PAPER);
-	for (let i = 0; i < 8; i++) circ(Math.cos(i / 8 * TAU) * 7, 4 + Math.sin(i / 8 * TAU) * 7, 1.6, "#8f1a22");
-	circ(0, 4, 3, GOLD);
-});
-var HAP_PHONE_HAND = sprite(56, 18, () => {
-	g.strokeStyle = "#c9252d";
-	g.lineWidth = 7;
-	g.lineCap = "round";
-	g.beginPath();
-	g.moveTo(-20, 3);
-	g.quadraticCurveTo(0, -12, 20, 3);
-	g.stroke();
-	ell(-20, 3, 8, 5.5, "#b01f26");
-	ell(20, 3, 8, 5.5, "#b01f26");
-	line(GOLD, 1.5, -9, -4, 9, -4);
-});
-SP.phone = sprite(56, 48, () => {
-	g.drawImage(HAP_PHONE_BODY.n, -29, -12, HAP_PHONE_BODY.w, HAP_PHONE_BODY.h);
-	g.drawImage(HAP_PHONE_HAND.n, -33, -24, HAP_PHONE_HAND.w, HAP_PHONE_HAND.h);
-});
-var HAP_TABLE = sprite(78, 46, () => {
-	rect("#6b3318", -32, -8, 7, 30, 2);
-	rect("#6b3318", 25, -8, 7, 30, 2);
-	rect("#a85b2c", -38, -18, 76, 11, 3);
-	rect("#c97a40", -38, -18, 76, 4, 2);
-	poly("#c9252d", -24, -8, 24, -8, 22, 12, 0, 18, -22, 12);
-	line(GOLD, 2, -22, -3, 22, -3);
-	for (const x of [
-		-12,
-		0,
-		12
-	]) line(GOLD, 1.5, x - 3, 2, x + 3, 2, x + 3, 8, x - 1, 8, x - 1, 5);
-});
-var TRAIN_ART = {
-	loco: 190,
-	car: 176
-};
-var HAP_CAR = texOf(TRAIN_ART.car, 112, 2, () => {
-	const w = TRAIN_ART.car - 8;
-	rect("#1f3d2a", -w / 2 - 4, 18, w + 8, 12, 3);
-	for (const x of [
-		-60,
-		-36,
-		36,
-		60
-	]) {
-		circ(x, 34, 11, "#2a2a2e");
-		circ(x, 34, 4, "#9a9a9a");
-	}
-	rect("#2f6b42", -w / 2, -40, w, 62, 9);
-	rect("#24523a", -w / 2, -48, w, 12, 6);
-	rect("#f2c53d", -w / 2, -32, w, 4);
-	rect("#f2c53d", -w / 2, 5, w, 6);
-	for (const x of [
-		-62,
-		-34,
-		-6,
-		22
-	]) {
-		rect("#f2c53d", x - 1.5, -23, 23, 24, 3);
-		rect("#ffe6b0", x, -21.5, 20, 21, 2);
-		for (let i = 0; i < 4; i++) ell(x + 10 + Math.cos(i / 4 * TAU) * 4, -11 + Math.sin(i / 4 * TAU) * 4, 4, 4, RED);
-		circ(x + 10, -11, 2, GOLD);
-	}
-	rect("#1f4a31", 53, -25, 24, 46, 3);
-	poly(RED, 65, -17, 75, -7, 65, 3, 55, -7);
-});
-var HAP_LOCO = texOf(TRAIN_ART.loco, 128, 2, () => {
-	rect("#1f3d2a", -94, 26, 184, 12, 3);
-	for (const x of [
-		-72,
-		-46,
-		30,
-		56
-	]) {
-		circ(x, 42, 12, "#2a2a2e");
-		circ(x, 42, 4.5, "#c9252d");
-	}
-	poly("#2f6b42", -92, -40, 52, -40, 84, -12, 90, 30, -92, 30);
-	rect("#24523a", -92, -50, 138, 14, 6);
-	rect("#f2c53d", -92, -8, 178, 7);
-	poly("#f2c53d", -92, 14, 90, 14, 90, 20, -92, 20);
-	poly("#ffe6b0", 36, -34, 52, -34, 72, -14, 36, -14);
-	for (const x of [-78, -50]) rect("#ffe6b0", x, -32, 20, 20, 3);
-	circ(80, 2, 7, "#fff3c4");
-	for (let i = 0; i < 8; i++) ell(8 + Math.cos(i / 8 * TAU) * 11, 4 + Math.sin(i / 8 * TAU) * 11, 8, 8, i % 2 ? "#e8453c" : RED);
-	circ(8, 4, 8, GOLD);
-	line(RED, 6, 2, 12, -10, 34);
-	line(RED, 6, 14, 12, 26, 34);
-	rect(RED, -36, -34, 56, 18, 3);
-});
-SP.hapTrain = sprite(56, 48, () => {
-	g.drawImage(HAP_LOCO.c, -28, -19, 56, 38);
-});
-var hapRail;
-var hapRailTex = () => hapRail ||= texOf(120, TRAIN.half * 2 + 8, 2, () => {
-	const h = TRAIN.half;
-	g.fillStyle = "#5b5348cc";
-	g.fillRect(-60, -h, 120, h * 2);
-	for (let x = -54; x < 60; x += 24) rect("#6b3f22", x - 5, -h + 6, 11, h * 2 - 12, 2);
-	for (const y of [-h + 18, h - 18]) {
-		g.fillStyle = "#3a3a40";
-		g.fillRect(-60, y - 3, 120, 7);
-		g.fillStyle = "#d8dce0";
-		g.fillRect(-60, y - 3, 120, 3);
-	}
-});
-var HAP_SIGN = texOf(216, 120, 2, () => {
-	for (const x of [-70, 70]) rect("#7a3f22", x - 4, 20, 8, 38, 2);
-	rect("#c9252d", -92, -30, 184, 62, 6);
-	g.strokeStyle = GOLD;
-	g.lineWidth = 3;
-	g.strokeRect(-86, -24, 172, 50);
-	g.fillStyle = "#2f6b5e";
-	g.beginPath();
-	g.moveTo(-106, -44);
-	g.quadraticCurveTo(-84, -30, -70, -48);
-	g.lineTo(70, -48);
-	g.quadraticCurveTo(84, -30, 106, -44);
-	g.quadraticCurveTo(100, -28, 90, -28);
-	g.lineTo(-90, -28);
-	g.quadraticCurveTo(-100, -28, -106, -44);
-	g.fill();
-	line(GOLD, 3, -68, -49, 68, -49);
-	circ(0, -52, 5, GOLD);
-});
-function rainGround(s) {
-	for (const q of s.drops) {
-		if (q.t < 0) {
-			const k = 1 + q.t / q.fall;
-			g.globalAlpha = .25 + .4 * k;
-			ell(q.x, q.y + 14, 8 + 13 * k, 4 + 5 * k, "#06302d");
-			g.globalAlpha = 1;
-			arc(q.k === "cracker" ? "#ffb35c" : "#ffe08a", 2, q.x, q.y + 8, 22 - 6 * k, 0, TAU);
-		} else {
-			ell(q.x, q.y + 17, 16, 5, "#06302d88");
-			g.globalAlpha = .3 + .2 * Math.sin(T * 6 + q.a);
-			circ(q.x, q.y, 25, "#ffe9a8");
-			g.globalAlpha = 1;
-		}
-	}
-}
-function rainTop(s) {
-	for (const q of s.drops) {
-		const sp = q.k === "cracker" && q.t >= 0 ? SP.hbBang : SP.hongbao;
-		if (q.t < 0) {
-			const up = -q.t / q.fall;
-			put(sp, q.x + Math.sin(q.t * 7 + q.a) * 12 * up, q.y - up * 340, 1, 1, Math.sin(q.t * 8 + q.a) * .4);
-			continue;
-		}
-		if (q.t > RAIN.lie - 1.5 && Math.sin(q.t * 18) < 0) continue;
-		const shake = q.k === "cracker" ? Math.sin(q.t * 60) * .12 : Math.sin(T * 3 + q.a) * .08;
-		put(sp, q.x, q.y + Math.min(0, -12 * Math.sin(Math.min(1, q.t * 4) * Math.PI)), 1, 1, shake);
-		if (q.k === "cracker") for (let i = 0; i < 5; i++) {
-			const a = q.t * 20 + i * 1.3;
-			circ(q.x + 5 + Math.cos(a) * 7, q.y - 20 + Math.sin(a) * 6, 2.2, i % 2 ? "#fff" : "#ffdf5e");
-		}
-	}
-	for (const a of s.thieves) if (a.has && a.e.hp > 0) put(SP.hongbao, a.e.x, a.e.y - a.e.r - 18 + Math.sin(T * 9) * 3, .75, 1, .25);
-}
-function trainGround(s) {
-	const appear = clamp(s.t * 2, 0, 1), x0 = P.x - W / 2 - 140, x1 = P.x + W / 2 + 140;
-	g.globalAlpha = appear;
-	for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) stamp(g, hapRailTex(), x + 60, s.y);
-	if (!s.go) {
-		const q = .5 + .5 * Math.sin(s.t * (s.left < 3 ? 14 : 6));
-		g.globalAlpha = appear * (.1 + .16 * q);
-		g.fillStyle = "#ff3b24";
-		g.fillRect(x0, s.y - TRAIN.half, x1 - x0, TRAIN.half * 2);
-		g.globalAlpha = appear;
-		for (const y of [s.y - TRAIN.half, s.y + TRAIN.half]) {
-			g.fillStyle = "#ffd23f";
-			for (let x = Math.floor(x0 / 34) * 34; x < x1; x += 34) g.fillRect(x, y - 3, 20, 6);
-		}
-		const k = s.t * 90 % 90;
-		for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) {
-			const ax = x + k * s.dir;
-			line("#fff3daaa", 6, ax - 10 * s.dir, s.y - 13, ax + 6 * s.dir, s.y, ax - 10 * s.dir, s.y + 13);
-		}
-	}
-	g.globalAlpha = 1;
-}
-var trainWords = (s) => s.jumped && s.left > TRAIN.lateAt ? "晚点啦" : "K1230 次";
-function trainSign(s, x, y, k = 1) {
-	stamp(g, HAP_SIGN, x, y, k);
-	hapText(trainWords(s), x, y - 11 * k, 20 * k, "#ffe08a");
-	hapText(`还有 ${Math.max(1, Math.ceil(s.left))} 秒进站`, x, y + 13 * k, 23 * k, "#fff");
-}
-function trainTop(s) {
-	if (!s.go) {
-		const x = clamp(s.x0 - 120, P.x - W / 2 + 112, P.x + W / 2 - 112);
-		trainSign(s, x, s.y - TRAIN.half - 56);
-		return;
-	}
-	g.save();
-	g.translate(s.head, s.y - 10);
-	g.scale(s.dir, 1);
-	const bob = (i) => Math.sin(T * 30 + i * 2) * 1.5;
-	for (let i = TRAIN.cars - 1; i >= 0; i--) stamp(g, HAP_CAR, -TRAIN_ART.loco - TRAIN_ART.car * (i + .5), 4 + bob(i));
-	stamp(g, HAP_LOCO, -TRAIN_ART.loco / 2, bob(9));
-	g.restore();
-	const word = (t, back, dx, dy, n, c) => hapText(t, s.head - s.dir * (back - dx), s.y - 10 + dy, n, c);
-	word("迎春号", TRAIN_ART.loco / 2, -8, -24 + bob(9), 14, "#ffe08a");
-	for (let i = 0; i < TRAIN.cars; i++) {
-		const back = TRAIN_ART.loco + TRAIN_ART.car * (i + .5);
-		word("福", back, 65, -2 + bob(i), 13, "#ffe08a");
-		word("K1230", back, -20, 19 + bob(i), 12, "#f2e6b8");
-	}
-	for (const q of s.riders) put(q.sp, s.head - s.dir * q.at, s.y - 62 + Math.sin(T * 14 + q.at) * 6, .9, 1, -.3 * s.dir);
-	for (let i = 0; i < 7; i++) {
-		const k = (T * 3 + i / 7) % 1;
-		g.globalAlpha = .7 * (1 - k);
-		circ(s.head - s.dir * (130 + k * 190), s.y - 66 - k * 44 - i % 2 * 8, 9 + k * 20, PAPER);
-	}
-	g.globalAlpha = 1;
-}
-function trainScreen(s, cx, cy) {
-	const sy = s.y - cy;
-	if (s.go || sy > 60 && sy < H - 40) return;
-	const y = sy <= 60 ? 190 : H - 150;
-	trainSign(s, W / 2, y, .8);
-	poly("#ffd23f", W / 2 + 92, y - 10, W / 2 + 112, y - 10, W / 2 + 102, y + (sy <= 60 ? -28 : 8));
-}
-function phoneGround(s) {
-	const ringing = s.t % 1.7 < .85, fade = s.t > PHONE.sec - 5 ? .55 + .45 * Math.sin(T * 10) : 1;
-	g.globalAlpha = fade;
-	ell(s.x, s.y + 30, 42, 10, "#06302d88");
-	g.globalAlpha = fade * (.25 + .15 * Math.sin(T * 5));
-	circ(s.x, s.y, PHONE.touch, "#ffe9a8");
-	g.globalAlpha = fade;
-	put(HAP_TABLE, s.x, s.y + 12);
-	put(HAP_PHONE_BODY, s.x, s.y - 17);
-	const j = ringing ? Math.sin(s.t * 55) : 0;
-	put(HAP_PHONE_HAND, s.x + j * 2, s.y - 32 - Math.abs(j) * 4, 1, 1, j * .18);
-	if (ringing) for (const d of [-1, 1]) for (const r of [36, 46]) arc("#ffe08a", 3, s.x, s.y - 22, r, d > 0 ? -.55 : Math.PI - .55, d > 0 ? .55 : Math.PI + .55);
-	hapText(ringing ? "叮铃铃！" : "有电话", s.x, s.y - 62, 22, "#fff", RED);
-	g.globalAlpha = 1;
-}
-function phoneScreen(s, cx, cy) {
-	const dx = s.x - P.x, dy = s.y - P.y;
-	if (Math.abs(dx) <= W / 2 - 10 && Math.abs(dy) <= H / 2 - 10) return;
-	const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
-	g.save();
-	g.translate(x, y);
-	circ(0, 0, 22, PAPER);
-	g.rotate(Math.atan2(dy, dx));
-	poly(RED, 24, -9, 36, 0, 24, 9);
-	g.restore();
-	put(SP.phone, x, y, .65);
-}
-function phoneCard(c) {
-	const fs = 23, w = Math.min(W - 36, 520), n = Math.max(8, Math.floor((w - 56) / fs)), text = CALLS[c.i].b, lines = [];
-	for (let i = 0; i < text.length;) {
-		let j = i + n;
-		while (j < text.length && "，。！？：”".includes(text[j])) j++;
-		lines.push(text.slice(i, j));
-		i = j;
-	}
-	const h = 62 + lines.length * (fs + 8), x = W / 2 - w / 2, y = Math.min(H * .58, H - h - 24);
-	g.globalAlpha = clamp(Math.min(c.t * 5, (HAP.card - c.t) * 2), 0, 1);
-	rect(RED, x - 4, y - 4, w + 8, h + 8, 16);
-	rect(PAPER, x, y, w, h, 13);
-	put(SP.phone, x + 36, y + 26, .8);
-	hapText("铃声又响了", W / 2, y + 28, 27, RED);
-	lines.forEach((s, i) => hapText(s, W / 2, y + 62 + i * (fs + 8), fs, INK));
-	g.globalAlpha = 1;
-}
-var hapCur = () => P.hap?.cur ? HAPS[P.hap.cur.k] : null;
-function happenGround() {
-	const n = P.hap?.streak || 0;
-	for (const o of OB) if (o.k === "riddle") {
-		line("#7a3f22", 3, o.x - 40, o.y - 96, o.x + 40, o.y - 96);
-		STREAK.forEach((_, i) => put(i < n ? SP.hlOn : SP.hlOff, o.x + (i - (STREAK.length - 1) / 2) * 30, o.y - 81, .9));
-	}
-	hapCur()?.ground?.(P.hap.cur);
-}
-function happenTop() {
-	hapCur()?.top?.(P.hap.cur);
-}
-function happenScreen(cx, cy) {
-	if (P.winT > 0) return;
-	hapCur()?.screen?.(P.hap.cur, cx, cy);
-	if (P.hap?.card) phoneCard(P.hap.card);
-}
-
-// src/happen.ts
-var HAP = {
-	from: 95,
-	to: 555,
-	per: [2, 3],
-	room: 50,
-	afterWin: [60, 100],
-	every: [170, 230],
-	card: 5.5
-};
-var RAIN = {
-	sec: 12,
-	gap: .36,
-	warn: .9,
-	lie: 6,
-	coin: 2,
-	empty: .14,
-	cracker: .14,
-	fuse: .8,
-	boomR: 105,
-	boomD: 45,
-	thieves: 3,
-	see: 230,
-	run: 140
-};
-var TRAIN = {
-	warn: 8,
-	late: .4,
-	lateAt: 3,
-	lateTo: 6,
-	half: 46,
-	clear: 30,
-	speed: 1300,
-	cars: 7,
-	elite: .45
-};
-var PHONE = {
-	sec: 30,
-	touch: 56,
-	dist: [200, 280],
-	heal: .25,
-	inv: 2,
-	pushR: 260,
-	push: 900
-};
-var STREAK = [
-	[20, 1],
-	[30, 1],
-	[45, 2]
-];
-var RAIN_EMPTY = [
-	"空的！心意到了",
-	"里面是张“恭喜发财”",
-	"只有一张超市小票",
-	"忘装钱了",
-	"抖三下还是空的"
-];
-var TRAIN_LATE = [
-	"前方年货太多，列车晚点",
-	"司机下车贴了个福字",
-	"车上饺子还没下完",
-	"临时停车，让一让舞龙队"
-];
-var CALLS = [
-	{
-		a: "妈：没什么大事。锅里给你留了饺子，猜猜什么馅的——",
-		r: ["韭菜鸡蛋！", "只要别是硬币馅"],
-		b: "——是三鲜的！多放了两个虾仁。快起来吃，凉了妈再给你热。"
-	},
-	{
-		a: "爸：那个……遥控器你上回放哪儿了？算了不急。跟你说个事——",
-		r: ["沙发缝里找找", "爸，您直说吧"],
-		b: "——给你买了挂最响的鞭炮。别告诉你妈多少钱。"
-	},
-	{
-		a: "奶奶：穿秋裤了没有？没穿吧，我就知道。奶奶跟你说——",
-		r: ["穿了穿了", "穿了两条呢！"],
-		b: "——秋裤给你缝了个兜，里头塞着压岁钱。洗之前记得掏！"
-	},
-	{
-		a: "爷爷：春联贴好啦，就是分不清哪边是上联。我念给你听——",
-		r: ["您念，我听着", "贴反了也喜庆"],
-		b: "——“平安二字值千金”！爷爷不图别的，就图你平安。站稳喽！"
-	},
-	{
-		a: "姥姥：鱼炖上了，猫一直盯着我。我先说正事啊——",
-		r: ["先把锅盖盖上", "给猫也来一口"],
-		b: "——猫轰走了。鱼肚子那块给你留着，年年有余，少一口都不行！"
-	},
-	{
-		a: "表弟：我把福字倒着贴了，大人还夸我！还有件事——",
-		r: ["干得漂亮", "你是不是闯祸了"],
-		b: "——我的摔炮分你一半。就一半啊，不能再多了！"
-	},
-	{
-		a: "老舅：过年好！猜我给你带了啥？提示一下，圆的——",
-		r: ["汤圆？", "大冬天的西瓜？"],
-		b: "——是个大橘子！大吉大利。接好了，别掉地上！"
-	},
-	{
-		a: "姑姑：我学会发红包啦！一不小心发到广场舞群里了，你听我说——",
-		r: ["抢回来没有？", "下回发给我"],
-		b: "——下回单发给你！这回先送一句：红红火火，摔一跤也爬得起来！"
-	}
-];
-function hapSfx(k) {
-	if (!ac) return;
-	const t = ac.currentTime;
-	if (k === "land") tone(720, t, .1, .05, "triangle", 300);
-	if (k === "get") {
-		tone(1047, t, .09, .06, "triangle");
-		tone(1568, t + .07, .14, .05, "triangle");
-	}
-	if (k === "empty") tone(330, t, .22, .07, "triangle", 165);
-	if (k === "ring") for (const d of [0, .42]) for (let i = 0; i < 7; i++) tone(i % 2 ? 1320 : 1760, t + d + i * .04, .05, .035, "square");
-	if (k === "tick") tone(660, t, .08, .05, "sine", 620);
-	if (k === "horn") for (const [f, v] of [
-		[277, .09],
-		[349, .08],
-		[554, .03]
-	]) {
-		tone(f * .96, t, .18, v, "sawtooth", f);
-		tone(f, t + .16, 1.3, v, "sawtooth", f * .985);
-	}
-	if (k === "rumble") for (let i = 0; i < 10; i++) tone(i % 2 ? 90 : 70, t + i * .13, .11, .14, "square", 45);
-}
-function rainDrop(s, x, y, kind, fall) {
-	s.drops.push({
-		x,
-		y,
-		k: kind,
-		t: -fall,
-		fall,
-		a: (x * 7 + y * 3) % TAU
-	});
-}
-function rainStart(s) {
-	Object.assign(s, {
-		drops: [],
-		thieves: [],
-		next: 0,
-		grab: 1.5
-	});
-	note("天上掉红包啦！", 34);
-	hapSfx("get");
-}
-function rainOpen(s, q) {
-	q.gone = true;
-	if (q.k === "cracker") {
-		boom(q.x, q.y, RAIN.boomR, RAIN.boomD * lvD(), "item", true);
-		return;
-	}
-	if (q.k === "empty") {
-		say(RAIN_EMPTY[s.r() * RAIN_EMPTY.length | 0], q.x, q.y - 26, "#ffd9a0", 17);
-		hapSfx("empty");
-		return;
-	}
-	P.money += RAIN.coin;
-	say("铜钱 +" + RAIN.coin, q.x, q.y - 26, "#ffe08a", 17);
-	spark(q.x, q.y, 7, [GOLD, RED], 120);
-	hapSfx("get");
-}
-function rainStep(s, dt) {
-	if (s.t < RAIN.sec) {
-		s.next -= dt;
-		while (s.next <= 0) {
-			s.next += RAIN.gap;
-			const c = s.r(), kind = c < RAIN.cracker ? "cracker" : c < RAIN.cracker + RAIN.empty ? "empty" : "coin";
-			rainDrop(s, P.x + (s.r() - .5) * clamp(W - 90, 280, 640), P.y + (s.r() - .5) * clamp(H - 260, 300, 540), kind, RAIN.warn);
-		}
-	}
-	for (const q of s.drops) {
-		const was = q.t;
-		q.t += dt;
-		if (q.t < 0) continue;
-		if (was < 0) hapSfx("land");
-		if (Math.hypot(q.x - P.x, q.y - P.y) < 24 + 12 * size()) rainOpen(s, q);
-		else if (q.k === "cracker" && q.t >= RAIN.fuse) rainOpen(s, q);
-		else if (q.t >= RAIN.lie) q.gone = true;
-	}
-	s.drops = s.drops.filter((q) => !q.gone);
-	s.grab -= dt;
-	if (s.grab <= 0 && s.thieves.length < RAIN.thieves) {
-		s.grab = 1.1;
-		let best = null, d = RAIN.see;
-		for (const q of s.drops) if (q.t >= 0 && q.k !== "cracker" && !s.thieves.some((a) => a.q === q)) for (const e of E) {
-			if (e.k !== "nian" || e.boss || e.el > 2 || e.hp <= 0 || s.thieves.some((a) => a.e === e)) continue;
-			const m = Math.hypot(e.x - q.x, e.y - q.y);
-			if (m < d) {
-				d = m;
-				best = {
-					e,
-					q,
-					has: false
-				};
-			}
-		}
-		if (best) s.thieves.push(best);
-	}
-	s.thieves = s.thieves.filter((a) => {
-		const e = a.e;
-		if (e.hp <= 0) {
-			if (a.has) {
-				rainDrop(s, e.x, e.y, a.q.k, .25);
-				say("掉出来了！", e.x, e.y - 30, "#ffe08a", 16);
-			}
-			return false;
-		}
-		if (a.has) return true;
-		if (a.q.gone || !s.drops.includes(a.q)) return false;
-		const dx = a.q.x - e.x, dy = a.q.y - e.y, m = Math.hypot(dx, dy) || 1;
-		if (m < 18) {
-			a.has = true;
-			s.drops = s.drops.filter((q) => q !== a.q);
-			say("抢到啦！", e.x, e.y - 30, "#ff9d94", 16);
-		} else if (!(e.stun > 0 || e.root > 0)) {
-			e.x += dx / m * RAIN.run * dt;
-			e.y += dy / m * RAIN.run * dt;
-		}
-		return true;
-	});
-	return s.t >= RAIN.sec && (!s.drops.length && !s.thieves.some((a) => a.has) || s.t >= RAIN.sec + 10);
-}
-function trainStart(s) {
-	Object.assign(s, {
-		y: P.y + (s.r() - .5) * 150,
-		dir: s.r() < .5 ? 1 : -1,
-		late: s.r() < TRAIN.late,
-		why: TRAIN_LATE[s.r() * TRAIN_LATE.length | 0],
-		left: TRAIN.warn,
-		x0: P.x,
-		jumped: false,
-		horn: false,
-		go: false,
-		head: 0,
-		hit: new Set(),
-		riders: []
-	});
-	note("绿皮火车要进站了", 30);
-	hapSfx("tick");
-}
-var trainLen = () => TRAIN_ART.loco + TRAIN.cars * TRAIN_ART.car;
-function trainStep(s, dt) {
-	if (!s.go) {
-		const was = Math.ceil(s.left);
-		s.left -= dt;
-		if (s.late && !s.jumped && s.left <= TRAIN.lateAt) {
-			s.jumped = true;
-			s.left = TRAIN.lateTo;
-			note(s.why, 26);
-			hapSfx("empty");
-		} else if (Math.ceil(s.left) < was && s.left > 1) hapSfx("tick");
-		if (!s.horn && s.left <= 1.3) {
-			s.horn = true;
-			hapSfx("horn");
-		}
-		if (s.left <= 0) {
-			s.go = true;
-			s.head = P.x - s.dir * (W / 2 + 60);
-			hapSfx("rumble");
-		}
-		return false;
-	}
-	s.head += s.dir * TRAIN.speed * dt;
-	P.shake = Math.max(P.shake, .12);
-	const back = (x) => (s.head - x) * s.dir, under = (x, pad) => back(x) > -pad && back(x) < trainLen() + pad;
-	for (const e of [...E]) {
-		if (e.hp <= 0 || e.boss || s.hit.has(e.id) || Math.abs(e.y - s.y) > TRAIN.half + e.r || !under(e.x, e.r)) continue;
-		s.hit.add(e.id);
-		spark(e.x, e.y, 5, [GOLD, "#fff"], 260);
-		if (e.el > 2) {
-			hurt(e, e.mhp * TRAIN.elite / pw(), "item", 0, 0, 1);
-			if (e.hp > 0) e.y = s.y + (e.y >= s.y ? 1 : -1) * (TRAIN.half + e.r + 4);
-		} else {
-			if (s.riders.length < 14) s.riders.push({
-				sp: skinOf(e),
-				at: 14 + s.riders.length * 97 % (trainLen() - 120)
-			});
-			e.hp = 0;
-			die(e);
-		}
-	}
-	if (under(P.x, 240)) {
-		const side = P.y >= s.y ? 1 : -1, need = TRAIN.half + TRAIN.clear - Math.abs(P.y - s.y);
-		if (need > 0) P.y += side * Math.min(need, 520 * dt);
-	}
-	return back(P.x) > trainLen() + W / 2 + 80;
-}
-function phoneStart(s) {
-	const a = s.r() * TAU, d = PHONE.dist[0] + s.r() * (PHONE.dist[1] - PHONE.dist[0]);
-	Object.assign(s, {
-		x: P.x + Math.cos(a) * Math.min(d, Math.max(160, W / 2 - 60)),
-		y: P.y + Math.sin(a) * d,
-		call: s.r() * CALLS.length | 0,
-		ring: 0
-	});
-	note("哪儿来的电话铃？", 30);
-}
-function phoneAsk(i) {
-	const c = CALLS[i];
-	ask("没打完的电话", c.a, c.r.map((t) => ({
-		k: "phone",
-		n: t,
-		go() {
-			P.hap.call = i;
-			note("先忙吧，回头再打", 28);
-		}
-	})));
-}
-function phoneStep(s, dt) {
-	s.ring -= dt;
-	if (s.ring <= 0) {
-		s.ring = 1.7;
-		hapSfx("ring");
-	}
-	if (s.t > .6 && Math.hypot(s.x - P.x, s.y - P.y) < PHONE.touch) {
-		const i = s.call;
-		P.q.push(() => phoneAsk(i));
-		return true;
-	}
-	return s.t >= PHONE.sec;
-}
-function phoneSave() {
-	const h = P.hap;
-	if (!h || h.call == null || h.used || P.dm) return false;
-	h.used = true;
-	P.hp = Math.max(1, P.mhp * PHONE.heal);
-	P.inv = Math.max(P.inv, PHONE.inv);
-	for (const e of E) if (!e.boss && Math.hypot(e.x - P.x, e.y - P.y) < PHONE.pushR) push(e, PHONE.push, 1.2);
-	h.card = {
-		t: 0,
-		i: h.call
-	};
-	spark(P.x, P.y, 24, [
-		GOLD,
-		RED,
-		"#fff"
-	], 300);
-	hapSfx("ring");
-	return true;
-}
-var HAPS = {
-	rain: {
-		n: "红包雨",
-		d: `天上掉 ${RAIN.sec} 秒红包。多半是铜钱，也有空的；冒烟的是鞭炮，只炸妖怪。小年兽会来抢，打倒就掉出来`,
-		icon: "hongbao",
-		span: RAIN.sec + 6,
-		start: rainStart,
-		step: rainStep,
-		ground: (s) => rainGround(s),
-		top: (s) => rainTop(s)
-	},
-	train: {
-		n: "绿皮火车",
-		d: "K1230 次横穿院子：带走小怪，重伤精英，只把你挤到一边。偶尔晚点",
-		icon: "hapTrain",
-		span: TRAIN.warn + 6,
-		start: trainStart,
-		step: trainStep,
-		ground: (s) => trainGround(s),
-		top: (s) => trainTop(s),
-		screen: (s, cx, cy) => trainScreen(s, cx, cy)
-	},
-	phone: {
-		n: "没打完的电话",
-		d: "路边的红座机响了，是家里打来的。走过去接一下吧",
-		icon: "phone",
-		span: PHONE.sec,
-		ok: () => !P.dm && P.hap?.call == null,
-		start: phoneStart,
-		step: phoneStep,
-		ground: (s) => phoneGround(s),
-		screen: (s, cx, cy) => phoneScreen(s, cx, cy)
-	}
-};
-function hapSave() {
-	const h = M.hap && typeof M.hap === "object" ? M.hap : M.hap = {};
-	if (!h.met || typeof h.met !== "object") h.met = {};
-	if (!Array.isArray(h.left)) h.left = [];
-	return h;
-}
-function hapLeft() {
-	const h = hapSave(), left = h.left.filter((k) => k in HAPS);
-	for (const k in HAPS) if (!h.met[k] && !left.includes(k)) left.push(k);
-	return left.length ? left : Object.keys(HAPS);
-}
-function hapPick(had, r) {
-	const all = Object.keys(HAPS).filter((k) => HAPS[k].ok?.() ?? true), met = hapSave().met;
-	let c = hapLeft().filter((k) => all.includes(k) && !had[k]);
-	if (!c.length) c = all.filter((k) => !had[k]);
-	if (!c.length) c = all;
-	const fresh = c.filter((k) => !met[k]);
-	if (fresh.length) c = fresh;
-	return c.length ? c[r() * c.length | 0] : null;
-}
-function hapMark(k) {
-	const h = hapSave();
-	h.left = hapLeft().filter((q) => q !== k);
-	h.met[k] = 1;
-	save();
-}
-var hapBetween = (r, [a, b]) => a + r() * (b - a);
-function hapState() {
-	if (P.hap) return P.hap;
-	const r = mul(rn.ev() * 4294967296 | 0), n = HAP.per[0] + (r() * (HAP.per[1] - HAP.per[0] + 1) | 0), seg = (HAP.to - HAP.from) / n;
-	return P.hap = {
-		r,
-		plan: Array.from({ length: n }, (_, i) => HAP.from + seg * i + r() * Math.max(0, seg - HAP.room)).filter((at) => at >= T),
-		order: P.daily ? shuf(Object.keys(HAPS), r) : null,
-		nth: 0,
-		had: {},
-		cur: null,
-		later: 0,
-		last: T,
-		call: null,
-		used: false,
-		card: null,
-		streak: 0
-	};
-}
-function happenStart(k) {
-	const h = hapState(), s = {
-		k,
-		t: 0,
-		r: mul(h.r() * 4294967296 | 0)
-	};
-	h.cur = s;
-	h.had[k] = 1;
-	HAPS[k].start(s);
-}
-function happenStop() {
-	const h = P?.hap;
-	if (!h) return;
-	if (h.cur) HAPS[h.cur.k].end?.(h.cur);
-	h.cur = null;
-	h.card = null;
-}
-function happenForce(k) {
-	if (!HAPS[k] || P.winT > 0 || BS.some((b) => b.fin)) return false;
-	happenStop();
-	const h = hapState();
-	if (k === "phone") {
-		h.call = null;
-		h.used = false;
-	}
-	happenStart(k);
-	return true;
-}
-var bossSoon = (span) => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
-function hapAuto(h) {
-	const later = P.won && T > BOSS_AT;
-	if (later) {
-		h.plan.length = 0;
-		if (!h.later) h.later = T + hapBetween(h.r, HAP.afterWin);
-	} else if (T > HAP.to) h.plan.length = 0;
-	const due = later ? T >= h.later : h.plan.length && T >= h.plan[0];
-	if (!due || h.cur || BS.length) return;
-	let k;
-	if (h.order) {
-		const ok = h.order.filter((q) => HAPS[q].ok?.() ?? true);
-		k = ok.find((q) => !h.had[q]) ?? ok[h.nth % ok.length];
-	} else k = hapPick(h.had, h.r);
-	if (!k || !later && bossSoon(HAPS[k].span)) return;
-	h.nth++;
-	if (later) h.later = T + hapBetween(h.r, HAP.every);
-	else h.plan.shift();
-	if (!h.order) hapMark(k);
-	happenStart(k);
-}
-function happenTick(dt) {
-	const h = hapState();
-	if (Math.abs(T - h.last) > 2) {
-		h.plan = h.plan.filter((at) => at >= T);
-		h.later = 0;
-	}
-	h.last = T;
-	if (h.card && (h.card.t += dt) > HAP.card) h.card = null;
-	if (BS.some((b) => b.fin)) {
-		const card = h.card;
-		happenStop();
-		h.card = card;
-		return;
-	}
-	const s = h.cur;
-	if (s) {
-		s.t += dt;
-		if (HAPS[s.k].step(s, dt)) {
-			HAPS[s.k].end?.(s);
-			h.cur = null;
-		}
-	}
-	if (!P.lab && !P.labNoSpawn) hapAuto(h);
-}
-var streakPrize = (n) => STREAK[Math.min(n, STREAK.length) - 1];
-var streakTxt = ([money, pend]) => `${money} 铜钱、多选 ${pend} 次强化`;
-function riddleWin() {
-	const h = hapState(), [money, pend] = streakPrize(++h.streak);
-	P.money += money;
-	P.pend += pend;
-	note((h.streak > 1 ? `${h.streak} 连胜！` : "猜对了！") + "得" + streakTxt([money, pend]));
-}
-function riddleLose() {
-	hapState().streak = 0;
-}
-function riddleBar(on, off) {
-	const n = hapState().streak, lamps = STREAK.map((_, i) => `<img alt="" src="${i < n ? on : off}">`).join("");
-	return `<div class="streak"><div>${lamps}</div><p>${n ? `已经连对 ${n} 次，` : ""}猜对这题是第 ${n + 1} 连胜：${streakTxt(streakPrize(n + 1))}</p><small>${STREAK.map((p, i) => `${i + 1}${i === STREAK.length - 1 ? " 连胜起" : " 连胜"}：${streakTxt(p)}`).join("；")}</small></div>`;
-}
-function happenDex(all) {
-	const met = M.hap?.met || {};
-	return `<h2>年俗见闻</h2><div class="dex">${Object.entries(HAPS).map(([k, v]) => {
-		const on = all || met[k];
-		return `<div class="${on ? "" : "no"}"><img alt="" src="${icon(v.icon)}"><b>${on ? v.n : "？？？"}</b><span>${on ? v.d : "还没碰上"}</span></div>`;
-	}).join("")}</div>`;
-}
-var happenButtons = () => Object.entries(HAPS).map(([k, v]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`).join("");
-
 // src/finale.ts
 var FIN = {
 	long: {
@@ -9795,6 +10605,7 @@ function labDo(a, k, v) {
 	}
 	if (a === "happen") {
 		if (HAPS[k]) labMsg = happenForce(k) ? `触发：${HAPS[k].n}，点“继续”看` : "年兽在场，先打完它";
+		else labMsg = side2Force(k) || labMsg;
 		labRender();
 		return;
 	}
@@ -11271,7 +12082,7 @@ function die(e) {
 			return;
 		}
 		GEM.push({
-			k: "packet",
+			k: e.fin ? "packet" : "scratch",
 			x: e.x,
 			y: e.y
 		});
@@ -14081,7 +14892,7 @@ function draw() {
 		else {
 			const y = q.y + Math.sin(T * 4) * 3;
 			g.globalAlpha = .4;
-			circ(q.x, y, 26, FOOD[q.k] ? "#ffe9a8" : q.k === "packet" ? "#ff9d94" : "#a9d4ff");
+			circ(q.x, y, 26, FOOD[q.k] ? "#ffe9a8" : q.k === "packet" || q.k === "scratch" ? "#ff9d94" : "#a9d4ff");
 			g.globalAlpha = 1;
 			put(SP[q.k], q.x, y, 1.1);
 		}

@@ -147,7 +147,7 @@ export function die(e) {
       quipTrigger('win');
       return;
     }
-    GEM.push({ k: 'packet', x: e.x, y: e.y });
+    GEM.push({ k: e.fin ? 'packet' : 'scratch', x: e.x, y: e.y });
     P.money += 40;
     return;
   }
