@@ -1593,6 +1593,23 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['元宵巡游：点屏幕要连点两下才跳，隔久了重新算',()=>{
   const G=quiet();G.x("P.beaten=[];lfStart(()=>{globalThis.__a=1})");steps(G,1);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'点一下不跳');G.render();steps(G,2);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'隔久了不算');steps(G,.3);G.x('lfSkip(false,true)');ok(!G.x('lfOn()'),'连点两下跳过');eq(G.x('globalThis.__a'),1,'接着往下走');
 }],
+['审查修复：另一个标签页存过的进度，结算和买东西时接上，不会被盖掉',()=>{
+  const G=quiet();G.x("M.money=100;save()");const d=JSON.parse(G.x("localStorage.getItem('nian2')"));d.money=900;d.own={...d.own,dragon:1};d.best={0:{t:700,k:9,w:3}};
+  G.x(`localStorage.setItem('nian2',${JSON.stringify(JSON.stringify(d))})`);G.x('P.money=50;settle(true)');
+  ok(G.x('M.money')>=950,'钱加在最新的上面：'+G.x('M.money'));ok(G.x('M.own.dragon'),'新角色还在');eq(G.x('M.best[0].w'),4,'通关次数接着加');eq(JSON.parse(G.x("localStorage.getItem('nian2')")).best[0].w,4,'写回磁盘');
+  const H=quiet();H.x("M.ramSum=7;hapMark('rain');syncSave()");eq(H.x('M.ramSum'),7,'自己中途存一项，不会丢别的');
+}],
+['审查修复：铁花匠带帖算两件武器；最终结算不说还能补；巡游开头的点击不算；练功房跳时间停掉巡游；继续守岁吃掉的剩菜不再带走',()=>{
+  const G=quiet();G.x("M.ch='smith';begin(false,{w:'gong',g:''})");eq(G.x('P.maxW'),2,'两件');
+  G.x("P.flag='rolls';P.flagRes='';P.won=true;P.rolls=1");ok(G.x('flagRow(true)[0][1]').includes('补上'),'还能玩时');ok(!G.x('flagRow()[0][1]').includes('补上'),'最终结算');
+  const L=quiet();L.x('lfStart(()=>{})');steps(L,.2);L.x('lfSkip(false,true)');steps(L,.7);L.x('lfSkip(false,true)');ok(L.x('lfOn()'),'开头那下不算');
+  const J=create({seed:4});J.x("labSetup();labDo('preset','clear');labStart();lfStart(()=>{});labJump(100)");ok(!J.x('lfOn()'),'巡游停了');
+  const F=quiet();F.x("P.won=true;P.wp={};GEM=[{k:'dumpling',x:P.x+900,y:P.y}];leftPack();save()");eq(F.x('M.left.f.length'),1,'先记下');steps(F,.1);F.x("GEM[0].x=P.x;GEM[0].y=P.y");steps(F,.2);eq(F.x('M.left.f.length'),0,'吃掉了就不带');
+}],
+['试玩反馈：捡红纸时写清旧春联的效果；门框和隔壁狮子头一回出现时说明白',()=>{
+  const G=quiet();G.x("P.cp.u='kill';P.cp.ul=1;P.cp.l='fire';P.cp.ll=2;P.cp.b='twice';cpAsk()");const h=G.els.menu.innerHTML;for(const t of G.x('[cpTextU(),cpTextL(),CP_B.twice.d()]'))ok(h.includes(t),'应写着：'+t);
+  const D=quiet();D.x("P.wp={};P.cp.u='kill';P.cp.ul=1;P.cp.l='heal';P.cp.ll=1;doorDrop()");steps(D,.4);ok(D.x('P.note.s').includes('你能穿过去'),'说明门');ok(D.x('M.seen.doorTip'),'只说一次');
+}],
 ];
 
 let failed=0;

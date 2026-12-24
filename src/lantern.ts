@@ -144,11 +144,12 @@ function lfEnd() {
 // 点屏幕、按空格或回车、暂停里直接结束。返回 true 表示这一下归巡游管
 export function lfSkip(force = false, tap = false) {
   if (!lfOn() || (!force && mode !== 'play')) return false;
+  if (!force && P.lf.t < LANTERN.skipAfter) return true;
   // 点灯笼的人容易误触：点屏幕要连点两下
   if (tap && !(P.lf.t - P.lf.ask < LANTERN.twice)) {
     P.lf.ask = P.lf.t;
     return true;
   }
-  if (force || P.lf.t >= LANTERN.skipAfter) lfEnd();
+  lfEnd();
   return true;
 }

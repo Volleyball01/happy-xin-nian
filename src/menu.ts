@@ -6,7 +6,7 @@ import { icon } from './sprites';
 import { WP, PS, SK, UP, SY } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
 import { audio } from './audio';
-import { save, saveFlag, mul, shuf, hasLabSnap } from './save';
+import { save, syncSave, saveFlag, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
 import { quipTrigger } from './quips';
 import { slots } from './hud';
@@ -40,6 +40,7 @@ export function begin(daily, card?: { w: string; g: string }) {
   slots();
   if (P.ch === 'smith') {
     P.wp.ironI = (P.wp.ironI || 0) + 1;
+    P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
     M.seen.ironI = 1;
     P.pend++; // 拜年帖里的财神可能已经送了一次
     slots();
@@ -227,6 +228,9 @@ $('menu').onclick = e => {
     menu('log');
     return;
   }
+  syncSave();
+  // 另一个标签页刚花过钱或已经买了：按最新的重画
+  if ((d.up && M.money < cost(d.up)) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost))) return menu('shop');
   if (d.ch) {
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {

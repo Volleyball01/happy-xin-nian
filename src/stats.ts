@@ -35,7 +35,7 @@ import { R, pick, TAU } from './util';
 import { SY } from './data-gear';
 import { CH, DF, ACH } from './data-world';
 import { sfx } from './audio';
-import { save, shuf } from './save';
+import { save, syncSave, shuf } from './save';
 import { qualStartRun } from './quality';
 import { Q, qualNow } from './quality-ui';
 import { cpNew } from './couplet';
@@ -228,6 +228,8 @@ export const nearest = (x, y, m = 520) => {
   return q;
 };
 export const onScreen = e => Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
+// 提示停几秒：长句子多留一会儿
+export const noteSec = (s: string) => (s.length > 20 ? 4.5 : 2.6);
 export const note = (s, z = 26) => {
   P.note = { s, z, t: 0 };
 };
@@ -241,6 +243,8 @@ export const heal = n => {
 export const ach = k => {
   if (P.lab) return;
   if (!M.ach[k] && !P.daily) {
+    syncSave();
+    if (M.ach[k]) return save(); // 另一个标签页已经拿到了
     M.ach[k] = 1;
     M.money += 100;
     save();

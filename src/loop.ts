@@ -2,7 +2,23 @@
 import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
 import { GOLD } from './gfx';
 import { sfx } from './audio';
-import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen, ramHit } from './stats';
+import {
+  noteSec,
+  need,
+  ps,
+  sk,
+  bf,
+  speed,
+  size,
+  maxChg,
+  rollCd,
+  key,
+  near,
+  pickMul,
+  xpMul,
+  regen,
+  ramHit,
+} from './stats';
 import { director } from './spawn';
 import { hurt, push, lvD } from './combat';
 import { use } from './items';
@@ -194,6 +210,6 @@ export function step(dt, mv = input()) {
     t.y -= 34 * dt;
   }
   setTX(TX.filter(t => t.t < 0.6));
-  if (P.note && (P.note.t += dt) > 2.6) P.note = null;
+  if (P.note && (P.note.t += dt) > noteSec(P.note.s)) P.note = null;
   if (P.winT > 0) finaleStart();
 }

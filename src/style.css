@@ -1851,15 +1851,23 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 }
 /* 选联面板上的“现在这副”，和暂停面板里的春联 */
 #menu .cp-now {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 8px;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border: 2px dashed #e6c793;
+  border-radius: 12px;
+  text-align: left;
   font-size: 14px;
+  line-height: 1.5;
+}
+#menu .cp-now p {
+  margin: 3px 0 0;
+}
+.cp-now strong {
+  margin: 0 8px;
+  color: var(--red);
 }
 .cp-now span {
-  padding: 2px 10px;
+  padding: 1px 8px;
   border-radius: 6px;
   background: var(--red);
   color: #ffe9a8;

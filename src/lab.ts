@@ -221,6 +221,7 @@ function labJump(t: number, dm?: any) {
   happenStop();
   pcStop();
   rivalStop();
+  P.lf = null; // 正逛着元宵灯会也停
   P.q = []; // 旧场景排着队的开剪、刮奖、电话都不算了
   grid.clear();
   setE([]);

@@ -98,14 +98,14 @@ export function endRollInv(base: number) {
   return base * Math.max(0, 1 - (T - P.dm) / END_CFG.dm.dashFull);
 }
 
-function endInfo(n: number) {
+function endInfo(n: number, more = false) {
   return [
     ['坚持时间', clock(T)],
     ['击退', P.kills],
     ['等级', P.lv],
     ...(P.lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
     ...(P.daily ? [['每日得分', score()]] : []),
-    ...flagRow(),
+    ...flagRow(more),
     ...cardNote(),
     ...dmgs(),
   ];

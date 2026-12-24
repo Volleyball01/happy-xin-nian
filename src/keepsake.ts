@@ -1,7 +1,7 @@
 // 合影贺卡：结算页点“看合影”，在 1080×1440 的画布上现画一张剪纸贺卡，能存图发朋友。
 // 分几步画，每步之间让页面喘口气；画完转成图片，画布立刻释放。不联网，不印网址和账号。
 import { P, T, M } from './state';
-import { touch } from './dom';
+import { $, touch } from './dom';
 import { TAU, clock, hash } from './util';
 import { g, setG, RED, GOLD, PAPER, INK, circ, ell, rect, line, arc } from './gfx';
 import { SP } from './sprites';
@@ -274,6 +274,7 @@ function ksFoot(d: KsData) {
 export const KS_STEPS = [ksPaper, ksCuts, ksCouplets, ksBack, ksHero, ksFront, ksFoot];
 
 // ---------- 弹层 ----------
+let ksFrom: any = null; // 打开前焦点在哪个按钮
 let ksOn: { el: HTMLElement; url: string; cv: HTMLCanvasElement | null; blob: Blob | null } | null = null;
 export const ksShown = () => !!ksOn;
 export function ksClose() {
@@ -283,6 +284,9 @@ export function ksClose() {
   if (k.url.startsWith('blob:')) URL.revokeObjectURL(k.url);
   if (k.cv) k.cv.width = k.cv.height = 0;
   k.el.remove();
+  ($('panel') as any).inert = false;
+  ksFrom?.focus?.();
+  ksFrom = null;
 }
 const KS_NAME = '年兽来了-合影.png';
 function ksSave(tip: HTMLElement) {
@@ -335,10 +339,18 @@ export function ksOpen(win: boolean) {
   bar.append(saveBtn, back);
   el.append(img, tip, bar);
   document.body.appendChild(el);
+  // 底下的面板先不能点，也不能用 Tab 走到
+  ksFrom = document.activeElement;
+  ($('panel') as any).inert = true;
+  back.focus();
   const cv = ksCanvas(KS.w, KS.h),
     job = (ksOn = { el, url: '', cv, blob: null as Blob | null });
+  const fail = () => {
+    if (ksOn === job) tip.textContent = '这张没拼成，返回再点一次试试';
+  };
   const done = (url: string, blob: Blob | null) => {
     if (ksOn !== job) return;
+    if (url.length < 100 && !url.startsWith('blob:')) return fail();
     job.url = url;
     job.blob = blob;
     cv.width = cv.height = 0; // 图片出来了，画布还回去
@@ -360,11 +372,16 @@ export function ksOpen(win: boolean) {
         setG(old);
       }
       if (++i < KS_STEPS.length) return void setTimeout(step, 0);
-      if (cv.toBlob) cv.toBlob(b => (b ? done(URL.createObjectURL(b), b) : done(cv.toDataURL(), null)), 'image/png');
+      if (cv.toBlob)
+        cv.toBlob(b => {
+          if (ksOn !== job) return; // 已经关掉了，别再留下图片
+          if (b) done(URL.createObjectURL(b), b);
+          else fail();
+        }, 'image/png');
       else done(cv.toDataURL(), null);
     } catch (e) {
       console.error(e);
-      tip.textContent = '这张没拼成，返回再点一次试试';
+      fail();
     }
   };
   // 手写字体按用到的字分批下载，先等一下；离线就直接用楷体

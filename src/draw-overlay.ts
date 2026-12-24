@@ -1,4 +1,5 @@
 // 屏幕层：天气、屏幕外指示、大字提示和摇杆
+import { noteSec } from './stats';
 import { W, H, mode, P, BS, OB, T, joy, M } from './state';
 import { clamp, TAU } from './util';
 import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
@@ -78,14 +79,17 @@ export function drawOverlay(cx: number, cy: number) {
   if (!(P.winT > 0)) yrBanner();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;
-    g.globalAlpha = clamp(Math.min(n.t * 5, (2.6 - n.t) * 3), 0, 1);
-    const fs = Math.min(n.z * 1.5, W / (n.s.length + 1));
+    g.globalAlpha = clamp(Math.min(n.t * 5, (noteSec(n.s) - n.t) * 3), 0, 1);
+    // 长句子在标点处折成两行：手机上字看得清，电脑上不压到两边的春联
+    const cut = n.s.length > (W < 900 ? 16 : 22) ? Math.max(n.s.indexOf('：'), n.s.indexOf('！')) + 1 : 0,
+      ls = cut > 1 && cut < n.s.length ? [n.s.slice(0, cut), n.s.slice(cut)] : [n.s],
+      fs = Math.min(n.z * 1.5, W / (Math.max(...ls.map(t => t.length)) + 1));
     g.font = `400 ${fs}px "Ma Shan Zheng",KaiTi,serif`;
     g.lineWidth = 8;
     g.strokeStyle = RED;
-    g.strokeText(n.s, W / 2, H * 0.34);
+    ls.forEach((t, i) => g.strokeText(t, W / 2, H * 0.34 + i * fs * 1.25));
     g.fillStyle = '#fff';
-    g.fillText(n.s, W / 2, H * 0.34);
+    ls.forEach((t, i) => g.fillText(t, W / 2, H * 0.34 + i * fs * 1.25));
     g.globalAlpha = 1;
   }
   if (joy && mode === 'play') {

@@ -4,7 +4,7 @@ import { $ } from './dom';
 import { BOSS_AT, clock, pct } from './util';
 import { WP } from './data-gear';
 import { SRC } from './data-world';
-import { save } from './save';
+import { save, syncSave } from './save';
 import { reset, ach, guard, runRecord } from './stats';
 import { pauseBoard } from './pause-board';
 import { panel } from './panel';
@@ -91,6 +91,7 @@ export function pause() {
   }
 }
 export function pay() {
+  syncSave();
   // 把本局铜钱换成压岁钱，只发新增部分
   const all = Math.round((P.money + P.bossK * 20 + T / 12) * P.df.coin),
     n = Math.max(0, all - P.paid);
@@ -102,6 +103,7 @@ export function pay() {
 export const score = () => P.kills + P.lv * 30 + P.cai * 200 + P.bossK * 800 + (P.won ? 3000 : 0);
 export function settle(win, bossDeath = false) {
   if (P.lab) return 0;
+  syncSave();
   const n = pay(),
     b = M.best[M.df] || { t: 0, k: 0, w: 0 },
     di = M.df;
@@ -145,7 +147,7 @@ export function over(win) {
     ['击退', P.kills],
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
-    ...flagRow(),
+    ...flagRow(win),
     ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),
     ...pcInfo(),
@@ -172,14 +174,14 @@ export function over(win) {
           '复制战绩',
           e => {
             const t = `《年兽来了》每日一局 ${P.day || dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
-            navigator.clipboard
-              ?.writeText(t)
-              .then(() => {
-                e.target.textContent = '已复制';
-              })
-              .catch(() => {
-                e.target.textContent = t;
-              });
+            const fail = () => {
+              e.target.textContent = t; // 复制不了就把文字摆出来，长按或截图
+            };
+            const p = navigator.clipboard?.writeText(t);
+            if (!p) return fail();
+            p.then(() => {
+              e.target.textContent = '已复制';
+            }).catch(fail);
           },
           1,
         ],

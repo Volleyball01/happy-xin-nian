@@ -19,7 +19,7 @@ export function phStart(s) {
   Object.assign(s, {
     x: P.x + clamp(Math.cos(a) * d, -mx, mx),
     y: P.y + clamp(Math.sin(a) * d, -my, my),
-    sec: PHOTO.sec + 1,
+    sec: PHOTO.sec,
     snap: 0,
     res: null,
   });
