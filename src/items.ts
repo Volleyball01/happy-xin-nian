@@ -7,6 +7,7 @@ import { sfx } from './audio';
 import { pw, say, near, onScreen, note, heal, ach } from './stats';
 import { hurt, die, push, boom, lvD } from './combat';
 import { gods } from './events';
+import { scratchAsk } from './happen2';
 import { quipTrigger } from './quips';
 import { pcBusy } from './papercut';
 
@@ -44,6 +45,7 @@ export function use(k) {
   }
   if (k === 'horse') for (const o of GEM) if (o.k === 'coin') o.fly = 300;
   if (k === 'packet') P.q.push(gods);
+  if (k === 'scratch') P.q.push(scratchAsk);
 }
 export function edict() {
   setEB([]);

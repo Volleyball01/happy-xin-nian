@@ -1294,6 +1294,70 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const L=create({seed:2,storage:{nian2:'{"money":9}'}});L.x("labSetup();labStart();P.labGod=true");for(const k of['visit','gang','help']){L.x("labOpen('event')");ok(L.els.menu.innerHTML.includes(`data-lab="rival" data-key="${k}"`),'按钮');L.x(`labDo('rival','${k}');labResume()`);steps(L,k==='help'?4:2.5);ok(L.x('P.rv.L.length')>0,k+' 应出现');L.render()}
   L.x("labOpen('when');labDo('when','0,1')");eq(L.x('P.rv.L.length'),0,'跳时间收场');L.x('labToMenu()');eq(L.store.nian2,'{"money":9}','不写存档');
 }],
+['麻将三刻：三张一样就碰（掀小怪、掉铜钱、不碰 Boss），碰够就胡（清小怪、伤精英、多一次强化）',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('mj');P.hap.cur.tiles=[];P.hap.cur.next=1e9");
+  const three=k=>{for(let i=0;i<3;i++){G.x(`P.hap.cur.tiles.push({x:P.x,y:P.y,k:'${k}',t:0,fall:1})`);G.x('step(0.01,[0,0])')}};
+  G.x("globalThis.__a=add('nian',P.x+120,P.y);globalThis.__f=add('nian',P.x+MJ.r+200,P.y);__a.sp=__f.sp=0;__a.dmg=__f.dmg=0;bossIn('xi');BS[0].x=P.x+150;BS[0].y=P.y;BS[0].sp=0;BS[0].cd=1e9;BS[0].dmg=0;globalThis.__h=BS[0].hp;P.money=0");
+  three('fa');eq(G.x('P.hap.cur.peng'),1,'碰一次');eq(G.x('P.money'),G.x('MJ.pengCoin'),'碰给铜钱');ok(G.x('__a.hp<__a.mhp'),'近处受伤');ok(G.x('__f.hp===__f.mhp'),'远处不受影响');eq(G.x('BS[0].hp'),G.x('__h'),'Boss 不受影响');G.render();
+  G.x("BS=[];E=[];globalThis.__s=add('stone',P.x+300,P.y);globalThis.__e=add('stone',P.x-300,P.y,{el:6,z:2});__s.sp=__e.sp=0;__s.dmg=__e.dmg=0");
+  three('bai');G.x('P.money=0;P.pend=0');for(let i=0;i<3;i++){G.x("if(P.hap.cur)P.hap.cur.tiles.push({x:P.x,y:P.y,k:'tong',t:0,fall:1})");G.x('step(0.01,[0,0])')}
+  eq(G.x('P.hap.cur'),null,'胡了收场');ok(G.x('__s.hp<=0'),'画面里小怪清掉');ok(G.x('__e.hp>0&&__e.hp<__e.mhp'),'精英只掉血');
+  eq(G.x('P.money'),G.x('MJ.pengCoin+MJ.huCoin'),'第三碰加胡的铜钱');eq(G.x('P.pend'),G.x('MJ.huPend'),'胡给强化');ok(G.x('P.hap.hu!=null'),'烟花');G.render();
+  ok(G.x('HAPS.mj.d').includes(`${G.x('MJ.sec')} 秒`)&&G.x('HAPS.mj.d').includes(`碰 ${G.x('MJ.need')} 次`),'说明与常量一致');
+}],
+['麻将三刻：时间到没胡按碰的次数给铜钱，一次没碰也没惩罚；认真捡能胡，随便走走也能碰到',()=>{
+  for(const peng of[0,2]){const G=quiet();G.x(`P.wp={};happenForce('mj');P.hap.cur.tiles=[];P.hap.cur.next=1e9;P.hap.cur.peng=${peng};P.money=0`);const hp=G.x('P.hp');steps(G,31);eq(G.x('P.hap.cur'),null,'收场');eq(G.x('P.money'),peng*G.x('MJ.leftCoin'),'安慰铜钱');ok(G.x('P.hp')>=hp,'不扣血')}
+  const play=(seed,greedy)=>{const G=quiet({seed});G.x("P.wp={};P.labGod=true;happenForce('mj')");const s=G.x('P.hap.cur');let a=seed;
+    while(G.x('P.hap.cur')){let v=[0,0];if(greedy){let d=1e9,q=null;for(const t of s.tiles){const w=(s.hand[t.k]||0),m=Math.hypot(t.x-G.x('P.x'),t.y-G.x('P.y'))-w*60;if(m<d){d=m;q=t}}if(q){const x=q.x-G.x('P.x'),y=q.y-G.x('P.y'),m=Math.hypot(x,y)||1;v=[x/m,y/m]}}
+      else{a+=0.02;v=[Math.cos(a*1.3),Math.sin(a*1.3)]}G.x(`P.q=[];P.pend=0;step(0.05,[${v}])`)}return s.peng};
+  const g=[],w=[];for(let i=1;i<=20;i++){g.push(play(i,true));w.push(play(i,false))}
+  const hu=g.filter(n=>n>=3).length;ok(hu>=14,'认真捡大多能胡：'+g.join());ok(w.filter(n=>n>=1).length>=12,'随便走走大多能碰到：'+w.join());
+}],
+['会跑的红包：一下打不死，要打中够数；追得上，追上给铜钱和强化；不追就跑掉，不伤人',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('hbman');P.money=0;P.hap.cur.cool=0;hurt(P.hap.cur.e,1e9,'item')");steps(G,.05);eq(G.x('P.hap.cur.hits'),1,'一次只算一下');ok(G.x('P.hap.cur.e.hp>0'),'打不死');ok(G.x('RUNNER.sp<1'),'比玩家慢');
+  for(let i=0;i<30&&G.x('P.hap.cur');i++){G.x("if(P.hap.cur)hurt(P.hap.cur.e,1e9,'item')");steps(G,.3)}
+  eq(G.x('P.hap.cur'),null,'打够收场');ok(G.x('P.money>=RUNNER.coin&&P.money<=RUNNER.coin+RUNNER.sec/RUNNER.drip'),'铜钱 '+G.x('P.money'));eq(G.x('P.pend')+(G.x('mode')==='pick'?1:0),G.x('RUNNER.pend'),'强化');eq(G.x("E.filter(e=>e.k==='hbman').length"),0,'不残留');
+  for(let seed=1;seed<=8;seed++){const C=quiet({seed});C.x("P.wp={};happenForce('hbman')");const s=C.x('P.hap.cur');
+    for(let i=0;i<22*20&&C.x('P.hap.cur')===s;i++){const x=s.e.x-C.x('P.x'),y=s.e.y-C.x('P.y'),m=Math.hypot(x,y)||1;C.x(`P.q=[];P.pend=0;step(0.05,[${x/m},${y/m}])`)}
+    ok(s.hits>=C.x('RUNNER.hits'),`种子 ${seed} 只靠踩应追得上：${s.hits}`)}
+  const H=quiet();H.x("P.wp={};happenForce('hbman');P.money=0");const hp=H.x('P.hp');let t=0;while(H.x('P.hap.cur')&&t<30){steps(H,1);t++;H.render()}
+  ok(t>=H.x('RUNNER.sec')&&t<=H.x('RUNNER.sec+RUNNER.face')+1.5,'到点跑掉 '+t);eq(H.x('P.pend'),0,'没追到没强化');eq(H.x('P.hp'),hp,'不伤人');eq(H.x("E.filter(e=>e.k==='hbman').length"),0,'不残留');
+}],
+['小毛贼：偷的有上限、不会偷成负数，打倒双倍还，跑掉只丢偷走的；一局 2 到 3 只，3 分钟以后',()=>{
+  for(const [money,want] of[[1000,null],[30,6],[3,0],[0,0]]){const G=quiet();G.x(`P.wp={};side2Force('thief');P.money=${money}`);const q=G.x('P.hap.thief');G.x('P.hap.thief.e.x=P.x+10;P.hap.thief.e.y=P.y');steps(G,.02);
+    const got=want??G.x('THIEF.cap');eq(q.got,got,`带 ${money} 被偷`);eq(G.x('P.money'),money-got,'扣掉');ok(G.x('P.money>=0'),'不为负');G.render();
+    for(let i=0;i<20&&G.x('P.hap.thief');i++){G.x("if(P.hap.thief)hurt(P.hap.thief.e,1e9,'item')");steps(G,.3)}
+    eq(G.x('P.money'),money-got+got*G.x('THIEF.back'),'双倍还');eq(G.x("E.filter(e=>e.k==='thief').length"),0,'不残留')}
+  const H=quiet();H.x("P.wp={};side2Force('thief');P.money=100;P.hap.thief.e.x=P.x+10;P.hap.thief.e.y=P.y");steps(H,12);eq(H.x('P.hap.thief'),null,'跑掉');eq(H.x('P.money'),100-H.x('THIEF.cap'),'只丢偷走的');
+  const counts=new Set();
+  for(let seed=1;seed<=30;seed++){const C=quiet({seed});C.x('P.wp={};P.labGod=true;hapState().plan=[]');const at=[];let last=null;
+    for(let i=0;i<599*5;i++){C.x('P.q=[];P.pend=0;P.th=99;P.fo=99;E=E.filter(e=>e.k==="thief");step(0.2,[0,0])');const q=C.x('P.hap.thief');if(q&&q!==last){at.push(C.x('T'));last=q}}
+    counts.add(at.length);ok(at[0]>=C.x('THIEF.times[0]')-1&&at.every(t=>t<500),'时间 '+at)}
+  eq([...counts].sort().join(),'2,3','只数');
+}],
+['刮刮乐：夕和石狮王的红包先刮卡再请神明，精英和年兽的照旧；概率文字和常量一致，不倒扣',()=>{
+  const G=quiet();G.x('P.wp={}');
+  for(const [k,want] of[['xi','scratch'],['king','scratch'],['elite','packet']]){G.x('GEM=[];BS=[];E=[]');G.x(k==='elite'?"die(add('stone',P.x+900,P.y,{el:6}))":`die(Object.assign(bossIn('${k}'),{x:P.x+900,hp:0}))`);eq(G.x("GEM.filter(q=>q.k==='scratch'||q.k==='packet').map(q=>q.k).join()"),want,k+' 掉的红包')}
+  G.x("GEM=[{k:'scratch',x:P.x,y:P.y}];E=[];BS=[];P.money=0;P.pend=0");G.render();steps(G,.05);eq(G.els.title.textContent,'开红包！','面板');
+  const d=G.x('opts.map(o=>o.d)');eq(d.length,3,'三张');d.forEach((t,i)=>{eq(t,G.x(`scratchTxt(${i})`),'说明由常量拼出');for(const o of G.x(`SCRATCH[${i}].out`))ok(t.includes(`${Math.round(o.p*100)}%`)&&t.includes(`${o.money} 铜钱`),t)});
+  for(let i=0;i<3;i++){eq(G.x(`SCRATCH[${i}].out.reduce((a,o)=>a+o.p,0)`),1,'概率和为 1');ok(G.x(`SCRATCH[${i}].out.every(o=>o.money>0)`),'都有奖');
+    const n=[];for(let s=0;s<4000;s++)n.push(G.x(`scratchRoll(${s*7919},1,${i})`));for(const o of G.x(`SCRATCH[${i}].out`))ok(Math.abs(n.filter(q=>q===o).length/4000-o.p)<0.03,`实际概率 ${i}`)}
+  G.x('take(2)');eq(G.els.title.textContent,'刮刮乐','刮开');ok(G.els.menu.innerHTML.includes('class="hsc'),'卡片');ok(G.x('P.money')>0,'到手铜钱');
+  G.x('take(0)');eq(G.els.title.textContent,'请神明','照常请神明');eq(G.x('opts.length'),3,'三位神明');G.x('take(0)');steps(G,.05);ok(G.x('mode')==='play'||G.els.title.textContent==='升级了','回到对局');
+}],
+['第二批：每日一局两人一样（毛贼时间、刮刮结果）；练功房能触发且不写存档；遇年兽、重开、死亡不残留',()=>{
+  const run=(seed,extra)=>{const G=create({seed:1});G.reseed(seed);G.x('begin(true)');if(G.x('mode')==='pick')G.x('take(0)');G.x('P.wp={};P.labGod=true;P.th=99;P.fo=99;P.spawn=1e9;for(let i=0;i<'+extra+';i++)rn.up()');
+    const log=[];let last=null;for(let i=0;i<599*5;i++){G.x('P.q=[];P.pend=0;E=E.filter(e=>e.k==="thief"||e.k==="hbman");step(0.2,[0,0])');const q=G.x('P.hap.thief');if(q&&q!==last){log.push(G.x('T').toFixed(1));last=q}}
+    return log.join()+'|'+[1,2].map(n=>[0,1,2].map(i=>G.x(`scratchRoll(P.hap.seed,${n},${i}).money`)))};
+  eq(run(5,0),run(777,9),'每日一局');
+  const raw=JSON.stringify({money:9}),L=create({seed:2,storage:{nian2:raw}});L.x('labSetup();labStart();P.labGod=true;P.pend=0;P.q=[]');
+  for(const k of['mj','hbman','thief','scratch']){L.x("labOpen('event')");ok(L.els.menu.innerHTML.includes(`data-lab="happen" data-key="${k}"`),'按钮 '+k);L.x(`labDo('happen','${k}')`);L.x('labResume()');steps(L,.3);L.render();
+    if(k==='thief')ok(L.x('P.hap.thief'),'毛贼');else if(k==='scratch'){eq(L.els.title.textContent,'开红包！','练功房开刮');L.x('take(0)');L.x('take(0)');L.x('take(0)')}else eq(L.x('P.hap.cur.k'),k,'触发')}
+  L.x('labToMenu()');eq(L.store.nian2,raw,'正式存档不变');
+  const cases={'年兽':G=>{G.x("bossIn('boss')");steps(G,.1)},'跨年':G=>G.x("finaleStart('dawn',()=>{})"),'死亡':G=>G.x('P.inv=0;ouch(9999)'),'重开':G=>G.x('begin(false)')};
+  for(const k of['mj','hbman','thief'])for(const[n,f]of Object.entries(cases)){const G=quiet();G.x(k==='thief'?"P.wp={};side2Force('thief')":`P.wp={};happenForce('${k}')`);steps(G,.3);f(G);
+    eq(G.x('P.hap&&P.hap.cur||null'),null,`${k} 遇到${n}`);eq(G.x('P.hap&&P.hap.thief||null'),null,`${k} 遇到${n}`);eq(G.x("E.filter(e=>e.k==='thief'||e.k==='hbman').length"),0,`${k} 遇到${n} 场上`);G.render()}
+}],
 ];
 
 let failed=0;

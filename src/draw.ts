@@ -111,7 +111,7 @@ export function draw() {
       else {
         const y = q.y + Math.sin(T * 4) * 3;
         g.globalAlpha = 0.4;
-        circ(q.x, y, 26, FOOD[q.k] ? '#ffe9a8' : q.k === 'packet' ? '#ff9d94' : '#a9d4ff');
+        circ(q.x, y, 26, FOOD[q.k] ? '#ffe9a8' : q.k === 'packet' || q.k === 'scratch' ? '#ff9d94' : '#a9d4ff');
         g.globalAlpha = 1;
         put(SP[q.k], q.x, y, 1.1);
       }
