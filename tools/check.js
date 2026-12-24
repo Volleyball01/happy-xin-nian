@@ -78,7 +78,7 @@ const tests=[
     b.onclick({target:b});eq(G.x('M.money'),want,`「${btn}」回调再触发一次后的压岁钱`);
     ok(!G.x('M.ach.win'),'不应解锁 win 成就');eq(G.x('(M.best[0]&&M.best[0].w)||0'),0,'通关次数')}
   // 通关结算过一次，继续无尽再退出，只补发新增部分
-  for(const btn of['重新开始','回主菜单']){
+  for(const btn of['重新开始','见好就收']){
     const G=quiet();G.x('M.money=0;P.money=100;T=600;P.won=true;P.wonAt=600;over(true)');
     const first=G.x('M.money');G.click('无尽');G.x('P.money+=50;pause()');G.click(btn);
     eq(G.x('M.money')-first,50,`通关后继续、再点「${btn}」补发的压岁钱`);eq(G.x('M.best[0].w'),1,'通关次数')}
@@ -139,6 +139,132 @@ const tests=[
   G.x('save()');same(JSON.parse(G.store.nian2),'保存后');
   const H=create({seed:1,storage:G.store});same(H.x('M'),'重新加载后');
   H.x('begin(false)');H.x('take(0)');for(let i=0;i<40;i++)H.x('step(1/40,[0,0])');
+}],
+['无尽返场在 15/20/25 分钟，提前 5 秒预告，噩梦返场年兽真身',()=>{
+  const setup=(t,{wonAt=600,df=0,seed=1}={})=>{
+    const G=create({seed});G.x(`M.ch='lion';M.df=${df};begin(false)`);if(G.x('mode')==='pick')G.x('take(0)');
+    G.x(`E=[];P.spawn=1e9;P.th=99;P.fo=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[];P.wp={};P.won=true;P.wonAt=${wonAt};P.inv=1e9;T=${t}`);
+    return G};
+  const ks=G=>G.x('BS.map(b=>b.k).sort().join()');
+  let G=setup(894.9);steps(G,.2);ok(/返场/.test(G.x('P.note&&P.note.s')||''),'返场前 5 秒应出现横幅预告');
+  G=setup(899.9);steps(G,.2);eq(ks(G),'boss','15:00 返场阵容');
+  G=setup(1199.9);steps(G,.2);eq(ks(G),'boss,xi','20:00 返场阵容');
+  G=setup(1499.9);steps(G,.2);eq(ks(G),'boss,king,xi','25:00 返场阵容');
+  G=setup(899.9,{df:2});steps(G,.2);eq(ks(G),'boss2','噩梦 15:00 返场年兽真身');
+  G=setup(1199.9,{df:2});steps(G,.2);eq(ks(G),'boss2,xi','噩梦 20:00 返场阵容');
+  G=setup(1199.9,{wonAt:1000});steps(G,.2);eq(ks(G),'boss,xi','通关晚于 15:00 时只出 20:00 的返场，不补 15:00');
+  G=setup(900.9,{wonAt:1000});steps(G,.2);eq(ks(G),'','通关晚于 15:00 后 15:00 不返场');
+}],
+['返场不清掉已有敌人和 Boss，打败返场年兽给红包、100 铜钱和 2 级，不重复通关',()=>{
+  const G=quiet();G.x(`M.money=0;M.best={0:{t:600,k:0,w:1}};E=[];P.wp={};P.won=true;P.wonAt=600;P.inv=1e9;P.th=99;P.fo=99;P.spawn=1e9;
+    add('nian',P.x+100,P.y);bossIn('xi');P.money=0;P.pend=0;GEM=[];T=899.9`);
+  steps(G,.2);
+  ok(G.x("BS.some(b=>b.k==='boss'&&b.ret)"),'返场年兽应标明返场');
+  ok(G.x("BS.some(b=>b.k==='xi')"),'返场不应清掉已有的夕');
+  const old=G.x("E.filter(e=>!e.boss&&e.k==='nian').length");ok(old>=1,'返场不应清掉已有的小怪');
+  G.x("P.money=0;P.pend=0;GEM=[];hurt(BS.find(b=>b.ret),1e12,'item')");
+  eq(G.x('P.pend'),2,'返场年兽给 2 级');
+  eq(G.x("GEM.filter(q=>q.k==='packet').length"),1,'返场年兽掉 1 个红包');
+  eq(G.x('P.money'),100,'返场年兽给 100 铜钱');
+  eq(G.x('P.retK'),1,'返场年兽击败数');
+  ok(!G.x('P.winT'),'不应再次触发通关结算');
+  eq(G.x('mode'),'play','打败返场年兽后继续游戏');
+  eq(G.x('M.best[0].w'),1,'通关次数不变');
+  ok(G.x("BS.some(b=>b.k==='xi')"),'打败返场年兽不影响同场的夕');
+}],
+['通关后 Boss 血量和伤害按公式随时间变强，首次通关前不变',()=>{
+  const G=quiet();G.x("T=1200;P.won=false;bossIn('boss')");
+  const a=G.x('({hp:BS[0].hp,dmg:BS[0].dmg,g:grow()})');
+  ok(Math.abs(a.hp-110000*G.x('P.df.hp'))<1e-6,'首次通关前 Boss 血量不应变化');
+  const H=quiet();H.x("T=1200;P.won=true;P.wonAt=600;bossIn('boss',true)");
+  const b=H.x('({hp:BS[0].hp,dmg:BS[0].dmg,g:grow()})');
+  ok(Math.abs(b.hp/a.hp-b.g/30.4)<1e-9,`20 分钟 Boss 血量倍率 ${b.hp/a.hp}，应为 ${b.g/30.4}`);
+  ok(Math.abs(b.dmg/a.dmg-(1+20*.16)/2.6)<1e-9,`20 分钟 Boss 伤害倍率 ${b.dmg/a.dmg}`);
+  const X=quiet();X.x("T=900;P.won=true;P.wonAt=600;bossIn('xi',true)");
+  const c=X.x('({hp:BS[0].hp,dmg:BS[0].dmg,g:grow()})');
+  ok(Math.abs(c.hp/(4500*X.x('P.df.hp'))-c.g/30.4)<1e-9,'无尽里的夕血量也应按 grow 比例增长');
+  ok(Math.abs(c.dmg/(15*X.x('P.df.dmg'))-(1+15*.16)/2.6)<1e-9,'无尽里的夕伤害也应按公式增长');
+}],
+['30 分钟天亮清场、解锁 dawn 成就、通关次数不变且只触发一次',()=>{
+  const G=quiet();G.x(`M.money=0;M.best={0:{t:700,k:50,w:1}};P.won=true;P.wonAt=600;P.money=0;P.paid=0;P.inv=1e9;T=1799.9;
+    add('nian',P.x+100,P.y);bossIn('xi')`);
+  steps(G,.2);
+  eq(G.x('mode'),'over','天亮后应进入结算面板');eq(G.els.title.textContent,'天亮了','天亮标题');
+  ok(G.els.lead.textContent.length>0,'天亮应有一句短文案');
+  eq(G.x('M.ach.dawn'),1,'应解锁 dawn 成就');
+  eq(G.x('M.best[0].w'),1,'天亮不能增加通关次数');
+  ok(G.x('M.best[0].t')>=1800,'最好成绩时间应更新到天亮');
+  eq(G.x('E.length'),0,'天亮了妖怪应消失');eq(G.x('BS.length'),0,'天亮后不应再有 Boss');
+  eq(G.x('M.money'),250,'天亮压岁钱：结算 150 加成就 100');
+  const acts=G.els.acts.children.map(b=>b.textContent).join();
+  ok(acts.includes('继续死斗')&&acts.includes('见好就收'),`天亮面板按钮：${acts}`);
+  ok(/坚持时间/.test(G.els.info.innerHTML)&&/击退/.test(G.els.info.innerHTML)&&/压岁钱/.test(G.els.info.innerHTML),'天亮统计应与结算相同');
+  steps(G,.2);
+  eq(G.x('M.money'),250,'再次推进不应重复结算');eq(G.x('M.ach.dawn'),1,'成就不重复给');eq(G.x('M.best[0].w'),1,'通关次数仍不变');
+  const D=quiet();D.x("P.daily=true;P.won=true;P.wonAt=600;M.money=0;M.ach={};P.money=0;P.paid=0;P.inv=1e9;T=1799.9");steps(D,.2);
+  ok(!D.x('M.ach.dawn'),'每日局不给 dawn 成就');eq(D.x('M.money'),150,'每日局天亮只结算压岁钱');
+}],
+['死斗里敌人和 Boss 连续变强，已有复活清零、妈祖请不到，年兽每 3 分钟返场',()=>{
+  const G=quiet();G.x('P.won=true;P.wonAt=600;P.rev=2;P.inv=1e9;T=1799.9');steps(G,.2);G.click('继续死斗');
+  eq(G.x('mode'),'play','继续死斗应回到游戏');ok(G.x('P.dm>0'),'应记录死斗开始时间');eq(G.x('P.rev'),0,'进入死斗应清零复活次数');
+  G.x('GOD.mazu.go()');eq(G.x('P.rev'),0,'死斗里妈祖不应再加复活');
+  for(let i=0;i<8;i++){G.x('gods()');ok(!G.x("opts.map(o=>o.k).includes('mazu')"),'死斗神明三选一里不应有妈祖');G.x('close()')}
+  G.x("T=P.dm+60;E=[];BS=[];P.wp={};add('nian',1000,1000)");
+  const e=G.x('({hp:E[0].hp,mhp:E[0].mhp,dmg:E[0].dmg})');
+  ok(Math.abs(e.hp-G.x('12*grow()*P.df.hp*1.6'))<1e-5,`死斗 1 分钟新怪血量 ${e.hp}`);
+  ok(Math.abs(e.mhp-e.hp)<1e-6,'新怪 mhp 应同步变强');
+  ok(Math.abs(e.dmg-G.x('6*(1+T/60*0.16)*P.df.dmg*1.5'))<1e-5,`死斗 1 分钟新怪伤害 ${e.dmg}`);
+  const ratio=G.x("T=P.dm;E=[];BS=[];add('nian',1000,1000);const h0=E[0].hp,d0=E[0].dmg;endlessTick(60,bossIn);[E[0].hp/h0,E[0].dmg/d0]");
+  ok(Math.abs(ratio[0]-1.6)<1e-9&&Math.abs(ratio[1]-1.5)<1e-9,'已有的怪应连续每分钟乘 1.6 血和 1.5 伤害');
+  G.x('T=P.dm+179.9;E=[];BS=[];P.inv=1e9;P.th=99;P.fo=99;P.spawn=1e9');steps(G,.2);
+  ok(G.x("BS.some(b=>b.k==='boss'&&b.ret)"),'死斗 3 分钟应返场年兽');
+}],
+['死斗翻滚无敌线性缩短，5 分钟后护盾失效，10 分钟后金身失效，倒下复活无效',()=>{
+  const G=quiet();G.x('P.won=true;P.wonAt=600;P.inv=1e9;T=1799.9');steps(G,.2);G.click('继续死斗');
+  for(const [sec,want] of[[0,.5],[300,.25],[600,0]]){
+    G.x(`T=P.dm+${sec};P.inv=0;P.dash=0;P.chg=1;P.sk={};dash()`);
+    ok(Math.abs(G.x('P.inv')-want)<1e-9,`死斗 ${sec/60} 分钟翻滚无敌 ${G.x('P.inv')}，应为 ${want}`);
+    eq(G.x('P.dash'),.22,'翻滚动作本身的 0.22 秒应保留')}
+  G.x('P.inv=0;P.dash=.22;P.sh=0;P.bf={};P.hp=100;P.mhp=100;ouch(10)');eq(G.x('P.hp'),100,'翻滚动作本身仍应无敌');
+  G.x('T=P.dm+299;P.sh=3;P.hp=100;P.mhp=100;P.inv=0;P.dash=0;P.bf={};ouch(10)');eq(G.x('P.sh'),2,'死斗 5 分钟前护盾仍能挡');eq(G.x('P.hp'),100,'护盾挡住不掉血');
+  G.x('T=P.dm+301;P.sh=3;P.hp=100;P.mhp=100;P.inv=0;P.dash=0;P.bf={};ouch(10)');eq(G.x('P.sh'),3,'死斗 5 分钟后护盾不再消耗');ok(G.x('P.hp')<100,'死斗 5 分钟后护盾不再能挡');
+  G.x('T=P.dm+599;P.sh=0;P.hp=100;P.mhp=100;P.inv=0;P.dash=0;P.bf={gold:5};ouch(10)');eq(G.x('P.hp'),100,'死斗 10 分钟前金身仍有效');
+  G.x('T=P.dm+601;P.sh=0;P.hp=100;P.mhp=100;P.inv=0;P.dash=0;P.bf={gold:5};ouch(10)');ok(G.x('P.hp')<100,'死斗 10 分钟后金身失效');
+  G.x('T=P.dm+125;P.inv=0;P.dash=0;P.bf={};P.sh=0;P.rev=2;P.hp=1;ouch(1e9)');
+  eq(G.x('mode'),'over','死斗里复活无效，应倒下');ok(G.els.lead.textContent.includes('2:05'),`倒下文案应显示死斗时长：${G.els.lead.textContent}`);
+  ok(/死斗/.test(G.els.title.textContent+G.els.lead.textContent),'死斗结算标题或文案应提到死斗');
+  ok(!/离年兽现身还有/.test(G.els.lead.textContent),'死斗结算不应说离年兽现身还有');
+}],
+['见好就收先结算到账且不重复，普通阶段暂停仍为回主菜单',()=>{
+  const G=quiet();G.x('M.money=0;P.money=100;P.kills=0;T=120;P.won=true;P.wonAt=100;M.best={0:{t:120,k:0,w:1}}');
+  G.x('pause()');
+  const acts=G.els.acts.children.map(b=>b.textContent);
+  ok(acts.includes('见好就收')&&!acts.includes('回主菜单'),`无尽暂停按钮：${acts}`);
+  const b=G.click('见好就收');
+  eq(G.els.title.textContent,'见好就收','见好就收面板标题');eq(G.x('M.money'),110,'见好就收结算到账');eq(G.x('M.best[0].w'),1,'见好就收不加通关次数');
+  const out=G.els.acts.children.map(x=>x.textContent);eq(out.join(),'再来一局,回主菜单','见好就收面板按钮');
+  b.onclick({target:b});eq(G.x('M.money'),110,'再次触发见好就收不重复到账');
+  const N=quiet();N.x('pause()');const na=N.els.acts.children.map(x=>x.textContent);
+  ok(na.includes('回主菜单')&&!na.includes('见好就收'),`普通暂停按钮应不变：${na}`);
+  const D=quiet();D.x('P.won=true;P.wonAt=600;P.inv=1e9;T=1799.9');steps(D,.2);D.click('继续死斗');D.x('pause()');
+  ok(D.els.acts.children.some(x=>x.textContent.includes('见好就收')),'死斗暂停也应有见好就收');
+}],
+['每日局能走完通关、无尽、天亮、死斗、倒下全流程且不报错',()=>{
+  const G=create({seed:5});G.x('begin(true)');if(G.x('mode')==='pick')G.x('take(0)');
+  G.x("E=[];P.spawn=1e9;P.th=99;P.fo=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[];P.wp={};P.inv=1e9;bossIn('boss');hurt(BS[0],1e12,'item')");
+  for(let i=0;i<150&&G.x('mode')!=='over';i++)G.x('step(1/60,[0,0])');
+  eq(G.x('mode'),'over','每日局通关后应到结算');ok(G.els.title.textContent.includes('过年好'),'每日局通关标题');
+  G.click('继续无尽');eq(G.x('mode'),'play','每日局应能继续无尽');
+  G.x('P.inv=1e9;P.th=99;P.fo=99;P.spawn=1e9;T=1799.9');steps(G,.2);
+  eq(G.els.title.textContent,'天亮了','每日局也应到天亮');ok(!G.x('M.ach.dawn'),'每日局不给 dawn 成就');
+  G.click('继续死斗');eq(G.x('mode'),'play','每日局应能继续死斗');
+  G.x('T=P.dm+60;P.inv=0;P.dash=0;P.bf={};P.sh=0;P.hp=1;ouch(1e9)');
+  eq(G.x('mode'),'over','每日局死斗应能正常倒下');ok(!/离年兽现身还有/.test(G.els.lead.textContent),'每日局死斗结算文案');
+}],
+['多个 Boss 同时在时血条优先显示年兽，死斗时 HUD 显示死斗',()=>{
+  const G=quiet();G.x("bossIn('king');bossIn('boss',true);bossIn('xi',true);hud()");
+  eq(G.els.bn.textContent,'年兽','Boss 血条优先显示年兽');
+  G.x('T=1800;P.dm=1800;hud()');ok(G.els.time.textContent.includes('死斗'),`死斗 HUD 时间：${G.els.time.textContent}`);
 }],
 ['四个角色乘三个难度各跑 60 秒，不抛错、无 NaN',()=>{
   for(const ch of['lion','dragon','stilts','smith'])for(let df=0;df<3;df++){
@@ -330,6 +456,29 @@ const tests=[
   G.x('labToMenu()');
   eq(G.x('M.mute'),true,'回菜单后静音保持');
   eq(G.x('M.money'),5,'其他正式进度不变');
+}],
+['练功房里天亮、死斗、见好就收，都不影响正式存档',()=>{
+  const raw=JSON.stringify({money:7,ach:{},seen:{nian:1},best:{0:{t:9,k:9,w:0}}});
+  const G=create({seed:3,storage:{nian2:raw}}),m0=JSON.stringify(G.x('M'));
+  const go=()=>{G.x("labSetup();labDo('preset','max');labDo('time','30');labStart();P.pend=0;P.q=[];P.inv=1e9");steps(G,.3)};
+  go();eq(G.els.title.textContent,'天亮了','从 30 分钟开始应马上天亮');
+  ok(!G.els.info.innerHTML.includes('压岁钱'),'练功房天亮不显示压岁钱');
+  G.click('见好就收');eq(G.x('mode'),'menu','见好就收回主菜单');
+  eq(JSON.stringify(G.x('M')),m0,'见好就收后 M 应还原');G.x('save()');eq(JSON.stringify(JSON.parse(G.store.nian2)),m0,'之后保存的仍是正式存档');
+  go();G.click('继续死斗');eq(G.x('mode'),'play','练功房能进死斗');G.x("M.seen.king=1;P.inv=0;P.dash=0;P.bf={};P.sh=0;ouch(1e9)");
+  eq(G.x('mode'),'over','死斗倒下');G.click('回主菜单');eq(JSON.stringify(G.x('M')),m0,'死斗退出后 M 应还原');
+}],
+['满配升级不会卡死：没东西可升时给回血或铜钱，选了能继续',()=>{
+  const G=create({seed:8});G.x("labSetup();labDo('preset','max');labStart();P.pend=1;P.lv=2;P.hp=100;P.money=0;levelUp()");
+  ok(G.x('opts.length')>0,'升级面板不能没有选项');G.x("opts.find(o=>o.k==='packet').go();close()");
+  eq(G.x('mode'),'play','选完应继续');eq(G.x('P.money'),30,'红包给 30 铜钱');
+}],
+['选起手武器能返回主菜单；全图鉴不改正式存档',()=>{
+  for(const d of['false','true']){const G=create({seed:8});G.x(`begin(${d})`);G.click('返回');eq(G.x('mode'),'menu','返回主菜单');eq(G.x('P.lv'),1,'新的一局')}
+  const G=create({seed:8});G.x("menu('dex')");ok(G.els.menu.innerHTML.includes('噩梦难度打败年兽后现身'),'未解锁格应写明条件');
+  const m=JSON.stringify(G.x('M'));G.x('labSetup()');G.click('全图鉴');
+  ok(G.els.menu.innerHTML.includes('年兽真身')&&!G.els.menu.innerHTML.includes('？？？'),'全图鉴应全部显示');
+  G.click('返回');eq(G.els.title.textContent,'练功房','返回练功房');eq(JSON.stringify(G.x('M')),m,'M 不变');
 }],
 ];
 

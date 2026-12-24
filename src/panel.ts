@@ -3,12 +3,14 @@ import { setMode, P, opts, setOpts, setJoy } from './state';
 import { $ } from './dom';
 import { icon } from './sprites';
 import { slots } from './hud';
+import { END_TXT } from './endless';
 
 export let opened = 0,
   pid = 0,
   after = null;
 export function panel(t, l, { info = [], acts = [], html = '' } = {}) {
   pid++;
+  $('panel').classList.toggle('dawn', t === END_TXT.dawnTitle);
   $('title').textContent = t;
   $('lead').textContent = l;
   $('lead').hidden = !l;

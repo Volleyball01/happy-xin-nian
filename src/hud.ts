@@ -7,12 +7,14 @@ import { WP, PS, SY } from './data-gear';
 import { BUFF } from './data-world';
 import { sfx } from './audio';
 import { syn, bf, note } from './stats';
+import { END_TXT } from './endless';
 
 export let bfS = '';
 export function hud() {
   $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
   $('lv').textContent = P.lv + ' 级';
-  $('time').textContent = clock(T);
+  $('time').textContent = clock(T) + (P.dm ? ' ' + END_TXT.dmTag : '');
+  $('time').className = P.dm ? 'dm' : '';
   $('kills').textContent = P.kills + ' 击退';
   $('cash').textContent = (P.money | 0) + ' 铜钱';
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
@@ -29,7 +31,7 @@ export function hud() {
     lt.textContent = P.lab ? '练功房' : '';
   }
   if (lb) lb.hidden = !P.lab || mode !== 'play';
-  const b = BS.at(-1);
+  const b = BS.find(q => q.k === 'boss' || q.k === 'boss2') || BS.at(-1);
   $('boss').hidden = !b;
   if (b) {
     $('bn').textContent = b.n;

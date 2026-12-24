@@ -1308,6 +1308,56 @@ button:focus-visible {
 #menu .lab-btns button.on {
   color: #fff;
 }
+#time.dm {
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  #time.dm {
+    font-size: 19px;
+    line-height: 1.9;
+  }
+}
+#panel.dawn {
+  background: linear-gradient(#ffd98acc, #fff0cc99);
+}
+@media (max-width: 620px) {
+  .lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lab-tabs button {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+}
+.lab-evo input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 2px solid #e6c793;
+  border-radius: 6px;
+  background: #fff8e6;
+  cursor: pointer;
+}
+.lab-evo input:checked {
+  border-color: var(--red);
+  background: var(--red);
+}
+.lab-evo input:checked::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid var(--gold);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.lab-evo input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -3181,93 +3231,145 @@ var ach = (k) => {
 	}
 };
 
-// src/hud.ts
-var bfS = "";
-function hud() {
-	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
-	$("lv").textContent = P.lv + " 级";
-	$("time").textContent = clock(T);
-	$("kills").textContent = P.kills + " 击退";
-	$("cash").textContent = (P.money | 0) + " 铜钱";
-	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
-	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : "");
-	$("vig").className = mode !== "menu" && P.hp < P.mhp * .3 ? "low" : "";
-	$("dash").className = P.chg ? "" : "cd";
-	$("ult").className = P.ult >= 100 ? "full" : "";
-	$("ultf").style.height = P.ult + "%";
-	const lt = $("labtag"), lb = $("labbtn");
-	if (lt) {
-		lt.hidden = !P.lab;
-		lt.textContent = P.lab ? "练功房" : "";
-	}
-	if (lb) lb.hidden = !P.lab || mode !== "play";
-	const b = BS.at(-1);
-	$("boss").hidden = !b;
-	if (b) {
-		$("bn").textContent = b.n;
-		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
-	}
-	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "");
-	if (s !== bfS) $("bfs").innerHTML = bfS = s;
-}
-function slots() {
-	const S1 = (k, n, l, e) => `<span class="${e ? "evo" : ""}"><img alt="${n}" src="${icon(k)}"><small>${e ? "" : l}</small></span>`;
-	$("slots").innerHTML = Object.keys(P.wp).map((k) => S1(k, WP[k].n, P.wp[k], P.evo[k])).join("") + Object.keys(P.ps).map((k) => S1(k, PS[k].n, P.ps[k])).join("");
-	SY.forEach((s, i) => {
-		if (syn(i) && !P.syn[i]) {
-			P.syn[i] = 1;
-			note("连携：" + s[2], 32);
-			sfx("evo");
-		}
+// src/pause-board.ts
+function pzProbe(ps = {}, bfs = {}) {
+	const old = P;
+	setP({
+		ch: old.ch,
+		mhp: old.mhp,
+		ps,
+		bf: bfs,
+		up: {},
+		mu: {},
+		sk: {},
+		rage: 1
 	});
-}
-
-// src/panel.ts
-var opened = 0, pid = 0, after = null;
-function panel(t, l, { info = [], acts = [], html = "" } = {}) {
-	pid++;
-	$("title").textContent = t;
-	$("lead").textContent = l;
-	$("lead").hidden = !l;
-	$("menu").innerHTML = html;
-	$("info").innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join("");
-	$("acts").innerHTML = "";
-	for (const [n, f, sub] of acts) {
-		const b = document.createElement("button");
-		b.textContent = n;
-		if (sub) b.className = "sub";
-		b.onclick = f;
-		$("acts").append(b);
+	try {
+		return {
+			pw: pw(),
+			speed: speed(),
+			cdr: cdr(),
+			area: area(),
+			luck: luck(),
+			crit: crit(),
+			armor: armor(),
+			roll: rollCd(),
+			ult: ultRate(),
+			regen: regen(),
+			pick: pickMul(),
+			xp: xpMul()
+		};
+	} finally {
+		setP(old);
 	}
-	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
-	$("panel").hidden = false;
-	$("panel").scrollTop = 0;
-	$("menu").scrollTop = 0;
-	opened = performance.now();
-	setJoy(null);
-	P.dbuf = 0;
 }
-var close = () => {
-	setMode("play");
-	setOpts([]);
-	$("panel").hidden = true;
-	P.inv = Math.max(P.inv, .6);
-	slots();
-};
-function take(i) {
-	const o = opts[i];
-	if (!o || performance.now() - opened < 250 || o.cost > P.money) return;
-	if (o.cost && !o.swap) P.money -= o.cost;
-	const id = pid;
-	o.go();
-	slots();
-	if (id === pid) close();
+var pzImg = (k) => `<img alt="" src="${icon(k)}">`;
+var pzNum = (n) => n >= 1e4 ? (n / 1e4).toFixed(1) + " 万" : Math.round(n).toLocaleString();
+var pzSign = (x) => (Math.round(x * 100) > 0 ? "+" : "") + pct(x);
+var pzPips = (n, max) => `<span class="pz-pips" aria-label="${n} / ${max} 级">${Array.from({ length: max }, (_, i) => `<i${i < n ? " class=\"f\"" : ""}></i>`).join("")}</span>`;
+var pzBar = (label, d, sum) => `<div class="pz-bar"><i style="width:${d / sum * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
+var pzChip = (icn, name, text, cls = "", left = 1) => `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
+var pzSection = (title, body, extra = "") => `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ""}</h2>${body}</section>`;
+function pzBuffText(k) {
+	const a = pzProbe(), b = pzProbe({}, { [k]: 1 });
+	return {
+		laba: () => `每秒回血 ${(b.regen - a.regen).toFixed(1)}`,
+		candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
+		wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
+		cake: () => "身边的妖怪走不快",
+		gold: () => endGoldOk() ? "无敌" : "死斗里已失效",
+		mirror: () => "子弹弹回去",
+		mist: () => "妖怪找不到你",
+		shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
+		zuzong: () => `受伤 ${pzSign(b.armor / a.armor - 1)}，经验 ${pzSign(b.xp / a.xp - 1)}，好运`
+	}[k]();
 }
-var ask = (t, l, o, x) => {
-	setMode("pick");
-	setOpts(o);
-	panel(t, l, x);
-};
+function pzTimed() {
+	const out = [];
+	const add = (icn, name, left, total, text, bad) => out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? "time bad" : "time", left / total));
+	for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
+	if (P.clone) add("laotian", "分身", P.clone.t, DUR.clone, "陪你一起打");
+	for (const [k, icn, name, text] of [[
+		"villager",
+		"crowd",
+		"村民",
+		"帮忙放鞭炮"
+	], [
+		"guard",
+		"huang",
+		"官兵",
+		"护驾杀敌"
+	]]) {
+		const a = AL.filter((q) => q.k === k);
+		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
+	}
+	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "脚下打滑", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
+	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
+	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
+}
+function pzKept() {
+	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : ""), run = [
+		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
+		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
+		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
+	].filter(Boolean);
+	return (use ? pzSection("用掉才没", `<div class="pz-chips">${use}</div>`) : "") + (run.length ? pzSection("赌局", `<div class="pz-chips">${pzChip("curse", "整局有效", run.join("，"), "run")}</div>`) : "");
+}
+function pzWeapon(k, sum) {
+	const L = P.wp[k], w = WP[k], ev = P.evo[k], pair = PS[w.pair].n, lack = WP_MAX - L;
+	let text, ok = false;
+	if (ev) text = w.ed;
+	else if (P.ps[w.pair]) {
+		ok = !lack;
+		text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成「${w.ev}」`;
+	} else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
+	else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : "");
+	return `<div class="pz-w${ev ? " evo" : ""}">${pzImg(k)}<div class="pz-hd"><b>${ev ? w.ev : w.n}</b>${ev ? "<b>已进化</b>" : pzPips(L, WP_MAX)}</div><p${ok ? " class=\"ok\"" : ""}>${text}</p>${pzBar("本局伤害", P.dmg[k] || 0, sum)}</div>`;
+}
+function pzTreasureText(k) {
+	const L = P.ps[k], a = pzProbe(), b = pzProbe({ [k]: L });
+	return {
+		fu: () => [`伤害 ${pzSign(b.pw / a.pw - 1)}`],
+		shoes: () => [`移速 ${pzSign(b.speed / a.speed - 1)}`],
+		clock: () => [`武器冷却 ${pzSign(b.cdr / a.cdr - 1)}`],
+		gourd: () => [`范围 ${pzSign(b.area / a.area - 1)}`],
+		dump: () => [`生命 +${DUMP_HP * L}`, `回血 ${(b.regen - a.regen).toFixed(1)}/秒`],
+		bowl: () => [`拾取 ${pzSign(b.pick / a.pick - 1)}`, `经验 ${pzSign(b.xp / a.xp - 1)}`],
+		lock: () => [`受伤 ${pzSign(b.armor / a.armor - 1)}`],
+		wind: () => [`翻滚冷却 ${pzSign(b.roll / a.roll - 1)}`, `大招 ${pzSign(b.ult / a.ult - 1)}`],
+		rope: () => [`幸运 ${pzSign(b.luck - a.luck)}`, `暴击 ${pzSign(b.crit - a.crit)}`]
+	}[k]();
+}
+function pzStats() {
+	const cell = (name, v, d) => `<div class="${d > .001 ? "up" : d < -.001 ? "dn" : ""}"><b>${v}</b>${name}</div>`, base = pzProbe(), sp = speed() / 160 - 1, cut = 1 - armor();
+	return `<section class="pz-st" aria-label="当前属性">${cell("伤害", "×" + +pw().toFixed(2), pw() - 1) + cell("移速", pzSign(sp), sp) + cell("暴击率", pct(crit()), crit() - base.crit) + cell("减伤", pct(cut), cut) + cell(`翻滚 · ${rollCd().toFixed(1)} 秒`, `${maxChg()} 次`, maxChg() - 1) + cell("幸运", pzSign(luck() - 1), luck() - 1)}</section>`;
+}
+function pzCombos() {
+	return SY.map((s, i) => ({
+		s,
+		on: syn(i),
+		a: Math.min(P.wp[s[0]] || 0, 3),
+		b: Math.min(P.wp[s[1]] || 0, 3)
+	})).filter((c) => P.wp[c.s[0]] || P.wp[c.s[1]]).sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b)).map(({ s, on, a, b }) => `<div><p><b>${s[2]}</b>${on ? "<em>已触发</em>" : ""}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`).join("");
+}
+function pauseBoard() {
+	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, wp = Object.keys(P.wp), pk = Object.keys(P.ps), none = (t) => `<p class="pz-none">${t}</p>`;
+	const sks = Object.keys(P.sk).map((k) => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ""}</span>`).join("") + Object.keys(P.up).map((k) => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`).join("");
+	const combos = pzCombos();
+	const other = Object.keys(P.dmg).filter((k) => !P.wp[k]).sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum)).join("");
+	return `<div class="pz">
+<p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? "每日一局" : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
+<div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
+${pzKept()}
+<p class="pz-line">以下整局保留</p>
+${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
+${pzSection("宝物", pk.length ? `<div class="pz-ps">${pk.map((k) => `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k).map((t) => `<small>${t}</small>`).join("")}</div>`).join("")}</div>` : none("还没有宝物"), `${pk.length}/${PS_SLOTS}`)}
+${pzStats()}
+${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : none("还没有学到"))}
+<div class="pz-two">${pzSection("连携进度", combos ? `<div class="pz-sy">${combos}</div>` : none("暂时没有相关武器"))}${pzSection("其他伤害", other ? `<div class="pz-oth">${other}</div>` : none("暂时没有"))}</div>
+</div>`;
+}
 
 // src/upgrades.ts
 var wOpt = (k) => {
@@ -3338,7 +3440,7 @@ var uOpt = (k) => ({
 		}
 	}
 });
-var haveW = (k) => !WP[k].cost || M.wp[k] || P.daily || P.ch === "smith" && k === "ironI";
+var haveW = (k) => !WP[k].cost || M.wp[k] || P.daily || P.lab || P.ch === "smith" && k === "ironI";
 function roll() {
 	const evo = Object.keys(P.wp).filter((k) => P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair]).map((k) => ({
 		k,
@@ -3377,8 +3479,27 @@ function roll() {
 		while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
 		out.push(pool.splice(i, 1)[0][1]());
 	}
-	return out;
+	return out.length ? out : fullOpts();
 }
+var fullOpts = () => [{
+	k: "dumpling",
+	n: "热饺子",
+	tag: "都升满了",
+	d: "回复 30% 生命",
+	dur: "立即生效",
+	go() {
+		heal(P.mhp * .3);
+	}
+}, {
+	k: "packet",
+	n: "红包",
+	tag: "都升满了",
+	d: "得 30 铜钱",
+	dur: "立即生效",
+	go() {
+		P.money += 30;
+	}
+}];
 function levelUp() {
 	P.pend--;
 	sfx("level");
@@ -3393,632 +3514,6 @@ function levelUp() {
 	]] : [] });
 	setOpts(roll());
 	show();
-}
-
-// src/events.ts
-function gods() {
-	const o = shuf(Object.keys(GOD), rn.up).slice(0, 3).map((k) => ({
-		k,
-		n: GOD[k].n,
-		tag: "神明",
-		d: GOD[k].d,
-		dur: GOD[k].dur,
-		go() {
-			M.god[k] = 1;
-			GOD[k].go();
-			if (Object.keys(GOD).every((q) => M.god[q])) ach("god");
-			sfx("evo");
-		}
-	}));
-	ask("请神明", "选一位保佑你", o);
-}
-function shop() {
-	const f = 1 + T / 240, c = (n) => Math.round(n * f), own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < 6);
-	const fixW = (o) => {
-		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < 6);
-		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
-		return o.k;
-	};
-	const goods = [
-		{
-			k: "dumpling",
-			n: "热饺子一盘",
-			dur: "立即生效",
-			cost: c(12),
-			d: "生命回满",
-			go() {
-				P.hp = P.mhp;
-			}
-		},
-		{
-			k: "shield",
-			n: "门神画",
-			dur: "用掉才没",
-			cost: c(12),
-			d: "护盾 +3，最多 6 层",
-			go() {
-				P.sh = Math.min(6, P.sh + 3);
-			}
-		},
-		...up.length ? [{
-			k: up[rn.up() * up.length | 0],
-			n: "磨兵器",
-			dur: "整局",
-			cost: c(20),
-			mo: 1,
-			get d() {
-				return `「${WP[this.k].n}」直接 +1 级`;
-			},
-			go() {
-				P.wp[this.k]++;
-			}
-		}] : [],
-		{
-			k: "packet",
-			n: "请神香",
-			dur: "立即生效",
-			cost: c(32),
-			d: "马上请一位神明",
-			go() {
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "bowl",
-			n: "签筒",
-			dur: "用掉才没",
-			cost: c(9),
-			d: "换一批次数 +3",
-			go() {
-				P.rr += 3;
-			}
-		},
-		{
-			k: "crowd",
-			n: "换兵器",
-			cost: c(10),
-			d: "拿一件武器换另一件，等级不变",
-			dur: "整局",
-			swap: 1
-		}
-	];
-	const keep = shuf(goods, rn.up).slice(0, 4).concat([]);
-	let list = keep;
-	const show = () => {
-		list = list.filter((o) => !o.mo || fixW(o));
-		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
-			"走了",
-			close,
-			1
-		]] });
-	};
-	for (const o of list) {
-		const go = o.go;
-		o.go = () => {
-			if (o.swap) {
-				swap(show, () => {
-					P.money -= o.cost;
-					list = list.filter((q) => q !== o);
-					show();
-				});
-				return;
-			}
-			list = list.filter((q) => q !== o);
-			go.call(o);
-			show();
-		};
-	}
-	show();
-}
-function swap(back, done) {
-	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
-	if (!alt.length) return back();
-	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
-		k,
-		n: WP[k].n,
-		tag: P.wp[k] + " 级",
-		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
-		dur: "整局",
-		go() {
-			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
-			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
-				k: q,
-				n: WP[q].n,
-				tag: L + " 级",
-				d: WP[q].d,
-				dur: "整局",
-				go() {
-					delete P.wp[k];
-					delete P.evo[k];
-					P.wp[q] = L;
-					M.seen[q] = 1;
-					done();
-				}
-			})), { acts: [[
-				"不换了",
-				choose,
-				1
-			]] });
-		}
-	})), { acts: [[
-		"不换了",
-		back,
-		1
-	]] });
-	choose();
-}
-function gamble() {
-	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
-	const o = [
-		{
-			k: "curse",
-			n: "以命相搏",
-			tag: "生命上限 -35%",
-			dur: "整局",
-			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
-			go() {
-				P.cut = (P.cut || 0) + P.mhp * .35;
-				P.mhp *= .65;
-				P.hp = Math.min(P.hp, P.mhp);
-				if (big) P.wp[big] = 6;
-				else P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "捅马蜂窝",
-			tag: "敌人永久加速 12%",
-			dur: "整局",
-			d: "所有伤害永久 +30%",
-			go() {
-				P.fast = (P.fast || 1) * 1.12;
-				P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "断食守岁",
-			tag: `${DUR.nofood} 秒没有食物掉落`,
-			dur: `${DUR.nofood} 秒`,
-			d: "马上请一位神明，再得 30 铜钱",
-			go() {
-				P.nofood = T + DUR.nofood;
-				P.money += 30;
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "curse",
-			n: "引妖入院",
-			tag: "立刻来两圈小年兽",
-			dur: "立即生效",
-			d: "连升 2 级",
-			go() {
-				ring(26, 300);
-				ring(26, 380);
-				P.pend += 2;
-			}
-		}
-	];
-	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
-		"不赌了",
-		close,
-		1
-	]] });
-}
-function riddle() {
-	const r = RID[rn.up() * RID.length | 0];
-	ask("猜灯谜", r[0], shuf([
-		1,
-		2,
-		3
-	], rn.up).map((i) => ({
-		k: "mi",
-		n: r[i],
-		go() {
-			if (i === 1) {
-				M.rid++;
-				if (M.rid >= 10) ach("rid");
-				P.pend++;
-				P.money += 20;
-				note("猜对了！升 1 级，得 20 铜钱");
-				sfx("evo");
-			} else {
-				note(`错啦，是「${r[1]}」！妖怪来了`);
-				ring(22);
-			}
-		}
-	})));
-}
-
-// src/spawn.ts
-var grow = () => {
-	const m = T / 60;
-	return 1 + m * .24 + m * m * .07 + m * m * m * .02;
-};
-function add(k, x, y, o = {}) {
-	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp;
-	if (mode === "play") M.seen[k] = 1;
-	const e = {
-		k,
-		x,
-		y,
-		hp: h * q,
-		mhp: h * q,
-		sp: s * R(.88, 1.12) * (1 + m * .03) * P.df.sp,
-		dmg: d * (1 + m * .16) * P.df.dmg,
-		r: r * (o.z || 1),
-		xp,
-		z: o.z || 1,
-		el: o.el || 0,
-		fl: 0,
-		kx: 0,
-		ky: 0,
-		t: R(0, 9),
-		cd: R(1, 3),
-		lh: 0,
-		dh: 0,
-		stun: 0,
-		root: 0,
-		slow: 0,
-		id: nextId(),
-		vx: o.vx,
-		vy: o.vy
-	};
-	E.push(e);
-	return e;
-}
-function edge() {
-	const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 40;
-	return [P.x + Math.cos(a) * q, P.y + Math.sin(a) * q];
-}
-function choose() {
-	const t = T;
-	return wpick({
-		nian: [10],
-		bat: [t > 50 ? 5 + t / 120 : 0],
-		ghost: [t > 130 ? 2 + t / 200 : 0],
-		stone: [t > 210 ? (t - 150) / 130 : 0],
-		bomber: [t > 300 ? 2.4 : 0]
-	}, rn.en);
-}
-function bossIn(k) {
-	const c = {
-		xi: [
-			"夕",
-			4500,
-			86,
-			15,
-			44
-		],
-		king: [
-			"石狮王",
-			24e3,
-			62,
-			22,
-			54
-		],
-		boss: [
-			"年兽",
-			11e4,
-			76,
-			26,
-			56
-		],
-		boss2: [
-			"年兽真身",
-			7e4,
-			98,
-			30,
-			56
-		]
-	}[k];
-	M.seen[k] = 1;
-	if (k === "boss") {
-		setE([]);
-		setBS([]);
-	}
-	const hp = c[1] * P.df.hp, b = {
-		k,
-		n: c[0],
-		boss: 1,
-		fin: k === "boss" || k === "boss2",
-		x: P.x,
-		y: P.y - H / 2 - 110,
-		hp,
-		mhp: hp,
-		sp: c[2] * P.df.sp,
-		dmg: c[3] * P.df.dmg,
-		r: c[4],
-		xp: 0,
-		z: 1,
-		fl: 0,
-		kx: 0,
-		ky: 0,
-		t: 0,
-		cd: 2.4,
-		lh: 0,
-		dh: 0,
-		stun: 0,
-		root: 0,
-		slow: 0,
-		id: nextId(),
-		st: "walk"
-	};
-	BS.push(b);
-	E.push(b);
-	note(c[0] + "来了！", 34);
-	sfx("roar");
-	P.shake = .8;
-	return b;
-}
-var ring = (n = 26, r = 300) => {
-	for (let i = 0; i < n; i++) {
-		const a = i / n * TAU;
-		add("nian", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
-	}
-};
-function threat(k) {
-	if (k === "swarm") {
-		note("蝙蝠群来了");
-		const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 60;
-		for (let i = 0; i < 18 + T / 18; i++) {
-			const s = R(-190, 190), b = q + R(0, 170);
-			add("bat", P.x + Math.cos(a) * b - Math.sin(a) * s, P.y + Math.sin(a) * b + Math.cos(a) * s, {
-				vx: -Math.cos(a) * 165,
-				vy: -Math.sin(a) * 165
-			});
-		}
-	} else if (k === "ring") {
-		note("被包围了");
-		ring();
-	} else if (k === "elite") {
-		note("精英出现，打败它请神明");
-		add([
-			"stone",
-			"nian",
-			"ghost"
-		][rn.en() * 3 | 0], ...edge(), {
-			el: T > 440 ? 15 : T > 240 ? 11 : 6,
-			z: 2
-		});
-	} else bossIn(k);
-}
-function fortune(k) {
-	if (k === "snow") {
-		P.wx = {
-			k,
-			t: DUR.wx
-		};
-		note("下雪了，脚下打滑");
-		return;
-	}
-	if (k === "mid") {
-		P.wx = {
-			k,
-			t: DUR.wx
-		};
-		note("子时到，妖怪更凶，经验翻倍");
-		return;
-	}
-	const a = rn.ev() * TAU, o = {
-		k,
-		x: P.x + Math.cos(a) * 290,
-		y: P.y + Math.sin(a) * 290,
-		t: 0,
-		l: 45,
-		p: 0
-	};
-	OB.push(o);
-	note({
-		cai: "采青！站进圈里撑 8 秒",
-		market: "年货摊开张了",
-		gamble: "灶王爷摆了赌局",
-		riddle: "有人挂出了灯谜"
-	}[k]);
-}
-function director(dt) {
-	if (P.labNoSpawn) return;
-	P.spawn -= dt;
-	const fin = BS.some((b) => b.fin), cai = OB.some((o) => o.k === "cai" && o.on);
-	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
-	if (P.spawn <= 0) {
-		P.spawn = cai ? .2 : .32;
-		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
-		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
-	}
-	let ev = THREAT[P.th];
-	if (!ev && P.won) ev = [P.wonAt + (P.th - THREAT.length + 1) * 32, pick([
-		"swarm",
-		"ring",
-		"elite",
-		"elite",
-		"xi",
-		"king"
-	])];
-	if (ev && T >= ev[0]) {
-		P.th++;
-		threat(ev[1]);
-	}
-	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
-	if (T >= f) {
-		fortune(P.bag[P.fo % P.bag.length]);
-		P.fo++;
-	}
-	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
-	for (const o of OB) {
-		o.t += dt;
-		const m = Math.hypot(o.x - P.x, o.y - P.y);
-		if (o.k === "cai") {
-			o.on = m < 95;
-			if (o.on) {
-				o.p += dt;
-				if (o.p >= 8) {
-					o.done = 1;
-					P.cai++;
-					P.pend += 2;
-					P.money += 25;
-					heal(25);
-					note("采青成功！", 34);
-					sfx("evo");
-					spark(o.x, o.y - 60, 40, [
-						RED,
-						GOLD,
-						"#8cc95f"
-					], 380);
-					if (P.cai >= 3) ach("cai");
-				}
-			}
-		} else if (m < 62) {
-			o.done = 1;
-			P.q.push({
-				market: shop,
-				gamble,
-				riddle
-			}[o.k]);
-		}
-	}
-	setOB(OB.filter((o) => !o.done && o.t < o.l));
-}
-
-// src/pause-board.ts
-function pzProbe(ps = {}, bfs = {}) {
-	const old = P;
-	setP({
-		ch: old.ch,
-		mhp: old.mhp,
-		ps,
-		bf: bfs,
-		up: {},
-		mu: {},
-		sk: {},
-		rage: 1
-	});
-	try {
-		return {
-			pw: pw(),
-			speed: speed(),
-			cdr: cdr(),
-			area: area(),
-			luck: luck(),
-			crit: crit(),
-			armor: armor(),
-			roll: rollCd(),
-			ult: ultRate(),
-			regen: regen(),
-			pick: pickMul(),
-			xp: xpMul()
-		};
-	} finally {
-		setP(old);
-	}
-}
-var pzImg = (k) => `<img alt="" src="${icon(k)}">`;
-var pzNum = (n) => n >= 1e4 ? (n / 1e4).toFixed(1) + " 万" : Math.round(n).toLocaleString();
-var pzSign = (x) => (Math.round(x * 100) > 0 ? "+" : "") + pct(x);
-var pzPips = (n, max) => `<span class="pz-pips" aria-label="${n} / ${max} 级">${Array.from({ length: max }, (_, i) => `<i${i < n ? " class=\"f\"" : ""}></i>`).join("")}</span>`;
-var pzBar = (label, d, sum) => `<div class="pz-bar"><i style="width:${d / sum * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
-var pzChip = (icn, name, text, cls = "", left = 1) => `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
-var pzSection = (title, body, extra = "") => `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ""}</h2>${body}</section>`;
-function pzBuffText(k) {
-	const a = pzProbe(), b = pzProbe({}, { [k]: 1 });
-	return {
-		laba: () => `每秒回血 ${(b.regen - a.regen).toFixed(1)}`,
-		candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
-		wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
-		cake: () => "身边的妖怪走不快",
-		gold: () => "无敌",
-		mirror: () => "子弹弹回去",
-		mist: () => "妖怪找不到你",
-		shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
-		zuzong: () => `受伤 ${pzSign(b.armor / a.armor - 1)}，经验 ${pzSign(b.xp / a.xp - 1)}，好运`
-	}[k]();
-}
-function pzTimed() {
-	const out = [];
-	const add = (icn, name, left, total, text, bad) => out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? "time bad" : "time", left / total));
-	for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
-	if (P.clone) add("laotian", "分身", P.clone.t, DUR.clone, "陪你一起打");
-	for (const [k, icn, name, text] of [[
-		"villager",
-		"crowd",
-		"村民",
-		"帮忙放鞭炮"
-	], [
-		"guard",
-		"huang",
-		"官兵",
-		"护驾杀敌"
-	]]) {
-		const a = AL.filter((q) => q.k === k);
-		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
-	}
-	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "脚下打滑", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
-	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
-	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
-}
-function pzKept() {
-	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, "挡一次少一层，不会过期") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : ""), run = [
-		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
-		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
-		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
-	].filter(Boolean);
-	return (use ? pzSection("用掉才没", `<div class="pz-chips">${use}</div>`) : "") + (run.length ? pzSection("赌局", `<div class="pz-chips">${pzChip("curse", "整局有效", run.join("，"), "run")}</div>`) : "");
-}
-function pzWeapon(k, sum) {
-	const L = P.wp[k], w = WP[k], ev = P.evo[k], pair = PS[w.pair].n, lack = WP_MAX - L;
-	let text, ok = false;
-	if (ev) text = w.ed;
-	else if (P.ps[w.pair]) {
-		ok = !lack;
-		text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成「${w.ev}」`;
-	} else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
-	else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : "");
-	return `<div class="pz-w${ev ? " evo" : ""}">${pzImg(k)}<div class="pz-hd"><b>${ev ? w.ev : w.n}</b>${ev ? "<b>已进化</b>" : pzPips(L, WP_MAX)}</div><p${ok ? " class=\"ok\"" : ""}>${text}</p>${pzBar("本局伤害", P.dmg[k] || 0, sum)}</div>`;
-}
-function pzTreasureText(k) {
-	const L = P.ps[k], a = pzProbe(), b = pzProbe({ [k]: L });
-	return {
-		fu: () => [`伤害 ${pzSign(b.pw / a.pw - 1)}`],
-		shoes: () => [`移速 ${pzSign(b.speed / a.speed - 1)}`],
-		clock: () => [`武器冷却 ${pzSign(b.cdr / a.cdr - 1)}`],
-		gourd: () => [`范围 ${pzSign(b.area / a.area - 1)}`],
-		dump: () => [`生命 +${DUMP_HP * L}`, `回血 ${(b.regen - a.regen).toFixed(1)}/秒`],
-		bowl: () => [`拾取 ${pzSign(b.pick / a.pick - 1)}`, `经验 ${pzSign(b.xp / a.xp - 1)}`],
-		lock: () => [`受伤 ${pzSign(b.armor / a.armor - 1)}`],
-		wind: () => [`翻滚冷却 ${pzSign(b.roll / a.roll - 1)}`, `大招 ${pzSign(b.ult / a.ult - 1)}`],
-		rope: () => [`幸运 ${pzSign(b.luck - a.luck)}`, `暴击 ${pzSign(b.crit - a.crit)}`]
-	}[k]();
-}
-function pzStats() {
-	const cell = (name, v, d) => `<div class="${d > .001 ? "up" : d < -.001 ? "dn" : ""}"><b>${v}</b>${name}</div>`, base = pzProbe(), sp = speed() / 160 - 1, cut = 1 - armor();
-	return `<section class="pz-st" aria-label="当前属性">${cell("伤害", "×" + +pw().toFixed(2), pw() - 1) + cell("移速", pzSign(sp), sp) + cell("暴击率", pct(crit()), crit() - base.crit) + cell("减伤", pct(cut), cut) + cell(`翻滚 · ${rollCd().toFixed(1)} 秒`, `${maxChg()} 次`, maxChg() - 1) + cell("幸运", pzSign(luck() - 1), luck() - 1)}</section>`;
-}
-function pzCombos() {
-	return SY.map((s, i) => ({
-		s,
-		on: syn(i),
-		a: Math.min(P.wp[s[0]] || 0, 3),
-		b: Math.min(P.wp[s[1]] || 0, 3)
-	})).filter((c) => P.wp[c.s[0]] || P.wp[c.s[1]]).sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b)).map(({ s, on, a, b }) => `<div><p><b>${s[2]}</b>${on ? "<em>已触发</em>" : ""}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`).join("");
-}
-function pauseBoard() {
-	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, wp = Object.keys(P.wp), pk = Object.keys(P.ps), none = (t) => `<p class="pz-none">${t}</p>`;
-	const sks = Object.keys(P.sk).map((k) => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ""}</span>`).join("") + Object.keys(P.up).map((k) => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`).join("");
-	const combos = pzCombos();
-	const other = Object.keys(P.dmg).filter((k) => !P.wp[k]).sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum)).join("");
-	return `<div class="pz">
-<p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? "每日一局" : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
-<div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
-${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
-${pzKept()}
-<p class="pz-line">以下整局保留</p>
-${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
-${pzSection("宝物", pk.length ? `<div class="pz-ps">${pk.map((k) => `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k).map((t) => `<small>${t}</small>`).join("")}</div>`).join("")}</div>` : none("还没有宝物"), `${pk.length}/${PS_SLOTS}`)}
-${pzStats()}
-${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : none("还没有学到"))}
-<div class="pz-two">${pzSection("连携进度", combos ? `<div class="pz-sy">${combos}</div>` : none("暂时没有相关武器"))}${pzSection("其他伤害", other ? `<div class="pz-oth">${other}</div>` : none("暂时没有"))}</div>
-</div>`;
 }
 
 // src/lab.ts
@@ -4233,11 +3728,25 @@ function labSetup() {
 	labMsg = "";
 	panel("练功房", "随便配，随便试，不记入正式存档", {
 		html: labSetupHtml(),
-		acts: [["开始练功", labStart], [
-			"返回主菜单",
-			labToMenu,
-			1
-		]]
+		acts: [
+			["开始练功", labStart],
+			[
+				"全图鉴",
+				labDex,
+				1
+			],
+			[
+				"返回主菜单",
+				labToMenu,
+				1
+			]
+		]
+	});
+}
+function labDex() {
+	panel("全图鉴", "这里全部显示，不影响正式图鉴", {
+		html: `<div class="lab-cfg">${dexHtml(true)}</div>`,
+		acts: [["返回", labSetup]]
 	});
 }
 function labToMenu() {
@@ -4325,7 +3834,9 @@ function labSetupHtml() {
 		3,
 		6,
 		9,
-		10
+		10,
+		20,
+		30
 	].map((m) => `<button type="button" data-lab="time" data-key="${m}" class="${Number(c.startMin) === m ? "on" : ""}">${m} 分</button>`).join("")}</div><div class="lab-custom"><input type="number" min="0" max="60" step="1" data-lab="timemin" value="${c.startMin}"> 分钟（0–60）</div>
 ${labSteppers(false)}</div>`;
 }
@@ -4351,13 +3862,13 @@ var labThreats = [
 	["elite", "精英"]
 ];
 function labConsHtml() {
-	let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs.map(([k, n]) => `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? "on" : ""}">${n}</button>`).join("")}</div><p class="labmsg">${labMsg || "点下面的按钮立即生效"}</p>`;
+	let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs.map(([k, n]) => `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? "on" : ""}">${n}</button>`).join("")}</div>${labTab === "board" ? "" : `<p class="labmsg">${labMsg || "点下面的按钮立即生效"}</p>`}`;
 	if (labTab === "give") {
 		h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`).join("")}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`).join("")}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div>`;
 	} else if (labTab === "event") {
 		h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD).map((k) => `<button type="button" data-lab="god" data-key="${k}"><img alt="" src="${icon(k)}">${GOD[k].n}</button>`).join("")}</div><h2>事件</h2><div class="lab-btns">${labEvents.map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`).join("")}</div><h2>妖怪</h2><div class="lab-btns">${labThreats.map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`).join("")}</div>`;
 	} else if (labTab === "boss") {
-		h += `<h2>召唤 Boss</h2><div class="lab-btns">${labBosses.map(([k, n]) => `<button type="button" data-lab="boss" data-key="${k}">${n}</button>`).join("")}</div><p class="labhint">年兽登场会清掉场上的小怪和其他 Boss。</p>`;
+		h += `<h2>召唤 Boss</h2><div class="lab-btns">${labBosses.map(([k, n]) => `<button type="button" data-lab="boss" data-key="${k}">${n}</button>`).join("")}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p>`;
 	} else if (labTab === "config") {
 		h += labSteppers(true);
 	} else if (labTab === "toggle") {
@@ -4690,10 +4201,30 @@ function begin(daily) {
 			note("撑过 10 分钟");
 		};
 		return o;
-	}));
+	}), { acts: [[
+		"返回",
+		() => {
+			reset();
+			menu();
+		},
+		1
+	]] });
 }
 var cost = (k) => 50 * ((M.up[k] || 0) + 1);
+function dexHtml(all) {
+	const it = (k, n, d, ok, tip = "") => `<div class="${ok ? "" : "no"}"><img alt="" src="${icon(k)}"><b>${ok ? n : "？？？"}</b><span>${ok ? d : tip}</span></div>`, how = (k) => k === "boss2" ? "噩梦难度打败年兽后现身" : ENAME[k] ? "遇到一次就点亮" : WP[k] ? "拿到一次就点亮" : "吃到或捡到一次就点亮", S = M.seen;
+	return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => `<div class="${all || M.ach[k] ? "" : "no"}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`).join("")}</div>
+    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map((s) => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join("")}</div>
+    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME).map((k) => it(k, ENAME[k], "", all || S[k], how(k))).join("")}</div>
+    <h2>武器</h2><div class="dex">${Object.keys(WP).map((k) => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, all || S[k], how(k))).join("")}</div>
+    <h2>神明</h2><div class="dex">${Object.keys(GOD).map((k) => it(k, GOD[k].n, GOD[k].d, all || M.god[k], "请神明时选它一次")).join("")}</div>
+    <h2>补给和道具</h2><div class="dex">${Object.entries({
+		...FOOD,
+		...ITEM
+	}).map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k))).join("")}</div>${all ? `<h2>宝物</h2><div class="dex">${Object.keys(PS).map((k) => it(k, PS[k].n, PS[k].d, 1)).join("")}</div><h2>身手</h2><div class="dex">${Object.keys(SK).map((k) => it(k, SK[k].n, SK[k].d(0), 1)).join("")}</div><h2>小属性</h2><div class="dex">${Object.keys(UP).map((k) => it(k, UP[k].n, UP[k].d, 1)).join("")}</div>` : ""}`;
+}
 function menu(pg = "main") {
+	if (hasLabSnap()) labExit();
 	setMode("menu");
 	setOpts([]);
 	let h = "";
@@ -4741,22 +4272,10 @@ function menu(pg = "main") {
 			acts: [["返回", () => menu()]]
 		});
 	}
-	if (pg === "dex") {
-		const it = (k, n, d, ok) => `<div class="${ok ? "" : "no"}"><img alt="" src="${icon(k)}"><b>${ok ? n : "？？？"}</b><span>${ok ? d : ""}</span></div>`, S = M.seen;
-		h = `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => `<div class="${M.ach[k] ? "" : "no"}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`).join("")}</div>
-    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map((s) => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join("")}</div>
-    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME).map((k) => it(k, ENAME[k], "", S[k])).join("")}</div>
-    <h2>武器</h2><div class="dex">${Object.keys(WP).map((k) => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, S[k])).join("")}</div>
-    <h2>神明</h2><div class="dex">${Object.keys(GOD).map((k) => it(k, GOD[k].n, GOD[k].d, M.god[k])).join("")}</div>
-    <h2>补给和道具</h2><div class="dex">${Object.entries({
-			...FOOD,
-			...ITEM
-		}).map(([k, v]) => it(k, v[1], v[2], S[k])).join("")}</div>`;
-		panel("图鉴成就", "", {
-			html: h,
-			acts: [["返回", () => menu()]]
-		});
-	}
+	if (pg === "dex") panel("图鉴成就", "", {
+		html: dexHtml(),
+		acts: [["返回", () => menu()]]
+	});
 }
 $("menu").onclick = (e) => {
 	const b = e.target.closest("button");
@@ -4818,15 +4337,7 @@ function pause() {
 					},
 					1
 				],
-				[
-					"回主菜单",
-					() => {
-						settle(false);
-						reset();
-						menu();
-					},
-					1
-				]
+				...endPauseAct()
 			]
 		});
 	} else if (mode === "pause") {
@@ -4934,6 +4445,21 @@ function over(win) {
 			...cp
 		]
 	});
+	else if (P.dm) panel(END_TXT.dmOverTitle, END_TXT.dmOverLead(clock(T - P.dm)), {
+		info,
+		acts: [
+			["再来一局", () => begin(P.daily)],
+			[
+				"回主菜单",
+				() => {
+					reset();
+					menu();
+				},
+				1
+			],
+			...cp
+		]
+	});
 	else panel("被妖怪抓走了", P.won ? "无尽模式到此为止，已经通关啦。" : left ? left <= 15 ? `就差最后一口气，${boss.n}只剩 ${left}% 的血。` : `${boss.n}还剩 ${left}% 的血。` : `离年兽现身还有 ${clock(BOSS_AT - T)}。`, {
 		info,
 		acts: [
@@ -4949,6 +4475,822 @@ function over(win) {
 			...cp
 		]
 	});
+}
+
+// src/endless.ts
+var END_CFG = {
+	bossHpAt10: 30.4,
+	bossDmgAt10: 2.6,
+	dmgPerMin: .16,
+	returnTimes: [
+		900,
+		1200,
+		1500
+	],
+	returnExtra: [
+		[],
+		["xi"],
+		["xi", "king"]
+	],
+	preview: 5,
+	grace: .5,
+	dawnAt: 1800,
+	dm: {
+		bossEvery: 180,
+		hpPerMin: 1.6,
+		dmgPerMin: 1.5,
+		dashFull: 600,
+		shieldUntil: 300,
+		goldUntil: 600
+	}
+};
+var END_TXT = {
+	preview: (names) => `${names.join("、")} ${END_CFG.preview} 秒后返场！`,
+	dawnTitle: "天亮了",
+	dawnLead: "守岁到天明，妖怪四散而去。",
+	dmRule: "继续死斗后妖怪每分钟成倍变强，复活无效，翻滚无敌越来越短，直到倒下为止。",
+	dmTag: "死斗",
+	dmOverTitle: "死斗结束",
+	dmOverLead: (t) => `死斗撑了 ${t}，倒在了妖怪的爪下。`,
+	shieldOff: "护盾挡不住了",
+	goldOff: "金身失灵了",
+	giveUp: "见好就收",
+	giveUpTitle: "见好就收",
+	giveUpLead: "见好就收，落袋为安。",
+	restart: "再来一局",
+	backMenu: "回主菜单",
+	dawnContinue: "继续死斗"
+};
+function endState() {
+	const p = P;
+	if (!p.end) p.end = {
+		done: {},
+		previewed: {},
+		dmNext: 0,
+		dmPreview: false
+	};
+	return p.end;
+}
+var endAnnual = () => P.df === DF[2] ? "boss2" : "boss";
+function endBossHp(base, growNow) {
+	return P.won ? base * (growNow / END_CFG.bossHpAt10) : base;
+}
+function endBossDmg(base) {
+	if (!P.won) return base;
+	const m = T / 60;
+	return base * ((1 + m * END_CFG.dmgPerMin) / END_CFG.bossDmgAt10);
+}
+function endDmMin() {
+	return P.dm ? Math.max(0, (T - P.dm) / 60) : 0;
+}
+function endDmHpMul() {
+	return P.dm ? Math.pow(END_CFG.dm.hpPerMin, endDmMin()) : 1;
+}
+function endDmDmgMul() {
+	return P.dm ? Math.pow(END_CFG.dm.dmgPerMin, endDmMin()) : 1;
+}
+function endDmDmg(d) {
+	return P.dm ? d * endDmDmgMul() : d;
+}
+function endShieldOk() {
+	return !(P.dm && T - P.dm >= END_CFG.dm.shieldUntil);
+}
+function endGoldOk() {
+	return !(P.dm && T - P.dm >= END_CFG.dm.goldUntil);
+}
+function endRollInv(base) {
+	if (!P.dm) return base;
+	return base * Math.max(0, 1 - (T - P.dm) / END_CFG.dm.dashFull);
+}
+function endInfo(n) {
+	return [
+		["坚持时间", clock(T)],
+		["击退", P.kills],
+		["等级", P.lv],
+		...P.lab ? [] : [["压岁钱", `+${n}，共 ${M.money | 0}`]],
+		...P.daily ? [["每日得分", score()]] : [],
+		...dmgs()
+	];
+}
+function endClear() {
+	setE([]);
+	setBS([]);
+	setEB([]);
+	setHZ([]);
+	setB([]);
+	setZN([]);
+	setAL([]);
+	P.wx = null;
+}
+function endDawn() {
+	const n = settle(false);
+	ach("dawn");
+	endClear();
+	P.dawn = true;
+	setMode("over");
+	setOpts([]);
+	panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
+		info: endInfo(n),
+		acts: [[END_TXT.dawnContinue, endEnterDm], [
+			END_TXT.giveUp,
+			endDawnLeave,
+			1
+		]]
+	});
+}
+function endDawnLeave() {
+	settle(false);
+	reset();
+	menu();
+}
+function endEnterDm() {
+	P.dm = T;
+	P.rev = 0;
+	P.inv = 2;
+	const s = endState();
+	s.dmNext = T + END_CFG.dm.bossEvery;
+	s.dmPreview = false;
+	setOpts([]);
+	setMode("play");
+	$("panel").hidden = true;
+}
+function endGiveUp() {
+	const n = settle(false);
+	setMode("over");
+	setOpts([]);
+	panel(END_TXT.giveUpTitle, END_TXT.giveUpLead, {
+		info: endInfo(n),
+		acts: [[END_TXT.restart, () => begin(P.daily)], [
+			END_TXT.backMenu,
+			() => {
+				reset();
+				menu();
+			},
+			1
+		]]
+	});
+}
+function endPauseAct() {
+	if (!P.won) {
+		return [[
+			END_TXT.backMenu,
+			() => {
+				settle(false);
+				reset();
+				menu();
+			},
+			1
+		]];
+	}
+	return [[
+		END_TXT.giveUp,
+		endGiveUp,
+		1
+	]];
+}
+function endlessTick(dt, spawnBoss) {
+	if (!P.won) return;
+	const s = endState();
+	if (P.dm) {
+		if (P.sh && !endShieldOk()) {
+			P.sh = 0;
+			note(END_TXT.shieldOff, 28);
+		}
+		if (P.bf.gold && !endGoldOk()) {
+			delete P.bf.gold;
+			note(END_TXT.goldOff, 28);
+		}
+		const kh = Math.pow(END_CFG.dm.hpPerMin, dt / 60);
+		const kd = Math.pow(END_CFG.dm.dmgPerMin, dt / 60);
+		for (const e of E) {
+			if (e.hp <= 0) continue;
+			e.mhp *= kh;
+			e.hp *= kh;
+			e.dmg *= kd;
+		}
+	}
+	if (!P.dawn && !P.dm && T >= END_CFG.dawnAt) {
+		endDawn();
+		return;
+	}
+	const wt = P.wonAt ?? 0;
+	if (!P.dm) {
+		for (let i = 0; i < END_CFG.returnTimes.length; i++) {
+			if (s.done[i]) continue;
+			const at = END_CFG.returnTimes[i];
+			if (wt > at || T > at + END_CFG.grace) {
+				s.done[i] = 1;
+				continue;
+			}
+			if (!s.previewed[i] && T >= at - END_CFG.preview && T < at) {
+				s.previewed[i] = 1;
+				const names = [endAnnual(), ...END_CFG.returnExtra[i]].map((k) => ENAME[k] || k);
+				note(END_TXT.preview(names), 30);
+			}
+			if (T >= at) {
+				s.done[i] = 1;
+				const annual = endAnnual();
+				for (const k of [...END_CFG.returnExtra[i], annual]) {
+					const b = spawnBoss(k, true);
+					if (k === annual) b.ret = 1;
+				}
+			}
+		}
+		return;
+	}
+	if (!s.dmNext) s.dmNext = P.dm + END_CFG.dm.bossEvery;
+	if (!s.dmPreview && T >= s.dmNext - END_CFG.preview && T < s.dmNext) {
+		s.dmPreview = true;
+		note(END_TXT.preview([ENAME[endAnnual()]]), 30);
+	}
+	if (T >= s.dmNext) {
+		if (T <= s.dmNext + END_CFG.grace) {
+			const annual = endAnnual();
+			const b = spawnBoss(annual, true);
+			b.ret = 1;
+		}
+		s.dmNext += END_CFG.dm.bossEvery;
+		while (s.dmNext <= T) s.dmNext += END_CFG.dm.bossEvery;
+		s.dmPreview = false;
+	}
+}
+
+// src/hud.ts
+var bfS = "";
+function hud() {
+	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
+	$("lv").textContent = P.lv + " 级";
+	$("time").textContent = clock(T) + (P.dm ? " " + END_TXT.dmTag : "");
+	$("time").className = P.dm ? "dm" : "";
+	$("kills").textContent = P.kills + " 击退";
+	$("cash").textContent = (P.money | 0) + " 铜钱";
+	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
+	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : "");
+	$("vig").className = mode !== "menu" && P.hp < P.mhp * .3 ? "low" : "";
+	$("dash").className = P.chg ? "" : "cd";
+	$("ult").className = P.ult >= 100 ? "full" : "";
+	$("ultf").style.height = P.ult + "%";
+	const lt = $("labtag"), lb = $("labbtn");
+	if (lt) {
+		lt.hidden = !P.lab;
+		lt.textContent = P.lab ? "练功房" : "";
+	}
+	if (lb) lb.hidden = !P.lab || mode !== "play";
+	const b = BS.find((q) => q.k === "boss" || q.k === "boss2") || BS.at(-1);
+	$("boss").hidden = !b;
+	if (b) {
+		$("bn").textContent = b.n;
+		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
+	}
+	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "");
+	if (s !== bfS) $("bfs").innerHTML = bfS = s;
+}
+function slots() {
+	const S1 = (k, n, l, e) => `<span class="${e ? "evo" : ""}"><img alt="${n}" src="${icon(k)}"><small>${e ? "" : l}</small></span>`;
+	$("slots").innerHTML = Object.keys(P.wp).map((k) => S1(k, WP[k].n, P.wp[k], P.evo[k])).join("") + Object.keys(P.ps).map((k) => S1(k, PS[k].n, P.ps[k])).join("");
+	SY.forEach((s, i) => {
+		if (syn(i) && !P.syn[i]) {
+			P.syn[i] = 1;
+			note("连携：" + s[2], 32);
+			sfx("evo");
+		}
+	});
+}
+
+// src/panel.ts
+var opened = 0, pid = 0, after = null;
+function panel(t, l, { info = [], acts = [], html = "" } = {}) {
+	pid++;
+	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle);
+	$("title").textContent = t;
+	$("lead").textContent = l;
+	$("lead").hidden = !l;
+	$("menu").innerHTML = html;
+	$("info").innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join("");
+	$("acts").innerHTML = "";
+	for (const [n, f, sub] of acts) {
+		const b = document.createElement("button");
+		b.textContent = n;
+		if (sub) b.className = "sub";
+		b.onclick = f;
+		$("acts").append(b);
+	}
+	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
+	$("panel").hidden = false;
+	$("panel").scrollTop = 0;
+	$("menu").scrollTop = 0;
+	opened = performance.now();
+	setJoy(null);
+	P.dbuf = 0;
+}
+var close = () => {
+	setMode("play");
+	setOpts([]);
+	$("panel").hidden = true;
+	P.inv = Math.max(P.inv, .6);
+	slots();
+};
+function take(i) {
+	const o = opts[i];
+	if (!o || performance.now() - opened < 250 || o.cost > P.money) return;
+	if (o.cost && !o.swap) P.money -= o.cost;
+	const id = pid;
+	o.go();
+	slots();
+	if (id === pid) close();
+}
+var ask = (t, l, o, x) => {
+	setMode("pick");
+	setOpts(o);
+	panel(t, l, x);
+};
+
+// src/events.ts
+function gods() {
+	const o = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm)), rn.up).slice(0, 3).map((k) => ({
+		k,
+		n: GOD[k].n,
+		tag: "神明",
+		d: GOD[k].d,
+		dur: GOD[k].dur,
+		go() {
+			M.god[k] = 1;
+			GOD[k].go();
+			if (Object.keys(GOD).every((q) => M.god[q])) ach("god");
+			sfx("evo");
+		}
+	}));
+	ask("请神明", "选一位保佑你", o);
+}
+function shop() {
+	const f = 1 + T / 240, c = (n) => Math.round(n * f), own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < 6);
+	const fixW = (o) => {
+		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < 6);
+		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
+		return o.k;
+	};
+	const goods = [
+		{
+			k: "dumpling",
+			n: "热饺子一盘",
+			dur: "立即生效",
+			cost: c(12),
+			d: "生命回满",
+			go() {
+				P.hp = P.mhp;
+			}
+		},
+		{
+			k: "shield",
+			n: "门神画",
+			dur: "用掉才没",
+			cost: c(12),
+			d: "护盾 +3，最多 6 层",
+			go() {
+				P.sh = Math.min(6, P.sh + 3);
+			}
+		},
+		...up.length ? [{
+			k: up[rn.up() * up.length | 0],
+			n: "磨兵器",
+			dur: "整局",
+			cost: c(20),
+			mo: 1,
+			get d() {
+				return `「${WP[this.k].n}」直接 +1 级`;
+			},
+			go() {
+				P.wp[this.k]++;
+			}
+		}] : [],
+		{
+			k: "packet",
+			n: "请神香",
+			dur: "立即生效",
+			cost: c(32),
+			d: "马上请一位神明",
+			go() {
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "bowl",
+			n: "签筒",
+			dur: "用掉才没",
+			cost: c(9),
+			d: "换一批次数 +3",
+			go() {
+				P.rr += 3;
+			}
+		},
+		{
+			k: "crowd",
+			n: "换兵器",
+			cost: c(10),
+			d: "拿一件武器换另一件，等级不变",
+			dur: "整局",
+			swap: 1
+		}
+	];
+	const keep = shuf(goods, rn.up).slice(0, 4).concat([]);
+	let list = keep;
+	const show = () => {
+		list = list.filter((o) => !o.mo || fixW(o));
+		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
+			"走了",
+			close,
+			1
+		]] });
+	};
+	for (const o of list) {
+		const go = o.go;
+		o.go = () => {
+			if (o.swap) {
+				swap(show, () => {
+					P.money -= o.cost;
+					list = list.filter((q) => q !== o);
+					show();
+				});
+				return;
+			}
+			list = list.filter((q) => q !== o);
+			go.call(o);
+			show();
+		};
+	}
+	show();
+}
+function swap(back, done) {
+	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
+	if (!alt.length) return back();
+	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
+		k,
+		n: WP[k].n,
+		tag: P.wp[k] + " 级",
+		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
+		dur: "整局",
+		go() {
+			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
+			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
+				k: q,
+				n: WP[q].n,
+				tag: L + " 级",
+				d: WP[q].d,
+				dur: "整局",
+				go() {
+					delete P.wp[k];
+					delete P.evo[k];
+					P.wp[q] = L;
+					M.seen[q] = 1;
+					done();
+				}
+			})), { acts: [[
+				"不换了",
+				choose,
+				1
+			]] });
+		}
+	})), { acts: [[
+		"不换了",
+		back,
+		1
+	]] });
+	choose();
+}
+function gamble() {
+	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
+	const o = [
+		{
+			k: "curse",
+			n: "以命相搏",
+			tag: "生命上限 -35%",
+			dur: "整局",
+			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
+			go() {
+				P.cut = (P.cut || 0) + P.mhp * .35;
+				P.mhp *= .65;
+				P.hp = Math.min(P.hp, P.mhp);
+				if (big) P.wp[big] = 6;
+				else P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "捅马蜂窝",
+			tag: "敌人永久加速 12%",
+			dur: "整局",
+			d: "所有伤害永久 +30%",
+			go() {
+				P.fast = (P.fast || 1) * 1.12;
+				P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "断食守岁",
+			tag: `${DUR.nofood} 秒没有食物掉落`,
+			dur: `${DUR.nofood} 秒`,
+			d: "马上请一位神明，再得 30 铜钱",
+			go() {
+				P.nofood = T + DUR.nofood;
+				P.money += 30;
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "curse",
+			n: "引妖入院",
+			tag: "立刻来两圈小年兽",
+			dur: "立即生效",
+			d: "连升 2 级",
+			go() {
+				ring(26, 300);
+				ring(26, 380);
+				P.pend += 2;
+			}
+		}
+	];
+	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
+		"不赌了",
+		close,
+		1
+	]] });
+}
+function riddle() {
+	const r = RID[rn.up() * RID.length | 0];
+	ask("猜灯谜", r[0], shuf([
+		1,
+		2,
+		3
+	], rn.up).map((i) => ({
+		k: "mi",
+		n: r[i],
+		go() {
+			if (i === 1) {
+				M.rid++;
+				if (M.rid >= 10) ach("rid");
+				P.pend++;
+				P.money += 20;
+				note("猜对了！升 1 级，得 20 铜钱");
+				sfx("evo");
+			} else {
+				note(`错啦，是「${r[1]}」！妖怪来了`);
+				ring(22);
+			}
+		}
+	})));
+}
+
+// src/spawn.ts
+var grow = () => {
+	const m = T / 60;
+	return 1 + m * .24 + m * m * .07 + m * m * m * .02;
+};
+function add(k, x, y, o = {}) {
+	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
+	if (mode === "play") M.seen[k] = 1;
+	const e = {
+		k,
+		x,
+		y,
+		hp: h * q,
+		mhp: h * q,
+		sp: s * R(.88, 1.12) * (1 + m * .03) * P.df.sp,
+		dmg: d * (1 + m * .16) * P.df.dmg * endDmDmgMul(),
+		r: r * (o.z || 1),
+		xp,
+		z: o.z || 1,
+		el: o.el || 0,
+		fl: 0,
+		kx: 0,
+		ky: 0,
+		t: R(0, 9),
+		cd: R(1, 3),
+		lh: 0,
+		dh: 0,
+		stun: 0,
+		root: 0,
+		slow: 0,
+		id: nextId(),
+		vx: o.vx,
+		vy: o.vy
+	};
+	E.push(e);
+	return e;
+}
+function edge() {
+	const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 40;
+	return [P.x + Math.cos(a) * q, P.y + Math.sin(a) * q];
+}
+function choose() {
+	const t = T;
+	return wpick({
+		nian: [10],
+		bat: [t > 50 ? 5 + t / 120 : 0],
+		ghost: [t > 130 ? 2 + t / 200 : 0],
+		stone: [t > 210 ? (t - 150) / 130 : 0],
+		bomber: [t > 300 ? 2.4 : 0]
+	}, rn.en);
+}
+function bossIn(k, keep) {
+	const c = {
+		xi: [
+			"夕",
+			4500,
+			86,
+			15,
+			44
+		],
+		king: [
+			"石狮王",
+			24e3,
+			62,
+			22,
+			54
+		],
+		boss: [
+			"年兽",
+			11e4,
+			76,
+			26,
+			56
+		],
+		boss2: [
+			"年兽真身",
+			7e4,
+			98,
+			30,
+			56
+		]
+	}[k];
+	M.seen[k] = 1;
+	if (k === "boss" && !keep && !P.won) {
+		setE([]);
+		setBS([]);
+	}
+	const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul(), b = {
+		k,
+		n: c[0],
+		boss: 1,
+		fin: k === "boss" || k === "boss2",
+		x: P.x,
+		y: P.y - H / 2 - 110,
+		hp,
+		mhp: hp,
+		sp: c[2] * P.df.sp,
+		dmg: endBossDmg(c[3] * P.df.dmg) * endDmDmgMul(),
+		r: c[4],
+		xp: 0,
+		z: 1,
+		fl: 0,
+		kx: 0,
+		ky: 0,
+		t: 0,
+		cd: 2.4,
+		lh: 0,
+		dh: 0,
+		stun: 0,
+		root: 0,
+		slow: 0,
+		id: nextId(),
+		st: "walk"
+	};
+	BS.push(b);
+	E.push(b);
+	note(c[0] + "来了！", 34);
+	sfx("roar");
+	P.shake = .8;
+	return b;
+}
+var ring = (n = 26, r = 300) => {
+	for (let i = 0; i < n; i++) {
+		const a = i / n * TAU;
+		add("nian", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
+	}
+};
+function threat(k) {
+	if (k === "swarm") {
+		note("蝙蝠群来了");
+		const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 60;
+		for (let i = 0; i < 18 + T / 18; i++) {
+			const s = R(-190, 190), b = q + R(0, 170);
+			add("bat", P.x + Math.cos(a) * b - Math.sin(a) * s, P.y + Math.sin(a) * b + Math.cos(a) * s, {
+				vx: -Math.cos(a) * 165,
+				vy: -Math.sin(a) * 165
+			});
+		}
+	} else if (k === "ring") {
+		note("被包围了");
+		ring();
+	} else if (k === "elite") {
+		note("精英出现，打败它请神明");
+		add([
+			"stone",
+			"nian",
+			"ghost"
+		][rn.en() * 3 | 0], ...edge(), {
+			el: T > 440 ? 15 : T > 240 ? 11 : 6,
+			z: 2
+		});
+	} else bossIn(k);
+}
+function fortune(k) {
+	if (k === "snow") {
+		P.wx = {
+			k,
+			t: DUR.wx
+		};
+		note("下雪了，脚下打滑");
+		return;
+	}
+	if (k === "mid") {
+		P.wx = {
+			k,
+			t: DUR.wx
+		};
+		note("子时到，妖怪更凶，经验翻倍");
+		return;
+	}
+	const a = rn.ev() * TAU, o = {
+		k,
+		x: P.x + Math.cos(a) * 290,
+		y: P.y + Math.sin(a) * 290,
+		t: 0,
+		l: 45,
+		p: 0
+	};
+	OB.push(o);
+	note({
+		cai: "采青！站进圈里撑 8 秒",
+		market: "年货摊开张了",
+		gamble: "灶王爷摆了赌局",
+		riddle: "有人挂出了灯谜"
+	}[k]);
+}
+function director(dt) {
+	if (P.labNoSpawn) return;
+	endlessTick(dt, bossIn);
+	if (mode !== "play") return;
+	P.spawn -= dt;
+	const fin = BS.some((b) => b.fin), cai = OB.some((o) => o.k === "cai" && o.on);
+	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
+	if (P.spawn <= 0) {
+		P.spawn = cai ? .2 : .32;
+		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
+		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
+	}
+	let ev = THREAT[P.th];
+	if (!ev && P.won) ev = [P.wonAt + (P.th - THREAT.length + 1) * 32, pick([
+		"swarm",
+		"ring",
+		"elite",
+		"elite",
+		"xi",
+		"king"
+	])];
+	if (ev && T >= ev[0]) {
+		P.th++;
+		threat(ev[1]);
+	}
+	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
+	if (T >= f) {
+		fortune(P.bag[P.fo % P.bag.length]);
+		P.fo++;
+	}
+	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
+	for (const o of OB) {
+		o.t += dt;
+		const m = Math.hypot(o.x - P.x, o.y - P.y);
+		if (o.k === "cai") {
+			o.on = m < 95;
+			if (o.on) {
+				o.p += dt;
+				if (o.p >= 8) {
+					o.done = 1;
+					P.cai++;
+					P.pend += 2;
+					P.money += 25;
+					heal(25);
+					note("采青成功！", 34);
+					sfx("evo");
+					spark(o.x, o.y - 60, 40, [
+						RED,
+						GOLD,
+						"#8cc95f"
+					], 380);
+					if (P.cai >= 3) ach("cai");
+				}
+			}
+		} else if (m < 62) {
+			o.done = 1;
+			P.q.push({
+				market: shop,
+				gamble,
+				riddle
+			}[o.k]);
+		}
+	}
+	setOB(OB.filter((o) => !o.done && o.t < o.l));
 }
 
 // src/combat.ts
@@ -5036,6 +5378,17 @@ function die(e) {
 			P.inv = 1.5;
 			return;
 		}
+		if (e.ret) {
+			GEM.push({
+				k: "packet",
+				x: e.x,
+				y: e.y
+			});
+			P.money += 100;
+			P.pend += 2;
+			P.retK = (P.retK || 0) + 1;
+			return;
+		}
 		if (e.fin && !P.won) {
 			if (P.lab) {
 				GEM.push({
@@ -5096,8 +5449,8 @@ function die(e) {
 }
 function ouch(d, bullet) {
 	if (P.labGod) return;
-	if (P.inv > 0 || P.dash > 0 || bf("gold") || P.winT > 0 || mode !== "play") return;
-	if (P.sh > 0) {
+	if (P.inv > 0 || P.dash > 0 || bf("gold") && endGoldOk() || P.winT > 0 || mode !== "play") return;
+	if (P.sh > 0 && endShieldOk()) {
 		P.sh--;
 		P.inv = .7;
 		sfx("shield");
@@ -5113,7 +5466,7 @@ function ouch(d, bullet) {
 	spark(P.x, P.y, 10, [RED, "#fff"]);
 	say("-" + Math.round(d), P.x, P.y - 40, "#ff9d94", 20);
 	if (P.hp <= 0) {
-		if (P.rev > 0) {
+		if (P.rev > 0 && !P.dm) {
 			P.rev--;
 			P.hp = P.mhp * .5;
 			P.inv = 2.5;
@@ -5433,7 +5786,7 @@ var GOD = {
 		d: "倒下时复活一次，回复一半生命",
 		dur: "用掉才没",
 		go() {
-			P.rev++;
+			if (!P.dm) P.rev++;
 		}
 	},
 	laotian: {
@@ -5627,7 +5980,8 @@ var ACH = {
 	rid: ["灯谜状元", "累计猜对 10 个灯谜"],
 	kill: ["横扫满院", "一局击退 10000 个"],
 	evo: ["神兵齐备", "一局进化 4 件武器"],
-	god: ["诸神庇佑", "见过全部 7 位神明"]
+	god: ["诸神庇佑", "7 位神明都请过一次"],
+	dawn: ["守岁到天明", "撑到 30 分钟"]
 };
 var TYPE = {
 	nian: [
@@ -6168,7 +6522,7 @@ function shoot(x, y, a, v, d, r = 7) {
 		vx: Math.cos(a) * v,
 		vy: Math.sin(a) * v,
 		r,
-		d,
+		d: endDmDmg(d),
 		t: 0
 	});
 }
@@ -6232,7 +6586,7 @@ function bossAI(b, dt, dx, dy, m) {
 			r: 68,
 			t: -i * .12,
 			l: 1,
-			d: b.k === "king" ? 18 : 24
+			d: endDmDmg(b.k === "king" ? 18 : 24)
 		});
 		if (k === "bats") for (let i = 0; i < (b.k === "xi" ? 6 : 9); i++) add("bat", b.x + R(-70, 70), b.y + R(-70, 70));
 		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
@@ -6291,7 +6645,7 @@ function enemies(dt) {
 								r: 66,
 								t: 0,
 								l: .01,
-								d: 22
+								d: endDmDmg(22)
 							});
 						}
 					} else if (m < 52 && !mist) {
@@ -6393,7 +6747,7 @@ function dash() {
 		P.dash = .22;
 		P.rolls++;
 		P.rh = new Set();
-		P.inv = Math.max(P.inv, .5 + .06 * sk("rollcd"));
+		P.inv = Math.max(P.inv, endRollInv(.5 + .06 * sk("rollcd")));
 		sfx("dash");
 	}
 }
@@ -6469,6 +6823,7 @@ function step(dt, mv = input()) {
 	}
 	P.hp = Math.min(P.mhp, P.hp + regen() * dt);
 	director(dt);
+	if (mode !== "play") return;
 	grid.clear();
 	for (const e of E) if (!e.boss) {
 		const k = key(e.x, e.y), c = grid.get(k);
@@ -6571,6 +6926,14 @@ function drawOverlay(cx, cy) {
 			g.arc(fx, fy, r, 0, TAU);
 			g.fill();
 		}
+	}
+	if (P.dawn) {
+		const a = P.dm ? .1 : calm ? .24 : .2 + .06 * Math.sin(performance.now() / 650);
+		const l = g.createLinearGradient(0, 0, 0, H);
+		l.addColorStop(0, `rgba(255,226,150,${a})`);
+		l.addColorStop(1, `rgba(255,242,205,${a * .3})`);
+		g.fillStyle = l;
+		g.fillRect(0, 0, W, H);
 	}
 	for (const o of [...OB, ...BS]) {
 		const dx = o.x - P.x, dy = o.y - P.y;

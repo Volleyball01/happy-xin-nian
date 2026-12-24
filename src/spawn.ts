@@ -7,6 +7,7 @@ import { sfx } from './audio';
 import { wpick } from './save';
 import { spark, note, heal, ach } from './stats';
 import { shop, gamble, riddle } from './events';
+import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
   const m = T / 60;
@@ -15,7 +16,7 @@ export const grow = () => {
 export function add(k, x, y, o: any = {}) {
   const [h, s, d, r, xp] = TYPE[k],
     m = T / 60,
-    q = grow() * (o.el || 1) * P.df.hp;
+    q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
   if (mode === 'play') M.seen[k] = 1;
   const e = {
     k,
@@ -24,7 +25,7 @@ export function add(k, x, y, o: any = {}) {
     hp: h * q,
     mhp: h * q,
     sp: s * R(0.88, 1.12) * (1 + m * 0.03) * P.df.sp,
-    dmg: d * (1 + m * 0.16) * P.df.dmg,
+    dmg: d * (1 + m * 0.16) * P.df.dmg * endDmDmgMul(),
     r: r * (o.z || 1),
     xp,
     z: o.z || 1,
@@ -64,7 +65,7 @@ export function choose() {
     rn.en,
   );
 }
-export function bossIn(k) {
+export function bossIn(k, keep?) {
   const c = {
     xi: ['夕', 4500, 86, 15, 44],
     king: ['石狮王', 24000, 62, 22, 54],
@@ -72,11 +73,11 @@ export function bossIn(k) {
     boss2: ['年兽真身', 70000, 98, 30, 56],
   }[k];
   M.seen[k] = 1;
-  if (k === 'boss') {
+  if (k === 'boss' && !keep && !P.won) {
     setE([]);
     setBS([]);
   }
-  const hp = c[1] * P.df.hp,
+  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul(),
     b = {
       k,
       n: c[0],
@@ -87,7 +88,7 @@ export function bossIn(k) {
       hp,
       mhp: hp,
       sp: c[2] * P.df.sp,
-      dmg: c[3] * P.df.dmg,
+      dmg: endBossDmg(c[3] * P.df.dmg) * endDmDmgMul(),
       r: c[4],
       xp: 0,
       z: 1,
@@ -156,6 +157,8 @@ export function fortune(k) {
 }
 export function director(dt) {
   if (P.labNoSpawn) return;
+  endlessTick(dt, bossIn);
+  if (mode !== 'play') return;
   P.spawn -= dt;
   const fin = BS.some(b => b.fin),
     cai = OB.some(o => o.k === 'cai' && o.on);

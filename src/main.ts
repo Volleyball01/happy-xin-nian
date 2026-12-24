@@ -13,6 +13,7 @@ import './data-world';
 import './audio';
 import './save';
 import './stats';
+import './endless';
 import './spawn';
 import './combat';
 import './items';

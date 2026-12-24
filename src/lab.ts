@@ -13,7 +13,7 @@ import { use } from './items';
 import { fortune, threat, bossIn } from './spawn';
 import { levelUp } from './upgrades';
 import { slots } from './hud';
-import { menu } from './menu';
+import { menu, dexHtml } from './menu';
 import { pauseBoard } from './pause-board';
 
 export const labBosses: [string, string][] = [
@@ -219,8 +219,15 @@ export function labSetup() {
     html: labSetupHtml(),
     acts: [
       ['开始练功', labStart],
+      ['全图鉴', labDex, 1],
       ['返回主菜单', labToMenu, 1],
     ],
+  });
+}
+function labDex() {
+  panel('全图鉴', '这里全部显示，不影响正式图鉴', {
+    html: `<div class="lab-cfg">${dexHtml(true)}</div>`,
+    acts: [['返回', labSetup]],
   });
 }
 export function labToMenu() {
@@ -314,7 +321,7 @@ function labSetupHtml() {
     )
     .join('')}</div><p class="cd">${CH[c.ch].d}</p>
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>
-<h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10]
+<h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10, 20, 30]
     .map(
       m =>
         `<button type="button" data-lab="time" data-key="${m}" class="${Number(c.startMin) === m ? 'on' : ''}">${m} 分</button>`,
@@ -352,7 +359,7 @@ function labConsHtml() {
       ([k, n]) =>
         `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? 'on' : ''}">${n}</button>`,
     )
-    .join('')}</div><p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`;
+    .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
   if (labTab === 'give') {
     h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD)
       .map(
@@ -378,7 +385,7 @@ function labConsHtml() {
   } else if (labTab === 'boss') {
     h += `<h2>召唤 Boss</h2><div class="lab-btns">${labBosses
       .map(([k, n]) => `<button type="button" data-lab="boss" data-key="${k}">${n}</button>`)
-      .join('')}</div><p class="labhint">年兽登场会清掉场上的小怪和其他 Boss。</p>`;
+      .join('')}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p>`;
   } else if (labTab === 'config') {
     h += labSteppers(true);
   } else if (labTab === 'toggle') {

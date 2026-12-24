@@ -10,7 +10,10 @@ import { close, ask } from './panel';
 import { haveW } from './upgrades';
 
 export function gods() {
-  const o = shuf(Object.keys(GOD), rn.up)
+  const o = shuf(
+    Object.keys(GOD).filter(k => !(k === 'mazu' && P.dm)),
+    rn.up,
+  )
     .slice(0, 3)
     .map(k => ({
       k,

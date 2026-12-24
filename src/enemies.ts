@@ -7,9 +7,10 @@ import { wpick } from './save';
 import { bf, size, key } from './stats';
 import { add, edge } from './spawn';
 import { ouch } from './combat';
+import { endDmDmg } from './endless';
 
 export function shoot(x, y, a, v, d, r = 7) {
-  EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d, t: 0 });
+  EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d: endDmDmg(d), t: 0 });
 }
 export function bossAI(b, dt, dx, dy, m) {
   const rage = b.hp < b.mhp * 0.5,
@@ -75,7 +76,7 @@ export function bossAI(b, dt, dx, dy, m) {
           r: 68,
           t: -i * 0.12,
           l: 1,
-          d: b.k === 'king' ? 18 : 24,
+          d: endDmDmg(b.k === 'king' ? 18 : 24),
         });
     if (k === 'bats') for (let i = 0; i < (b.k === 'xi' ? 6 : 9); i++) add('bat', b.x + R(-70, 70), b.y + R(-70, 70));
     if (k === 'stones') for (let i = 0; i < 4; i++) add('stone', b.x + R(-90, 90), b.y + R(-90, 90));
@@ -136,7 +137,7 @@ export function enemies(dt) {
             s = 0;
             if (e.fuse <= 0) {
               e.hp = 0;
-              HZ.push({ x: e.x, y: e.y, r: 66, t: 0, l: 0.01, d: 22 });
+              HZ.push({ x: e.x, y: e.y, r: 66, t: 0, l: 0.01, d: endDmDmg(22) });
             }
           } else if (m < 52 && !mist) {
             e.fuse = 0.75;

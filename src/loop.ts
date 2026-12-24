@@ -11,6 +11,7 @@ import { bullets, allies } from './projectiles';
 import { enemies } from './enemies';
 import { levelUp } from './upgrades';
 import { over } from './results';
+import { endRollInv } from './endless';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -70,7 +71,7 @@ export function dash() {
     P.dash = 0.22;
     P.rolls++;
     P.rh = new Set();
-    P.inv = Math.max(P.inv, 0.5 + 0.06 * sk('rollcd'));
+    P.inv = Math.max(P.inv, endRollInv(0.5 + 0.06 * sk('rollcd')));
     sfx('dash');
   }
 }
@@ -136,6 +137,7 @@ export function step(dt, mv = input()) {
   }
   P.hp = Math.min(P.mhp, P.hp + regen() * dt);
   director(dt);
+  if (mode !== 'play') return;
   grid.clear();
   for (const e of E)
     if (!e.boss) {

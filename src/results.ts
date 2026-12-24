@@ -10,6 +10,7 @@ import { pauseBoard } from './pause-board';
 import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
 import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
+import { endPauseAct, END_TXT } from './endless';
 
 export const dmgs = () =>
   Object.keys(P.dmg)
@@ -38,15 +39,7 @@ export function pause() {
           },
           1,
         ],
-        [
-          '回主菜单',
-          () => {
-            settle(false);
-            reset();
-            menu();
-          },
-          1,
-        ],
+        ...endPauseAct(),
       ],
     });
   } else if (mode === 'pause') {
@@ -151,6 +144,22 @@ export function over(win) {
             P.inv = 2;
           },
         ],
+        [
+          '回主菜单',
+          () => {
+            reset();
+            menu();
+          },
+          1,
+        ],
+        ...cp,
+      ],
+    });
+  else if (P.dm)
+    panel(END_TXT.dmOverTitle, END_TXT.dmOverLead(clock(T - P.dm)), {
+      info,
+      acts: [
+        ['再来一局', () => begin(P.daily)],
         [
           '回主菜单',
           () => {

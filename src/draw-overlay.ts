@@ -4,6 +4,7 @@ import { clamp, TAU } from './util';
 import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
 import { SNOW } from './scenery';
+import { calm } from './dom';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -22,6 +23,14 @@ export function drawOverlay(cx: number, cy: number) {
       g.arc(fx, fy, r, 0, TAU);
       g.fill();
     }
+  }
+  if (P.dawn) {
+    const a = P.dm ? 0.1 : calm ? 0.24 : 0.2 + 0.06 * Math.sin(performance.now() / 650);
+    const l = g.createLinearGradient(0, 0, 0, H);
+    l.addColorStop(0, `rgba(255,226,150,${a})`);
+    l.addColorStop(1, `rgba(255,242,205,${a * 0.3})`);
+    g.fillStyle = l;
+    g.fillRect(0, 0, W, H);
   }
   for (const o of [...OB, ...BS]) {
     const dx = o.x - P.x,

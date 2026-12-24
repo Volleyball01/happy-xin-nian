@@ -3,7 +3,7 @@ import { P, opts, setOpts, rn, M } from './state';
 import { touch } from './dom';
 import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
 import { sfx } from './audio';
-import { u, ps, sk, note, ach } from './stats';
+import { u, ps, sk, note, ach, heal } from './stats';
 import { ask } from './panel';
 
 export const wOpt = k => {
@@ -92,7 +92,7 @@ export const uOpt = k => ({
     }
   },
 });
-export const haveW = k => !WP[k].cost || M.wp[k] || P.daily || (P.ch === 'smith' && k === 'ironI');
+export const haveW = k => !WP[k].cost || M.wp[k] || P.daily || P.lab || (P.ch === 'smith' && k === 'ironI');
 export function roll() {
   const evo = Object.keys(P.wp)
     .filter(k => P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair])
@@ -137,8 +137,31 @@ export function roll() {
     while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
     out.push(pool.splice(i, 1)[0][1]());
   }
-  return out;
+  return out.length ? out : fullOpts();
 }
+// 能升的都升满了：给两个实惠，免得面板空着关不掉
+const fullOpts = () => [
+  {
+    k: 'dumpling',
+    n: '热饺子',
+    tag: '都升满了',
+    d: '回复 30% 生命',
+    dur: '立即生效',
+    go() {
+      heal(P.mhp * 0.3);
+    },
+  },
+  {
+    k: 'packet',
+    n: '红包',
+    tag: '都升满了',
+    d: '得 30 铜钱',
+    dur: '立即生效',
+    go() {
+      P.money += 30;
+    },
+  },
+];
 export function levelUp() {
   P.pend--;
   sfx('level');

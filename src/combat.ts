@@ -8,6 +8,7 @@ import { wpick } from './save';
 import { u, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note, ultRate } from './stats';
 import { bossIn } from './spawn';
 import { over } from './results';
+import { endGoldOk, endShieldOk } from './endless';
 
 export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) return;
@@ -76,6 +77,13 @@ export function die(e) {
       P.inv = 1.5;
       return;
     }
+    if (e.ret) {
+      GEM.push({ k: 'packet', x: e.x, y: e.y });
+      P.money += 100;
+      P.pend += 2;
+      P.retK = (P.retK || 0) + 1;
+      return;
+    }
     if (e.fin && !P.won) {
       if (P.lab) {
         GEM.push({ k: 'packet', x: e.x, y: e.y });
@@ -119,8 +127,8 @@ export function die(e) {
 }
 export function ouch(d, bullet?) {
   if (P.labGod) return;
-  if (P.inv > 0 || P.dash > 0 || bf('gold') || P.winT > 0 || mode !== 'play') return;
-  if (P.sh > 0) {
+  if (P.inv > 0 || P.dash > 0 || (bf('gold') && endGoldOk()) || P.winT > 0 || mode !== 'play') return;
+  if (P.sh > 0 && endShieldOk()) {
     P.sh--;
     P.inv = 0.7;
     sfx('shield');
@@ -136,7 +144,7 @@ export function ouch(d, bullet?) {
   spark(P.x, P.y, 10, [RED, '#fff']);
   say('-' + Math.round(d), P.x, P.y - 40, '#ff9d94', 20);
   if (P.hp <= 0) {
-    if (P.rev > 0) {
+    if (P.rev > 0 && !P.dm) {
       P.rev--;
       P.hp = P.mhp * 0.5;
       P.inv = 2.5;

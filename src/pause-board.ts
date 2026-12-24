@@ -1,6 +1,7 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
 import { P, setP, T, AL } from './state';
 import { clock, pct } from './util';
+import { END_CFG, endGoldOk, endShieldOk } from './endless';
 import { icon } from './sprites';
 import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
 import { BUFF, SRC, DUR } from './data-world';
@@ -49,7 +50,7 @@ function pzBuffText(k) {
     candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
     wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
     cake: () => '身边的妖怪走不快',
-    gold: () => '无敌',
+    gold: () => (endGoldOk() ? '无敌' : '死斗里已失效'),
     mirror: () => '子弹弹回去',
     mist: () => '妖怪找不到你',
     shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
@@ -78,8 +79,17 @@ function pzTimed() {
 }
 function pzKept() {
   const use =
-      (P.sh ? pzChip('shield', `护盾 ${P.sh} 层`, '挡一次少一层，不会过期') : '') +
-      (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : ''),
+      (P.sh
+        ? pzChip(
+            'shield',
+            `护盾 ${P.sh} 层`,
+            !P.dm
+              ? '挡一次少一层，不会过期'
+              : endShieldOk()
+                ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效`
+                : '死斗里已失效',
+          )
+        : '') + (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : ''),
     run = [
       P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
       P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
@@ -126,8 +136,7 @@ function pzTreasureText(k) {
   }[k]();
 }
 function pzStats() {
-  const cell = (name, v, d) =>
-      `<div class="${d > 0.001 ? 'up' : d < -0.001 ? 'dn' : ''}"><b>${v}</b>${name}</div>`,
+  const cell = (name, v, d) => `<div class="${d > 0.001 ? 'up' : d < -0.001 ? 'dn' : ''}"><b>${v}</b>${name}</div>`,
     base = pzProbe(),
     sp = speed() / 160 - 1,
     cut = 1 - armor();

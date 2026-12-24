@@ -5,38 +5,49 @@
 //   fresh    全新存档，商店武器未解锁（默认已解锁铁花和香炉）
 //   seed=数字 固定随机种子：第 r 局用 种子+r（r 从 0 起）。同一版代码同一种子输出完全相同
 //            （行尾的耗时 ms 除外），并附状态摘要 hash，可用来对比改动前后玩法是否一致
+//   endless  通关后点「继续无尽模式」接着打，30 分钟后点「继续死斗」，直到倒下（最多 60 分钟）
 const {loader,view,mover,choose}=require('./harness.js');
 const flags=new Set(),pos=[];let seed;
 for(const a of process.argv.slice(2)){
   const m=/^seed=(.*)$/.exec(a);
   if(m){seed=Number(m[1]);if(!m[1]||!Number.isInteger(seed))throw Error('seed 需要整数：'+a)}
-  else if(['q','daily','fresh'].includes(a))flags.add(a);
+  else if(['q','daily','fresh','endless'].includes(a))flags.add(a);
   else pos.push(a)}
 if(pos.length>7)throw Error('不认识的参数：'+pos.slice(7).join(' '));
 const [file,runsArg,skill='good',df=0,chArg='lion',metaArg=0]=pos;
-const create=loader(file),runs=+runsArg,chs=chArg.split(','),meta=+metaArg;
+const create=loader(file),runs=+runsArg,chs=chArg.split(','),meta=+metaArg,endless=flags.has('endless');
 
 // FNV-1a
 const fnv=(h,s)=>{for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h};
 const hex=h=>h.toString(16).padStart(8,'0');
 
-let wins=0,ts=[],tot={},all=2166136261;
+let wins=0,ts=[],tot={},all=2166136261,dawnRuns=0,retTotal=0;
 for(let r=0;r<runs;r++){
   const G=create(seed===undefined?{}:{seed:seed+r}),Z=view(G),M=Z.M,bot=mover(Z,skill);
   M.df=+df;for(const k of['hp','atk','spd','luck','rr','coin'])M.up[k]=meta;M.wp=flags.has('fresh')?{}:{ironI:1,censer:1};M.ch=chs[r%chs.length];
   for(const p of['main','shop','dex'])Z.menu(p);
   if(seed!==undefined)G.reseed(seed+r); // 加载时生成贴图背景用掉的随机数不影响对局
   Z.begin(flags.has('daily'));
-  let n=0,mv=[0,0],log=[],nx=60,hx=10,h=2166136261,maxE=0;const t0=Date.now(),titles={};
+  let n=0,mv=[0,0],log=[],nx=60,hx=10,h=2166136261,maxE=0,dawned=false;const t0=Date.now(),titles={};
   const snap=()=>{const P=Z.P;h=fnv(h,[P.x,P.y,P.hp,P.xp,P.lv,P.kills,Z.E.length].join()+';')};
-  while(Z.mode!=='over'&&n++<70000){
+  while(n<(endless?200000:70000)){
+    if(Z.mode==='over'){
+      if(endless){
+        const t=G.els.title.textContent;
+        if(t.includes('过年好')&&G.els.acts.children.some(b=>String(b.textContent).includes('继续无尽'))){G.click('继续无尽');continue}
+        if(t.includes('天亮了')){dawned=true;G.click('继续死斗');continue}
+      }
+      break;
+    }
+    n++;
     if(Z.mode==='pick'){const t=G.els.title.textContent;titles[t]=(titles[t]||0)+1;choose(G,Z,skill);continue}
     if(n%(skill==='good'?5:14)===0)mv=bot();
     Z.step(1/40,mv);maxE=Math.max(maxE,Z.E.length);if(n%1500===0)G.render();
     if(!Number.isFinite(Z.P.x+Z.P.hp+Z.P.xp))throw Error('NaN');
     if(Z.T>hx){hx+=10;snap()}
-    if(Z.T>nx){nx+=60;log.push(Z.P.lv+'/'+Math.round(Z.P.hp))}}
-  const P=Z.P;if(P.won)wins++;ts.push(Z.T|0);for(const k in P.dmg)tot[k]=(tot[k]||0)+P.dmg[k]/1000|0;
+    if(Z.T>nx){nx+=60;log.push(Z.P.lv+'/'+Math.round(Z.P.hp))}
+    if(endless&&Z.T>=3600&&Z.mode!=='over')break}
+  const P=Z.P;if(P.won)wins++;if(endless){if(dawned)dawnRuns++;retTotal+=P.retK||0}ts.push(Z.T|0);for(const k in P.dmg)tot[k]=(tot[k]||0)+P.dmg[k]/1000|0;
   snap();h=fnv(h,String(Z.T));all=fnv(all,hex(h));
-  if(!flags.has('q'))console.log(P.won?'WIN ':'dead',P.ch,(Z.T|0)+'s lv',P.lv,'k',P.kills,'$'+(P.money|0),'cai',P.cai,'evo',Object.keys(P.evo).length,'syn',Object.keys(P.syn).length,'maxE',maxE,log.join(' '),JSON.stringify(titles),...(seed===undefined?[]:['hash '+hex(h)]),(Date.now()-t0)+'ms')}
-ts.sort((a,b)=>a-b);console.log(process.argv.slice(4).join(' '),'=> wins',wins+'/'+runs,'times',ts.join(','),JSON.stringify(tot),...(seed===undefined?[]:['hash '+hex(all)]));
+  if(!flags.has('q'))console.log(P.won?'WIN ':'dead',P.ch,(Z.T|0)+'s lv',P.lv,'k',P.kills,'$'+(P.money|0),'cai',P.cai,'evo',Object.keys(P.evo).length,'syn',Object.keys(P.syn).length,'maxE',maxE,log.join(' '),JSON.stringify(titles),...(seed===undefined?[]:['hash '+hex(h)]),...(endless?['倒下时间 '+(Z.T|0)+'s','天亮了 '+(dawned?'是':'否'),'返场年兽 '+(P.retK||0)]:[]),(Date.now()-t0)+'ms')}
+ts.sort((a,b)=>a-b);console.log(process.argv.slice(4).join(' '),'=> wins',wins+'/'+runs,'times',ts.join(','),JSON.stringify(tot),...(seed===undefined?[]:['hash '+hex(all)]),...(endless?['天亮了 '+dawnRuns+'/'+runs,'返场年兽 '+retTotal]:[]));

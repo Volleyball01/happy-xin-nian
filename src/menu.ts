@@ -3,10 +3,10 @@ import { setMode, P, setOpts, rn, setRn, M } from './state';
 import { $, touch } from './dom';
 import { clock } from './util';
 import { icon } from './sprites';
-import { WP, PS, SY } from './data-gear';
+import { WP, PS, SK, UP, SY } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
 import { audio } from './audio';
-import { save, mul, shuf } from './save';
+import { save, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
 import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
@@ -49,10 +49,63 @@ export function begin(daily) {
         };
         return o;
       }),
+    {
+      acts: [
+        [
+          '返回',
+          () => {
+            reset();
+            menu();
+          },
+          1,
+        ],
+      ],
+    },
   );
 }
 export const cost = k => 50 * ((M.up[k] || 0) + 1);
+// 图鉴内容；all 为真时不管有没有见过都显示（练功房的全图鉴）
+export function dexHtml(all?) {
+  const it = (k, n, d, ok, tip = '') =>
+      `<div class="${ok ? '' : 'no'}"><img alt="" src="${icon(k)}"><b>${ok ? n : '？？？'}</b><span>${ok ? d : tip}</span></div>`,
+    how = k =>
+      k === 'boss2'
+        ? '噩梦难度打败年兽后现身'
+        : ENAME[k]
+          ? '遇到一次就点亮'
+          : WP[k]
+            ? '拿到一次就点亮'
+            : '吃到或捡到一次就点亮',
+    S = M.seen;
+  return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH)
+    .map(k => `<div class="${all || M.ach[k] ? '' : 'no'}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`)
+    .join('')}</div>
+    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map(s => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join('')}</div>
+    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
+      .map(k => it(k, ENAME[k], '', all || S[k], how(k)))
+      .join('')}</div>
+    <h2>武器</h2><div class="dex">${Object.keys(WP)
+      .map(k => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, all || S[k], how(k)))
+      .join('')}</div>
+    <h2>神明</h2><div class="dex">${Object.keys(GOD)
+      .map(k => it(k, GOD[k].n, GOD[k].d, all || M.god[k], '请神明时选它一次'))
+      .join('')}</div>
+    <h2>补给和道具</h2><div class="dex">${Object.entries({ ...FOOD, ...ITEM })
+      .map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k)))
+      .join('')}</div>${
+      all
+        ? `<h2>宝物</h2><div class="dex">${Object.keys(PS)
+            .map(k => it(k, PS[k].n, PS[k].d, 1))
+            .join('')}</div><h2>身手</h2><div class="dex">${Object.keys(SK)
+            .map(k => it(k, SK[k].n, SK[k].d(0), 1))
+            .join('')}</div><h2>小属性</h2><div class="dex">${Object.keys(UP)
+            .map(k => it(k, UP[k].n, UP[k].d, 1))
+            .join('')}</div>`
+        : ''
+    }`;
+}
 export function menu(pg = 'main') {
+  if (hasLabSnap()) labExit(); // 任何出口回主菜单，都先还原正式存档
   setMode('menu');
   setOpts([]);
   let h = '';
@@ -99,28 +152,7 @@ export function menu(pg = 'main') {
       .join('')}</div>`;
     panel('庙会商店', `你有 ${M.money | 0} 压岁钱，每局打完都会攒`, { html: h, acts: [['返回', () => menu()]] });
   }
-  if (pg === 'dex') {
-    const it = (k, n, d, ok) =>
-        `<div class="${ok ? '' : 'no'}"><img alt="" src="${icon(k)}"><b>${ok ? n : '？？？'}</b><span>${ok ? d : ''}</span></div>`,
-      S = M.seen;
-    h = `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH)
-      .map(k => `<div class="${M.ach[k] ? '' : 'no'}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`)
-      .join('')}</div>
-    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map(s => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join('')}</div>
-    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
-      .map(k => it(k, ENAME[k], '', S[k]))
-      .join('')}</div>
-    <h2>武器</h2><div class="dex">${Object.keys(WP)
-      .map(k => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, S[k]))
-      .join('')}</div>
-    <h2>神明</h2><div class="dex">${Object.keys(GOD)
-      .map(k => it(k, GOD[k].n, GOD[k].d, M.god[k]))
-      .join('')}</div>
-    <h2>补给和道具</h2><div class="dex">${Object.entries({ ...FOOD, ...ITEM })
-      .map(([k, v]) => it(k, v[1], v[2], S[k]))
-      .join('')}</div>`;
-    panel('图鉴成就', '', { html: h, acts: [['返回', () => menu()]] });
-  }
+  if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
 }
 $('menu').onclick = e => {
   const b = e.target.closest('button');

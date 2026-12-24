@@ -28,7 +28,8 @@ export function use(k) {
   }
   if (k === 'poison') ZN.push({ k: 'poison', x: P.x, y: P.y, r: 150, t: 0, l: 9, d: 16 * lvD(), src: 'item', tk: 0 });
   if (k === 'crowd')
-    for (let i = 0; i < 6; i++) AL.push({ k: 'villager', a: (i / 6) * TAU, x: P.x, y: P.y, t: 0, l: DUR.villager, cd: i * 0.15 });
+    for (let i = 0; i < 6; i++)
+      AL.push({ k: 'villager', a: (i / 6) * TAU, x: P.x, y: P.y, t: 0, l: DUR.villager, cd: i * 0.15 });
   if (k === 'dispel') {
     setEB([]);
     near(P.x, P.y, 420, e => push(e, 1300, 1.6));
@@ -50,7 +51,14 @@ export function edict() {
     else if (onScreen(e)) die(Object.assign(e, { hp: 0 }));
   }
   for (let i = 0; i < 4; i++)
-    AL.push({ k: 'guard', x: P.x + Math.cos(i * 1.57) * 50, y: P.y + Math.sin(i * 1.57) * 50, t: 0, l: DUR.guard, cd: 0 });
+    AL.push({
+      k: 'guard',
+      x: P.x + Math.cos(i * 1.57) * 50,
+      y: P.y + Math.sin(i * 1.57) * 50,
+      t: 0,
+      l: DUR.guard,
+      cd: 0,
+    });
 }
 export function ult() {
   if (mode !== 'play' || (!P.labUlt && P.ult < 100)) return;
