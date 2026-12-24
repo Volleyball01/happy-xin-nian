@@ -30,7 +30,7 @@ const crab = (c: string, w: number, x: number, y: number, r: number) => {
   }
 };
 // 翘角屋顶：檐口两头高高翘起，瓦垄一条条，檐边一排瓦当，正脊两端起翘。top 是脊宽，lift 是翘多高
-function roof(w: number, y: number, h: number, top: number, lift: number, ridge = true) {
+export function roof(w: number, y: number, h: number, top: number, lift: number, ridge = true) {
   const a = w / 2,
     b = top / 2;
   const eave = (x: number) => y - lift * Math.pow(Math.abs(x) / a, 3.2);

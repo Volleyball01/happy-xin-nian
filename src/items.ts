@@ -11,6 +11,7 @@ import { quipTrigger } from './quips';
 
 export function use(k) {
   M.seen[k] = 1;
+  if (k === 'wine') P.yr.wine = 1;
   const it = FOOD[k] || ITEM[k];
   if (FOOD[k]) {
     P.eat = (P.eat || 0) + 1;

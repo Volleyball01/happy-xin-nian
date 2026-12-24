@@ -184,6 +184,7 @@ export const ACH: Record<string, [string, string, number?]> = {
   fastboss: ['来都来了', '年兽登场 10 秒内打败它', 1],
   boss5: ['明年一定', '连续五局倒在年兽手里', 1],
   day10: ['你该睡觉了', '同一天玩满十局', 1],
+  yuanri: ['总把新桃换旧符', '一局内凑齐《元日》四句', 1],
 };
 // 小怪数值：[血, 速度, 伤害, 半径, 经验]
 export const TYPE = {

@@ -35,6 +35,7 @@
 - 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；倍速：`speed.ts`（一帧多走几步，不改步长）
 - 声音与存档：`audio.ts`、`save.ts`
 - 年兽战和收尾：`nianfight.ts`（恐惧条、机关、吼叫，数值在 `FEAR`）、`nianfight-draw.ts`、`sprites-nian.ts`（撕层后的样子）、`finale.ts`（跨年倒数和天亮，时长在 `FIN`）、`finale-draw.ts`
+- 春联：`couplet.ts`（上联、下联、横批的数值和触发，数值在 `CPS` 和三张表）、`couplet-draw.ts`；`door.ts`（门框和镇年兽的空门框）、`door-draw.ts`；`fu.ts`（福地和倒福，画面倒转时的方向换算也在这）、`fu-draw.ts`；`yuanri.ts`（《元日》彩蛋）
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 
@@ -57,7 +58,7 @@ node tools/sim.js index.html 8 good 2 lion 0 q
 node tools/sim.js index.html 8 poor 0 lion 0 q
 ```
 
-没有永久强化时，good 的参考通关率：普通约 75% 到 85%，困难约 50% 到 60%，噩梦约 5% 到 15%。poor 在普通约 10%。局数少，波动会很大。
+没有永久强化时，good 的参考通关率：普通约 85% 到 92%，困难约 58% 到 68%，噩梦约 25% 到 35%。poor 在普通约 15% 到 22%（v3.1.0 加春联后重测）。局数少，波动会很大。
 
 改了绘制或特效，再测每帧耗时，和改之前的 `index.html` 比，不能明显变慢（要装 Python 的 playwright，会用到本机 Chrome；同时跑别的重活会不准）：
 

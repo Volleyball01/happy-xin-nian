@@ -39,6 +39,9 @@ import { save, shuf } from './save';
 import { qualStartRun } from './quality';
 import { Q, qualNow } from './quality-ui';
 import { cpNew } from './couplet';
+import { doorNew } from './door';
+import { fuNew } from './fu';
+import { yrNew } from './yuanri';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -139,6 +142,9 @@ export function reset(daily?) {
     shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),
   );
   P.cp = cpNew(daily); // 春联，见 couplet.ts
+  P.door = doorNew();
+  P.fu = fuNew();
+  P.yr = yrNew();
   if (ch === 'dragon') P.seg = Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 }));
 }
 // 从暂停或面板回来时的 0.6 秒保护；6 秒内只给一次，反复暂停刷不出无敌

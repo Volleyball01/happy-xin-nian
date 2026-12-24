@@ -13,6 +13,7 @@ import { endGoldOk, endShieldOk } from './endless';
 import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
 import { cpEvent, cpLoot, cpOwn } from './couplet';
+import { yrKill } from './yuanri';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -78,11 +79,17 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
       if (z && Math.random() < [0.03, 0.05, 0.08][z - 1]) e.stun = 1;
     }
   }
-  if (e.hp <= 0) die(e);
+  if (e.hp <= 0) {
+    yrKill(e, src);
+    die(e);
+  }
 }
 export function drop(k, x, y) {
   // 红纸不占这 14 个名额
-  if (k === 'dumpling' || GEM.reduce((a, q) => a + ((q.k !== 'coin' && q.k !== 'couplet') as any), 0) < 14)
+  if (
+    k === 'dumpling' ||
+    GEM.reduce((a, q) => a + ((q.k !== 'coin' && q.k !== 'couplet' && q.k !== 'fu') as any), 0) < 14
+  )
     GEM.push({ k, x, y });
 }
 export function die(e) {

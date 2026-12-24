@@ -1914,3 +1914,35 @@ body.finale #ult {
   font-size: 13px;
   font-weight: 700;
 }
+/* 暂停面板里的《元日》 */
+.pz-yr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pz .pz-yr p {
+  padding: 5px 8px;
+  border: 2px dashed #e6c793;
+  border-radius: 10px;
+  text-align: center;
+  color: #7a5348;
+}
+.pz-yr small {
+  display: block;
+  font-size: 12px;
+}
+.pz .pz-yr p.on {
+  border-style: solid;
+  border-color: #f0b429;
+  background: var(--red);
+  color: #ffe9a8;
+  font:
+    400 20px/1.6 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+}
+@media (max-width: 620px) {
+  .pz-yr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
