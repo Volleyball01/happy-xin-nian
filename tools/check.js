@@ -468,6 +468,13 @@ const tests=[
   go();G.click('继续死斗');eq(G.x('mode'),'play','练功房能进死斗');G.x("M.seen.king=1;P.inv=0;P.dash=0;P.bf={};P.sh=0;ouch(1e9)");
   eq(G.x('mode'),'over','死斗倒下');G.click('回主菜单');eq(JSON.stringify(G.x('M')),m0,'死斗退出后 M 应还原');
 }],
+['练功房从 60 分钟开局，死斗强度等于正常打到 60 分钟',()=>{
+  const G=create({seed:3});G.x("labSetup();labDo('preset','max');labDo('timemin',60);labStart();P.pend=0;P.q=[]");steps(G,.3);G.click('继续死斗');
+  eq(G.x('P.dm'),1800,'死斗应从 30 分钟起算');G.x("T=3600;E=[];add('nian',1000,1000)");
+  const e=G.x('E[0]');ok(Math.abs(e.dmg/G.x('6*(1+60*.16)*P.df.dmg*Math.pow(1.5,30)')-1)<1e-9,`小年兽伤害 ${e.dmg}`);
+  ok(Math.abs(e.hp/G.x('12*grow()*P.df.hp*Math.pow(1.6,30)')-1)<1e-9,`小年兽血量 ${e.hp}`);
+  G.x('P.inv=0;P.dash=0;P.bf={};ouch(E[0].dmg)');eq(G.x('mode'),'over','60 分钟应一碰就倒');
+}],
 ['满配升级不会卡死：没东西可升时给回血或铜钱，选了能继续',()=>{
   const G=create({seed:8});G.x("labSetup();labDo('preset','max');labStart();P.pend=1;P.lv=2;P.hp=100;P.money=0;levelUp()");
   ok(G.x('opts.length')>0,'升级面板不能没有选项');G.x("opts.find(o=>o.k==='packet').go();close()");

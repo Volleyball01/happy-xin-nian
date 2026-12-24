@@ -137,7 +137,8 @@ function endDawnLeave() {
 }
 
 export function endEnterDm() {
-  P.dm = T;
+  // 强度一律从 30 分钟起算，练功房从更晚开局也是真实强度
+  P.dm = P.lab ? Math.min(T, END_CFG.dawnAt) : T;
   P.rev = 0;
   P.inv = 2;
   const s = endState();

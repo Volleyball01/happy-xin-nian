@@ -3854,6 +3854,7 @@ function labSetupHtml() {
 		20,
 		30
 	].map((m) => `<button type="button" data-lab="time" data-key="${m}" class="${Number(c.startMin) === m ? "on" : ""}">${m} 分</button>`).join("")}</div><div class="lab-custom"><input type="number" min="0" max="60" step="1" data-lab="timemin" value="${c.startMin}"> 分钟（0–60）</div>
+<p class="cd">死斗强度从 30 分钟起算，开局越晚妖怪越强，60 分钟基本一碰就倒</p>
 ${labSteppers(false)}</div>`;
 }
 var labTabs = [
@@ -4631,7 +4632,7 @@ function endDawnLeave() {
 	menu();
 }
 function endEnterDm() {
-	P.dm = T;
+	P.dm = P.lab ? Math.min(T, END_CFG.dawnAt) : T;
 	P.rev = 0;
 	P.inv = 2;
 	const s = endState();
