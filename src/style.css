@@ -1296,7 +1296,7 @@ button:focus-visible {
   margin-top: 10px;
   font-size: 14px;
 }
-.lab-cfg .lab-custom button {
+#menu .lab-cfg .lab-custom button {
   min-height: 44px;
   padding: 0 16px;
   font: inherit;
