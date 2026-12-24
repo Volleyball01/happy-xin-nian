@@ -15,6 +15,7 @@ import { skinOf } from './sprites-skins';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
 import { zdStop } from './zodiac';
+import { w2Stop } from './weapons2';
 import { dragonFollow } from './dragon';
 import { cutBuild, cutPack, cutUnpack, cutNear, cutName, PC_BAND, type CutArt, type CutPt } from './papercut-gen';
 
@@ -246,6 +247,7 @@ export function pcStart(long = !M.seen.cutShow) {
   P.door.on = P.fu.zone = null;
   P.fu.flip = 0;
   zdStop();
+  w2Stop();
   for (const o of GEM) if (o.k !== 'fu' && Math.hypot(o.x - P.x, o.y - P.y) < PC.R + 40) o.fly = 700;
   q.show = {
     st: 'lay',

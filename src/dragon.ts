@@ -169,8 +169,9 @@ function dragonLamp(s, m: number) {
       y = s.y + Math.sin(a) * r * f;
     P.lan.push([x, y]);
     near(x, y, 18, e => {
-      if (T - e.lh <= 0.32 * cdr()) return;
-      e.lh = T;
+      // 和主角手里的灯笼各记各的
+      if (T - (e.dlh ?? -9) <= 0.32 * cdr()) return;
+      e.dlh = T;
       hurt(e, d, 'lantern', (e.x - s.x) * 3, (e.y - s.y) * 3, 1);
     });
   }

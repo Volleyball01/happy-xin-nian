@@ -122,6 +122,7 @@ export function settle(win, bossDeath = false) {
   if (P.kills >= 1e4) ach('kill');
   if (win) {
     cubCount(); // 隐藏角色
+    save(); // 先落盘：后面的成就会重新读档，别把刚记的成绩和解锁冲掉
     ach('win');
     if (di === 1) ach('hard');
     if (di === 2) {

@@ -1801,12 +1801,12 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   ok(!win(G,0).includes('cubcard'),'打死的不算');eq(G.x('cubAway()'),0,'没涨');ok(win(G,1).includes('小脑袋'),'第一次有伏笔');G.x('settle(true);over(true)');eq(G.x('cubAway()'),1,'一局只算一次');ok(win(G,1).includes('守岁小年兽'),'第二次解锁');eq(JSON.parse(G.store.nian2).own.cub,1,'存下来了');ok(!win(G,1).includes('cubcard'),'只惊喜一次');
   G.x('menu()');ok(G.els.menu.innerHTML.includes('守岁小年兽'),'解锁后显示');
   for(const away of['"x"','null','-5','1e9','[]']){const B=create({seed:1,storage:{nian2:`{"away":${away},"own":{"lion":1}}`}});B.x("menu();menu('dex')");ok(B.x('Number.isInteger(cubAway())&&cubAway()>=0&&cubAway()<=99'),'坏数据 '+away)}
-  const L=create({seed:3});L.x('save()');const raw=L.store.nian2;L.x("labSetup();labDo('ch','cub');labStart();P.nianAway=1;settle(true);over(true)");eq(L.x('P.ch'),'cub','练功房能选');ok(!L.els.menu.innerHTML.includes('cubcard'),'练功房不算');L.x('labToMenu()');eq(L.store.nian2,raw,'存档不变');
+  const L=create({seed:3});L.x('save()');const raw=L.store.nian2;L.x("labSetup();labDo('ch','cub');labDo('ch','cub');labStart();P.nianAway=1;settle(true);over(true)");eq(L.x('P.ch'),'cub','练功房能选');ok(!L.els.menu.innerHTML.includes('cubcard'),'练功房不算');L.x('labToMenu()');eq(L.store.nian2,raw,'存档不变');
 }],
 ['三个角色：台词、暂停面板、图鉴、巡游、合影、窗花、生肖都正常，说明里的数和常量一致；跳时间后接着跑',()=>{
   const q=G0().x('QUIP_LINES');for(const ch of['chef','cub']){eq(q[ch].length,10,ch+' 台词');ok(q[ch].every(l=>l.s.length<=12),ch+' 台词太长');for(const c of['start','bossKill','low','eat','ult','many','bossIn','win'])ok(q[ch].some(l=>l.c.includes(c)),ch+' 缺 '+c)}
   for(const ch of['dragon','chef','cub']){
-    const G=create({seed:5});G.x(`labSetup();labDo('ch','${ch}');labStart();P.labGod=true;P.wp={cracker:6,lantern:6};P.evo={cracker:1};roleLabDo('dough')`);steps(G,1);
+    const G=create({seed:5});G.x(`labSetup();labDo('ch','${ch}');if(labCfg.ch!=='${ch}')labDo('ch','${ch}');labStart();P.labGod=true;P.wp={cracker:6,lantern:6};P.evo={cracker:1};roleLabDo('dough')`);steps(G,1);
     const h=G.x('pauseBoard()');ok(h.includes(G.x(`CH.${ch}.n`)),'暂停面板');ok(!/undefined|NaN/.test(h),'面板文字');ok(!/undefined|NaN/.test(G.x("dexHtml(true)")),'图鉴文字');
     for(const z of ZK){G.x(`zdSet('${z}',2);P.ult=100;ult()`);for(let i=0;i<8;i++){steps(G,.5);G.render()}}
     G.x("BS=[];pcForce(false)");for(let i=0;i<40;i++){steps(G,.25);if(i%4===0)G.render()}
@@ -1815,6 +1815,17 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
     G.x("setMode('play');P.winT=1");steps(G,1);G.render();ok(G.x('!P.drg?.paper.length&&!P.chef?.wok&&!P.cub?.f.length'),'跨年时收干净');
   }
   const D=G0();ok(D.x('CH.dragon.d').includes(D.x('DRG.max')+' 节'),'最长几节');ok(D.x('CH.chef.d').includes(D.x('CHEF.need')+' 样'),'几样');ok(D.x('CH.cub.d').includes(D.x('CUB.need')+' 只'),'几只');for(const c of['dragon','chef','cub'])ok(D.x(`CH.${c}.d`).includes('生命 '+D.x(`CH.${c}.hp`)),c+' 生命');
+}],
+['审查修复：解锁先落盘；任务怪不收编不串；换场收走引线电网；龙身灯笼不抢冷却；窜天猴留火；练功房问号先提醒',()=>{
+  const A=create({seed:1,storage:{nian2:JSON.stringify({money:9,own:{lion:1},ach:{win:1},away:1,best:{0:{t:600,k:9,w:3}},ch:'lion',df:1})}});
+  A.x("begin(false);opened=-1e9;if(mode==='pick')take(0);P.won=true;P.nianAway=1;globalThis.__g=localStorage.getItem;globalThis.__gn=0;localStorage.getItem=k=>{const v=__g.call(localStorage,k);if(++__gn===1){const o=JSON.parse(v);o.mute=1;localStorage.setItem(k,JSON.stringify(o))}return v};over(true)");
+  eq(JSON.parse(A.store.nian2).own.cub,1,'另一页同时存档也不丢解锁');
+  const G=quiet({ch:'cub'});G.x("P.wp={};for(const q of['held','snatch']){const e=add('nian',P.x+30,P.y);e[q]=1;e.sp=0;e.hp=e.mhp=1e6}");steps(G,1);eq(G.x('P.cub.f.length'),0,'任务怪不跟着走');
+  const Q=quiet();Q.x("P.fuse={p:[[0,0]],t:9,lit:true,c:0};P.nets=[{p:[[0,0],[9,9]],t:0,l:9,d:1,tk:0}];P.fcs=[{x:0,y:0,a:0,lit:1,t:0,n:0}];festClear()");ok(Q.x('!P.fuse&&!P.nets.length&&!P.fcs.length'),'收干净');
+  const M1=()=>{const m=quiet();m.x("P.wp={firework:6,lantern:3};P.evo={firework:2};P.cd={};const e=add('stone',P.x+150,P.y);e.sp=0;e.hp=e.mhp=1e7;E.push()");return m},a=M1(),b=M1();a.x("monkeyFire({x:P.x,y:P.y,m:1})");b.x("monkeyFire({x:P.x,y:P.y,m:1})");eq(a.x("B.filter(q=>q.k==='monkey').map(q=>q.vx).join()"),b.x("B.filter(q=>q.k==='monkey').map(q=>q.vx).join()"),'起飞一样');
+  let fire=0;for(let i=0;i<40&&!fire;i++){steps(a,.05);fire=a.x("ZN.filter(z=>z.k==='fire').length")}ok(fire>0,'火海还在');
+  const L=create({seed:3});L.x("labSetup();labDo('ch','cub')");eq(L.x('labCfg.ch'),'lion','先提醒');ok(L.els.menu.innerHTML.includes('再点一次')&&!L.els.menu.innerHTML.includes('守岁小年兽'),'不剧透');L.x("labDo('ch','cub')");eq(L.x('labCfg.ch'),'cub','再点就能试');
+  const lv=ev=>{const l=create({seed:3});l.x(`labSetup();labDo('preset','clear');labCfg.wp={cracker:6};labCfg.evo={cracker:${ev}};labStart()`);return l.x('P.lv')};eq(lv(1),lv(2),'两条进化一样算');
 }],
 ];
 

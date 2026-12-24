@@ -40,6 +40,8 @@
 - 隔壁村的狮子：`rival.ts`（数值在 `RIV`）、`rival-draw.ts`
 - 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`
 - 生肖大招：`zodiac.ts`（五个生肖的招、被动、局内强化，数值在 `ZD`，说明在 `ZOO`）、`zodiac-draw.ts`（贴图开局后一帧做一张）、`sprites-zodiac.ts`
+- 新武器和进化分支：`weapons2.ts`（糖葫芦串、一挂鞭、窜天猴、电网、院里的鞭炮串、第二批连携，数值在 `data-gear.ts`）、`weapons2-draw.ts`
+- 有专门玩法的角色：`roles.ts`（别的模块只从这里接入）、`roles-data.ts`（数值）、`dragon.ts`（舞龙接龙）、`chef.ts`（厨子）、`cub.ts`（隐藏角色小年兽和解锁）、`roles-draw.ts`、`sprites-roles.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
 - 角色台词：`quips.ts`，不参与玩法随机

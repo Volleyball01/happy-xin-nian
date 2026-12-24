@@ -39,7 +39,7 @@ export function skewerFire(O, L: number, ev: number) {
   sfx('swish');
 }
 // 能串起来的只有普通小怪：精英、Boss 和事件里的角色串不动
-const skewerable = e => !e.boss && !(e.el > 2) && !!TYPE[e.k];
+const skewerable = e => !e.boss && !(e.el > 2) && !e.held && !!TYPE[e.k];
 function skewerStep(b, dt: number) {
   b.x += b.vx * dt;
   b.y += b.vy * dt;
@@ -136,13 +136,15 @@ export function monkeyTarget(x: number, y: number) {
 }
 export function monkeyFire(O) {
   if (!monkeyTarget(O.x, O.y)) return false;
-  const n = MONKEY.n + u('multi');
+  const n = MONKEY.n + u('multi'),
+    f = (P.mkN = (P.mkN || 0) + 1);
   for (let i = 0; i < n; i++)
     B.push({
       k: 'monkey',
       x: O.x,
       y: O.y - 6,
-      vx: (i - (n - 1) / 2) * 90 + R(-20, 20),
+      vx: (i - (n - 1) / 2) * 90 + (hash(f, i + 11) - 0.5) * 40,
+      lead: i === 0,
       vy: -MONKEY.up,
       d: MONKEY.dmg * O.m,
       br: MONKEY.r * area(),
@@ -161,7 +163,7 @@ function monkeyStep(b, dt: number) {
     b.y += b.vy * dt;
     b.vy += 700 * dt;
   } else {
-    if (!b.e || b.e.hp <= 0 || (!b.e.boss && !E.includes(b.e))) b.e = monkeyTarget(b.x, b.y);
+    if (!b.e || b.e.hp <= 0 || !(b.e.boss ? BS : E).includes(b.e)) b.e = monkeyTarget(b.x, b.y);
     if (b.e) {
       const dx = b.e.x - b.x,
         dy = b.e.y - b.y,
@@ -170,8 +172,7 @@ function monkeyStep(b, dt: number) {
       b.vx = (dx / m) * MONKEY.sp;
       b.vy = (dy / m) * MONKEY.sp;
       if (m <= v + b.e.r) {
-        b.dead = true;
-        boom(b.e.x, b.e.y, b.br, b.d, 'firework', true);
+        monkeyBoom(b, b.e.x, b.e.y, true);
         return;
       }
     }
@@ -183,11 +184,15 @@ function monkeyStep(b, dt: number) {
     b.tr = 0;
     spark(b.x, b.y, 1, ['#ffd75e', '#ff8a2e'], 50);
   }
-  if (b.t > b.l) {
-    b.dead = true;
-    boom(b.x, b.y, b.br, b.d, 'firework');
-  }
+  if (b.t > b.l) monkeyBoom(b, b.x, b.y);
 }
+// “火海”连携：每轮头一支炸完留一片火
+const monkeyBoom = (b, x: number, y: number, big = false) => {
+  b.dead = true;
+  boom(x, y, b.br, b.d, 'firework', big);
+  if (b.lead && syn(1) && ZN.length < 60)
+    ZN.push({ k: 'fire', x, y, r: b.br * 0.75, t: 0, l: 3, d: b.d * 0.22, src: 'firework', tk: 0 });
+};
 // 由 bullets() 调用：这两种自己走
 export function w2Bullet(b, dt: number) {
   if (b.k === 'skewer') skewerStep(b, dt);
@@ -398,6 +403,13 @@ export function synGong(O, d: number) {
   for (let i = 0; i < 14; i++) B.push(ironDot(O.x, O.y, (i / 14) * TAU + T, 440, d, 0.45));
 }
 
+// 换场时收走：引线、电网、院里的鞭炮串
+export function w2Stop() {
+  P.nets = [];
+  P.fcs = [];
+  P.fuse = null;
+  if (P.clone) P.clone.fuse = null;
+}
 export function w2Step(dt: number) {
   netStep(dt);
   fcStep(dt);

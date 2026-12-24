@@ -38,7 +38,8 @@ export function cubStop() {
   c.join = c.jump = 0;
   c.scare = CUB.jump.every;
 }
-const cubKin = e => e.k === 'nian' && !e.boss && !(e.el > 2);
+// 缠着隔壁狮子的、抢花炮的有自己的事，不跟着走
+const cubKin = e => e.k === 'nian' && !e.boss && !(e.el > 2) && !e.held && !e.snatch;
 const cubAdd = (x: number, y: number) => P.cub.f.push({ x, y, t: 0, cd: 0.3, face: 1 });
 export const cubFill = () => {
   while (P.cub.f.length < CUB.need) cubAdd(P.x - 30 * P.cub.f.length, P.y + 10);
