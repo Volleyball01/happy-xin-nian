@@ -30,7 +30,7 @@
 - 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
 - 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
 - 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
-- 界面：`panel.ts`、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
+- 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 声音与存档：`audio.ts`、`save.ts`
 
 模块之间允许函数互相引用，但模块顶层执行的代码不能依赖循环引用里的模块。`tools/harness.js` 按名字读取产物里的内部函数，所以构建不压缩、不改名，顶层名字在全部模块里不能重复。

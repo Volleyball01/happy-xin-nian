@@ -11,6 +11,7 @@ import { reset, note } from './stats';
 import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
 import { wOpt, haveW } from './upgrades';
+import { labSetup, labExit } from './lab';
 
 export const dayKey = () => {
   const d = new Date();
@@ -18,6 +19,7 @@ export const dayKey = () => {
 };
 export function begin(daily) {
   audio();
+  if (P && P.lab) labExit();
   daily = daily === true;
   const s = dayKey();
   setRn(
@@ -76,6 +78,7 @@ export function menu(pg = 'main') {
         ['每日一局' + (dd ? '（' + dd + '）' : ''), () => begin(true), 1],
         ['庙会商店', () => menu('shop'), 1],
         ['图鉴成就', () => menu('dex'), 1],
+        ['练功房', () => labSetup(), 1],
       ],
     });
   }
@@ -123,6 +126,7 @@ $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if (d.lab !== undefined) return;
   if (d.ch) {
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {

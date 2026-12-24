@@ -1,0 +1,196 @@
+// 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { P, setP, T, AL } from './state';
+import { clock, pct } from './util';
+import { icon } from './sprites';
+import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
+import { BUFF, SRC, DUR } from './data-world';
+import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, pickMul, xpMul, regen } from './stats';
+
+// 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
+function pzProbe(ps = {}, bfs = {}) {
+  const old = P;
+  setP({ ch: old.ch, mhp: old.mhp, ps, bf: bfs, up: {}, mu: {}, sk: {}, rage: 1 } as any);
+  try {
+    return {
+      pw: pw(),
+      speed: speed(),
+      cdr: cdr(),
+      area: area(),
+      luck: luck(),
+      crit: crit(),
+      armor: armor(),
+      roll: rollCd(),
+      ult: ultRate(),
+      regen: regen(),
+      pick: pickMul(),
+      xp: xpMul(),
+    };
+  } finally {
+    setP(old);
+  }
+}
+const pzImg = k => `<img alt="" src="${icon(k)}">`;
+const pzNum = n => (n >= 1e4 ? (n / 1e4).toFixed(1) + ' 万' : Math.round(n).toLocaleString());
+const pzSign = x => (Math.round(x * 100) > 0 ? '+' : '') + pct(x);
+const pzPips = (n, max) =>
+  `<span class="pz-pips" aria-label="${n} / ${max} 级">${Array.from({ length: max }, (_, i) => `<i${i < n ? ' class="f"' : ''}></i>`).join('')}</span>`;
+const pzBar = (label, d, sum) =>
+  `<div class="pz-bar"><i style="width:${(d / sum) * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
+const pzChip = (icn, name, text, cls = '', left = 1) =>
+  `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
+const pzSection = (title, body, extra = '') =>
+  `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ''}</h2>${body}</section>`;
+
+function pzBuffText(k) {
+  const a = pzProbe(),
+    b = pzProbe({}, { [k]: 1 });
+  return {
+    laba: () => `每秒回血 ${(b.regen - a.regen).toFixed(1)}`,
+    candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
+    wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
+    cake: () => '身边的妖怪走不快',
+    gold: () => '无敌',
+    mirror: () => '子弹弹回去',
+    mist: () => '妖怪找不到你',
+    shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
+    zuzong: () => `受伤 ${pzSign(b.armor / a.armor - 1)}，经验 ${pzSign(b.xp / a.xp - 1)}，好运`,
+  }[k]();
+}
+function pzTimed() {
+  const out = [];
+  const add = (icn, name, left, total, text, bad?) =>
+    out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? 'time bad' : 'time', left / total));
+  for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
+  if (P.clone) add('laotian', '分身', P.clone.t, DUR.clone, '陪你一起打');
+  for (const [k, icn, name, text] of [
+    ['villager', 'crowd', '村民', '帮忙放鞭炮'],
+    ['guard', 'huang', '官兵', '护驾杀敌'],
+  ]) {
+    const a = AL.filter(q => q.k === k);
+    if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map(q => q.l - q.t)), DUR[k], text);
+  }
+  if (P.wx)
+    P.wx.k === 'snow'
+      ? add('mist', '下雪', P.wx.t, DUR.wx, '脚下打滑', 1)
+      : add('mist', '子时', P.wx.t, DUR.wx, '妖怪更凶，经验翻倍', 1);
+  if (P.nofood > T) add('curse', '断食守岁', P.nofood - T, DUR.nofood, '没有食物掉落', 1);
+  return out.length ? `<div class="pz-chips">${out.join('')}</div>` : '<p class="pz-none">现在没有</p>';
+}
+function pzKept() {
+  const use =
+      (P.sh ? pzChip('shield', `护盾 ${P.sh} 层`, '挡一次少一层，不会过期') : '') +
+      (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : ''),
+    run = [
+      P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
+      P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
+      P.cut && `生命上限扣了 ${Math.round(P.cut)}`,
+    ].filter(Boolean);
+  return (
+    (use ? pzSection('用掉才没', `<div class="pz-chips">${use}</div>`) : '') +
+    (run.length
+      ? pzSection('赌局', `<div class="pz-chips">${pzChip('curse', '整局有效', run.join('，'), 'run')}</div>`)
+      : '')
+  );
+}
+function pzWeapon(k, sum) {
+  const L = P.wp[k],
+    w = WP[k],
+    ev = P.evo[k],
+    pair = PS[w.pair].n,
+    lack = WP_MAX - L;
+  let text,
+    ok = false;
+  if (ev) text = w.ed;
+  else if (P.ps[w.pair]) {
+    ok = !lack;
+    text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成「${w.ev}」`;
+  } else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
+  else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : '');
+  return `<div class="pz-w${ev ? ' evo' : ''}">${pzImg(k)}<div class="pz-hd"><b>${ev ? w.ev : w.n}</b>${ev ? '<b>已进化</b>' : pzPips(L, WP_MAX)}</div><p${ok ? ' class="ok"' : ''}>${text}</p>${pzBar('本局伤害', P.dmg[k] || 0, sum)}</div>`;
+}
+// 宝物到当前等级的累计效果，一条一行
+function pzTreasureText(k) {
+  const L = P.ps[k],
+    a = pzProbe(),
+    b = pzProbe({ [k]: L });
+  return {
+    fu: () => [`伤害 ${pzSign(b.pw / a.pw - 1)}`],
+    shoes: () => [`移速 ${pzSign(b.speed / a.speed - 1)}`],
+    clock: () => [`武器冷却 ${pzSign(b.cdr / a.cdr - 1)}`],
+    gourd: () => [`范围 ${pzSign(b.area / a.area - 1)}`],
+    dump: () => [`生命 +${DUMP_HP * L}`, `回血 ${(b.regen - a.regen).toFixed(1)}/秒`],
+    bowl: () => [`拾取 ${pzSign(b.pick / a.pick - 1)}`, `经验 ${pzSign(b.xp / a.xp - 1)}`],
+    lock: () => [`受伤 ${pzSign(b.armor / a.armor - 1)}`],
+    wind: () => [`翻滚冷却 ${pzSign(b.roll / a.roll - 1)}`, `大招 ${pzSign(b.ult / a.ult - 1)}`],
+    rope: () => [`幸运 ${pzSign(b.luck - a.luck)}`, `暴击 ${pzSign(b.crit - a.crit)}`],
+  }[k]();
+}
+function pzStats() {
+  const cell = (name, v, d) =>
+      `<div class="${d > 0.001 ? 'up' : d < -0.001 ? 'dn' : ''}"><b>${v}</b>${name}</div>`,
+    base = pzProbe(),
+    sp = speed() / 160 - 1,
+    cut = 1 - armor();
+  return `<section class="pz-st" aria-label="当前属性">${
+    cell('伤害', '×' + +pw().toFixed(2), pw() - 1) +
+    cell('移速', pzSign(sp), sp) +
+    cell('暴击率', pct(crit()), crit() - base.crit) +
+    cell('减伤', pct(cut), cut) +
+    cell(`翻滚 · ${rollCd().toFixed(1)} 秒`, `${maxChg()} 次`, maxChg() - 1) +
+    cell('幸运', pzSign(luck() - 1), luck() - 1)
+  }</section>`;
+}
+function pzCombos() {
+  return SY.map((s, i) => ({ s, on: syn(i), a: Math.min(P.wp[s[0]] || 0, 3), b: Math.min(P.wp[s[1]] || 0, 3) }))
+    .filter(c => P.wp[c.s[0]] || P.wp[c.s[1]])
+    .sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b))
+    .map(
+      ({ s, on, a, b }) =>
+        `<div><p><b>${s[2]}</b>${on ? '<em>已触发</em>' : ''}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`,
+    )
+    .join('');
+}
+export function pauseBoard() {
+  const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
+    wp = Object.keys(P.wp),
+    pk = Object.keys(P.ps),
+    none = t => `<p class="pz-none">${t}</p>`;
+  const sks =
+    Object.keys(P.sk)
+      .map(k => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ''}</span>`)
+      .join('') +
+    Object.keys(P.up)
+      .map(k => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`)
+      .join('');
+  const combos = pzCombos();
+  const other = Object.keys(P.dmg)
+    .filter(k => !P.wp[k])
+    .sort((a, b) => P.dmg[b] - P.dmg[a])
+    .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum))
+    .join('');
+  return `<div class="pz">
+<p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
+<div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
+${pzKept()}
+<p class="pz-line">以下整局保留</p>
+${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
+${pzSection(
+  '宝物',
+  pk.length
+    ? `<div class="pz-ps">${pk
+        .map(
+          k =>
+            `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k)
+              .map(t => `<small>${t}</small>`)
+              .join('')}</div>`,
+        )
+        .join('')}</div>`
+    : none('还没有宝物'),
+  `${pk.length}/${PS_SLOTS}`,
+)}
+${pzStats()}
+${pzSection('身手和小属性', sks ? `<div class="pz-sks">${sks}</div>` : none('还没有学到'))}
+<div class="pz-two">${pzSection('连携进度', combos ? `<div class="pz-sy">${combos}</div>` : none('暂时没有相关武器'))}${pzSection('其他伤害', other ? `<div class="pz-oth">${other}</div>` : none('暂时没有'))}</div>
+</div>`;
+}

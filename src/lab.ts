@@ -1,0 +1,658 @@
+// 练功房：全开的体验和测试模式，所有改动都不进入正式存档
+import { mode, setMode, P, E, setE, BS, setBS, setEB, setHZ, T, setT, setOpts, rn, setRn, M } from './state';
+import { $ } from './dom';
+import { clamp, clock, BOSS_AT } from './util';
+import { icon } from './sprites';
+import { WP, PS, SK, UP } from './data-gear';
+import { FOOD, ITEM, GOD, CH, DF, THREAT, FORT } from './data-world';
+import { reset, maxChg } from './stats';
+import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
+import { audio } from './audio';
+import { panel, close } from './panel';
+import { use } from './items';
+import { fortune, threat, bossIn } from './spawn';
+import { levelUp } from './upgrades';
+import { slots } from './hud';
+import { menu } from './menu';
+import { pauseBoard } from './pause-board';
+
+export const labBosses: [string, string][] = [
+  ['xi', '夕'],
+  ['king', '石狮王'],
+  ['boss', '年兽'],
+  ['boss2', '年兽真身'],
+];
+
+const labUpMax = (k: string) => (UP[k].m >= 99 ? 20 : UP[k].m);
+const labCopy = (x: any) => JSON.parse(JSON.stringify(x));
+const labInt = (v: any, lo: number, hi: number, fb = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.floor(n))) : fb;
+};
+const labNum = (v: any, lo: number, hi: number, fb = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
+};
+
+function labDefaultCfg(): any {
+  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {} };
+}
+function labNormCfg(raw: any): any {
+  const o: any = labDefaultCfg();
+  if (!raw || typeof raw !== 'object') return o;
+  if (CH[raw.ch]) o.ch = raw.ch;
+  o.df = labInt(raw.df, 0, DF.length - 1, 0);
+  o.startMin = labNum(raw.startMin, 0, 60, 0);
+  for (const k in WP) {
+    const v = labInt(raw.wp && raw.wp[k], 0, 6, 0);
+    if (v > 0) {
+      o.wp[k] = v;
+      if (v === 6 && raw.evo && raw.evo[k]) o.evo[k] = 1;
+    }
+  }
+  for (const k in PS) {
+    const v = labInt(raw.ps && raw.ps[k], 0, 5, 0);
+    if (v > 0) o.ps[k] = v;
+  }
+  for (const k in SK) {
+    const v = labInt(raw.sk && raw.sk[k], 0, SK[k].m, 0);
+    if (v > 0) o.sk[k] = v;
+  }
+  for (const k in UP) {
+    const v = labInt(raw.up && raw.up[k], 0, labUpMax(k), 0);
+    if (v > 0) o.up[k] = v;
+  }
+  if (o.up.small && o.up.big) delete o.up.big;
+  return o;
+}
+
+let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {} },
+  labCfgLoaded = false;
+let labOpenFlag = false;
+let labTab = 'give';
+let labMsg = '';
+
+function labEnsureCfg() {
+  if (labCfgLoaded) return;
+  labCfgLoaded = true;
+  try {
+    labCfg = labNormCfg(JSON.parse(localStorage.getItem('nian2lab') || 'null'));
+  } catch {
+    labCfg = labDefaultCfg();
+  }
+}
+function labSaveCfg() {
+  labCfgLoaded = true;
+  try {
+    localStorage.setItem('nian2lab', JSON.stringify(labCfg));
+  } catch {}
+}
+
+export function labIsOpen() {
+  return labOpenFlag;
+}
+
+function labSyncCfgFromP() {
+  const o = labNormCfg({ ...labCfg, wp: {}, evo: {}, ps: {}, sk: {}, up: {} });
+  o.ch = labCfg.ch;
+  o.df = labCfg.df;
+  o.startMin = labCfg.startMin;
+  for (const k in WP) {
+    const v = labInt(P.wp && P.wp[k], 0, 6, 0);
+    if (v > 0) {
+      o.wp[k] = v;
+      if (v === 6 && P.evo && P.evo[k]) o.evo[k] = 1;
+    }
+  }
+  for (const k in PS) {
+    const v = labInt(P.ps && P.ps[k], 0, 5, 0);
+    if (v > 0) o.ps[k] = v;
+  }
+  for (const k in SK) {
+    const v = labInt(P.sk && P.sk[k], 0, SK[k].m, 0);
+    if (v > 0) o.sk[k] = v;
+  }
+  for (const k in UP) {
+    const v = labInt(P.up && P.up[k], 0, labUpMax(k), 0);
+    if (v > 0) o.up[k] = v;
+  }
+  if (o.up.small && o.up.big) delete o.up.big;
+  labCfg = o;
+  labSaveCfg();
+}
+
+function labSetHpDelta(d: number) {
+  P.mhp = Math.max(1, (Number.isFinite(P.mhp) ? P.mhp : 1) + d);
+  if (d > 0) P.hp = (Number.isFinite(P.hp) ? P.hp : 0) + d;
+  P.hp = Math.max(0, Math.min(P.mhp, Number.isFinite(P.hp) ? P.hp : 0));
+}
+
+export function labSetWp(k: string, v: any) {
+  if (!WP[k] || !P) return;
+  const nv = labInt(v, 0, 6, 0);
+  if (nv <= 0) {
+    delete P.wp[k];
+    delete P.evo[k];
+    if (P.cd) delete P.cd[k];
+  } else {
+    P.wp[k] = nv;
+    if (nv < 6) delete P.evo[k];
+  }
+  labSyncCfgFromP();
+}
+export function labSetEvo(k: string, on: any) {
+  if (!WP[k] || !P || P.wp[k] !== 6) return;
+  if (on) P.evo[k] = 1;
+  else delete P.evo[k];
+  labSyncCfgFromP();
+}
+export function labSetPs(k: string, v: any) {
+  if (!PS[k] || !P) return;
+  const old = labInt(P.ps[k], 0, 5, 0),
+    nv = labInt(v, 0, 5, 0);
+  if (nv <= 0) delete P.ps[k];
+  else P.ps[k] = nv;
+  if (k === 'dump' && nv !== old) labSetHpDelta((nv - old) * 20);
+  labSyncCfgFromP();
+}
+export function labSetSk(k: string, v: any) {
+  if (!SK[k] || !P) return;
+  const old = labInt(P.sk[k], 0, SK[k].m, 0),
+    nv = labInt(v, 0, SK[k].m, 0);
+  if (nv <= 0) delete P.sk[k];
+  else P.sk[k] = nv;
+  if (k === 'roll2' && nv !== old) {
+    const next = (Number.isFinite(P.chg) ? P.chg : 0) + (nv - old);
+    P.chg = Math.max(0, Math.min(maxChg(), next));
+  }
+  labSyncCfgFromP();
+}
+export function labSetUp(k: string, v: any) {
+  if (!UP[k] || !P) return;
+  const old = labInt(P.up[k], 0, labUpMax(k), 0),
+    nv = labInt(v, 0, labUpMax(k), 0);
+  if (nv <= 0) delete P.up[k];
+  else P.up[k] = nv;
+  if (k === 'hp' && nv !== old) labSetHpDelta((nv - old) * 15);
+  if (nv > 0 && UP[k].no) delete P.up[UP[k].no];
+  labSyncCfgFromP();
+}
+
+export function labSeek(toT: any) {
+  const t = labNum(toT, 0, 86400, T);
+  setT(t);
+  if (t > BOSS_AT) {
+    if (!P.won) {
+      P.won = true;
+      P.wonAt = BOSS_AT;
+    } else if (!(P.wonAt > 0)) P.wonAt = BOSS_AT;
+    P.winT = 0;
+  }
+  const wonAt = P.won && P.wonAt > 0 && P.wonAt <= t ? P.wonAt : BOSS_AT;
+  let n = 0;
+  while (n < THREAT.length && THREAT[n][0] < t) n++;
+  if (n < THREAT.length) P.th = n;
+  else if (P.won) P.th = Math.max(THREAT.length, THREAT.length - 1 + Math.ceil((t - wonAt) / 32));
+  else P.th = THREAT.length;
+  let f = 0;
+  while (f < FORT.length && FORT[f] < t) f++;
+  if (f < FORT.length) P.fo = f;
+  else if (P.won) P.fo = Math.max(FORT.length, FORT.length - 1 + Math.ceil((t - wonAt) / 55));
+  else P.fo = FORT.length;
+  P.spawn = 0.32;
+}
+
+export function labExit() {
+  labOpenFlag = false;
+  if (P && P.lab) P.lab = 0;
+  restoreLabSnap();
+}
+
+export function labSetup() {
+  labEnsureCfg();
+  if (!hasLabSnap()) setLabSnap(labCopy(M));
+  labOpenFlag = false;
+  setMode('menu');
+  setOpts([]);
+  labMsg = '';
+  panel('练功房', '随便配，随便试，不记入正式存档', {
+    html: labSetupHtml(),
+    acts: [
+      ['开始练功', labStart],
+      ['返回主菜单', labToMenu, 1],
+    ],
+  });
+}
+export function labToMenu() {
+  labExit();
+  reset();
+  menu();
+}
+export function labReconfig() {
+  labOpenFlag = false;
+  labExit();
+  labSetup();
+}
+
+export function labStart() {
+  audio();
+  labEnsureCfg();
+  if (!hasLabSnap()) setLabSnap(labCopy(M));
+  labCfg = labNormCfg(labCfg);
+  const c = labCfg;
+  setRn({ ev: Math.random, en: Math.random, up: Math.random });
+  reset();
+  P.lab = 1;
+  P.labGod = false;
+  P.labSlow = false;
+  P.labNoSpawn = false;
+  P.labUlt = false;
+  P.ch = c.ch;
+  P.df = DF[c.df];
+  P.mu = {};
+  P.seg = c.ch === 'dragon' ? Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 })) : [];
+  P.rr = 3;
+  P.wp = {};
+  for (const k in WP) if (c.wp[k] > 0) P.wp[k] = c.wp[k];
+  P.evo = {};
+  for (const k in P.wp) if (P.wp[k] === 6 && c.evo[k]) P.evo[k] = 1;
+  P.ps = {};
+  for (const k in PS) if (c.ps[k] > 0) P.ps[k] = c.ps[k];
+  P.sk = {};
+  for (const k in SK) if (c.sk[k] > 0) P.sk[k] = c.sk[k];
+  P.up = {};
+  for (const k in UP) if (c.up[k] > 0) P.up[k] = c.up[k];
+  P.cd = {};
+  P.syn = {};
+  P.dmg = {};
+  P.mhp = Math.max(1, CH[c.ch].hp + 20 * (P.ps.dump || 0) + 15 * (P.up.hp || 0));
+  P.hp = P.mhp;
+  P.chg = 1 + (P.sk.roll2 || 0);
+  labSeek(c.startMin * 60);
+  P.lab = 1;
+  labSaveCfg();
+  labMsg = '';
+  close();
+  slots();
+}
+
+function labStepper(kind: string, k: string, live: boolean) {
+  const max = kind === 'wp' ? 6 : kind === 'ps' ? 5 : kind === 'sk' ? SK[k].m : labUpMax(k);
+  const val = live
+    ? labInt(kind === 'wp' ? P.wp[k] : kind === 'ps' ? P.ps[k] : kind === 'sk' ? P.sk[k] : P.up[k], 0, max, 0)
+    : labInt(labCfg[kind] && labCfg[kind][k], 0, max, 0);
+  const name = kind === 'wp' ? WP[k].n : kind === 'ps' ? PS[k].n : kind === 'sk' ? SK[k].n : UP[k].n;
+  let evo = '';
+  if (kind === 'wp') {
+    const on = live ? !!P.evo[k] : !!labCfg.evo[k];
+    evo = `<label class="lab-evo"><input type="checkbox" data-lab="evo" data-key="${k}" ${on ? 'checked' : ''} ${val === 6 ? '' : 'disabled'}>已进化</label>`;
+  }
+  return `<div class="lab-it"><img alt="" src="${icon(k)}"><span class="lab-nm">${name}</span><div class="lab-st"><button type="button" data-lab="${kind}" data-key="${k}" data-dir="-1" ${val <= 0 ? 'disabled' : ''} aria-label="减">−</button><b>${val}</b><button type="button" data-lab="${kind}" data-key="${k}" data-dir="1" ${val >= max ? 'disabled' : ''} aria-label="加">+</button></div>${evo}</div>`;
+}
+function labSteppers(live: boolean) {
+  return `<h2>武器</h2><div class="lab-list">${Object.keys(WP)
+    .map(k => labStepper('wp', k, live))
+    .join('')}</div>
+<h2>宝物</h2><div class="lab-list">${Object.keys(PS)
+    .map(k => labStepper('ps', k, live))
+    .join('')}</div>
+<h2>身手</h2><div class="lab-list">${Object.keys(SK)
+    .map(k => labStepper('sk', k, live))
+    .join('')}</div>
+<h2>小属性</h2><div class="lab-list">${Object.keys(UP)
+    .map(k => labStepper('up', k, live))
+    .join('')}</div>`;
+}
+
+function labSetupHtml() {
+  const c = labCfg;
+  return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
+<h2>角色</h2><div class="chs">${Object.keys(CH)
+    .map(
+      k =>
+        `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? 'on' : ''}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b></button>`,
+    )
+    .join('')}</div><p class="cd">${CH[c.ch].d}</p>
+<h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>
+<h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10]
+    .map(
+      m =>
+        `<button type="button" data-lab="time" data-key="${m}" class="${Number(c.startMin) === m ? 'on' : ''}">${m} 分</button>`,
+    )
+    .join(
+      '',
+    )}</div><div class="lab-custom"><input type="number" min="0" max="60" step="1" data-lab="timemin" value="${c.startMin}"> 分钟（0–60）</div>
+${labSteppers(false)}</div>`;
+}
+
+const labTabs: [string, string][] = [
+  ['give', '拿东西'],
+  ['event', '神明和事件'],
+  ['boss', '召唤 Boss'],
+  ['config', '改配置'],
+  ['toggle', '开关'],
+  ['board', '现状'],
+];
+const labEvents: [string, string][] = [
+  ['cai', '采青'],
+  ['snow', '下雪'],
+  ['mid', '子时'],
+  ['market', '年货摊'],
+  ['gamble', '灶王爷'],
+  ['riddle', '灯谜'],
+];
+const labThreats: [string, string][] = [
+  ['swarm', '蝙蝠群'],
+  ['ring', '包围'],
+  ['elite', '精英'],
+];
+function labConsHtml() {
+  let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs
+    .map(
+      ([k, n]) =>
+        `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? 'on' : ''}">${n}</button>`,
+    )
+    .join('')}</div><p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`;
+  if (labTab === 'give') {
+    h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD)
+      .map(
+        k => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`,
+      )
+      .join('')}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM)
+      .map(
+        k => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`,
+      )
+      .join(
+        '',
+      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div>`;
+  } else if (labTab === 'event') {
+    h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD)
+      .map(
+        k => `<button type="button" data-lab="god" data-key="${k}"><img alt="" src="${icon(k)}">${GOD[k].n}</button>`,
+      )
+      .join('')}</div><h2>事件</h2><div class="lab-btns">${labEvents
+      .map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`)
+      .join('')}</div><h2>妖怪</h2><div class="lab-btns">${labThreats
+      .map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`)
+      .join('')}</div>`;
+  } else if (labTab === 'boss') {
+    h += `<h2>召唤 Boss</h2><div class="lab-btns">${labBosses
+      .map(([k, n]) => `<button type="button" data-lab="boss" data-key="${k}">${n}</button>`)
+      .join('')}</div><p class="labhint">年兽登场会清掉场上的小怪和其他 Boss。</p>`;
+  } else if (labTab === 'config') {
+    h += labSteppers(true);
+  } else if (labTab === 'toggle') {
+    const tg = (k: string, n: string, on: any) =>
+      `<button type="button" data-lab="toggle" data-key="${k}" class="${on ? 'on' : ''}">${n}：${on ? '开' : '关'}</button>`;
+    h += `<h2>开关</h2><div class="lab-btns">${tg('invincible', '无敌', P.labGod)}${tg('nospawn', '停止出怪', P.labNoSpawn)}${tg('slow', '慢速 0.5 倍', P.labSlow)}${tg('ultcd', '大招无冷却', P.labUlt)}</div><h2>场面</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="clear">清场</button><button type="button" data-lab="act" data-key="jump">跳 1 分钟</button></div>`;
+  } else if (labTab === 'board') h += pauseBoard();
+  return h + '</div>';
+}
+
+function labRender() {
+  $('menu').innerHTML = labOpenFlag ? labConsHtml() : labSetupHtml();
+}
+
+export function labOpen(tab?: string) {
+  if (!P || !P.lab) return;
+  labOpenFlag = true;
+  if (tab) labTab = tab;
+  labMsg = '';
+  setMode('pause');
+  panel('练功台', '', {
+    html: labConsHtml(),
+    acts: [
+      ['继续', labResume],
+      ['重新配置', labReconfig, 1],
+      ['回主菜单', labToMenu, 1],
+    ],
+  });
+}
+export function labResume() {
+  labOpenFlag = false;
+  close();
+}
+export function labResetCfg() {
+  labCfg = labNormCfg(labDefaultCfg());
+  labSaveCfg();
+}
+function labPreset(name: string) {
+  const o = labDefaultCfg();
+  o.ch = labCfg.ch;
+  o.df = labCfg.df;
+  o.startMin = labCfg.startMin;
+  if (name === 'max') {
+    for (const k in WP) {
+      o.wp[k] = 6;
+      o.evo[k] = 1;
+    }
+    for (const k in PS) o.ps[k] = 5;
+    for (const k in SK) o.sk[k] = SK[k].m;
+    for (const k in UP) {
+      if (k === 'big') continue;
+      o.up[k] = labUpMax(k);
+    }
+  } else if (name === 'grad') {
+    for (const k of ['thunder', 'gong', 'cracker', 'scissors']) o.wp[k] = 6;
+    for (const k of ['thunder', 'gong', 'cracker']) o.evo[k] = 1;
+    for (const k of ['fu', 'gourd', 'clock', 'bowl', 'rope', 'wind']) o.ps[k] = 5;
+  }
+  labCfg = labNormCfg(o);
+  labSaveCfg();
+  labMsg = '';
+  labRender();
+}
+
+export function labDo(a: string, k?: any, v?: any) {
+  if (a === 'tab') {
+    if (labOpenFlag) {
+      labTab = k || 'give';
+      $('menu').innerHTML = labConsHtml();
+    }
+    return;
+  }
+  if (!labOpenFlag) {
+    if (a === 'ch') {
+      if (CH[k]) labCfg.ch = k;
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    if (a === 'df') {
+      const i = labInt(k, 0, DF.length - 1, 0);
+      labCfg.df = i;
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    if (a === 'time') {
+      labCfg.startMin = labNum(k, 0, 60, 0);
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    if (a === 'timemin') {
+      labCfg.startMin = labNum(k, 0, 60, 0);
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    if (a === 'preset') {
+      labPreset(k);
+      return;
+    }
+    if (a === 'evo') {
+      if (WP[k] && labCfg.wp[k] === 6) {
+        if (v) labCfg.evo[k] = 1;
+        else delete labCfg.evo[k];
+        labSaveCfg();
+        labRender();
+      }
+      return;
+    }
+    if (a === 'wp' || a === 'ps' || a === 'sk' || a === 'up') {
+      const kind = a;
+      const max = kind === 'wp' ? 6 : kind === 'ps' ? 5 : kind === 'sk' ? SK[k].m : labUpMax(k);
+      const old = labInt(labCfg[kind] && labCfg[kind][k], 0, max, 0);
+      const nv = labInt(old + Number(v || 0), 0, max, old);
+      if (nv <= 0) delete labCfg[kind][k];
+      else labCfg[kind][k] = nv;
+      if (kind === 'wp' && nv < 6) delete labCfg.evo[k];
+      if (kind === 'up' && nv > 0 && UP[k].no) delete labCfg.up[UP[k].no];
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    return;
+  }
+  if (a === 'wp' || a === 'ps' || a === 'sk' || a === 'up') {
+    const kind = a;
+    const max = kind === 'wp' ? 6 : kind === 'ps' ? 5 : kind === 'sk' ? SK[k].m : labUpMax(k);
+    const cur = kind === 'wp' ? P.wp[k] : kind === 'ps' ? P.ps[k] : kind === 'sk' ? P.sk[k] : P.up[k];
+    const nv = labInt(labInt(cur, 0, max, 0) + Number(v || 0), 0, max, 0);
+    if (kind === 'wp') labSetWp(k, nv);
+    else if (kind === 'ps') labSetPs(k, nv);
+    else if (kind === 'sk') labSetSk(k, nv);
+    else labSetUp(k, nv);
+    labMsg = `已调整：${kind === 'wp' ? WP[k].n : kind === 'ps' ? PS[k].n : kind === 'sk' ? SK[k].n : UP[k].n}`;
+    labRender();
+    return;
+  }
+  if (a === 'evo') {
+    if (P.wp[k] === 6) labSetEvo(k, v);
+    labMsg = `${WP[k].n}：${P.evo[k] ? '已进化' : '未进化'}`;
+    labRender();
+    return;
+  }
+  if (a === 'use') {
+    if (FOOD[k] || ITEM[k]) {
+      use(k);
+      labMsg = `拿到「${(FOOD[k] || ITEM[k])[1]}」`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'god') {
+    if (GOD[k]) {
+      M.god[k] = 1;
+      GOD[k].go();
+      labMsg = `${GOD[k].n} 生效`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'event') {
+    if (labEvents.some(q => q[0] === k)) {
+      fortune(k);
+      labMsg = `触发：${labEvents.find(q => q[0] === k)[1]}`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'threat') {
+    if (labThreats.some(q => q[0] === k)) {
+      threat(k);
+      labMsg = `触发：${labThreats.find(q => q[0] === k)[1]}`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'boss') {
+    const b = labBosses.find(q => q[0] === k);
+    if (b) {
+      bossIn(b[0]);
+      labMsg = `${b[1]} 登场`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'toggle') {
+    if (k === 'invincible') {
+      P.labGod = !P.labGod;
+      labMsg = `无敌：${P.labGod ? '开' : '关'}`;
+    } else if (k === 'nospawn') {
+      P.labNoSpawn = !P.labNoSpawn;
+      labMsg = `停止出怪：${P.labNoSpawn ? '开' : '关'}`;
+    } else if (k === 'slow') {
+      P.labSlow = !P.labSlow;
+      labMsg = `慢速：${P.labSlow ? '开' : '关'}`;
+    } else if (k === 'ultcd') {
+      P.labUlt = !P.labUlt;
+      labMsg = `大招无冷却：${P.labUlt ? '开' : '关'}`;
+    }
+    labRender();
+    return;
+  }
+  if (a === 'act') {
+    if (k === 'money') {
+      P.money = (Number.isFinite(P.money) ? P.money : 0) + 100;
+      labMsg = '铜钱 +100';
+    } else if (k === 'heal') {
+      P.hp = P.mhp;
+      labMsg = '生命回满';
+    } else if (k === 'ult') {
+      P.ult = 100;
+      labMsg = '大招已充满';
+    } else if (k === 'lv1' || k === 'lv10') {
+      P.pend = (P.pend || 0) + (k === 'lv1' ? 1 : 10);
+      labOpenFlag = false;
+      labMsg = '';
+      levelUp();
+      return;
+    } else if (k === 'clear') {
+      setE([]);
+      setBS([]);
+      setEB([]);
+      setHZ([]);
+      labMsg = '清场了';
+    } else if (k === 'jump') {
+      labSeek(T + 60);
+      labMsg = `时间跳到 ${clock(T)}`;
+    }
+    labRender();
+    return;
+  }
+}
+
+export function labToggleKey() {
+  if (!P || !P.lab) return false;
+  if (mode === 'play') {
+    labOpen();
+    return true;
+  }
+  if (mode === 'pause' && labOpenFlag) {
+    labResume();
+    return true;
+  }
+  return false;
+}
+export function labEscape() {
+  if (P && P.lab && mode === 'pause' && labOpenFlag) {
+    labResume();
+    return true;
+  }
+  return false;
+}
+
+function labMenuClick(e: any) {
+  const b = e && e.target && e.target.closest ? e.target.closest('button') : null;
+  if (!b || b.disabled) return;
+  const d = b.dataset || {};
+  if (d.lab === undefined) return;
+  if (d.lab === 'wp' || d.lab === 'ps' || d.lab === 'sk' || d.lab === 'up') labDo(d.lab, d.key, d.dir);
+  else if (d.lab === 'timemin') labDo('timemin', b.value);
+  else labDo(d.lab, d.key);
+}
+function labMenuChange(e: any) {
+  const t = e && e.target;
+  if (!t || !t.dataset || t.dataset.lab === undefined) return;
+  const d = t.dataset;
+  if (d.lab === 'evo') labDo('evo', d.key, !!t.checked);
+  else if (d.lab === 'timemin') labDo('timemin', t.value);
+}
+$('menu').addEventListener('click', labMenuClick);
+$('menu').addEventListener('change', labMenuChange);
+$('labbtn').onclick = e => {
+  labOpen();
+  if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+};

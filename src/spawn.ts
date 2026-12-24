@@ -2,7 +2,7 @@
 import { W, H, mode, P, E, setE, BS, setBS, OB, setOB, T, rn, nextId, M } from './state';
 import { R, pick, TAU } from './util';
 import { RED, GOLD } from './gfx';
-import { TYPE, THREAT, FORT } from './data-world';
+import { TYPE, THREAT, FORT, DUR } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
 import { spark, note, heal, ach } from './stats';
@@ -140,12 +140,12 @@ export function threat(k) {
 }
 export function fortune(k) {
   if (k === 'snow') {
-    P.wx = { k, t: 32 };
+    P.wx = { k, t: DUR.wx };
     note('下雪了，脚下打滑');
     return;
   }
   if (k === 'mid') {
-    P.wx = { k, t: 32 };
+    P.wx = { k, t: DUR.wx };
     note('子时到，妖怪更凶，经验翻倍');
     return;
   }
@@ -155,6 +155,7 @@ export function fortune(k) {
   note({ cai: '采青！站进圈里撑 8 秒', market: '年货摊开张了', gamble: '灶王爷摆了赌局', riddle: '有人挂出了灯谜' }[k]);
 }
 export function director(dt) {
+  if (P.labNoSpawn) return;
   P.spawn -= dt;
   const fin = BS.some(b => b.fin),
     cai = OB.some(o => o.k === 'cai' && o.on);

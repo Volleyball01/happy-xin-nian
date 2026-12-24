@@ -29,6 +29,7 @@ import './upgrades';
 import './events';
 import './menu';
 import './results';
+import './lab';
 import './input';
 import { W, H, mode, E, M } from './state';
 import { clamp } from './util';

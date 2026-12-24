@@ -22,6 +22,13 @@ export function hud() {
   $('dash').className = P.chg ? '' : 'cd';
   $('ult').className = P.ult >= 100 ? 'full' : '';
   $('ultf').style.height = P.ult + '%';
+  const lt = $('labtag'),
+    lb = $('labbtn');
+  if (lt) {
+    lt.hidden = !P.lab;
+    lt.textContent = P.lab ? '练功房' : '';
+  }
+  if (lb) lb.hidden = !P.lab || mode !== 'play';
   const b = BS.at(-1);
   $('boss').hidden = !b;
   if (b) {

@@ -1,13 +1,15 @@
 // 暂停和结算
 import { mode, setMode, P, BS, T, setOpts, M } from './state';
 import { $ } from './dom';
-import { BOSS_AT, clock, pct } from './util';
+import { BOSS_AT, clock } from './util';
 import { WP } from './data-gear';
 import { SRC } from './data-world';
 import { save } from './save';
-import { reset, pw, luck, crit, speed, maxChg, rollCd, armor, ach } from './stats';
+import { reset, ach } from './stats';
+import { pauseBoard } from './pause-board';
 import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
+import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 
 export const dmgs = () =>
   Object.keys(P.dmg)
@@ -18,19 +20,14 @@ export const dmgs = () =>
     ]);
 export function pause() {
   if (mode === 'play') {
+    if (P.lab) {
+      labOpen();
+      return;
+    }
     setMode('pause');
     setOpts([]);
     panel('歇一会儿', '', {
-      info: [
-        ['生命', `${Math.ceil(P.hp)} / ${Math.round(P.mhp)}`],
-        ['伤害', pct(pw())],
-        ['移速', pct(speed() / 160)],
-        ['暴击率', pct(crit())],
-        ['受到伤害', pct(armor())],
-        ['翻滚', `${maxChg()} 次，冷却 ${rollCd().toFixed(1)} 秒`],
-        ['幸运', pct(luck())],
-        ...dmgs(),
-      ],
+      html: pauseBoard(),
       acts: [
         ['继续', pause],
         [
@@ -53,6 +50,10 @@ export function pause() {
       ],
     });
   } else if (mode === 'pause') {
+    if (P.lab && labIsOpen()) {
+      labResume();
+      return;
+    }
     setMode('play');
     $('panel').hidden = true;
     P.inv = Math.max(P.inv, 0.6);
@@ -69,6 +70,7 @@ export function pay() {
 }
 export const score = () => P.kills + P.lv * 30 + P.cai * 200 + P.bossK * 800 + (P.won ? 3000 : 0);
 export function settle(win) {
+  if (P.lab) return 0;
   const n = pay(),
     b = M.best[M.df] || { t: 0, k: 0, w: 0 },
     di = M.df;
@@ -92,15 +94,30 @@ export function settle(win) {
 export function over(win) {
   setMode('over');
   setOpts([]);
+  const lab = !!P.lab;
   const n = settle(win);
   const info = [
     ['坚持时间', clock(T)],
     ['击退', P.kills],
     ['等级', P.lv],
-    ['压岁钱', `+${n}，共 ${M.money | 0}`],
+    ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
     ...(P.daily ? [['每日得分', score()]] : []),
     ...dmgs(),
   ];
+  if (lab) {
+    panel(
+      win ? '练完了' : '被妖怪抓走了',
+      win ? '练功房不计成绩。' : '练功房不计成绩。' + (P.won ? '无尽模式到此为止，已经通关啦。' : ''),
+      {
+        info,
+        acts: [
+          ['重新配置', labReconfig],
+          ['回主菜单', labToMenu, 1],
+        ],
+      },
+    );
+    return;
+  }
   const cp = P.daily
     ? [
         [

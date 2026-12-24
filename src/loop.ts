@@ -2,7 +2,7 @@
 import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
 import { GOLD } from './gfx';
 import { sfx } from './audio';
-import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near } from './stats';
+import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen } from './stats';
 import { director } from './spawn';
 import { hurt, push, lvD } from './combat';
 import { use } from './items';
@@ -13,8 +13,8 @@ import { levelUp } from './upgrades';
 import { over } from './results';
 
 export function pickups(dt) {
-  const pr = 84 * (1 + 0.3 * ps('bowl')) * size(),
-    xm = (1 + 0.08 * ps('bowl')) * (bf('zuzong') ? 1.6 : 1) * (P.wx?.k === 'mid' ? 2 : 1);
+  const pr = 84 * pickMul() * size(),
+    xm = xpMul() * (P.wx?.k === 'mid' ? 2 : 1);
   for (const q of GEM) {
     const dx = P.x - q.x,
       dy = P.y - q.y,
@@ -75,6 +75,7 @@ export function dash() {
   }
 }
 export function step(dt, mv = input()) {
+  if (P.labSlow) dt *= 0.5;
   if (P.q.length || P.pend > 0) {
     if (!P.winT) {
       if (P.pend > 0) levelUp();
@@ -133,7 +134,7 @@ export function step(dt, mv = input()) {
       P.walk += dt;
     } else P.walk = 0;
   }
-  P.hp = Math.min(P.mhp, P.hp + (0.3 * ps('dump') + (bf('laba') ? P.mhp * 0.035 : 0)) * dt);
+  P.hp = Math.min(P.mhp, P.hp + regen() * dt);
   director(dt);
   grid.clear();
   for (const e of E)

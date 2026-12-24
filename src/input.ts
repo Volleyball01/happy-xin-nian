@@ -2,7 +2,8 @@
 import { mode, joy, setJoy, M } from './state';
 import { $, cv } from './dom';
 import { master, muted, setMuted } from './audio';
-import { save } from './save';
+import { saveMute } from './save';
+import { labToggleKey, labEscape } from './lab';
 import { resize } from './stats';
 import { ult } from './items';
 import { K, dash } from './loop';
@@ -15,7 +16,10 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Space') dash();
   if (e.code === 'KeyQ' || e.code === 'KeyE') ult();
-  if (e.code === 'KeyP' || e.code === 'Escape') pause();
+  if (e.code === 'KeyT' && labToggleKey()) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!labEscape()) pause();
+  }
   if (e.code === 'KeyM') $('mute').click();
   const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if (n && mode === 'pick') take((n[1] as any) - 1);
@@ -68,7 +72,7 @@ export const setMute = () => {
 };
 $('mute').onclick = e => {
   setMuted((M.mute = !muted));
-  save();
+  saveMute();
   setMute();
   e.currentTarget.blur();
 };

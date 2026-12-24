@@ -145,6 +145,11 @@ export const luck = () => 1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
   160 * CH[P.ch].sp * (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) * (bf('candy') ? 1.4 : 1);
+// 以下几项由宝物和神明决定，拾取、掉血回复和大招充能共用
+export const ultRate = () => 1 + 0.08 * ps('wind'),
+  pickMul = () => 1 + 0.3 * ps('bowl'),
+  xpMul = () => (1 + 0.08 * ps('bowl')) * (bf('zuzong') ? 1.6 : 1),
+  regen = () => 0.3 * ps('dump') + (bf('laba') ? P.mhp * 0.035 : 0);
 export const size = () => 1 + 0.12 * (u('big') - u('small'));
 export const maxChg = () => 1 + sk('roll2'),
   rollCd = () => 1.8 * (1 - 0.12 * sk('rollcd')) * (1 - 0.08 * ps('wind'));
@@ -192,6 +197,7 @@ export const heal = n => {
   say('+' + Math.round(h), P.x, P.y - 40, '#9df0b0', 20);
 };
 export const ach = k => {
+  if (P.lab) return;
   if (!M.ach[k] && !P.daily) {
     M.ach[k] = 1;
     M.money += 100;

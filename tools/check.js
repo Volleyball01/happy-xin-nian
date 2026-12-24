@@ -157,6 +157,180 @@ const tests=[
         ok(v.every(Number.isFinite),`第 ${Z.T.toFixed(1)} 秒出现 NaN 或无穷大`)}
     }catch(e){throw Error(`${tag}：${e.message}`)}}
 }],
+['暂停面板：全空和全满配置都能打开，打开前后状态不变',()=>{
+  const G=quiet();G.x('P.wp={};pause()');let h=G.els.menu.innerHTML;
+  for(const t of['现在没有','还没有武器','还没有宝物','还没有学到'])ok(h.includes(t),`开局面板缺少「${t}」`);
+  G.x('pause()');
+  G.x("for(const k in BUFF)P.bf[k]=3;for(const k in SK)P.sk[k]=1;for(const k in UP)P.up[k]=1;for(const k in PS)P.ps[k]=2;for(const k in WP){P.wp[k]=3;P.dmg[k]=100}for(const k in SRC)P.dmg[k]=50");
+  G.x("P.sh=2;P.rev=1;P.rage=1.69;P.fast=1.2544;GOD.laotian.go();use('crowd');edict();P.wx={k:'snow',t:12};P.nofood=T+40");
+  const before=G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])');G.x('pause()');h=G.els.menu.innerHTML;
+  eq(G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])'),before,'打开面板后的状态');
+  for(const t of['分身 35 秒','村民 6 人 10 秒','官兵 4 人 25 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
+  ok(!/undefined|NaN/.test(h),'面板里出现了 undefined 或 NaN');
+}],
+['暂停面板：武器进化状态和换下武器的伤害',()=>{
+  const G=quiet();const show=()=>{G.x('pause()');const h=G.els.menu.innerHTML;G.x('pause()');return h};
+  G.x("P.wp={cracker:6,gong:2};P.ps={clock:1};P.evo={}");let h=show();
+  ok(h.includes('下次升级可进化成「满堂红」'),'满级有搭档');ok(h.includes('进化还缺「葫芦」和 4 级'),'缺搭档');
+  G.x("P.ps={fu:1,shoes:1,dump:1,bowl:1,lock:1,wind:1};P.evo={cracker:1};P.dmg={thunder:300,cracker:100}");h=show();
+  ok(h.includes('宝物已满，这局配不到「葫芦」'),'宝物已满');ok(h.includes('已进化'),'已进化');ok(h.includes('雷符（已换下）'),'换下武器的伤害');
+}],
+['暂停面板的宝物累计数值和游戏算式一致',()=>{
+  const G=quiet({ch:'smith'});G.x("P.ps={lock:3,gourd:2,dump:2,wind:2}");G.x('pause()');const h=G.els.menu.innerHTML;
+  for(const t of['受伤 -17%','范围 +18%','生命 +40','回血 0.6/秒','翻滚冷却 -16%','大招 +16%'])ok(h.includes(t),`面板缺少「${t}」`);
+}],
+['选项标明持续时间；新宝物提示剩余格子和最后一格缺的搭档',()=>{
+  const G=quiet();G.x('P.wp={cracker:2,gong:1};P.ps={}');
+  eq(G.x("pOpt('fu').slot"),'宝物格还剩 6 格','空宝物格提示');
+  G.x('P.ps={fu:1,shoes:1,dump:1,bowl:1,lock:1}');
+  eq(G.x("pOpt('wind').slot"),'最后一格，「爆竹」还缺「沙漏」，「铜锣」还缺「葫芦」','最后一格提示');
+  eq(G.x("pOpt('clock').slot"),'宝物格还剩 1 格','拿的正是搭档时');eq(G.x("pOpt('fu').slot"),'','升级已有宝物');
+  for(const f of["wOpt('cracker')","pOpt('fu')","kOpt('ram')","uOpt('atk')"])eq(G.x(f).dur,'整局',f);
+  G.x('gods()');for(const o of G.x('opts'))ok(o.dur,`神明「${o.n}」没有时长标签`);
+  G.x('gamble()');for(const o of G.x('opts'))ok(o.dur,`赌局「${o.n}」没有时长标签`);
+  openPanel(G,'shop',['签筒']);for(const o of G.x('opts'))ok(o.dur,`货物「${o.n}」没有时长标签`);
+  ok(G.els.opts.innerHTML.includes('class="dur"'),'选项卡上没有时长标签');
+}],
+['以命相搏扣掉的生命上限显示在暂停面板',()=>{
+  const G=quiet();G.x('P.wp={cracker:1}');openPanel(G,'gamble',['以命相搏']);takeOpt(G,'以命相搏');G.x('pause()');
+  ok(G.els.menu.innerHTML.includes('生命上限扣了 35'),'没有显示扣掉的生命上限');
+}],
+['练功一圈：改配置、召唤打死 Boss、成就条件、死亡、回主菜单，存档逐字节不变且 M 恢复',()=>{
+  const raw=JSON.stringify({money:88,up:{hp:2},own:{lion:1,dragon:1},wp:{ironI:1},ach:{kill:1},seen:{nian:1},god:{},best:{0:{t:123,k:45,w:0}},rid:3,day:{d:20260101,s:10},ch:'dragon',df:1,mute:false});
+  const G=create({seed:5,storage:{nian2:raw}});
+  const m0=JSON.stringify(G.x('M'));
+  G.x('labSetup()');
+  G.x("labDo('ch','stilts');labDo('df','2');labDo('time','6')");
+  for(let i=0;i<6;i++)G.x("labDo('wp','thunder',1)");
+  G.x("labDo('evo','thunder',true)");
+  for(let i=0;i<5;i++)G.x("labDo('ps','dump',1)");
+  for(let i=0;i<3;i++)G.x("labDo('up','hp',1)");
+  G.x("labDo('sk','roll2',1)");
+  G.x('labStart()');
+  eq(G.x('P.ch'),'stilts','练功房角色');eq(G.x('P.df.n'),'噩梦','练功房难度');
+  eq(G.x('P.mhp'),80+5*20+3*15,'开局生命上限');
+  eq(G.x('maxChg()'),2,'二连翻 1 级翻滚上限');eq(G.x('P.chg'),2,'二连翻 1 级起始翻滚次数');
+  G.x('labOpen()');
+  G.x("labDo('act','money')");
+  ok(G.els.menu.innerHTML.includes('铜钱 +100'),'控制台动作应有反馈');
+  eq(G.x('P.money'),100,'加 100 铜钱');
+  G.x("labDo('boss','boss')");
+  eq(G.x("BS.map(b=>b.k).join()"),'boss','召唤年兽');
+  G.x("BS[0].hp=1;hurt(BS[0],1e6,'item')");
+  ok(G.x('mode')!=='over'&&!G.x('P.winT')&&!G.x('P.won'),'练功房打死年兽不应通关或结算');
+  G.x("M.money=0;M.ach={};const labM0=JSON.stringify(M);ach('win');if(JSON.stringify(M)!==labM0)throw Error('ach 改了存档')");
+  G.x("mode='play';P.labGod=false;P.inv=0;P.dash=0;P.sh=0;P.rev=0;P.hp=1;ouch(1e9)");
+  eq(G.x('mode'),'over','练功房死亡应进结算');
+  ok(G.els.lead.textContent.includes('练功房不计成绩'),'结算应写练功房不计成绩');
+  ok(!G.els.info.innerHTML.includes('压岁钱'),'练功房结算不显示压岁钱');
+  G.click('回主菜单');
+  eq(G.store.nian2,raw,'localStorage 的 nian2 应逐字节不变');
+  eq(JSON.stringify(G.x('M')),m0,'回主菜单后 M 应与进练功房前一致');
+  ok(!G.x('P.lab'),'离开后不再是练功房');
+}],
+['练功房升降级：生命上限和翻滚次数正确增减，没有负数或 NaN',()=>{
+  const G=create({seed:11});
+  G.x('labStart()');
+  eq(G.x('Object.keys(P.wp).length'),0,'武器为空也能开始');
+  eq(G.x('mode'),'play','开始练功后状态');
+  G.x("labOpen('config')");
+  G.x("labSetPs('dump',5);labSetUp('hp',20);labSetSk('roll2',2)");
+  eq(G.x('P.mhp'),100+100+300,'升满后的生命上限');
+  eq(G.x('maxChg()'),3,'升满后的翻滚上限');
+  eq(G.x('P.chg'),3,'升满后的翻滚次数');
+  G.x("labSetSk('roll2',0);labSetPs('dump',2);labSetUp('hp',4)");
+  eq(G.x('P.mhp'),100+40+60,'降级后的生命上限');
+  eq(G.x('maxChg()'),1,'降级后的翻滚上限');
+  ok(G.x('P.chg>=0&&P.chg<=maxChg()'),'降级后翻滚次数应在合法范围');
+  ok(G.x('P.hp>=0&&P.hp<=P.mhp'),'降级后生命应在合法范围');
+  ok(G.x('Number.isFinite(P.mhp+P.hp+P.chg+P.dcd)'),'降级后出现 NaN');
+  G.x("labSetUp('small',3);labSetUp('big',2)");
+  eq(G.x('P.up.small'),undefined,'选发福后缩骨功应清掉');
+  eq(G.x('P.up.big'),2,'发福等级');
+}],
+['练功房跳到 20 分钟：按已通关无尽处理，跳过已过去的事件，不一次涌出',()=>{
+  const G=create({seed:2});
+  G.x("labSetup();labDo('timemin',20);labStart()");
+  eq(G.x('T'),1200,'开始时间');
+  eq(G.x('P.won'),true,'20 分钟应是已通关状态');
+  eq(G.x('P.wonAt'),600,'P.wonAt');
+  ok(G.x('P.th')>=G.x('THREAT.length')&&G.x('P.fo')>=G.x('FORT.length'),'定时事件应已全部跳过');
+  ok(G.x('P.wonAt+(P.th-THREAT.length+1)*32>=T'),'下一个威胁不应早于当前时间');
+  ok(G.x('P.wonAt+(P.fo-FORT.length+1)*55>=T'),'下一个奇遇不应早于当前时间');
+  const th=G.x('P.th'),fo=G.x('P.fo');
+  G.x('P.pend=0;P.q=[];OB=[]');
+  for(let i=0;i<60;i++)G.x('step(1/60,[0,0])');
+  eq(G.x('P.th'),th,'1 秒内不应补触发旧威胁');
+  eq(G.x('P.fo'),fo,'1 秒内不应补触发旧奇遇');
+  eq(G.x('OB.length'),0,'不应一次摆出大量奇遇');
+  ok(G.x('Number.isFinite(P.x+P.y+P.hp+P.mhp+T)'),'跳时间后出现 NaN');
+}],
+['练功房开关：无敌、停止出怪、慢速、大招无冷却',()=>{
+  const G=create({seed:4});
+  G.x('labStart();labOpen()');
+  const hp=G.x('P.hp');
+  G.x("labDo('toggle','invincible');P.inv=0;P.dash=0;P.bf={};mode='play';ouch(1e9)");
+  eq(G.x('P.hp'),hp,'无敌时不应掉血');
+  G.x("mode='pause';labDo('toggle','nospawn');E=[];OB=[];P.spawn=0;P.th=0;P.fo=0;T=54;P.pend=0;P.q=[];mode='play'");
+  for(let i=0;i<120;i++)G.x('step(1/60,[0,0])');
+  eq(G.x('E.length'),0,'停止出怪后不应刷怪');
+  eq(G.x('P.th'),0,'停止出怪后威胁事件应停');
+  eq(G.x('P.fo'),0,'停止出怪后奇遇事件应停');
+  eq(G.x('OB.length'),0,'停止出怪后不应摆出奇遇');
+  G.x('P.labSlow=true;P.pend=0;P.q=[];T=0;mode="play";step(1/60,[0,0])');
+  ok(Math.abs(G.x('T')-1/120)<1e-9,'慢速应让时间按 0.5 倍推进');
+  G.x('P.labUlt=true;P.ult=0;mode="play";ult();ult()');
+  ok(G.x('P.ult')>=100,'大招无冷却时应能连续放大招');
+}],
+['练功房预设和配置记忆：一键满配跑 60 秒无 NaN，配置存 nian2lab',()=>{
+  let H=create({seed:9,storage:{}});
+  H.x("labSetup();labDo('ch','smith');labDo('df','2');labDo('time','3');labDo('wp','thunder',1);labDo('preset','grad')");
+  eq(H.x('labCfg.wp.thunder'),6,'毕业配置雷符');
+  eq(H.x('labCfg.wp.gong'),6,'毕业配置铜锣');
+  eq(H.x('labCfg.wp.cracker'),6,'毕业配置爆竹');
+  eq(H.x('labCfg.wp.scissors'),6,'毕业配置剪刀');
+  eq(H.x('labCfg.evo.thunder'),1,'雷符应进化');
+  eq(H.x('labCfg.evo.gong'),1,'铜锣应进化');
+  eq(H.x('labCfg.evo.cracker'),1,'爆竹应进化');
+  eq(H.x('labCfg.evo.scissors'),undefined,'剪刀不进化');
+  eq(H.x('labCfg.ps.fu'),5,'毕业配置福字');
+  eq(H.x('labCfg.ps.wind'),5,'毕业配置风车');
+  eq(H.store.nian2,undefined,'配置页不应写 nian2');
+  const saved=H.store.nian2lab;
+  ok(saved,'应写入单独的 nian2lab');
+  const H2=create({seed:9,storage:H.store});
+  H2.x('labSetup()');
+  eq(H2.x('labCfg.ch'),'smith','记住角色');
+  eq(H2.x('labCfg.df'),2,'记住难度');
+  eq(H2.x('labCfg.startMin'),3,'记住开始时间');
+  eq(H2.x('labCfg.wp.thunder'),6,'记住武器等级');
+
+  const G=create({seed:7});
+  G.x("labSetup();labDo('preset','max');labStart()");
+  eq(G.x('Object.keys(P.wp).length'),8,'满配应有 8 件武器');
+  eq(G.x('Object.keys(P.evo).length'),8,'满配武器全进化');
+  eq(G.x('Object.keys(P.ps).length'),9,'满配应有 9 种宝物');
+  eq(G.x('Object.keys(P.sk).length'),G.x('Object.keys(SK).length'),'身手全满');
+  ok(G.x("Object.keys(PS).every(k=>P.ps[k]===5)"),'宝物应满级');
+  let n=0;
+  while(G.x('T')<60&&n++<20000){
+    if(G.x('mode')==='pick'){G.x('take(0)');continue}
+    ok(G.x('mode')==='play','满配练功不应提前结束');
+    G.x('step(1/40,[0,0])');
+    ok(G.x('Number.isFinite(P.x+P.y+P.hp+P.mhp+P.xp+P.lv+P.money+P.kills+P.ult+P.chg+P.dcd)&&E.every(e=>Number.isFinite(e.x+e.y+e.hp))'),'满配运行出现 NaN');
+    if(n%80===0)G.render();
+  }
+  ok(G.x('T')>=60,'满配应能跑到 60 秒');
+}],
+['练功房静音照常保存，其他进度不变',()=>{
+  const G=create({seed:10,storage:{nian2:JSON.stringify({money:5,mute:false})}});
+  G.x('labSetup();labStart()');
+  G.x('M.mute=true;saveMute()');
+  eq(JSON.parse(G.store.nian2).mute,true,'静音开关应写入');
+  G.x('labToMenu()');
+  eq(G.x('M.mute'),true,'回菜单后静音保持');
+  eq(G.x('M.money'),5,'其他正式进度不变');
+}],
 ];
 
 let failed=0;

@@ -1,7 +1,7 @@
 // 升级选项
 import { P, opts, setOpts, rn, M } from './state';
 import { touch } from './dom';
-import { WP, PS, SK, UP, SY } from './data-gear';
+import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
 import { sfx } from './audio';
 import { u, ps, sk, note, ach } from './stats';
 import { ask } from './panel';
@@ -22,6 +22,7 @@ export const wOpt = k => {
     n: w.n,
     tag: L ? `${L} → ${L + 1} 级` : '新武器',
     d: L ? w.up[L - 1] : w.d,
+    dur: '整局',
     hint: s
       ? `与「${WP[s[0] === k ? s[1] : s[0]].n}」都到 3 级触发「${s[2]}」`
       : P.ps[w.pair]
@@ -37,17 +38,28 @@ export const wOpt = k => {
 export const pOpt = k => {
   const L = ps(k),
     o = Object.keys(P.wp).find(w => WP[w].pair === k && !P.evo[w]);
+  // 拿新宝物时提示剩余格子；最后一格又配不上现有武器时，说清谁还缺什么
+  let slot = '';
+  if (!L) {
+    const free = PS_SLOTS - Object.keys(P.ps).length,
+      miss = Object.keys(P.wp)
+        .filter(w => !P.evo[w] && !ps(WP[w].pair))
+        .map(w => `「${WP[w].n}」还缺「${PS[WP[w].pair].n}」`);
+    slot = free === 1 && !o && miss.length ? '最后一格，' + miss.join('，') : `宝物格还剩 ${free} 格`;
+  }
   return {
     k,
     n: PS[k].n,
     tag: L ? `${L} → ${L + 1} 级` : '新宝物',
     d: PS[k].d,
+    dur: '整局',
+    slot,
     hint: !L && o ? `「${WP[o].n}」的进化搭档` : '',
     go() {
       P.ps[k] = L + 1;
       if (k === 'dump') {
-        P.mhp += 20;
-        P.hp += 20;
+        P.mhp += DUMP_HP;
+        P.hp += DUMP_HP;
       }
     },
   };
@@ -59,6 +71,7 @@ export const kOpt = k => {
     n: SK[k].n,
     tag: SK[k].m > 1 && L ? `${L} → ${L + 1} 级` : '身手',
     d: SK[k].d(L),
+    dur: '整局',
     go() {
       P.sk[k] = L + 1;
       if (k === 'roll2') P.chg++;
@@ -70,6 +83,7 @@ export const uOpt = k => ({
   n: UP[k].n,
   tag: u(k) ? `已有 ${u(k)} 层` : '小属性',
   d: UP[k].d,
+  dur: '整局',
   go() {
     P.up[k] = u(k) + 1;
     if (k === 'hp') {
@@ -88,6 +102,7 @@ export function roll() {
       n: WP[k].ev,
       tag: '武器进化',
       d: WP[k].ed,
+      dur: '整局',
       hint: `由「${WP[k].n}」进化`,
       go() {
         P.evo[k] = 1;
@@ -101,7 +116,7 @@ export function roll() {
     pool = [];
   for (const k in WP) {
     const L = P.wp[k] || 0;
-    if (L ? L < 6 : wn < 4 && haveW(k)) pool.push([L ? 2.4 : 1.4, () => wOpt(k)]);
+    if (L ? L < WP_MAX : wn < WP_SLOTS && haveW(k)) pool.push([L ? 2.4 : 1.4, () => wOpt(k)]);
   }
   const want = new Set(
     Object.keys(P.wp)
@@ -110,7 +125,7 @@ export function roll() {
   );
   for (const k in PS) {
     const L = ps(k);
-    if (L ? L < 5 : pn < 6) pool.push([L ? 1.1 : want.has(k) ? 2 : 0.8, () => pOpt(k)]);
+    if (L ? L < PS_MAX : pn < PS_SLOTS) pool.push([L ? 1.1 : want.has(k) ? 2 : 0.8, () => pOpt(k)]);
   }
   if (P.lv > 4)
     for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([0.75, () => kOpt(k)]);

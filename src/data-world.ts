@@ -4,10 +4,27 @@ import { BOSS_AT } from './util';
 import { heal } from './stats';
 import { edict } from './items';
 
+// 限时效果的总时长（秒）
+export const DUR = {
+  laba: 10,
+  candy: 10,
+  wine: 12,
+  cake: 8,
+  gold: 5,
+  mirror: 9,
+  mist: 6,
+  shengshang: 25,
+  zuzong: 40,
+  clone: 35,
+  guard: 25,
+  villager: 10,
+  wx: 32,
+  nofood: 90,
+};
 // 补给：[掉落权重, 名称, 说明]
 export const FOOD = {
   dumpling: [5, '饺子', '立刻回 30 血'],
-  laba: [2.4, '腊八粥', '10 秒内持续回血'],
+  laba: [2.4, '腊八粥', `${DUR.laba} 秒内持续回血`],
   candy: [2, '糖葫芦', '跑得飞快'],
   wine: [1.5, '屠苏酒', '伤害 +50%，但走路打晃'],
   cake: [1.6, '年糕', '粘住身边的敌人'],
@@ -18,7 +35,7 @@ export const ITEM = {
   poison: [2, '毒雾', '原地放毒'],
   crowd: [2, '村民放鞭炮', '村民来帮忙'],
   shield: [3, '护盾', '挡 3 次伤害'],
-  gold: [1, '金身', '5 秒无敌'],
+  gold: [1, '金身', `${DUR.gold} 秒无敌`],
   mirror: [1.5, '照妖镜', '子弹弹回去'],
   mist: [1.6, '迷雾', '敌人找不到你'],
   dispel: [2.2, '驱散', '震退全场并清掉子弹'],
@@ -39,43 +56,49 @@ export const BUFF = {
 export const GOD = {
   guanyin: {
     n: '菩萨保佑',
-    d: '回复 70% 生命，10 秒内继续回血',
+    d: `回复 70% 生命，${DUR.laba} 秒内继续回血`,
+    dur: `${DUR.laba} 秒`,
     go() {
       heal(P.mhp * 0.7);
-      P.bf.laba = 10;
+      P.bf.laba = DUR.laba;
     },
   },
   shengshang: {
     n: '圣上保佑',
-    d: '25 秒内所有伤害翻倍',
+    d: `${DUR.shengshang} 秒内所有伤害翻倍`,
+    dur: `${DUR.shengshang} 秒`,
     go() {
-      P.bf.shengshang = 25;
+      P.bf.shengshang = DUR.shengshang;
     },
   },
   zuzong: {
     n: '祖宗保佑',
-    d: '40 秒内受伤减半，经验 +60%，好运连连',
+    d: `${DUR.zuzong} 秒内受伤减半，经验 +60%，好运连连`,
+    dur: `${DUR.zuzong} 秒`,
     go() {
-      P.bf.zuzong = 40;
+      P.bf.zuzong = DUR.zuzong;
     },
   },
   mazu: {
     n: '妈祖保佑',
     d: '倒下时复活一次，回复一半生命',
+    dur: '用掉才没',
     go() {
       P.rev++;
     },
   },
   laotian: {
     n: '老天保佑',
-    d: '召来一个分身，陪你打 35 秒',
+    d: `召来一个分身，陪你打 ${DUR.clone} 秒`,
+    dur: `${DUR.clone} 秒`,
     go() {
-      P.clone = { x: P.x - 60, y: P.y, dx: 1, dy: 0, cd: {}, t: 35, m: 0.7 };
+      P.clone = { x: P.x - 60, y: P.y, dx: 1, dy: 0, cd: {}, t: DUR.clone, m: 0.7 };
     },
   },
   huang: {
     n: '皇上保佑',
-    d: '圣旨清掉全场小怪，打晕 Boss，官兵护驾 25 秒',
+    d: `圣旨清掉全场小怪，打晕 Boss，官兵护驾 ${DUR.guard} 秒`,
+    dur: `护驾 ${DUR.guard} 秒`,
     go() {
       edict();
     },
@@ -83,6 +106,7 @@ export const GOD = {
   caishen: {
     n: '财神到',
     d: '得 60 铜钱，再升 1 级',
+    dur: '立即生效',
     go() {
       P.money += 60;
       P.pend++;

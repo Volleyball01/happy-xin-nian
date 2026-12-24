@@ -90,6 +90,13 @@ export const WP = {
     cost: 200,
   },
 };
+// 武器格、宝物格和各自的满级
+export const WP_SLOTS = 4,
+  PS_SLOTS = 6,
+  WP_MAX = 6,
+  PS_MAX = 5;
+// 饺子每级加的生命上限
+export const DUMP_HP = 20;
 // 宝物：最多 6 种，各 5 级。效果写在属性计算里
 export const PS = {
   fu: { n: '福字', d: '所有伤害 +10%' },

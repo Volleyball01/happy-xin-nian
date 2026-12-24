@@ -1,9 +1,28 @@
 // 存档与随机工具（存档对象 M 和随机序列 rn 在 state.ts）
-import { M } from './state';
+import { M, P } from './state';
 
+let labSnap: any = null;
+export const setLabSnap = (v: any) => {
+  labSnap = v;
+};
+export const hasLabSnap = () => labSnap !== null;
+export const restoreLabSnap = () => {
+  if (labSnap === null) return;
+  for (const k of Object.keys(M)) delete (M as any)[k];
+  Object.assign(M, JSON.parse(JSON.stringify(labSnap)));
+  labSnap = null;
+};
 export const save = () => {
+  if (P && P.lab) return;
   try {
     localStorage.setItem('nian2', JSON.stringify(M));
+  } catch {}
+};
+export const saveMute = () => {
+  if (labSnap === null) return save();
+  labSnap.mute = M.mute;
+  try {
+    localStorage.setItem('nian2', JSON.stringify(labSnap));
   } catch {}
 };
 export const mul = a => () => {

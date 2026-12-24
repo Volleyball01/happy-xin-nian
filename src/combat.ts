@@ -5,7 +5,7 @@ import { RED, GOLD, PAPER } from './gfx';
 import { FOOD, ITEM, DF } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
-import { u, ps, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note } from './stats';
+import { u, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note, ultRate } from './stats';
 import { bossIn } from './spawn';
 import { over } from './results';
 
@@ -58,7 +58,7 @@ export function drop(k, x, y) {
 }
 export function die(e) {
   P.kills++;
-  P.ult = Math.min(100, P.ult + (100 / (110 + T * 2.4)) * (1 + 0.08 * ps('wind')) * (e.el > 2 ? 12 : 1));
+  P.ult = Math.min(100, P.ult + (100 / (110 + T * 2.4)) * ultRate() * (e.el > 2 ? 12 : 1));
   sfx('kill');
   spark(e.x, e.y, e.el > 2 || e.boss ? 40 : 5, [RED, GOLD, PAPER], e.boss ? 420 : 150);
   if (u('leech') && Math.random() < 0.04 * u('leech')) P.hp = Math.min(P.mhp, P.hp + 1);
@@ -77,6 +77,12 @@ export function die(e) {
       return;
     }
     if (e.fin && !P.won) {
+      if (P.lab) {
+        GEM.push({ k: 'packet', x: e.x, y: e.y });
+        P.money += 40;
+        note('过关啦，接着练！');
+        return;
+      }
       P.won = true;
       P.wonAt = T;
       P.winT = 1.4;
@@ -112,6 +118,7 @@ export function die(e) {
   GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5) });
 }
 export function ouch(d, bullet?) {
+  if (P.labGod) return;
   if (P.inv > 0 || P.dash > 0 || bf('gold') || P.winT > 0 || mode !== 'play') return;
   if (P.sh > 0) {
     P.sh--;

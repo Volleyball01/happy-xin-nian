@@ -1,7 +1,7 @@
 // 请神、年货摊、赌局、灯谜
 import { P, T, rn, M } from './state';
 import { WP } from './data-gear';
-import { GOD, RID } from './data-world';
+import { GOD, RID, DUR } from './data-world';
 import { sfx } from './audio';
 import { shuf } from './save';
 import { note, ach } from './stats';
@@ -17,6 +17,7 @@ export function gods() {
       n: GOD[k].n,
       tag: '神明',
       d: GOD[k].d,
+      dur: GOD[k].dur,
       go() {
         M.god[k] = 1;
         GOD[k].go();
@@ -40,6 +41,7 @@ export function shop() {
     {
       k: 'dumpling',
       n: '热饺子一盘',
+      dur: '立即生效',
       cost: c(12),
       d: '生命回满',
       go() {
@@ -49,6 +51,7 @@ export function shop() {
     {
       k: 'shield',
       n: '门神画',
+      dur: '用掉才没',
       cost: c(12),
       d: '护盾 +3，最多 6 层',
       go() {
@@ -60,6 +63,7 @@ export function shop() {
           {
             k: up[(rn.up() * up.length) | 0],
             n: '磨兵器',
+            dur: '整局',
             cost: c(20),
             mo: 1,
             get d() {
@@ -74,6 +78,7 @@ export function shop() {
     {
       k: 'packet',
       n: '请神香',
+      dur: '立即生效',
       cost: c(32),
       d: '马上请一位神明',
       go() {
@@ -83,13 +88,14 @@ export function shop() {
     {
       k: 'bowl',
       n: '签筒',
+      dur: '用掉才没',
       cost: c(9),
       d: '换一批次数 +3',
       go() {
         P.rr += 3;
       },
     },
-    { k: 'crowd', n: '换兵器', cost: c(10), d: '拿一件武器换另一件，等级不变', swap: 1 },
+    { k: 'crowd', n: '换兵器', cost: c(10), d: '拿一件武器换另一件，等级不变', dur: '整局', swap: 1 },
   ];
   const keep = shuf(goods, rn.up).slice(0, 4).concat([]);
   let list = keep;
@@ -127,6 +133,7 @@ export function swap(back, done) {
         n: WP[k].n,
         tag: P.wp[k] + ' 级',
         d: P.evo[k] ? '已进化，换掉就没了' : '换掉它',
+        dur: '整局',
         go() {
           const L = P.wp[k],
             pickW = shuf(alt, rn.up).slice(0, 3);
@@ -138,6 +145,7 @@ export function swap(back, done) {
               n: WP[q].n,
               tag: L + ' 级',
               d: WP[q].d,
+              dur: '整局',
               go() {
                 delete P.wp[k];
                 delete P.evo[k];
@@ -162,8 +170,10 @@ export function gamble() {
       k: 'curse',
       n: '以命相搏',
       tag: '生命上限 -35%',
+      dur: '整局',
       d: big ? `「${WP[big].n}」直接满级` : '所有伤害 +30%',
       go() {
+        P.cut = (P.cut || 0) + P.mhp * 0.35; // 只用于暂停面板显示
         P.mhp *= 0.65;
         P.hp = Math.min(P.hp, P.mhp);
         if (big) P.wp[big] = 6;
@@ -174,6 +184,7 @@ export function gamble() {
       k: 'curse',
       n: '捅马蜂窝',
       tag: '敌人永久加速 12%',
+      dur: '整局',
       d: '所有伤害永久 +30%',
       go() {
         P.fast = (P.fast || 1) * 1.12;
@@ -183,10 +194,11 @@ export function gamble() {
     {
       k: 'curse',
       n: '断食守岁',
-      tag: '90 秒没有食物掉落',
+      tag: `${DUR.nofood} 秒没有食物掉落`,
+      dur: `${DUR.nofood} 秒`,
       d: '马上请一位神明，再得 30 铜钱',
       go() {
-        P.nofood = T + 90;
+        P.nofood = T + DUR.nofood;
         P.money += 30;
         P.q.push(gods);
       },
@@ -195,6 +207,7 @@ export function gamble() {
       k: 'curse',
       n: '引妖入院',
       tag: '立刻来两圈小年兽',
+      dur: '立即生效',
       d: '连升 2 级',
       go() {
         ring(26, 300);

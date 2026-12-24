@@ -2,7 +2,7 @@
 import { mode, P, E, setEB, setHZ, FX, GEM, ZN, AL, M } from './state';
 import { TAU } from './util';
 import { RED, GOLD } from './gfx';
-import { FOOD, ITEM } from './data-world';
+import { FOOD, ITEM, DUR } from './data-world';
 import { sfx } from './audio';
 import { pw, say, near, onScreen, note, heal } from './stats';
 import { hurt, die, push, boom, lvD } from './combat';
@@ -14,13 +14,13 @@ export function use(k) {
   if (it) say(it[1], P.x, P.y - 58, '#ffe9a8', 20);
   sfx('level');
   if (k === 'dumpling') heal(30);
-  if (k === 'laba') P.bf.laba = 10;
-  if (k === 'candy') P.bf.candy = 10;
-  if (k === 'wine') P.bf.wine = 12;
-  if (k === 'cake') P.bf.cake = 8;
-  if (k === 'gold') P.bf.gold = 5;
-  if (k === 'mirror') P.bf.mirror = 9;
-  if (k === 'mist') P.bf.mist = 6;
+  if (k === 'laba') P.bf.laba = DUR.laba;
+  if (k === 'candy') P.bf.candy = DUR.candy;
+  if (k === 'wine') P.bf.wine = DUR.wine;
+  if (k === 'cake') P.bf.cake = DUR.cake;
+  if (k === 'gold') P.bf.gold = DUR.gold;
+  if (k === 'mirror') P.bf.mirror = DUR.mirror;
+  if (k === 'mist') P.bf.mist = DUR.mist;
   if (k === 'shield') P.sh = Math.min(6, P.sh + 3);
   if (k === 'bomb') {
     boom(P.x, P.y, 300, 130 * lvD(), 'item', true);
@@ -28,7 +28,7 @@ export function use(k) {
   }
   if (k === 'poison') ZN.push({ k: 'poison', x: P.x, y: P.y, r: 150, t: 0, l: 9, d: 16 * lvD(), src: 'item', tk: 0 });
   if (k === 'crowd')
-    for (let i = 0; i < 6; i++) AL.push({ k: 'villager', a: (i / 6) * TAU, x: P.x, y: P.y, t: 0, l: 10, cd: i * 0.15 });
+    for (let i = 0; i < 6; i++) AL.push({ k: 'villager', a: (i / 6) * TAU, x: P.x, y: P.y, t: 0, l: DUR.villager, cd: i * 0.15 });
   if (k === 'dispel') {
     setEB([]);
     near(P.x, P.y, 420, e => push(e, 1300, 1.6));
@@ -50,11 +50,11 @@ export function edict() {
     else if (onScreen(e)) die(Object.assign(e, { hp: 0 }));
   }
   for (let i = 0; i < 4; i++)
-    AL.push({ k: 'guard', x: P.x + Math.cos(i * 1.57) * 50, y: P.y + Math.sin(i * 1.57) * 50, t: 0, l: 25, cd: 0 });
+    AL.push({ k: 'guard', x: P.x + Math.cos(i * 1.57) * 50, y: P.y + Math.sin(i * 1.57) * 50, t: 0, l: DUR.guard, cd: 0 });
 }
 export function ult() {
-  if (mode !== 'play' || P.ult < 100) return;
-  P.ult = 0;
+  if (mode !== 'play' || (!P.labUlt && P.ult < 100)) return;
+  P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);
   P.shake = 1;
   setEB([]);
