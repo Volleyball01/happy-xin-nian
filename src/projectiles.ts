@@ -101,7 +101,7 @@ export function bullets(dt) {
       z.tk = 0.4;
       near(z.x, z.y, z.r, e => {
         hurt(e, z.d, z.src, 0, 0, 1);
-        if (z.slow) e.slow = 0.6;
+        if (z.slow) e.slow = Math.max(e.slow, 0.6);
       });
     }
   }

@@ -10,6 +10,7 @@ import { syn, bf, note } from './stats';
 import { END_TXT } from './endless';
 import { moodHint } from './night';
 import { fearHud } from './nianfight-draw';
+import { cpHud } from './couplet-draw';
 
 let moodS = '';
 // 年味条：只有变了才动页面
@@ -37,6 +38,7 @@ export function hud() {
   $('kills').textContent = P.kills + ' 击退';
   $('cash').textContent = (P.money | 0) + ' 铜钱';
   moodHud();
+  cpHud();
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
   $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';

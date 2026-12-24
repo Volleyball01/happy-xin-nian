@@ -12,6 +12,7 @@ import { over } from './results';
 import { endGoldOk, endShieldOk } from './endless';
 import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
+import { cpEvent, cpLoot, cpOwn } from './couplet';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -80,11 +81,14 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) die(e);
 }
 export function drop(k, x, y) {
-  if (k === 'dumpling' || GEM.reduce((a, q) => a + ((q.k !== 'coin') as any), 0) < 14) GEM.push({ k, x, y });
+  // 红纸不占这 14 个名额
+  if (k === 'dumpling' || GEM.reduce((a, q) => a + ((q.k !== 'coin' && q.k !== 'couplet') as any), 0) < 14)
+    GEM.push({ k, x, y });
 }
 export function die(e) {
   P.kills++;
   moodKill(e);
+  cpEvent('kill');
   if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
   else {
     P.qk = 1;
@@ -116,6 +120,7 @@ export function die(e) {
       P.inv = 1.5;
       return;
     }
+    if (!finalWin) cpLoot(e);
     if (e.ret) {
       GEM.push({ k: 'packet', x: e.x, y: e.y });
       P.money += 100;
@@ -146,6 +151,7 @@ export function die(e) {
     return;
   }
   if (e.el > 2) {
+    cpLoot(e);
     GEM.push({ k: 'packet', x: e.x, y: e.y });
     P.money += 15;
     return;
@@ -168,10 +174,13 @@ export function die(e) {
       return;
     }
   }
-  GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5) });
+  GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5), ...(cpOwn() ? { cp: 1 } : null) });
 }
 export function ouch(d, bullet?) {
-  if (P.labGod) return;
+  if (P.labGod) {
+    if (!(P.inv > 0 || P.dash > 0)) cpEvent('hurt'); // 练功房开着无敌也能试“挨打时触发”
+    return;
+  }
   if (P.inv > 0 || P.dash > 0 || (bf('gold') && endGoldOk()) || P.winT > 0 || mode !== 'play') return;
   if (P.sh > 0 && endShieldOk()) {
     P.sh--;
@@ -184,6 +193,7 @@ export function ouch(d, bullet?) {
   d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
   P.moodHit = T;
+  cpEvent('hurt');
   P.inv = 0.8;
   P.shake = 0.25;
   sfx('hurt');

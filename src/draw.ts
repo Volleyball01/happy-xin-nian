@@ -13,6 +13,7 @@ import { nianGround, nianTop, nianPose, nianSkinOf } from './nianfight-draw';
 import { drawOverlay } from './draw-overlay';
 import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
+import { cpWorld, cpPaper } from './couplet-draw';
 
 export function draw() {
   setG(main);
@@ -97,6 +98,7 @@ export function draw() {
   for (const q of GEM)
     if (vis(q)) {
       if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y);
+      else if (q.k === 'couplet') cpPaper(q);
       else {
         const y = q.y + Math.sin(T * 4) * 3;
         g.globalAlpha = 0.4;
@@ -279,6 +281,7 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
+  cpWorld();
   nianTop();
   for (const q of EB)
     if (vis(q)) {

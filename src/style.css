@@ -308,6 +308,9 @@ h1 {
   border-bottom: 1px solid #3a141622;
   padding-bottom: 5px;
 }
+#info span {
+  flex: none;
+}
 #info strong {
   text-align: right;
 }
@@ -1595,4 +1598,319 @@ body.finale #ult {
 }
 #fear.run b {
   color: #b9ecff;
+}
+
+/* 春联：两侧竖挂的洒金红纸，上联在右，下联在左 */
+.cps {
+  --f: 30px;
+  position: fixed;
+  top: 46%;
+  translate: 0 -50%;
+  width: calc(var(--f) + 14px);
+  padding: 11px 0 6px;
+  border: 2px solid #f0b429;
+  border-radius: 3px;
+  outline: 3px solid #a3171f;
+  color: #ffdf8a;
+  background:
+    radial-gradient(circle at 20% 12%, #ffd87388 0 1px, #0000 1.6px) 0 0/19px 23px,
+    radial-gradient(circle at 70% 60%, #ffd87366 0 1px, #0000 1.8px) 0 0/27px 31px,
+    linear-gradient(90deg, #b81f27, #d42f35 30%, #c9252d 70%, #a81a22);
+  box-shadow: 0 3px 10px #06302d99;
+  text-shadow: 0 1px 2px #6b0d13;
+  text-align: center;
+}
+.cps[hidden],
+#cpb[hidden] {
+  display: none;
+}
+#cpr {
+  right: 11px;
+}
+#cpl {
+  left: 11px;
+}
+.cps b {
+  display: block;
+  width: 1em;
+  margin: 0 auto;
+  font:
+    400 var(--f) / 1.06 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  overflow-wrap: anywhere;
+}
+.cps small {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  line-height: 10px;
+  letter-spacing: 1px;
+  margin-right: -1px;
+}
+/* 右边这条的内侧金线是触发进度 */
+.cps i {
+  position: absolute;
+  inset: 0 auto 0 -9px;
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(#fff0b4, #ffb340);
+  box-shadow: 0 0 5px #ffb340;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+#cpb {
+  width: max-content;
+  margin: 5px auto 0;
+  padding: 1px 10px;
+  border: 2px solid #f0b429;
+  border-radius: 3px;
+  background: linear-gradient(#d42f35, #b81f27);
+  box-shadow: 0 2px 8px #06302d99;
+  color: #ffdf8a;
+  font:
+    400 24px/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  letter-spacing: 4px;
+  text-indent: 4px;
+  text-shadow: 0 1px 2px #6b0d13;
+}
+.cps[data-slap='0'],
+#cpb[data-slap='0'] {
+  animation: cpslap0 0.5s both;
+}
+.cps[data-slap='1'],
+#cpb[data-slap='1'] {
+  animation: cpslap1 0.5s both;
+}
+@keyframes cpslap0 {
+  from {
+    opacity: 0;
+    transform: scale(2.3) rotate(-9deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.93);
+  }
+  65% {
+    transform: scale(1.05);
+  }
+}
+@keyframes cpslap1 {
+  from {
+    opacity: 0;
+    transform: scale(2.3) rotate(9deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.93);
+  }
+  65% {
+    transform: scale(1.05);
+  }
+}
+/* 触发时亮一下，用一层发光的盖子，只动透明度 */
+.cps::after,
+#cpb::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 5px;
+  background: #ffe9a82e;
+  box-shadow:
+    0 0 0 2px #ffe9a8,
+    0 0 22px 7px #ffc24a;
+  opacity: 0;
+}
+#cpb {
+  position: relative;
+}
+[data-on='0']::after {
+  animation: cpon0 0.55s;
+}
+[data-on='1']::after {
+  animation: cpon1 0.55s;
+}
+[data-on='join']::after {
+  animation: cpjoin 1.5s 0.3s;
+}
+@keyframes cpon0 {
+  0%,
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes cpon1 {
+  0%,
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes cpjoin {
+  10%,
+  30%,
+  60% {
+    opacity: 1;
+  }
+  20%,
+  45% {
+    opacity: 0.35;
+  }
+}
+@media (min-width: 1300px) and (min-height: 800px) {
+  .cps {
+    --f: 36px;
+  }
+}
+@media (max-height: 640px) {
+  .cps {
+    --f: 24px;
+  }
+}
+/* 手机：窄条，贴着两边 */
+@media (max-width: 620px), (max-height: 520px) {
+  .cps {
+    --f: 13px;
+    top: 50%;
+    width: 19px;
+    padding: 5px 0 3px;
+    border-width: 1px;
+    outline-width: 1px;
+    opacity: 0.92;
+  }
+  .cps small {
+    margin-top: 2px;
+    font-size: 5px;
+    line-height: 6px;
+    letter-spacing: 0;
+    margin-right: 0;
+  }
+  .cps i {
+    left: -5px;
+    width: 3px;
+  }
+  #cpr {
+    right: 3px;
+  }
+  #cpl {
+    left: 3px;
+  }
+  #cpb {
+    margin-top: 3px;
+    padding: 0 5px;
+    border-width: 1px;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-indent: 2px;
+  }
+}
+/* 横着拿的手机：让开右边两个大按钮 */
+@media (max-height: 520px) {
+  .cps {
+    top: 62%;
+  }
+  #cpr {
+    right: 122px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cps[data-slap],
+  #cpb[data-slap] {
+    animation: none;
+  }
+}
+@media (max-width: 620px) {
+  /* 七个字的联句单独占一行，别断开 */
+  .opt.cp img {
+    grid-row: 1/5;
+  }
+  .opt.cp strong,
+  .opt.cp em {
+    grid-column: 2/4;
+    text-align: left;
+  }
+  .opt.cp .dur {
+    display: inline-block;
+    margin: 0 0 0 6px;
+  }
+  .lab-cp {
+    gap: 6px;
+  }
+  .lab-cp button {
+    gap: 3px;
+    padding: 0 5px;
+    font-size: 13px;
+  }
+  .lab-cp img {
+    width: 18px;
+  }
+}
+/* 选联面板上的“现在这副”，和暂停面板里的春联 */
+#menu .cp-now {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.cp-now span {
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--red);
+  color: #ffe9a8;
+}
+.pz-cp {
+  display: grid;
+  gap: 0;
+  padding: 4px 11px 9px;
+  border: 2px solid var(--red);
+  border-radius: 14px;
+  background: #fff;
+}
+.pz-cp > div:not(.pz-bar) {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 0 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #3a141622;
+}
+.pz-cp > div:not(.pz-bar):last-child {
+  border-bottom: 0;
+}
+.pz-cp img {
+  grid-row: 1/3;
+  align-self: center;
+  width: 38px;
+  height: 42px;
+  object-fit: contain;
+}
+.pz-cp .pz-hd b {
+  font:
+    400 21px/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+}
+.pz-cp .pz-hd em {
+  margin-right: 7px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--red);
+  color: #ffe9a8;
+  font:
+    700 12px/1.5 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  vertical-align: 3px;
+}
+.pz-cp p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pz-cp small {
+  display: block;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
 }

@@ -14,6 +14,7 @@ import { levelUp } from './upgrades';
 import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
+import { cpAsk, cpEvent, cpStep } from './couplet';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -33,6 +34,7 @@ export function pickups(dt) {
       if (q.k === 'coin') {
         P.xp += q.v * xm;
         P.money += q.v * 0.055 * (1 + 0.1 * (P.mu.coin || 0));
+        if (!q.cp) cpEvent('coin');
         sfx('coin');
         while (P.xp >= P.need) {
           P.xp -= P.need;
@@ -40,6 +42,9 @@ export function pickups(dt) {
           P.need = need(P.lv);
           P.pend++;
         }
+      } else if (q.k === 'couplet') {
+        P.q.push(cpAsk);
+        sfx('paper');
       } else use(q.k);
     }
   }
@@ -72,6 +77,7 @@ export function dash() {
     P.chg--;
     P.dash = 0.22;
     P.rolls++;
+    cpEvent('roll');
     P.rh = new Set();
     P.inv = Math.max(P.inv, endRollInv(0.5 + 0.06 * sk('rollcd')));
     sfx('dash');
@@ -159,6 +165,7 @@ export function step(dt, mv = input()) {
   enemies(dt);
   if (mode !== 'play') return;
   nianFight(dt);
+  cpStep(dt);
   pickups(dt);
   const pf = Math.pow(0.94, dt * 60);
   for (const p of PT) {

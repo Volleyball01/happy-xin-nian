@@ -25,6 +25,8 @@ function openPanel(G,fn,names){for(let i=0;i<300;i++){G.x(`${fn}()`);if(names.ev
 // 点当前面板里叫这个名字（或指定下标）的选项
 function takeOpt(G,which){const i=typeof which==='number'?which:G.x('opts').findIndex(o=>o.n===which);ok(i>=0&&G.x('opts')[i],`面板里没有选项 ${which}`);G.x(`take(${i})`)}
 
+const G0=()=>create({seed:1});
+
 const tests=[
 ['主菜单显示的版本号和 package.json 一致',()=>{
   const G=create({seed:1}),v=require('../package.json').version;G.x('menu()');
@@ -1022,6 +1024,103 @@ const tests=[
   const len=[];for(let r=0;r<2;r++){G.x("P.mood=30;P.moodOn=false;P.won=false;bossIn('boss');P.mood=30;P.moodOn=false;hurt(BS[0],1e12,'item');P.pend=0;P.q=[];step(1/60,[0,0])");ok(G.x('finaleOn()'),'应开演');len.push(G.x('P.show.end'));
     for(let i=0;i<1500&&G.x('finaleOn()');i++){G.x('step(1/60,[0,0])');if(i%60===0)G.render()}eq(G.x('mode'),'play','演完接着练');ok(G.x('P.mood')<60&&!G.x('P.moodOn'),'年味退回');steps(G,3)}
   ok(len[1]<len[0],'第二回应更短');G.x('labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');
+}],
+['春联：六条上联各自能触发，进度说明和常量一致',()=>{
+  const go={
+    run:G=>{for(let i=0;i<900&&!G.x('P.cp.n');i++)G.x('step(1/60,[1,0])')},
+    kill:G=>{for(let i=0;i<40&&!G.x('P.cp.n');i++)G.x("die(Object.assign(add('nian',P.x+900,P.y),{hp:0}));E=[];step(1/60,[0,0])")},
+    roll:G=>{G.x('P.chg=1;dash()');steps(G,.1)},
+    coin:G=>{G.x("for(let i=0;i<24;i++)GEM.push({k:'coin',v:.01,x:P.x,y:P.y})");steps(G,.1)},
+    hurt:G=>{G.x('P.inv=0;ouch(1)');steps(G,.1)},
+    time:G=>steps(G,7.2)};
+  eq(Object.keys(go).sort().join(),G0().x('Object.keys(CP_U).sort().join()'),'上联种类');
+  for(const k in go){
+    const G=quiet();G.x(`P.wp={};P.need=1e9;P.cp.gave=[1,1];cpLoad({u:'${k}',ul:1,l:'heal',ll:1});P.cp.cool=0`);steps(G,.1);eq(G.x('P.cp.n'),0,k+' 没做动作不该触发');
+    go[k](G);eq(G.x('P.cp.n'),1,k+' 应触发一次');
+    for(const lv of[1,2,3])ok(G.x(`cpTextU('${k}',${lv},'')`).includes(String(+G.x(`cpNeed('${k}',${lv},'')`).toFixed(1))),k+' 说明应写实际数值');
+    ok(G.x(`cpNeed('${k}',3,'')<cpNeed('${k}',1,'')`),k+' 升级应更容易触发')}
+}],
+['春联：六条下联各自生效',()=>{
+  const mk=(k,lv=1)=>{const G=quiet();G.x(`P.wp={};P.need=1e9;P.up.crit=-1;P.hp=40;T=60;cpLoad({u:'time',ul:1,l:'${k}',ll:${lv}});
+    for(const [q,d] of[['nian',90],['nian',-120],['stone',150],['nian',600]]){const e=add(q,P.x+d,P.y);e.hp=e.mhp=1e9;e.sp=e.dmg=0}
+    grid.clear();for(const e of E){const c=key(e.x,e.y);grid.has(c)?grid.get(c).push(e):grid.set(c,[e])}`);return G};
+  let G=mk('fire');G.x('cpCast()');eq(G.x('E.filter(e=>e.hp<e.mhp).length'),3,'烟花只打圈里的');ok(G.x('P.dmg.couplet')>0&&Object.keys(G.x('P.dmg')).length===1,'伤害单独记在春联名下');eq(G.x('SRC.couplet'),'春联','来源名');
+  const d1=G.x('P.dmg.couplet');G=mk('fire');G.x('T=600;cpCast()');ok(G.x('P.dmg.couplet')>d1*3,'伤害应随时间变强');
+  G=mk('gong');G.x("add('nian',P.x+80,P.y+20,{el:6});grid.set(key(P.x+80,P.y+20),(grid.get(key(P.x+80,P.y+20))||[]).concat(E.at(-1)));cpCast()");
+  ok(G.x('E[0].stun>=CP_L.gong.stun[0]&&E[0].kx>300'),'小怪应被震开打晕');ok(!(G.x('E.at(-1).stun')>0)&&G.x('E.at(-1).hp<E.at(-1).mhp'),'精英只受伤不会晕');
+  G=mk('bolt');G.x("E=[];for(let i=0;i<12;i++){const e=add('nian',P.x+40+i*20,P.y);e.hp=e.mhp=1e9}cpCast()");eq(G.x('E.filter(e=>e.hp<e.mhp).length'),G.x('CP_L.bolt.num[0]'),'劈中只数');ok(G.x('E.slice(0,4).every(e=>e.hp<e.mhp)'),'劈最近的');
+  G=mk('heal');G.x('cpCast()');eq(G.x('P.hp'),40+G.x('CP_L.heal.hp[0]'),'回血');
+  G=mk('coin');G.x("GEM=[{k:'coin',v:10,x:P.x+300,y:P.y},{k:'coin',v:10,x:P.x+3000,y:P.y}];cpCast()");ok(G.x('GEM[0].fly>0&&Math.abs(GEM[0].v-10*(1+CP_L.coin.xp[0]))<1e-9'),'应吸过来并加经验');ok(!G.x('GEM[1].fly'),'屏幕外的不吸');
+  G=mk('snow');G.x('cpCast()');eq(G.x('E.filter(e=>e.slow>0).length'),3,'只减速圈里的');G.x('for(let i=0;i<9;i++)cpCast()');ok(G.x('E[0].slow<=CPS.slowMax'),'减速有上限');
+  for(const k of Object.keys(G.x('CP_L'))){const Q=mk(k);Q.x('cpFire()');Q.render();ok(Q.x(`cpTextL('${k}',3)!==cpTextL('${k}',1)`),k+' 升级应更强')}
+}],
+['春联：五条横批各自的规则',()=>{
+  const mk=(b,u='time',l='heal')=>{const G=quiet();G.x(`P.wp={};P.need=1e9;P.mhp=1000;P.hp=100;cpLoad({u:'${u}',ul:1,l:'${l}',ll:1,b:'${b}'});P.cp.cool=0`);return G},hp=G=>G.x('P.hp')-100,h=2;
+  let G=mk('twice');G.x('cpFire()');eq(hp(G),h,'第一次');steps(G,.5);eq(hp(G),h*2,'好事成双应放两次');eq(G.x('P.cp.n'),1,'只算触发一次');
+  G=mk('easy');for(const k of Object.keys(G.x('CP_U')))ok(G.x(`cpNeed('${k}',1,'easy')<cpNeed('${k}',1,'')`),'风调雨顺应减少 '+k);G.x('P.cp.b="easy"');steps(G,5.1);eq(G.x('P.cp.n'),1,'7 秒减三成，5 秒内应触发');
+  G=mk('more');ok(G.x("cpEffect('fire',1,...cpMul()).r>cpEffect('fire',1).r&&cpEffect('bolt',1,...cpMul()).n>cpEffect('bolt',1).n"),'年年有余应变大变多');G.x('cpFire()');eq(hp(G),3,'回血也变多');
+  G=mk('five');for(let i=1;i<=5;i++)G.x('cpFire()');eq(hp(G),h*4+h*G.x('CP_B.five.q*CP_B.five.z'),'第五次应是大号');
+  G=mk('fresh');G.x('P.chg=0;P.dcd=1.5;cpFire()');ok(Math.abs(G.x('P.dcd')-1.5+G.x('CP_B.fresh.cut'))<1e-9,'万象更新应减翻滚冷却');G.x('P.dcd=.1;cpFire()');eq(G.x('P.dcd'),0,'不会减成负数');
+  for(const k of Object.keys(G.x('CP_B')))ok(/\d|两次/.test(G.x(`CP_B['${k}'].d()`)),k+' 说明里应有数值');
+}],
+['春联：不会无限连锁，自己打倒的、自己吸来的都不算数，触发有最短间隔',()=>{
+  let G=quiet();G.x("P.wp={};P.need=1e9;cpLoad({u:'kill',ul:3,l:'fire',ll:3,b:'five'});P.cp.cool=0;P.cp.prog=18;for(let i=0;i<150;i++){const e=add('nian',P.x+Math.cos(i)*(60+i/3),P.y+Math.sin(i)*(60+i/3));e.hp=1e-6;e.dmg=0}");
+  const k0=G.x('P.kills');steps(G,.1);ok(G.x('P.kills')-k0>=100,'应打倒一大片：'+(G.x('P.kills')-k0));eq(G.x('P.cp.n'),1,'触发次数');eq(G.x('P.cp.prog'),0,'春联打倒的不喂回去');ok(G.x("GEM.filter(q=>q.k==='coin').every(q=>q.cp)"),'掉的铜钱也做了记号');
+  steps(G,3);eq(G.x('P.cp.n'),1,'不会自己接着触发');
+  G=quiet();G.x("P.wp={};P.need=1e9;cpLoad({u:'coin',ul:3,l:'coin',ll:3,b:'twice'});P.cp.cool=0;P.cp.prog=12;for(let i=0;i<200;i++)GEM.push({k:'coin',v:.01,x:P.x+150+i/2,y:P.y})");steps(G,3);eq(G.x('P.cp.n'),1,'吸来的铜钱不再触发');ok(G.x('GEM.length')<20,'铜钱应吸过来了');
+  G=quiet();G.x("P.wp={};P.need=1e9;P.cp.gave=[1,1];cpLoad({u:'kill',ul:3,l:'heal',ll:1,b:'easy'})");for(let i=0;i<600;i++)G.x("cpEvent('kill',50);step(1/60,[0,0])");ok(G.x('P.cp.n')<=Math.ceil(10/G.x('CPS.gap'))&&G.x('P.cp.n')>=7,'10 秒内触发次数：'+G.x('P.cp.n'));
+  G=quiet();G.x("P.wp={};cpLoad({u:'time',ul:3,l:'fire',ll:3,b:'twice'});for(let i=0;i<300;i++)cpCast(true)");ok(G.x('FX.filter(f=>f.cp).length')<=G.x('CPS.fx'),'特效数量有上限');G.render();
+}],
+['春联：第一张保证上联，第二张保证下联，横批等凑齐后才出；升级、替换、先不换',()=>{
+  const G=quiet({storage:{nian2:JSON.stringify({best:{0:{t:100,k:5,w:0}}})}});G.x('P.wp={};P.need=1e9');
+  const ask=()=>{G.x('P.cp.gave=[1,1];cpDrop(P.x,P.y)');steps(G,.1);eq(G.x('mode'),'pick','捡到应弹面板');eq(G.els.title.textContent,'捡到红纸','标题');eq(G.x('opts.length'),3,'选项数')};
+  ask();ok(G.x("opts.every(o=>o.k.startsWith('cp_u_')&&o.tag==='新上联')"),'第一张全是上联');eq(G.els.acts.children.length,0,'头一张没有“先不换”');const n0=G.x('opts[1].n');takeOpt(G,1);eq(G.x('CP_U[P.cp.u].s'),n0,'选中的上联');eq(G.x('P.cp.ul'),1,'1 级');
+  ask();ok(G.x("opts.every(o=>o.k.startsWith('cp_l_')&&o.tag==='新下联')"),'第二张全是下联');takeOpt(G,0);eq(G.x('P.cp.join'),1,'凑齐一次');G.render();
+  ask();ok(G.x("opts.some(o=>o.tag==='新横批')&&opts.some(o=>o.tag.includes('1 → 2 级'))"),'凑齐后应有横批和升级');takeOpt(G,G.x("opts.findIndex(o=>o.tag==='新横批')"));ok(G.x('P.cp.b'),'横批贴上');
+  // 升级和替换：反复开面板直到两种都见过
+  let up=0,sw=0;for(let i=0;i<60&&(!up||!sw);i++){const c=JSON.parse(G.x('JSON.stringify([P.cp.u,P.cp.ul,P.cp.l,P.cp.ll])'));ask();
+    let j=up?-1:G.x("opts.findIndex(o=>o.tag.includes('→'))");if(j>=0){const L=/(\d) → (\d) 级/.exec(G.x('opts')[j].tag);ok(G.x('opts')[j].hint.includes('现在'),'应写现在的数值');takeOpt(G,j);eq(G.x('P.cp.ul+P.cp.ll'),c[1]+c[3]+1,'升一级');eq(+L[2],+L[1]+1,'标签');up=1;continue}
+    j=G.x("opts.findIndex(o=>/[上下]联 · 替换/.test(o.tag))");if(j>=0){const o=G.x('opts')[j],isU=o.tag.startsWith('上');ok(o.hint.includes(G.x(isU?'CP_U[P.cp.u].s':'CP_L[P.cp.l].s')),'应写清替换掉哪条');takeOpt(G,j);eq(G.x(isU?'CP_U[P.cp.u].s':'CP_L[P.cp.l].s'),o.n,'换成新的');eq(G.x('P.cp.ul+P.cp.ll'),c[1]+c[3],'换联不掉级');sw=1;continue}takeOpt(G,0)}
+  ok(up&&sw,'升级和替换都应出现');const m=G.x('P.money'),old=G.x('P.cp.u+P.cp.l+P.cp.b');ask();G.click('先不换');eq(G.x('P.money'),m+G.x('CPS.skip'),'先不换给铜钱');eq(G.x('P.cp.u+P.cp.l+P.cp.b'),old,'春联不变');eq(G.x('mode'),'play','关上面板');
+}],
+['春联：三选一不空、不重复，全满级也有得选；最高 3 级',()=>{
+  const G=quiet({storage:{nian2:JSON.stringify({best:{0:{t:100,k:5,w:0}}})}});G.x('P.wp={}');
+  for(const [ul,ll,b] of[[1,1,''],[3,3,''],[3,3,'five'],[2,3,'more']])for(let i=0;i<60;i++){G.x(`cpLoad({u:'run',ul:${ul},l:'fire',ll:${ll},b:'${b}'});P.cp.picks=${i}`);const o=G.x('cpRoll()');eq(o.length,3,'选项数');eq(new Set(o.map(q=>q.k)).size,3,'不重复');ok(o.every(q=>q.n&&q.d&&!/NaN|undefined/.test(q.d+q.hint+q.tag)&&!q.tag.includes('4 级')),'说明完整');for(const q of o)G.x('SP')[q.k]||ok(0,'缺图标 '+q.k)}
+  G.x("cpLoad({u:'run',ul:3,l:'fire',ll:3});cpSet('u','kill',9)");eq(G.x('P.cp.ul'),3,'封顶 3 级');
+}],
+['春联：新玩家第一局不出横批，打完过一局就出；旧存档能读，不加新字段',()=>{
+  const bs=(storage,daily)=>{const G=create({seed:3,storage});G.x(`begin(${!!daily});take(0);cpLoad({u:'run',ul:1,l:'fire',ll:1})`);let n=0;for(let i=0;i<40;i++){G.x('P.cp.picks='+i);n+=G.x("cpRoll().filter(o=>o.tag==='新横批').length")}return[n,G]};
+  eq(bs()[0],0,'全新存档');ok(bs({nian2:JSON.stringify({best:{0:{t:60,k:5,w:0}}})})[0]>=40,'打完过一局');ok(bs({nian2:JSON.stringify({day:{d:20260101,s:9}})})[0]>=40,'只打过每日一局也算');ok(bs({},true)[0]>=40,'每日一局人人相同，照常出');
+  const old={money:55,up:{hp:2},own:{lion:1},best:{1:{t:300,k:9,w:0}}},[n,G]=bs({nian2:JSON.stringify(old)});ok(n>=40,'很旧的存档');G.x('save()');const m=JSON.parse(G.store.nian2);eq(m.money,55,'铜钱还在');eq(m.up.hp,2,'强化还在');ok(!JSON.stringify(m).includes('cp'),'存档不多存东西');
+}],
+['春联：每日一局当天大家的红纸选项一致，不受先升级还是先捡纸影响',()=>{
+  const f=(s,up)=>{const G=create({seed:s});G.x("begin(true);take(0)");if(up)G.x('for(let i=0;i<9;i++)rn.up()');const o=[];for(let i=0;i<5;i++){G.x('cpAsk()');o.push(G.x('opts.map(q=>q.k).join()'));G.x('take(0)')}const d=[];G.x('P.cp.drops=0');for(let i=0;i<4;i++){const n=G.x('P.cp.drops');G.x('cpLoot({x:0,y:0,el:9})');d.push(G.x('P.cp.drops')-n)}return o.join('|')+d.join()};
+  eq(f(1,0),f(77,1),'选项和掉落');
+}],
+['春联：约 1:30 和 3:00 各掉一张，不占道具名额也不消失；精英和 Boss 会掉，通关前最多 7 张',()=>{
+  const G=quiet();G.x("P.wp={};P.need=1e9;T=80;for(let i=0;i<14;i++)GEM.push({k:'candy',x:P.x+3000,y:P.y})");const n=()=>G.x("GEM.filter(q=>q.k==='couplet').length");
+  steps(G,15);eq(n(),1,'第一张');const m=G.x("(()=>{const q=GEM.find(q=>q.k==='couplet');return Math.hypot(q.x-P.x,q.y-P.y)})()");ok(m<200,'应在玩家附近：'+m);G.x('T=165');steps(G,15);eq(n(),2,'第二张，没捡的还在');G.render();
+  G.x("drop('bomb',0,0)");eq(G.x("GEM.filter(q=>q.k==='bomb').length"),0,'红纸不影响道具上限');
+  G.x("P.cp.drops=2;bossIn('xi');hurt(BS[0],1e12,'item')");eq(n(),3,'Boss 掉一张');for(let i=0;i<60;i++)G.x("hurt(add('nian',P.x+900,P.y,{el:6}),1e12,'item')");eq(G.x('P.cp.drops'),G.x('CPS.cap'),'通关前的上限');
+  const H=quiet();H.x("P.wp={};for(let i=0;i<60;i++)hurt(add('nian',P.x+900,P.y,{el:6}),1e12,'item')");eq(H.x('P.cp.drops'),H.x('CPS.cap')-2,'给保证掉的两张留位置');
+}],
+['春联：练功房能选、能换、能掉红纸，配置记得住，不写正式存档',()=>{
+  const G=create({seed:8});G.x('save()');const raw=G.store.nian2;G.x("labSetup();labDo('preset','clear');labDo('cp','b,five')");eq(G.x('labCfg.cp.b'),'','没有上下联不能贴横批');
+  G.x("labDo('cp','u,hurt');labDo('cp','l,gong');labDo('cp','ul,3');labDo('cp','b,five');labStart()");eq(G.x('[P.cp.u,P.cp.ul,P.cp.l,P.cp.ll,P.cp.b].join()'),'hurt,3,gong,1,five','开局就带上');
+  G.x("labOpen('couplet')");ok(G.els.menu.innerHTML.includes(G.x("cpTextU('hurt',3,'five')")),'台子上写着说明');G.x("labDo('cp','l,snow');labDo('cp','ll,2');labDo('cp','b,five')");eq(G.x('[P.cp.l,P.cp.ll,P.cp.b].join()'),'snow,2,','局内能换，再点一次取下');
+  G.x("labDo('act','paper')");eq(G.x('mode'),'play','掉纸后回到场上');eq(G.x("GEM.filter(q=>q.k==='couplet').length"),1,'掉一张');G.x("P.labGod=true;P.inv=0;P.cp.cool=0;ouch(5)");steps(G,.1);eq(G.x('P.cp.n'),1,'开着无敌也能试挨打');
+  ok(JSON.parse(G.store.nian2lab).cp.u==='hurt','记住配置');G.x("labCfg=labNormCfg({cp:{u:'nope',ul:99,l:'fire',ll:'x',b:'five'}})");eq(G.x("JSON.stringify(labCfg.cp)"),'{"u":"","ul":0,"l":"fire","ll":1,"b":""}','坏配置能修');G.x('labToMenu()');eq(G.store.nian2,raw,'正式存档不变');
+}],
+['春联：暂停面板的数字来自常量，结算写着占比',()=>{
+  const G=quiet();G.x("pause()");ok(G.els.menu.innerHTML.includes('捡到飘来的红纸'),'没有时说明怎么来');G.x("pause();P.wp={cracker:1};P.dmg={cracker:300,couplet:100}");
+  for(const b of['','more','five','easy'])for(const l of['fire','heal','bolt']){G.x(`cpLoad({u:'hurt',ul:2,l:'${l}',ll:2,b:'${b}'});P.cp.n=7;pause()`);const h=G.els.menu.innerHTML;
+    for(const t of["CP_U.hurt.s","CP_L."+l+".s","cpTextU('hurt',2,'"+b+"')","cpTextL('"+l+"',2,2,"+(b==='more'?'CP_B.more.z':1)+")","cpLeft()",...(b?["CP_B."+b+".s","CP_B."+b+".d()"]:[])])ok(h.includes(G.x(t)),`${b}/${l} 应写 ${G.x(t)}`);
+    ok(h.includes('已触发 7 次')&&h.includes('25%'),'次数和占比');if(b==='five')ok(h.includes('再触发 3 次是大号'),'离大号还差几次');G.x('pause()')}
+  G.x("cpLoad({u:'run',ul:1,l:'fire',ll:1,b:'five'});over(false)");ok(G.els.info.innerHTML.includes('脚踏东风行好运，花燃夜幕耀门庭，横批「五福临门」')&&G.els.info.innerHTML.includes('100 伤害，占 25%'),'结算');
+}],
+['春联：每条七个字，上下联没有重复的字，横批四个字；网页自带小图标',()=>{
+  const G=quiet(),u=G.x('Object.values(CP_U).map(o=>o.s)'),l=G.x('Object.values(CP_L).map(o=>o.s)');for(const s of[...u,...l])eq([...s].length,7,s);for(const s of G.x('Object.values(CP_B).map(o=>o.s)'))eq([...s].length,4,s);
+  const set=new Set(l.join(''));eq([...u.join('')].filter(c=>set.has(c)).join(''),'','上下联重复的字');ok(/<link rel="icon" href="data:image\/svg\+xml/.test(fs.readFileSync(process.argv[2]||'index.html','utf8')),'小图标内联');
 }],
 ];
 

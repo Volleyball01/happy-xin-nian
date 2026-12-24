@@ -9,6 +9,7 @@ import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, 
 import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
+import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
 function pzProbe(ps = {}, bfs = {}) {
@@ -42,6 +43,7 @@ const pzBar = (label, d, sum) =>
   `<div class="pz-bar"><i style="width:${(d / sum) * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
 const pzChip = (icn, name, text, cls = '', left = 1) =>
   `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
+const pzNone = t => `<p class="pz-none">${t}</p>`;
 const pzSection = (title, body, extra = '') =>
   `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ''}</h2>${body}</section>`;
 
@@ -185,11 +187,41 @@ function pzNian() {
 <p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
 </section>`;
 }
+// 春联：三条各是什么、现在的实际数值、还差多少触发
+function pzCouplet(sum) {
+  const c = P.cp;
+  if (!c.u) return pzSection('春联', pzNone('还没有。捡到飘来的红纸就能贴：上联决定什么时候触发，下联决定触发什么'));
+  const row = (icn, what, name, pips, text, more = '') =>
+      `<div>${pzImg(icn)}<div class="pz-hd"><b><em>${what}</em>${name}</b>${pips}</div><p>${text}${more ? `<small>${more}</small>` : ''}</p></div>`,
+    five = CP_B.five.every;
+  return pzSection(
+    '春联',
+    `<div class="pz-cp">${
+      row('cp_u_' + c.u, '上联', CP_U[c.u].s, pzPips(c.ul, CPS.max), cpTextU(), cpPair() ? cpLeft() : '还缺一条下联') +
+      (c.l
+        ? row(
+            'cp_l_' + c.l,
+            '下联',
+            CP_L[c.l].s,
+            pzPips(c.ll, CPS.max),
+            cpTextL(c.l, c.ll, ...cpMul()),
+            c.b === 'five'
+              ? `再触发 ${five - (c.n % five)} 次是大号：${cpTextL(c.l, c.ll, ...cpMul(true))}`
+              : c.b === 'twice'
+                ? '每次触发放两次'
+                : '',
+          )
+        : '') +
+      (c.b ? row('cp_' + c.b, '横批', CP_B[c.b].s, '', CP_B[c.b].d()) : '')
+    }${P.dmg.couplet ? pzBar('本局伤害', P.dmg.couplet, sum) : ''}</div>`,
+    cpPair() ? `已触发 ${c.n} 次` : '',
+  );
+}
 export function pauseBoard() {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
     wp = Object.keys(P.wp),
     pk = Object.keys(P.ps),
-    none = t => `<p class="pz-none">${t}</p>`;
+    none = pzNone;
   const sks =
     Object.keys(P.sk)
       .map(k => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ''}</span>`)
@@ -199,7 +231,7 @@ export function pauseBoard() {
       .join('');
   const combos = pzCombos();
   const other = Object.keys(P.dmg)
-    .filter(k => !P.wp[k])
+    .filter(k => !P.wp[k] && k !== 'couplet')
     .sort((a, b) => P.dmg[b] - P.dmg[a])
     .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum))
     .join('');
@@ -212,6 +244,7 @@ ${qualHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 <p class="pz-line">以下整局保留</p>
+${pzCouplet(sum)}
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection(
   '宝物',

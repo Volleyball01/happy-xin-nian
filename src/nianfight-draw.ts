@@ -6,6 +6,7 @@ import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, put, sprite
 import { scareDraw } from './lights';
 import { FEAR, FEAR_TXT, crackPt, nianBosses, type Gear, type NianEv, type NianFight } from './nianfight';
 import { NIAN_SP, nianLook, nianScrap, tearEdge } from './sprites-nian';
+import { cpPad } from './couplet-draw';
 
 // ---------- 提前画好的贴图 ----------
 const lampBig = (on: boolean) =>
@@ -709,7 +710,7 @@ export function nianOverlay() {
     const dx = o.x - P.x,
       dy = o.y - P.y;
     if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
-    const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
+    const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
       x = W / 2 + dx * k,
       y = H / 2 + dy * k;
     g.save();

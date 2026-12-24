@@ -13,6 +13,7 @@ import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
 import { wOpt, haveW } from './upgrades';
 import { labSetup, labExit } from './lab';
+import { CP_B, CP_L, CP_U, cpTextL, cpTextU } from './couplet';
 
 export const dayKey = () => {
   const d = new Date();
@@ -89,6 +90,13 @@ export function dexHtml(all?) {
     })
     .join('')}</div>
     <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map(s => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join('')}</div>
+    <h2>春联（捡红纸，自己配）</h2><div class="dex a">${[
+      ...Object.keys(CP_U).map(k => ['上联', CP_U[k].s, cpTextU(k, 1, '')]),
+      ...Object.keys(CP_L).map(k => ['下联', CP_L[k].s, cpTextL(k, 1)]),
+      ...Object.keys(CP_B).map(k => ['横批', CP_B[k].s, CP_B[k].d()]),
+    ]
+      .map(([a, b, c]) => `<div><b>${b}</b><span>${a}：${c}</span></div>`)
+      .join('')}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
       .map(k => it(k, ENAME[k], '', all || S[k], how(k)))
       .join('')}</div>

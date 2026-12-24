@@ -1,7 +1,7 @@
 // 暂停和结算
 import { mode, setMode, P, BS, T, setOpts, M } from './state';
 import { $ } from './dom';
-import { BOSS_AT, clock } from './util';
+import { BOSS_AT, clock, pct } from './util';
 import { WP } from './data-gear';
 import { SRC } from './data-world';
 import { save } from './save';
@@ -12,14 +12,21 @@ import { dayKey, begin, menu } from './menu';
 import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 import { endPauseAct, END_TXT } from './endless';
 import { finaleSkip, finaleStart } from './finale';
+import { cpNames } from './couplet';
 
-export const dmgs = () =>
-  Object.keys(P.dmg)
-    .sort((a, b) => P.dmg[b] - P.dmg[a])
-    .map(k => [
-      WP[k] ? (P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
-      Math.round(P.dmg[k]).toLocaleString() + ' 伤害',
-    ]);
+export const dmgs = () => {
+  const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
+    cp = cpNames();
+  return [
+    ...(cp ? [['春联', cp]] : []),
+    ...Object.keys(P.dmg)
+      .sort((a, b) => P.dmg[b] - P.dmg[a])
+      .map(k => [
+        WP[k] ? (P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
+        `${Math.round(P.dmg[k]).toLocaleString()} 伤害，占 ${pct(P.dmg[k] / sum)}`,
+      ]),
+  ];
+};
 export function pause() {
   if (mode === 'play') {
     if (P.winT > 0) finaleStart(); // 刚赢就切后台、关网页：先把成绩存下来
