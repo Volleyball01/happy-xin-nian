@@ -67,19 +67,39 @@ const lampBody = {
     rect(y, 10.5, -37, 13, 3.5, 1);
     for (const x of [14, 17, 20]) line(on ? '#ff6a45' : '#6b4542', 1.5, x, -33, x, -25);
   },
-  // 落地宫灯：木框糊纸
+  // 落地宫灯：翘檐、红框、圆光，两边挂穗
   box: on => () => {
-    const f = on ? '#a32a1c' : '#54403a',
-      p = on ? '#ffc65a' : '#716b62';
-    poly(f, -17, -34, 17, -34, 12, -41, -12, -41);
-    rect(p, -14, -34, 28, 30, 1);
-    if (on) ell(0, -19, 9, 11, '#fff0b4');
-    for (const x of [-14, 14]) line(f, 3, x, -34, x, -4);
-    line(f, 1.8, -5, -34, -5, -4);
-    line(f, 1.8, 5, -34, 5, -4);
-    line(f, 1.8, -14, -26, 14, -26);
-    line(f, 1.8, -14, -12, 14, -12);
-    rect(f, -17, -5, 34, 5, 1);
+    const f = on ? '#b32a1c' : '#5a403b',
+      p = on ? '#ffc65a' : '#716b62',
+      y = on ? '#ffd873' : '#857552';
+    // 灯身上宽下窄
+    poly(p, -14, -36, 14, -36, 10, -8, -10, -8);
+    if (on) ell(0, -23, 9, 10, '#fff0b4');
+    line(f, 2.4, -14, -36, -10, -8);
+    line(f, 2.4, 14, -36, 10, -8);
+    line(f, 1.6, -5, -36, -3.6, -8);
+    line(f, 1.6, 5, -36, 3.6, -8);
+    circ(0, -22, 6.4, f);
+    circ(0, -22, 4.4, on ? '#fff0b4' : '#857d70');
+    // 翘起来的檐角和宝顶
+    g.fillStyle = f;
+    g.beginPath();
+    g.moveTo(-23, -43);
+    g.quadraticCurveTo(-13, -37, -8, -46);
+    g.lineTo(8, -46);
+    g.quadraticCurveTo(13, -37, 23, -43);
+    g.quadraticCurveTo(18, -35, 15, -34);
+    g.lineTo(-15, -34);
+    g.quadraticCurveTo(-18, -35, -23, -43);
+    g.fill();
+    line(y, 1.6, -14, -36, 14, -36);
+    circ(0, -48, 3, y);
+    for (const x of [-21, 21]) {
+      line(y, 1, x, -41, x, -35);
+      line(on ? '#ff6a45' : '#6b4542', 2.6, x, -34, x, -25);
+    }
+    rect(f, -13, -9, 26, 4, 1);
+    rect(f, -9, -5, 18, 5, 1);
   },
   // 纸莲花灯，三盏一组
   lotus: on => () => {
@@ -163,27 +183,109 @@ const STR_OFF = texOf(280, 150, 2, () => {
     g.globalAlpha = 0.5;
     eachMini((x, y) => stamp(g, GL.core, x, y + 10, 0.42))();
   });
-// 窗格漏出来的暖光，斜着铺在地上
-const WINDOW = texOf(200, 150, 1, () => {
-  g.transform(1, 0, -0.5, 0.72, 0, 0);
-  const l = g.createLinearGradient(0, -90, 0, 90);
-  l.addColorStop(0, 'rgba(255,176,72,.95)');
-  l.addColorStop(1, 'rgba(255,120,40,.35)');
-  g.fillStyle = l;
-  g.fillRect(-52, -86, 104, 172);
-  g.globalCompositeOperation = 'destination-out';
-  for (const x of [-26, 0, 26]) line('#000', 5, x, -86, x, 86);
-  for (const y of [-52, 52]) line('#000', 5, -52, y, 52, y);
-  // 中间贴一张圆窗花
-  circ(0, 0, 33, '#000');
-  g.globalCompositeOperation = 'source-over';
-  arc('rgba(255,170,70,.9)', 3, 0, 0, 27, 0, TAU);
+// 中式花窗漏出来的暖光，斜着铺在地上。镂空的是木格，亮的是光。两款：八角灯笼锦、圆形海棠窗
+const WIN_LIT = 'rgba(255,170,72,.92)';
+const winLight = (shape: () => void, bars: () => void, paper: () => void) =>
+  texOf(200, 150, 1, () => {
+    g.transform(1, 0, -0.32, 0.68, 0, 0);
+    const l = g.createLinearGradient(0, -90, 0, 90);
+    l.addColorStop(0, 'rgba(255,180,78,.95)');
+    l.addColorStop(1, 'rgba(255,124,44,.5)');
+    g.fillStyle = l;
+    shape();
+    g.globalCompositeOperation = 'destination-out';
+    bars();
+    circ(0, 0, 30, '#000');
+    g.globalCompositeOperation = 'source-over';
+    paper(); // 正中贴一张窗花
+  });
+const octPath = (r: number) => {
+  g.beginPath();
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * TAU;
-    ell(Math.cos(a) * 15, Math.sin(a) * 15, 9, 4, 'rgba(255,170,70,.9)', a);
+    const a = ((i + 0.5) / 8) * TAU;
+    g.lineTo((Math.cos(a) * r) / 0.924, (Math.sin(a) * r) / 0.924);
   }
-  circ(0, 0, 4, 'rgba(255,170,70,.9)');
-});
+  g.closePath();
+};
+const winRing = (w: number, path: () => void) => {
+  g.strokeStyle = '#000';
+  g.lineWidth = w;
+  g.lineJoin = 'miter';
+  path();
+  g.stroke();
+};
+const WINDOWS = [
+  winLight(
+    () => {
+      octPath(84);
+      g.fill();
+    },
+    () => {
+      winRing(4.5, () => octPath(74));
+      winRing(4, () => octPath(50));
+      for (let i = 0; i < 4; i++) {
+        g.save();
+        g.rotate((i / 4) * TAU);
+        // 每边一个“回”字，靠短木条和里外两圈连起来
+        for (const x of [-15, 15]) line('#000', 3.6, x, -74, x, -50);
+        line('#000', 3.6, -15, -62, 15, -62);
+        line('#000', 3.6, 0, -50, 0, -30);
+        g.rotate(TAU / 8);
+        line('#000', 3.6, 0, -74, 0, -30);
+        line('#000', 3.6, -13, -62, 13, -62);
+        g.restore();
+      }
+    },
+    () => {
+      arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
+      for (let i = 0; i < 5; i++) {
+        // 五瓣梅花
+        const a = (i / 5) * TAU - TAU / 4;
+        circ(Math.cos(a) * 12, Math.sin(a) * 12, 7.6, WIN_LIT);
+      }
+      g.globalCompositeOperation = 'destination-out';
+      circ(0, 0, 5.5, '#000');
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU - TAU / 4;
+        line('#000', 1.4, Math.cos(a) * 6, Math.sin(a) * 6, Math.cos(a) * 13, Math.sin(a) * 13);
+      }
+      g.globalCompositeOperation = 'source-over';
+      circ(0, 0, 3, WIN_LIT);
+    },
+  ),
+  winLight(
+    () => {
+      g.beginPath();
+      g.arc(0, 0, 84, 0, TAU);
+      g.fill();
+    },
+    () => {
+      arc('#000', 4.5, 0, 0, 74, 0, TAU);
+      // 四瓣海棠套着外圈
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU;
+        arc('#000', 4, Math.cos(a) * 40, Math.sin(a) * 40, 34, a - 1.95, a + 1.95);
+        const b = a + TAU / 8;
+        line('#000', 4, Math.cos(b) * 30, Math.sin(b) * 30, Math.cos(b) * 74, Math.sin(b) * 74);
+        for (const d of [-0.2, 0.2])
+          line('#000', 3.2, Math.cos(b) * 52, Math.sin(b) * 52, Math.cos(b + d) * 74, Math.sin(b + d) * 74);
+      }
+    },
+    () => {
+      // 团寿
+      arc(WIN_LIT, 2.6, 0, 0, 26, 0, TAU);
+      line(WIN_LIT, 3.2, 0, -19, 0, 19);
+      for (const [y, w] of [
+        [-13, 11],
+        [-6, 17],
+        [6, 17],
+        [13, 11],
+      ])
+        line(WIN_LIT, 3, -w, y, w, y);
+      for (const d of [-1, 1]) line(WIN_LIT, 3, d * 17, -6, d * 17, 0, d * 7, 0);
+    },
+  ),
+];
 
 // ---------- 灯的位置和点亮状态 ----------
 const LAMP_Y = { pole: -48, box: -19, lotus: -4 }, // 灯芯离脚下多高
@@ -238,7 +340,7 @@ const litC = document.createElement('canvas'),
   hotC = document.createElement('canvas'),
   litG = litC.getContext('2d'),
   hotG = hotC.getContext('2d');
-const winL: [number, number, number][] = [];
+const winL: [number, number, number, number][] = []; // x、y、亮度、哪一款
 let hotNow = 0; // 满格的暖意，慢慢涨慢慢退
 export const ROAR_LIGHT = 5; // 醒狮吼照亮几秒
 const rgbOf = a => `rgb(${a.map(v => Math.round(clamp(v, 0, 1) * 255)).join()})`;
@@ -363,7 +465,7 @@ export function nightGround(cx: number, cy: number) {
       if (q <= 0) continue;
       const x = (i + 0.2 + 0.6 * hash(i, j + 3)) * WIN_C - cx,
         y = (j + 0.2 + 0.6 * hash(j, i + 5)) * WIN_C - cy;
-      winL.push([x, y, q]);
+      winL.push([x, y, q, (i + j) & 1]);
       shine(x, y, 130, 0.5 * q, GL.warm, GL.amber, 0.3 * q);
     }
   let cap = 26;
@@ -423,9 +525,9 @@ export function nightGround(cx: number, cy: number) {
   }
   g.globalCompositeOperation = 'lighter';
   g.drawImage(hotC, 0, 0, nw * LR, nh * LR);
-  for (const [x, y, q] of winL) {
+  for (const [x, y, q, k] of winL) {
     g.globalAlpha = 0.42 * q;
-    stamp(g, WINDOW, x, y);
+    stamp(g, WINDOWS[k], x, y);
   }
   winL.length = 0;
 
