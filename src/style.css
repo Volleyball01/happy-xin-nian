@@ -1596,3 +1596,21 @@ body.finale #ult {
 #fear.run b {
   color: #b9ecff;
 }
+/* 灯谜面板上的连胜灯笼 */
+.streak {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.streak img {
+  width: 34px;
+  height: 46px;
+  margin: 0 4px;
+}
+.streak p {
+  margin: 4px 0 2px;
+  font-weight: 700;
+  color: var(--red);
+}
+.streak small {
+  color: #7a5348;
+}

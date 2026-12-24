@@ -12,6 +12,7 @@ import { dayKey, begin, menu } from './menu';
 import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 import { endPauseAct, END_TXT } from './endless';
 import { finaleSkip, finaleStart } from './finale';
+import { happenStop } from './happen';
 
 export const dmgs = () =>
   Object.keys(P.dmg)
@@ -98,6 +99,7 @@ export function settle(win, bossDeath = false) {
   return n;
 }
 export function over(win) {
+  happenStop();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;

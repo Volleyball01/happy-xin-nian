@@ -8,6 +8,7 @@ import { calm } from './dom';
 import { nianOverlay } from './nianfight-draw';
 import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
+import { happenScreen } from './happen-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -59,6 +60,7 @@ export function drawOverlay(cx: number, cy: number) {
     }
   }
   if (!(P.winT > 0)) nianOverlay();
+  happenScreen(cx, cy);
   finaleScreen();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;

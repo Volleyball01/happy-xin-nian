@@ -12,6 +12,7 @@ import { over } from './results';
 import { endGoldOk, endShieldOk } from './endless';
 import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
+import { phoneSave } from './happen';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -189,6 +190,7 @@ export function ouch(d, bullet?) {
   sfx('hurt');
   spark(P.x, P.y, 10, [RED, '#fff']);
   say('-' + Math.round(d), P.x, P.y - 40, '#ff9d94', 20);
+  if (P.hp <= 0 && phoneSave()) return; // 没打完的电话先于妈祖
   if (P.hp <= 0) {
     if (P.rev > 0 && !P.dm) {
       P.rev--;

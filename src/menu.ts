@@ -13,6 +13,7 @@ import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
 import { wOpt, haveW } from './upgrades';
 import { labSetup, labExit } from './lab';
+import { happenDex } from './happen';
 
 export const dayKey = () => {
   const d = new Date();
@@ -98,6 +99,7 @@ export function dexHtml(all?) {
     <h2>神明</h2><div class="dex">${Object.keys(GOD)
       .map(k => it(k, GOD[k].n, GOD[k].d, all || M.god[k], '请神明时选它一次'))
       .join('')}</div>
+    ${happenDex(all)}
     <h2>补给和道具</h2><div class="dex">${Object.entries({ ...FOOD, ...ITEM })
       .map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k)))
       .join('')}</div>${

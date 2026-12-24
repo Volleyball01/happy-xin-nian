@@ -13,6 +13,7 @@ import { nianGround, nianTop, nianPose, nianSkinOf } from './nianfight-draw';
 import { drawOverlay } from './draw-overlay';
 import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
+import { happenGround, happenTop } from './happen-draw';
 
 export function draw() {
   setG(main);
@@ -70,6 +71,7 @@ export function draw() {
     }
   }
   nianGround();
+  happenGround();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -280,6 +282,7 @@ export function draw() {
     }
   }
   nianTop();
+  happenTop();
   for (const q of EB)
     if (vis(q)) {
       circ(q.x, q.y, q.r + 3, PAPER);

@@ -1023,6 +1023,103 @@ const tests=[
     for(let i=0;i<1500&&G.x('finaleOn()');i++){G.x('step(1/60,[0,0])');if(i%60===0)G.render()}eq(G.x('mode'),'play','演完接着练');ok(G.x('P.mood')<60&&!G.x('P.moodOn'),'年味退回');steps(G,3)}
   ok(len[1]<len[0],'第二回应更短');G.x('labToMenu()');eq(G.x('JSON.stringify(M)'),old,'不影响正式存档');
 }],
+['事件抽取：一轮内不重样，全见过后重新洗牌，没见过的优先',()=>{
+  const G=quiet();
+  const draw=()=>G.x('(()=>{const k=hapPick({},Math.random);hapMark(k);return k})()'),all=G.x('Object.keys(HAPS).sort().join()');
+  for(let r=0;r<8;r++){const got=[...Array(all.split(',').length)].map(draw);eq(got.sort().join(),all,`第 ${r+1} 轮`)}
+  G.x("delete M.hap.met.train;M.hap.left=['rain']");for(let i=0;i<10;i++)eq(G.x('hapPick({},Math.random)'),'train','没见过的优先');
+  eq(Object.keys(JSON.parse(G.store.nian2).hap.met).length>0,true,'进度应存档');
+}],
+['事件排期：每局 2 到 3 个，错开，只在 90 秒到 9:15 之间，Boss 在场不开',()=>{
+  const counts=new Set;
+  for(let seed=1;seed<=12;seed++){
+    const G=quiet({seed});G.x('P.wp={};P.labGod=true');const log=[];let cur=null,overlap=0;
+    for(let i=0;i<600*10;i++){G.x('P.q=[];P.pend=0;step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur)log.push([s.k,G.x('T')]);cur=s}
+    ok(log.length>=2&&log.length<=3,`种子 ${seed} 开了 ${log.length} 个`);counts.add(log.length);
+    for(const [k,t] of log)ok(t>90&&t<=555.2,`${k} 开在 ${t.toFixed(0)} 秒`);
+    for(let i=1;i<log.length;i++)ok(log[i][1]-log[i-1][1]>30,'应错开');
+    eq(new Set(log.map(q=>q[0])).size,log.length,'同一局不重样')}
+  eq([...counts].sort().join(),'2,3','两种数量都应出现');
+  const G=quiet();G.x("P.wp={};P.labGod=true;hapState().plan=[100];T=99.9;P.hap.last=T;bossIn('xi');BS[0].sp=0;BS[0].cd=1e9");steps(G,3);
+  eq(G.x('P.hap.cur'),null,'Boss 在场不开');G.x('BS=[];E=[]');steps(G,.2);ok(G.x('P.hap.cur'),'Boss 打完再开');
+  const H=quiet();H.x("P.wp={};P.labGod=true;hapState().plan=[170];T=169.9;P.hap.last=T");steps(H,1);eq(H.x('P.hap.cur'),null,'夕马上要来时先不开');
+}],
+['通关后接着守岁：隔几分钟来一个事件',()=>{
+  const G=quiet();G.x('P.wp={};P.won=true;P.wonAt=600;P.labGod=true;T=600;hapState()');const log=[];let cur=null;
+  G.x("P.end={done:{0:1,1:1,2:1},previewed:{},dmNext:0}");
+  for(let i=0;i<1100*10;i++){G.x('P.q=[];P.pend=0;P.th=999;P.fo=999;E=[];step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur)log.push(G.x('T'));cur=s}
+  ok(log.length>=4,'应不断有事件：'+log.length);ok(log[0]>=660&&log[0]<=705,'第一个在通关后一分多钟：'+log[0]);
+  for(let i=1;i<log.length;i++){const d=log[i]-log[i-1];ok(d>=169&&d<=235,'间隔 '+d.toFixed(0))}
+}],
+['每日一局的事件顺序和时间按日期固定，不读也不改个人抽签进度',()=>{
+  const run=(seed,hap)=>{const G=create({seed:1,storage:hap?{nian2:JSON.stringify({hap})}:{}});G.reseed(seed);G.x('begin(true)');if(G.x('mode')==='pick')G.x('take(0)');
+    G.x('P.wp={};P.labGod=true;P.th=99;P.fo=99;P.spawn=1e9');const log=[],m=JSON.stringify(G.x('M.hap||null'));let cur=null;
+    for(let i=0;i<580*10;i++){G.x('P.q=[];P.pend=0;step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur)log.push(s.k+'@'+G.x('T').toFixed(1)+':'+G.x('P.hap.cur.r()'));cur=s}
+    eq(JSON.stringify(G.x('M.hap||null')),m,'个人进度不变');return log.join()};
+  const a=run(5),b=run(999,{met:{rain:1,train:1},left:['phone']});ok(a.length,'应有事件');eq(a,b,'两个人的每日事件');
+}],
+['旧存档没有事件字段也能读，坏掉的字段不报错',()=>{
+  for(const hap of[undefined,null,7,{met:null,left:'x'},{met:{gone:1},left:['gone']}]){
+    const G=create({seed:1,storage:{nian2:JSON.stringify({money:8,hap})}});G.x('menu();menu("dex")');ok(G.els.menu.innerHTML.includes('年俗见闻')&&G.els.menu.innerHTML.includes('还没碰上'),'图鉴页');
+    const k=G.x('hapPick({},Math.random)');ok(G.x(`!!HAPS['${k}']`),'应能抽');G.x(`hapMark('${k}')`);eq(G.x('M.money'),8,'旧数据保留');
+    G.x('menu("dex")');ok(G.els.menu.innerHTML.includes(G.x(`HAPS['${k}'].n`)),'见过的应显示名字')}
+}],
+['练功房能直接触发每个事件，图鉴和存档不变；年兽在场时不开',()=>{
+  const raw=JSON.stringify({money:9}),G=create({seed:2,storage:{nian2:raw}});G.x('labSetup();labStart();P.labGod=true');
+  for(const k of G.x('Object.keys(HAPS)')){G.x("labOpen('event')");ok(G.els.menu.innerHTML.includes(`data-lab="happen" data-key="${k}"`),'应有按钮 '+k);G.x(`labDo('happen','${k}')`);G.x('labResume()');eq(G.x('P.hap.cur.k'),k,'触发');steps(G,.5);G.render()}
+  G.x("bossIn('boss')");eq(G.x("happenForce('rain')"),false,'年兽在场');
+  G.x('labToMenu()');eq(G.store.nian2,raw,'正式存档不变');ok(!G.x('P.hap'),'退出后不残留');
+}],
+['红包雨：多半是铜钱、有空包、鞭炮只炸妖怪；小年兽抢走后打倒会掉出来；到点收场',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('rain')");const kinds={};
+  for(let i=0;i<13*20;i++){G.x('P.inv=0;step(0.05,[0,0])');for(const q of G.x('P.hap.cur?P.hap.cur.drops:[]'))if(!q.seen){q.seen=1;kinds[q.k]=(kinds[q.k]||0)+1}}
+  ok(kinds.coin>kinds.empty+kinds.cracker&&kinds.empty>0&&kinds.cracker>0,JSON.stringify(kinds));steps(G,12);eq(G.x('P.hap.cur'),null,'应收场');
+  const H=quiet();H.x("P.wp={};happenForce('rain');P.hap.cur.next=1e9;P.money=0;rainDrop(P.hap.cur,P.x,P.y,'coin',0)");steps(H,.05);eq(H.x('P.money'),H.x('RAIN.coin'),'捡铜钱');
+  H.x("rainDrop(P.hap.cur,P.x,P.y,'empty',0)");steps(H,.05);eq(H.x('P.money'),H.x('RAIN.coin'),'空包不给钱');
+  H.x("const e=add('stone',P.x+300,P.y);e.sp=0;e.dmg=0;rainDrop(P.hap.cur,P.x+300,P.y,'cracker',0);P.inv=0;P.hp=50");steps(H,1.2);ok(H.x('E.every(e=>e.hp<e.mhp)'),'鞭炮应炸到妖怪');ok(H.x('P.hp>=50'),'不伤玩家');
+  H.x("E=[];const n=add('nian',P.x+420,P.y);n.sp=0;n.dmg=0;rainDrop(P.hap.cur,P.x+320,P.y,'coin',0)");steps(H,2);
+  eq(H.x('P.hap.cur.thieves.filter(a=>a.has).length'),1,'应被抢走');eq(H.x('P.hap.cur.drops.length'),0,'地上没了');
+  H.x("P.hap.cur.t=1;hurt(E[0],1e9,'item')");steps(H,.05);eq(H.x('P.hap.cur.drops.length'),1,'打倒后掉出来');
+}],
+['绿皮火车：晚点跳一次，带走小怪、重伤精英、不碰 Boss，只把人挤到轨道外',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('train');const s=P.hap.cur;s.late=true;s.y=P.y");let prev=8,jumps=0;
+  for(let i=0;i<30*20&&G.x('P.hap.cur&&!P.hap.cur.go');i++){G.x('step(0.05,[0,0])');const l=G.x('P.hap.cur?P.hap.cur.left:0');if(l>prev+1)jumps++;prev=l}
+  eq(jumps,1,'晚点跳回一次');
+  G.x("const put=(k,x,dy,o)=>{const e=add(k,P.x+x,P.hap.cur.y+dy,o);e.sp=0;e.dmg=0;return e};globalThis.__a=put('nian',300,0);globalThis.__b=put('stone',-300,20,{el:6,z:2});globalThis.__c=put('nian',200,300);bossIn('xi');BS[0].x=P.x+350;BS[0].y=P.hap.cur.y;BS[0].sp=0;BS[0].cd=1e9;P.inv=0;P.hp=P.mhp;globalThis.__h=BS[0].hp;P.hap.cur.y=P.y");
+  const k0=G.x('P.kills');for(let i=0;i<200&&G.x('P.hap.cur');i++)G.x('step(0.02,[0,0])');
+  eq(G.x('P.hap.cur'),null,'应开走');ok(G.x('__a.hp<=0'),'小怪带走');eq(G.x('P.kills')-k0,1,'记一次击退');
+  ok(G.x('__b.hp>0&&__b.hp<__b.mhp*(1-TRAIN.elite*.9)'),'精英重伤');ok(G.x('__c.hp===__c.mhp'),'轨道外不受影响');eq(G.x('BS[0].hp'),G.x('__h'),'Boss 不受影响');
+eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
+}],
+['绿皮火车把站在轨道上的玩家挤出去',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('train');P.hap.cur.y=P.y;P.hap.cur.late=false;P.inv=0");let min=1e9;
+  for(let i=0;i<600&&G.x('P.hap.cur');i++){G.x('step(0.02,[0,0])');const c=G.x('P.hap.cur');if(c&&c.go&&Math.abs(c.head-G.x('P.x'))<50)min=Math.min(min,Math.abs(G.x('P.y')-c.y))}
+  ok(min>=G.x('TRAIN.half'),'车到时应在轨道外：'+min);eq(G.x('P.hp'),G.x('P.mhp'),'不掉血');
+}],
+['没打完的电话：走近接起，回话后只说先忙吧；血要归零时响一次铃挡掉，且只挡一次，先于妈祖',()=>{
+  const G=quiet();G.x("P.wp={};P.hap=null;happenForce('phone')");G.x('P.x=P.hap.cur.x;P.y=P.hap.cur.y');steps(G,1);
+  eq(G.x('mode'),'pick','应弹出电话');eq(G.els.title.textContent,'没打完的电话','标题');ok(G.x('CALLS.some(c=>c.a===$("lead").textContent)'),'家里人的话');
+  G.x('take(0)');eq(G.x('P.note.s'),'先忙吧，回头再打','挂断提示');ok(G.x('P.hap.call!=null'),'记下这通电话');ok(!G.x('HAPS.phone.ok()'),'本局不再抽到');
+  G.x("P.rev=1;P.hp=5;P.inv=0;const e=add('nian',P.x+40,P.y);ouch(999)");
+  eq(G.x('mode'),'play','挡住');eq(G.x('P.rev'),1,'妈祖还没用');eq(G.x('P.hp'),G.x('P.mhp*PHONE.heal'),'回少量血');eq(G.x('P.inv'),G.x('PHONE.inv'),'无敌');ok(G.x('E[0].kx>0'),'推开妖怪');ok(G.x('P.hap.card'),'接上后半句');G.render();
+  G.x('P.inv=0;ouch(999)');eq(G.x('P.rev'),0,'第二次用妈祖');G.x('P.inv=0;ouch(999)');eq(G.x('mode'),'over','第三次倒下');
+}],
+['死斗里电话不生效；不接不挂账，响完自己停',()=>{
+  const G=quiet();G.x("P.wp={};hapState().call=0;P.dm=1800;P.inv=0;ouch(9999)");eq(G.x('mode'),'over','死斗里照样倒下');
+  const H=quiet();H.x("P.wp={};happenForce('phone');P.hap.cur.x=P.x+2000");steps(H,31);eq(H.x('P.hap.cur'),null,'响完收场');eq(H.x('P.hap.call'),null,'没接');eq(H.x('mode'),'play','没有惩罚');
+}],
+['事件收场：年兽登场、跨年演出、死亡、重开、练功房跳时间都不残留',()=>{
+  const cases={'年兽':G=>{G.x("bossIn('boss')");steps(G,.1)},'跨年':G=>G.x("finaleStart('dawn',()=>{})"),'死亡':G=>G.x('P.inv=0;ouch(9999)'),'重开':G=>G.x('begin(false)')};
+  for(const k of ['rain','train','phone'])for(const [n,f] of Object.entries(cases)){const G=quiet();G.x(`P.wp={};happenForce('${k}')`);steps(G,.3);f(G);eq(G.x('P.hap&&P.hap.cur||null'),null,`${k} 遇到${n}`);G.render()}
+  const L=create({seed:2});L.x("labSetup();labStart();happenForce('train');labSeek(0);labOpen('when');labDo('when','0,1')");eq(L.x('P.hap.cur'),null,'跳时间');
+}],
+['灯谜连胜：连对奖励递增并点亮灯笼，猜错只清零',()=>{
+  const G=quiet();const play=right=>{G.x('riddle()');const lead=G.els.lead.textContent,ans=G.x('RID').find(r=>r[0]===lead)[1],html=G.els.menu.innerHTML;const m=G.x('P.money'),p=G.x('P.pend');takeOpt(G,G.x('opts').findIndex(o=>(o.n===ans)===right));const r=[G.x('P.money')-m,G.x('P.pend')-p,html];G.x('P.pend=0;P.q=[];E=[]');return r};
+  const S=G.x('STREAK');for(let i=0;i<4;i++){const [m,p]=play(true),q=S[Math.min(i,S.length-1)];eq(m,q[0],`第 ${i+1} 连胜铜钱`);eq(p,q[1],`第 ${i+1} 连胜强化`)}
+  G.x("OB.push({k:'riddle',x:P.x+200,y:P.y,t:0,l:45,p:0})");G.render();
+  const [m,p]=play(false);eq(m,0,'猜错不给');eq(p,0,'猜错不给');eq(G.x('P.hap.streak'),0,'清零');eq(play(true)[0],S[0][0],'重新从第一连胜算');
+  ok(play(true)[2].includes(`${S[2]?S[1][0]:0} 铜钱`),'面板写明奖励');
+}],
 ];
 
 let failed=0;
