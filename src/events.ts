@@ -9,6 +9,7 @@ import { ring } from './spawn';
 import { close, ask } from './panel';
 import { haveW } from './upgrades';
 import { endShieldOk } from './endless';
+import { moodAdd, MOOD } from './night';
 
 export function gods() {
   const o = shuf(
@@ -243,6 +244,7 @@ export function riddle() {
           P.pend++;
           P.money += 20;
           note('猜对了！多选一次强化，得 20 铜钱');
+          moodAdd(MOOD.riddle);
           sfx('evo');
         } else {
           note(`错啦，是「${r[1]}」！妖怪来了`);

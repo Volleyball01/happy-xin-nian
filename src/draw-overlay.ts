@@ -5,12 +5,14 @@ import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
 import { SNOW } from './scenery';
 import { calm } from './dom';
+import { skyAt } from './night';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
     const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * 0.55);
     l.addColorStop(0, '#160a3000');
-    l.addColorStop(1, '#160a30c8');
+    // 深夜本来就暗，少压一点
+    l.addColorStop(1, `rgba(22,10,48,${0.78 - 0.4 * skyAt(T, !!P.dawn).night})`);
     g.fillStyle = l;
     g.fillRect(0, 0, W, H);
   }

@@ -8,13 +8,15 @@ import { u, bf, size, key } from './stats';
 import { add, edge } from './spawn';
 import { ouch, KB_BUILD, KB_GAP, KB_STAND_T } from './combat';
 import { endDmDmg } from './endless';
+import { MOOD } from './night';
 
 export function shoot(x, y, a, v, d, r = 7) {
   EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d: endDmDmg(d), t: 0 });
 }
 export function bossAI(b, dt, dx, dy, m) {
   const rage = b.hp < b.mhp * 0.5,
-    D = P.df.dmg;
+    D = P.df.dmg,
+    sc = b.scare > 0 ? MOOD.scareSp : 1;
   b.cd -= dt;
   if (b.st === 'aim') {
     if (b.cd <= 0) {
@@ -25,8 +27,8 @@ export function bossAI(b, dt, dx, dy, m) {
     return;
   }
   if (b.st === 'rush') {
-    b.x += Math.cos(b.a) * 620 * dt;
-    b.y += Math.sin(b.a) * 620 * dt;
+    b.x += Math.cos(b.a) * 620 * sc * dt;
+    b.y += Math.sin(b.a) * 620 * sc * dt;
     if (b.cd <= 0) {
       b.st = 'walk';
       b.cd = rage ? 1.1 : 1.8;
@@ -45,7 +47,7 @@ export function bossAI(b, dt, dx, dy, m) {
     }
     return;
   }
-  const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? 0.6 : 1) * (P.fast || 1);
+  const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? 0.6 : 1) * sc * (P.fast || 1);
   b.x += (dx / m) * s * dt;
   b.y += (dy / m) * s * dt;
   if (b.cd <= 0) {
@@ -124,6 +126,7 @@ export function enemies(dt) {
       } else e.kbc = 0;
     }
     if (e.boss) {
+      if (e.scare > 0) e.scare -= dt;
       if (!fz) bossAI(e, dt, dx, dy, m);
     } else {
       let s = e.sp * wx * (e.slow > 0 ? 0.5 : 1) * (cake && m < 230 ? 0.25 : 1);

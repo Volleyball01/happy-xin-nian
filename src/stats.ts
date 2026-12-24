@@ -126,6 +126,10 @@ export function reset(daily?) {
     dbuf: 0,
     eat: 0,
     runDone: 0,
+    mood: 0, // 年味，数值见 night.ts
+    moodOn: false,
+    moodN: 0,
+    moodHit: -1e9,
   });
   P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
     shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),

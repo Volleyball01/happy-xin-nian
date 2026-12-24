@@ -115,3 +115,16 @@ export const swirl = (c, w, x, y, r, d = 1) => {
   }
   g.stroke();
 };
+// 提前画好、不加纸边的贴图（背景用），原点在正中；z 是清晰度倍数
+export const texOf = (w, h, z, fn) => {
+  const c = document.createElement('canvas'),
+    old = g;
+  c.width = w * z;
+  c.height = h * z;
+  setG(c.getContext('2d'));
+  g.setTransform(z, 0, 0, z, (w * z) / 2, (h * z) / 2);
+  fn();
+  setG(old);
+  return { c, w, h };
+};
+export const stamp = (c, t, x, y, k = 1) => c.drawImage(t.c, x - (t.w * k) / 2, y - (t.h * k) / 2, t.w * k, t.h * k);

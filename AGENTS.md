@@ -25,10 +25,11 @@
 
 - 页面：`index.html`、`style.css`、入口 `main.ts`（引入顺序就是初始化顺序）
 - 共享状态：`state.ts`。会被重新赋值的变量放这里，别的模块用 `setP()` 这类函数赋值；类型在 `types.ts`
-- 基础：`dom.ts`、`util.ts`、`gfx.ts`（画笔；`sprite()` 自动加纸边和受击闪白）
+- 基础：`dom.ts`、`util.ts`、`gfx.ts`（画笔；`sprite()` 自动加纸边和受击闪白，`texOf()` 是不加纸边的背景贴图）
 - 贴纸 `SP`：`sprites.ts` 和 `sprites-*.ts`；小怪换皮在 `sprites-skins.ts`，按怪物编号挑
 - 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
 - 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
+- 除夕夜：`night.ts`（年味和天色的数值、逻辑，不用随机数；改快慢只动 `MOOD` 和 `SKY`）、`lights.ts`（夜色、院灯、烟花、年兽害怕的绘制，只影响地面和背景）
 - 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 声音与存档：`audio.ts`、`save.ts`

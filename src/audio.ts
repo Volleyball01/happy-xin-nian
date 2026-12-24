@@ -49,6 +49,16 @@ export function sfx(k) {
   if (k === 'level') [60, 64, 67, 72, 76].forEach((n, i) => tone(hz(n + 7), t + i * 0.06, 0.35, 0.1, 'triangle'));
   if (k === 'evo') [60, 67, 72, 76, 79, 84].forEach((n, i) => tone(hz(n), t + i * 0.08, 0.6, 0.12, 'triangle'));
   if (k === 'shield') tone(880, t, 0.3, 0.12, 'triangle', 1500);
+  // 点灯、满格和烟花都很轻，不盖过打斗
+  if (k === 'lamp') {
+    tone(988, t, 0.22, 0.022, 'sine', 1319);
+    tone(1976, t + 0.05, 0.3, 0.009);
+  }
+  if (k === 'full') [55, 62, 67, 71, 74, 79, 83].forEach((n, i) => tone(hz(n), t + i * 0.09, 0.9, 0.07, 'triangle'));
+  if (k === 'pop') {
+    tone(150, t, 0.3, 0.05, 'triangle', 42);
+    tone(2300, t + 0.08, 0.35, 0.008, 'sine', 900);
+  }
   if (k === 'roar') {
     tone(95, t, 1.3, 0.35, 'sawtooth', 38);
     tone(70, t + 0.1, 1.3, 0.3, 'square', 30);

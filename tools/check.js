@@ -687,6 +687,60 @@ const tests=[
   G.x("for(let i=0;i<500;i++)sayHit('c!',0,0,'#fff',20,true)");eq(G.x('TX.length'),G.x('HIT_MAX'),'全是暴击时的上限');
   G.x("say('挡住！',0,0)");ok(G.x("TX.some(t=>t.s==='挡住！')"),'提示类飘字不该被挤掉');
 }],
+['年味：击退、精英、Boss、采青、猜对灯谜都会涨；后期每只涨得少，挨打后歇一会儿',()=>{
+  const kill=(G,o='')=>{G.x('P.mood=0;P.moodOn=false');G.x(`{const e=add('nian',P.x+300,P.y,{${o}});hurt(e,1e12,'item')}`);return G.x('P.mood')};
+  const G=quiet(),near2=(a,b)=>Math.abs(a-b)<1e-9;eq(G.x('P.mood'),0,'开局年味');
+  G.x('P.wp={}');const k0=kill(G);ok(near2(k0,G.x('MOOD.kill')),`开局击退一只应涨 ${G.x('MOOD.kill')}，实际 ${k0}`);
+  ok(near2(kill(G,'el:6'),G.x('MOOD.elite'))&&G.x('MOOD.elite')>k0,'精英应涨得更多');
+  G.x('T=560');ok(kill(G)<k0/3,'后期每只应涨得少很多');G.x('T=30');
+  G.x('P.inv=0;P.dash=0;P.sh=0;ouch(5)');eq(kill(G),0,'刚挨打时击退小怪');
+  ok(kill(G,'el:6')>0,'刚挨打时打败精英照样涨');G.x('T+=MOOD.hitRest');ok(kill(G)>0,'歇够了应继续涨');
+  G.x("bossIn('xi');P.mood=0;hurt(BS[0],1e12,'item')");ok(near2(G.x('P.mood'),G.x('MOOD.boss')),'打败 Boss 应涨');
+  G.x("P.mood=0;P.q=[];P.pend=0;OB=[{k:'cai',x:P.x,y:P.y,t:0,l:45,p:7.99}]");G.x('step(1/60,[0,0])');ok(near2(G.x('P.mood'),G.x('MOOD.cai')),'采青成功应涨');
+  for(const right of[true,false]){
+    G.x('P.pend=0;P.q=[];P.mood=0;riddle()');const ans=G.x('RID').find(r=>r[0]===G.els.lead.textContent)[1];
+    takeOpt(G,G.x('opts').findIndex(o=>(o.n===ans)===right));ok(near2(G.x('P.mood'),right?G.x('MOOD.riddle'):0),right?'猜对应涨':'猜错不应涨')}
+}],
+['年味：Boss 登场吼一声掉一点，不会低于 0；满格迎来年兽不掉',()=>{
+  const G=quiet(),r=G.x('MOOD.roar');G.x('P.wp={}');
+  for(const k of['xi','king','boss']){G.x(`E=[];BS=[];P.moodOn=false;P.mood=60;bossIn('${k}')`);eq(G.x('P.mood'),60-r,`${k} 登场后的年味`)}
+  G.x("P.mood=5;bossIn('xi')");eq(G.x('P.mood'),0,'不够掉时');
+  G.x("E=[];BS=[];P.mood=99;moodAdd(5);bossIn('boss')");eq(G.x('P.mood'),100,'满格迎来年兽');eq(G.x('P.moodOn'),true,'灯应一直亮');
+  G.x("bossIn('xi')");eq(G.x('P.mood'),100-r,'满格时夕来了照样掉');eq(G.x('P.moodOn'),false,'被吼掉后不再是满格');
+  eq(G.x('moodRoar(7)'),7,'年兽战可以直接调用吼叫');eq(G.x('P.mood'),100-r-7,'直接吼掉以后');
+}],
+['年味：封顶 100，涨满触发一次并保持，被吼掉后再涨满能再触发',()=>{
+  const G=quiet();G.x('P.wp={}');G.x('moodAdd(99)');eq(G.x('P.moodN'),0,'没满不触发');
+  G.x('moodAdd(50)');eq(G.x('P.mood'),100,'封顶');eq(G.x('P.moodN'),1,'触发次数');ok(G.x('P.note.s')===G.x('MOOD_TXT.full[0]'),'应报一句吉祥话');
+  G.render();G.x('moodAdd(9)');steps(G,3);eq(G.x('P.mood'),100,'应一直保持满格');eq(G.x('P.moodN'),1,'保持时不重复触发');
+  G.x('moodRoar();moodAdd(99)');eq(G.x('P.moodN'),2,'再涨满应再触发');ok(G.x('P.note.s')===G.x('MOOD_TXT.full[1]'),'第二次换一句');G.render();
+}],
+['年兽害怕：满格时变慢、多受伤，到时恢复；夕和石狮王不怕',()=>{
+  for(const how of['满格迎来','在场时涨满']){
+    const G=quiet();G.x('P.wp={};P.labGod=1');
+    if(how==='满格迎来')G.x("moodAdd(100);bossIn('boss')");else G.x("bossIn('boss');moodAdd(100)");
+    eq(G.x('BS[0].scare'),G.x('MOOD.scareT'),`${how}：害怕秒数`);G.render();
+    const hit=v=>{G.x(`BS[0].scare=${v};BS[0].hp=1e9;BS[0].mhp=1e9`);G.reseed(9);G.x("hurt(BS[0],1000,'item',0,0,1)");return 1e9-G.x('BS[0].hp')};
+    const q=hit(20)/hit(0);ok(Math.abs(q-G.x('MOOD.scareHurt'))<1e-6,`${how}：受伤倍率 ${q}`);
+    const walk=v=>{G.x(`BS[0].scare=${v};BS[0].st='walk';BS[0].cd=9;BS[0].x=P.x;BS[0].y=P.y-400`);G.x('step(1/60,[0,0])');return 400+G.x('BS[0].y-P.y')*1};
+    const w=walk(20)/walk(0);ok(Math.abs(w-G.x('MOOD.scareSp'))<1e-6,`${how}：移速倍率 ${w}`);
+    G.x('BS[0].scare=MOOD.scareT;BS[0].cd=1e9');steps(G,19.5);ok(G.x('BS[0].scare>0'),`${how}：19.5 秒时应还在怕`);steps(G,.6);ok(G.x('!(BS[0].scare>0)'),`${how}：20 秒后应恢复`)}
+  const H=quiet();H.x("P.wp={};bossIn('xi');bossIn('king');moodAdd(100)");ok(H.x('BS.every(b=>!(b.scare>0))'),'夕和石狮王不应害怕');
+}],
+['年味每局清零；练功房里照常涨',()=>{
+  const G=quiet();G.x('moodAdd(100);begin(false)');eq(G.x('P.mood'),0,'新一局的年味');eq(G.x('P.moodN'),0,'新一局的触发次数');eq(G.x('P.moodOn'),false,'新一局不应是满格');
+  const L=create({seed:3});L.x('labStart();P.pend=0;P.q=[]');eq(L.x('P.mood'),0,'练功房开局');L.x("hurt(add('nian',P.x+300,P.y,{el:6}),1e12,'item')");ok(L.x('P.mood')>0,'练功房里应会涨');
+}],
+['天色只看时间：黄昏、入夜、深夜一路变暗变蓝，深夜不全黑，天亮后恢复',()=>{
+  const G=quiet(),at=(t,d=false)=>G.x(`skyAt(${t},${d})`),lum=s=>s.amb[0]+s.amb[1]+s.amb[2];
+  let old=at(0);eq(old.night,0,'开局应是黄昏');eq(old.dusk,1,'开局的夕阳');ok(old.amb[0]>old.amb[2],'黄昏偏暖');
+  for(let t=20;t<=600;t+=20){const s=at(t);ok(s.night>=old.night&&lum(s)<=lum(old)+1e-9,`${t} 秒不应比之前亮`);old=s}
+  eq(old.night,1,'10 分钟应是深夜');ok(old.amb[2]>old.amb[0]*2,'深夜偏蓝');ok(Math.min(...old.amb)>.2,'深夜不能全黑');
+  eq(JSON.stringify(at(1500)),JSON.stringify(old),'之后一直是深夜');eq(at(1800,true).night,0,'天亮后');
+  G.x('moodAdd(60)');eq(JSON.stringify(at(600)),JSON.stringify(old),'天色不受年味影响');
+  for(const [t,m] of[[0,0],[200,50],[450,100],[900,20]])for(const w of["null","{k:'snow',t:9}","{k:'mid',t:9}"]){G.x(`T=${t};P.moodOn=false;P.mood=0;P.wx=${w};P.moodN=0`);G.x(`moodAdd(${m});P.glow={x:P.x,y:P.y,t:T-1}`);G.render();G.render()}
+  G.x('P.dawn=true');G.render();
+}],
 ];
 
 let failed=0;

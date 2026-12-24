@@ -1,4 +1,4 @@
-# 测每帧耗时：python tools/perf.py index.html [另一个.html ...] [scene=lab40] [dev=pc|phone] [prof] [shot=目录]
+# 测每帧耗时：python tools/perf.py index.html [另一个.html ...] [scene=lab40] [dev=pc|phone] [mood=100 满院灯火] [prof] [shot=目录]
 # 要求：pip install playwright，本机装了 Chrome。固定随机数和步长，同一场景新旧版本可以直接比。
 import os, sys, json, collections
 from playwright.sync_api import sync_playwright
@@ -17,12 +17,12 @@ DEV = {'pc': dict(viewport={'width': 1600, 'height': 1000}, device_scale_factor=
        'phone': dict(viewport={'width': 375, 'height': 740}, device_scale_factor=3, has_touch=True, is_mobile=True)}
 INIT = '''(()=>{let a=12345;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 window.__raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>0})()'''
-SETUP = '''async ([t,won,wp])=>{const x=window.__x;x(`labSetup();labStart()`);
+SETUP = '''async ([t,won,wp,mood])=>{const x=window.__x;x(`labSetup();labStart()`);
 x(`P.wp={};P.evo={};P.ps={};for(const k of ${JSON.stringify(wp)}){P.wp[k]=6;P.evo[k]=1}for(const k in PS)P.ps[k]=5;P.up.crit=8;P.mhp=P.hp=500;P.labGod=true`);
 x(`setT(${t});P.won=${!!won};P.wonAt=600;P.th=999;P.fo=999;P.endN=99;`);
 if(t>1800)x(`P.dawn=1;P.dm=1;P.dmAt=1800`);
 const keep=()=>x(`P.xp=0;P.pend=0;P.q=[];P.hp=P.mhp;P.th=999;P.fo=999;if(!P.wx&&${t}>1800)P.wx={k:'mid',t:20};if(mode!=='play')setMode('play')`);
-window.__keep=keep;for(let i=0;i<600;i++){keep();x('step(1/60,[0,0])')}}'''
+x(`if(typeof moodAdd==='function'){P.mood=0;P.moodOn=false;moodAdd(${mood})}`);window.__keep=keep;for(let i=0;i<600;i++){keep();x('step(1/60,[0,0])')}x(`if(typeof lightsFest==='function'&&${mood}>=100)lightsFest(60)`)}'''
 RUN = '''async n=>{const x=window.__x,f=x('()=>{const a=performance.now();step(1/60,[0,0]);const b=performance.now();draw();const c=performance.now();hud();return[b-a,c-b,performance.now()-c]}');
 const R=[],D=[];let last=0;await new Promise(ok=>{let i=0;const go=()=>{const now=performance.now();if(last&&i>20)D.push(now-last);last=now;window.__keep();R.push(f());++i<n?window.__raf(go):ok()};window.__raf(go)});
 const s=a=>[...a].sort((p,q)=>p-q),q=(a,k)=>+s(a)[Math.floor((a.length-1)*k)].toFixed(1),c=i=>R.slice(20).map(r=>r[i]);
@@ -39,7 +39,7 @@ with sync_playwright() as p:
                 g.on('pageerror', lambda e: er.append(str(e)))
                 g.add_init_script(INIT)
                 g.route('http://localhost/perf', lambda r: r.fulfill(body=h, content_type='text/html; charset=utf-8'))
-                g.goto('http://localhost/perf'); g.evaluate(SETUP, list(SCENES[sc]))
+                g.goto('http://localhost/perf'); g.evaluate(SETUP, list(SCENES[sc]) + [int(opt.get('mood', 0))])
                 cdp = c.new_cdp_session(g)
                 if dev == 'phone': cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
                 if 'prof' in sys.argv: cdp.send('Profiler.enable'); cdp.send('Profiler.start')

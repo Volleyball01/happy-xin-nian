@@ -10,6 +10,7 @@ import { quipTrigger } from './quips';
 import { bossIn } from './spawn';
 import { over } from './results';
 import { endGoldOk, endShieldOk } from './endless';
+import { MOOD, moodKill } from './night';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -21,6 +22,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   d *= pw() * R(0.9, 1.1);
   const cr = Math.random() < crit();
   if (cr) d *= 2;
+  if (e.scare > 0) d *= MOOD.scareHurt;
   e.fl = 0.09;
   P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
   e.hp -= d;
@@ -80,6 +82,7 @@ export function drop(k, x, y) {
 }
 export function die(e) {
   P.kills++;
+  moodKill(e);
   if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
   else {
     P.qk = 1;
@@ -178,6 +181,7 @@ export function ouch(d, bullet?) {
   }
   d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
+  P.moodHit = T;
   P.inv = 0.8;
   P.shake = 0.25;
   sfx('hurt');

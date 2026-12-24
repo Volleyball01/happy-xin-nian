@@ -8,7 +8,22 @@ import { BUFF } from './data-world';
 import { sfx } from './audio';
 import { syn, bf, note } from './stats';
 import { END_TXT } from './endless';
+import { moodHint } from './night';
 
+let moodS = '';
+// 年味条：只有变了才动页面
+function moodHud() {
+  const n = Math.floor(P.mood),
+    h = mode === 'menu' ? '' : moodHint(),
+    s = n + (P.moodOn ? 'f' : '') + h;
+  if (s === moodS) return;
+  moodS = s;
+  $('moodf').style.width = n + '%';
+  $('mood').className = P.moodOn ? 'full' : '';
+  $('mood').setAttribute('aria-label', '年味 ' + n);
+  $('moodh').hidden = !h;
+  $('moodh').textContent = h;
+}
 export let bfS = '';
 export function hud() {
   $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
@@ -20,6 +35,7 @@ export function hud() {
   $('time').className = P.dm ? 'dm' : '';
   $('kills').textContent = P.kills + ' 击退';
   $('cash').textContent = (P.money | 0) + ' 铜钱';
+  moodHud();
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
   $('vig').className = mode !== 'menu' && P.hp < P.mhp * 0.3 ? 'low' : '';
@@ -36,7 +52,7 @@ export function hud() {
   const b = BS.find(q => q.k === 'boss' || q.k === 'boss2') || BS.at(-1);
   $('boss').hidden = !b;
   if (b) {
-    $('bn').textContent = b.n;
+    $('bn').textContent = b.n + (b.scare > 0 ? `（害怕 ${Math.ceil(b.scare)}）` : '');
     $('bf').style.width = clamp((b.hp / b.mhp) * 100, 0, 100) + '%';
   }
   const s =

@@ -1,5 +1,5 @@
 // 道具、圣旨和大招
-import { mode, P, E, setEB, setHZ, FX, GEM, ZN, AL, M } from './state';
+import { mode, P, E, setEB, setHZ, FX, GEM, ZN, AL, T, M } from './state';
 import { TAU } from './util';
 import { RED, GOLD } from './gfx';
 import { FOOD, ITEM, DUR } from './data-world';
@@ -76,6 +76,7 @@ export function ult() {
   setHZ([]);
   sfx('roar');
   note('醒狮吼！', 40);
+  P.glow = { x: P.x, y: P.y, t: T }; // 吼亮夜空，lights.ts 画
   FX.push({ k: 'ult', x: P.x, y: P.y, t: 0, l: 0.9 });
   FX.push({ k: 'wave', x: P.x, y: P.y, r: 620, t: 0, l: 0.7, c: RED });
   for (const e of [...E])

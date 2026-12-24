@@ -39,7 +39,7 @@ canvas#c {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #0000 55%, #06302d99);
+  background: radial-gradient(ellipse at center, #0000 55%, #0a1f3a99);
   transition: background 0.3s;
 }
 #vig.low {
@@ -1415,4 +1415,78 @@ button:focus-visible {
 .lab-evo input:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* 年味条：时间下面的小灯笼，涨满会亮 */
+#mood {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+#mood b {
+  flex: none;
+}
+#mood svg {
+  flex: none;
+  width: 19px;
+  height: 22px;
+  stroke: #ffd873;
+  stroke-width: 1.4;
+}
+#mood svg .s {
+  stroke: #ffd873;
+}
+#mood svg .cap {
+  fill: #f0b429;
+  stroke: none;
+}
+#mood svg ellipse {
+  fill: #8d4b45;
+  stroke: none;
+}
+#mood svg .in {
+  fill: #a8665d;
+}
+#mood span {
+  flex: 0 1 104px;
+  height: 10px;
+  border: 2px solid var(--paper);
+  border-radius: 6px;
+  background: #06302d;
+  overflow: hidden;
+}
+#mood i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #e8453c, #ffc24a);
+  transition: width 0.3s;
+}
+#mood.full svg {
+  filter: drop-shadow(0 0 5px #ffb340);
+}
+#mood.full svg ellipse {
+  fill: #f0402c;
+}
+#mood.full svg .in {
+  fill: #ffd873;
+}
+#mood.full span {
+  border-color: #ffd873;
+  box-shadow: 0 0 8px #ffb340;
+}
+#moodh {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#moodh[hidden] {
+  display: none;
 }

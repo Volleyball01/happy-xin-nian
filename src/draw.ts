@@ -8,6 +8,7 @@ import { skinOf } from './sprites-skins';
 import { FOOD } from './data-world';
 import { bf, size, maxChg, rollCd } from './stats';
 import { ground } from './scenery';
+import { nightGround, scareDraw, scareShake } from './lights';
 import { drawOverlay } from './draw-overlay';
 import { quipDraw } from './quips';
 
@@ -27,6 +28,7 @@ export function draw() {
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
   }
+  nightGround(cx, cy);
   g.translate(-cx, -cy);
   const vis = (o, m = 60) => o.x > cx - m && o.x < cx + W + m && o.y > cy - m && o.y < cy + H + m;
   for (const z of ZN)
@@ -185,9 +187,9 @@ export function draw() {
       face = P.x < e.x ? -1 : 1;
     put(
       (face < 0 && skin.l) || skin,
-      e.x,
+      e.x + scareShake(e),
       e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
-      e.z * sq,
+      e.z * sq * (e.scare > 0 ? 0.92 : 1),
       face,
       e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
       e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
@@ -197,6 +199,7 @@ export function draw() {
         const a = T * 6 + i * 2.1;
         circ(e.x + Math.cos(a) * e.r * 0.8, e.y - e.r - 8 + Math.sin(a) * 4, 3.2, '#ffdf5e');
       }
+    else if (e.scare > 0) scareDraw(e);
     else if (e.root > 0) put(SP.thunder, e.x, e.y - 2, 0.55);
     if (e.el > 2) {
       rect('#06302d', e.x - 26, e.y - e.r - 22, 52, 6, 3);

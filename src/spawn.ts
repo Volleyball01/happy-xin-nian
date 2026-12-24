@@ -7,6 +7,7 @@ import { sfx } from './audio';
 import { wpick } from './save';
 import { spark, note, heal, ach } from './stats';
 import { quipTrigger } from './quips';
+import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
@@ -115,6 +116,7 @@ export function bossIn(k, keep?) {
   BS.push(b);
   E.push(b);
   note(c[0] + '来了！', 34);
+  moodBossIn(b);
   sfx('roar');
   P.shake = 0.8;
   if (k === 'boss' || k === 'boss2') quipTrigger('bossIn');
@@ -206,6 +208,7 @@ export function director(dt) {
           P.money += 25;
           heal(25);
           note('采青成功！', 34);
+          moodAdd(MOOD.cai);
           sfx('evo');
           spark(o.x, o.y - 60, 40, [RED, GOLD, '#8cc95f'], 380);
           if (P.cai >= 3) ach('cai');
