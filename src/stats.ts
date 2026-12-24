@@ -36,10 +36,12 @@ import { SY } from './data-gear';
 import { CH, DF, ACH } from './data-world';
 import { sfx } from './audio';
 import { save, shuf } from './save';
+import { qualStartRun } from './quality';
+import { Q, qualNow } from './quality-ui';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2),
+  const d = Math.min(devicePixelRatio || 1, qualNow() >= 2 ? 1 : 2),
     w = innerWidth || 900,
     h = innerHeight || 700;
   setS(Math.sqrt(w * h) / 800);
@@ -50,6 +52,7 @@ export function resize() {
   setS(S * d);
 }
 export function reset(daily?) {
+  qualStartRun(Q);
   setT(0);
   setE([]);
   setB([]);

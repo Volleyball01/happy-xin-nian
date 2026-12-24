@@ -6,6 +6,8 @@ import { icon } from './sprites';
 import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
 import { BUFF, SRC, DUR } from './data-world';
 import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, pickMul, xpMul, regen } from './stats';
+import { MOOD } from './night';
+import { qualHtml } from './quality-ui';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
 function pzProbe(ps = {}, bfs = {}) {
@@ -159,6 +161,18 @@ function pzCombos() {
     )
     .join('');
 }
+function pzMood() {
+  const cur = Math.max(0, Math.min(MOOD.max, Math.floor(P.mood))),
+    full = P.moodOn || P.mood >= MOOD.max,
+    hit = MOOD.hitRest > 0 ? `挨打后 ${MOOD.hitRest} 秒内，击退小怪不涨年味（精英和 Boss 照常）。` : '';
+  return `<section class="pz-mood">
+<h2>年味 <small>${cur} / ${MOOD.max}</small></h2>
+<div class="pz-hp pz-moodbar" role="img" aria-label="年味 ${cur} / ${MOOD.max}"><i style="width:${(cur / MOOD.max) * 100}%"></i><span>${full ? '已满，灯火通明' : `现在 ${cur} / ${MOOD.max}`}</span></div>
+<p><b>满了：</b>全院亮灯、放烟花，灯火一直亮着；年兽在场会害怕 ${MOOD.scareT} 秒（移速 ×${MOOD.scareSp}，受到的伤害 ×${MOOD.scareHurt}）。</p>
+<p><b>怎么涨：</b>击退小怪每只 +${MOOD.kill}，越往后越少（${MOOD.killT} 秒时只有一半）；精英 +${MOOD.elite}，Boss +${MOOD.boss}；采青 +${MOOD.cai}，猜对灯谜 +${MOOD.riddle}。Boss 登场吼一声掉 ${MOOD.roar}（满格迎来年兽不掉）。</p>
+${hit ? `<p><b>注意：</b>${hit}</p>` : ''}
+</section>`;
+}
 export function pauseBoard() {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
     wp = Object.keys(P.wp),
@@ -180,6 +194,8 @@ export function pauseBoard() {
   return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzMood()}
+${qualHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 <p class="pz-line">以下整局保留</p>

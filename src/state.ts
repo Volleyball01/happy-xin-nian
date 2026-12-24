@@ -123,6 +123,7 @@ export const M: SaveData = {
   ch: 'lion',
   df: 0,
   mute: false,
+  qual: 'auto',
   logVer: '',
   winStreak: 0,
   bossStreak: 0,

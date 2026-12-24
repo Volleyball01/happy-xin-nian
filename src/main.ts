@@ -51,6 +51,8 @@ import { step } from './loop';
 import { draw } from './draw';
 import { hud } from './hud';
 import { menu } from './menu';
+import { qualFrame } from './quality';
+import { Q, qualNow } from './quality-ui';
 
 if (!CH[M.ch]) M.ch = 'lion';
 resize();
@@ -68,9 +70,19 @@ for (const [k, x, y] of [
   add(k, (x * W) / 900, (y * H) / 700);
 menu();
 let last = performance.now();
+let qLast = 0,
+  qSeen = qualNow();
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0.001, 0.034);
   last = now;
+  const gap = qLast ? now - qLast : 0;
+  qLast = now;
+  qualFrame(Q, gap, mode === 'play' && !document.hidden);
+  const ql = qualNow();
+  if (ql !== qSeen) {
+    qSeen = ql;
+    resize();
+  }
   if (mode === 'play') step(dt);
   else if (mode === 'menu') for (const e of E) e.t += dt;
   music();

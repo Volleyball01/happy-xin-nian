@@ -33,6 +33,13 @@ export const saveMute = () => {
     localStorage.setItem('nian2', JSON.stringify({ ...labSnap, ...diskSave(), mute: M.mute }));
   } catch {}
 };
+export const saveQual = () => {
+  if (labSnap === null) return save();
+  labSnap.qual = M.qual;
+  try {
+    localStorage.setItem('nian2', JSON.stringify({ ...labSnap, ...diskSave(), qual: M.qual }));
+  } catch {}
+};
 export const mul = a => () => {
   a = (a + 0x6d2b79f5) | 0;
   let t = Math.imul(a ^ (a >>> 15), 1 | a);

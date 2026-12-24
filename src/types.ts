@@ -182,6 +182,7 @@ export interface SaveData {
   ch: string;
   df: number;
   mute: boolean;
+  qual: string;
   logVer: string;
   winStreak: number;
   bossStreak: number;

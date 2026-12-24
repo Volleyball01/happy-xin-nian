@@ -844,6 +844,44 @@ button:focus-visible {
 .pz-hp span {
   position: relative;
 }
+.pz-mood {
+  display: grid;
+  gap: 6px;
+}
+.pz-mood p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3a1416;
+}
+.pz-mood p b {
+  color: var(--red);
+}
+.pz-moodbar i {
+  background: linear-gradient(90deg, #f0a43c, #e23b1a);
+}
+.pz-qual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7a5348;
+}
+.pz-qual .seg {
+  margin-top: 0;
+}
+.pz-qual .seg button {
+  min-height: 38px;
+  padding: 0 16px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pz-qual .seg .on {
+  color: #fff;
+}
 .pz-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1669,6 +1707,7 @@ var M = {
 	ch: "lion",
 	df: 0,
 	mute: false,
+	qual: "auto",
 	logVer: "",
 	winStreak: 0,
 	bossStreak: 0,
@@ -3805,6 +3844,17 @@ var saveMute = () => {
 		}));
 	} catch {}
 };
+var saveQual = () => {
+	if (labSnap === null) return save();
+	labSnap.qual = M.qual;
+	try {
+		localStorage.setItem("nian2", JSON.stringify({
+			...labSnap,
+			...diskSave(),
+			qual: M.qual
+		}));
+	} catch {}
+};
 var mul = (a) => () => {
 	a = a + 0x6d2b79f5 | 0;
 	let t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -3826,10 +3876,108 @@ var wpick = (o, r = Math.random) => {
 	return k[0];
 };
 
+// src/quality.ts
+var QUAL = {
+	slowMs: 28,
+	windowMs: 3e3,
+	slowShare: .5,
+	minFrames: 10,
+	warmMs: 2e3,
+	resumeMs: 600,
+	maxLevel: 2
+};
+function qualNorm(v) {
+	return v === "full" || v === "save" || v === "auto" ? v : "auto";
+}
+function qualNew(mode = "auto", level = 0) {
+	return {
+		mode: qualNorm(mode),
+		level: Math.max(0, Math.min(QUAL.maxLevel, Number.isFinite(+level) ? Math.floor(+level) : 0)),
+		acc: 0,
+		slow: 0,
+		total: 0,
+		warm: 0,
+		skip: true
+	};
+}
+function qualStartRun(q) {
+	q.acc = q.slow = q.total = 0;
+	q.warm = QUAL.warmMs;
+	q.skip = true;
+	return q;
+}
+function qualPause(q) {
+	q.acc = q.slow = q.total = 0;
+	q.warm = Math.max(q.warm, QUAL.resumeMs);
+	q.skip = true;
+	return q;
+}
+function qualSetMode(q, mode) {
+	q.mode = qualNorm(mode);
+	q.acc = q.slow = q.total = 0;
+	q.warm = Math.max(q.warm, QUAL.resumeMs);
+	q.skip = true;
+	return q;
+}
+function qualEff(q) {
+	const lv = q.mode === "full" ? 0 : q.mode === "save" ? QUAL.maxLevel : q.level;
+	return Math.max(0, Math.min(QUAL.maxLevel, lv | 0));
+}
+function qualFrame(q, ms, playing = true) {
+	if (!playing || !(ms > 0)) return qualPause(q), qualEff(q);
+	if (ms > 1e3) return qualPause(q), qualEff(q);
+	if (q.skip) {
+		q.skip = false;
+		return qualEff(q);
+	}
+	if (q.warm > 0) {
+		q.warm = Math.max(0, q.warm - ms);
+		return qualEff(q);
+	}
+	if (q.mode !== "auto") return qualEff(q);
+	q.acc += ms;
+	q.total++;
+	if (ms > QUAL.slowMs) q.slow++;
+	if (q.acc >= QUAL.windowMs) {
+		if (q.total >= QUAL.minFrames && q.slow / q.total > QUAL.slowShare && q.level < QUAL.maxLevel) q.level++;
+		q.acc = q.slow = q.total = 0;
+	}
+	return qualEff(q);
+}
+
+// src/quality-ui.ts
+var Q = qualNew(qualNorm(M.qual));
+M.qual = Q.mode;
+var qualMode = () => Q.mode;
+var qualNow = () => qualEff(Q);
+var qualNames = [
+	["auto", "自动"],
+	["full", "完整"],
+	["save", "省电"]
+];
+function qualSet(mode) {
+	const m = qualNorm(mode);
+	M.qual = m;
+	qualSetMode(Q, m);
+	saveQual();
+	qualMark();
+}
+function qualMark() {
+	for (const b of document.querySelectorAll("[data-qual]")) b.classList.toggle("on", (b.dataset || {}).qual === Q.mode);
+}
+function qualHtml() {
+	return `<div class="pz-qual"><span>画面</span><div class="seg">${qualNames.map(([k, n]) => `<button type="button" data-qual="${k}" class="${Q.mode === k ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+}
+$("menu").addEventListener("click", (e) => {
+	const b = e && e.target && e.target.closest ? e.target.closest("[data-qual]") : null;
+	if (!b || b.disabled) return;
+	qualSet((b.dataset || {}).qual);
+});
+
 // src/stats.ts
 var syn = (i) => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 function resize() {
-	const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth || 900, h = innerHeight || 700;
+	const d = Math.min(devicePixelRatio || 1, qualNow() >= 2 ? 1 : 2), w = innerWidth || 900, h = innerHeight || 700;
 	setS(Math.sqrt(w * h) / 800);
 	setW(w / S);
 	setH(h / S);
@@ -3838,6 +3986,7 @@ function resize() {
 	setS(S * d);
 }
 function reset(daily) {
+	qualStartRun(Q);
 	setT(0);
 	setE([]);
 	setB([]);
@@ -4598,6 +4747,16 @@ function pzCombos() {
 		b: Math.min(P.wp[s[1]] || 0, 3)
 	})).filter((c) => P.wp[c.s[0]] || P.wp[c.s[1]]).sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b)).map(({ s, on, a, b }) => `<div><p><b>${s[2]}</b>${on ? "<em>已触发</em>" : ""}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`).join("");
 }
+function pzMood() {
+	const cur = Math.max(0, Math.min(MOOD.max, Math.floor(P.mood))), full = P.moodOn || P.mood >= MOOD.max, hit = MOOD.hitRest > 0 ? `挨打后 ${MOOD.hitRest} 秒内，击退小怪不涨年味（精英和 Boss 照常）。` : "";
+	return `<section class="pz-mood">
+<h2>年味 <small>${cur} / ${MOOD.max}</small></h2>
+<div class="pz-hp pz-moodbar" role="img" aria-label="年味 ${cur} / ${MOOD.max}"><i style="width:${cur / MOOD.max * 100}%"></i><span>${full ? "已满，灯火通明" : `现在 ${cur} / ${MOOD.max}`}</span></div>
+<p><b>满了：</b>全院亮灯、放烟花，灯火一直亮着；年兽在场会害怕 ${MOOD.scareT} 秒（移速 ×${MOOD.scareSp}，受到的伤害 ×${MOOD.scareHurt}）。</p>
+<p><b>怎么涨：</b>击退小怪每只 +${MOOD.kill}，越往后越少（${MOOD.killT} 秒时只有一半）；精英 +${MOOD.elite}，Boss +${MOOD.boss}；采青 +${MOOD.cai}，猜对灯谜 +${MOOD.riddle}。Boss 登场吼一声掉 ${MOOD.roar}（满格迎来年兽不掉）。</p>
+${hit ? `<p><b>注意：</b>${hit}</p>` : ""}
+</section>`;
+}
 function pauseBoard() {
 	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, wp = Object.keys(P.wp), pk = Object.keys(P.ps), none = (t) => `<p class="pz-none">${t}</p>`;
 	const sks = Object.keys(P.sk).map((k) => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ""}</span>`).join("") + Object.keys(P.up).map((k) => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`).join("");
@@ -4606,6 +4765,8 @@ function pauseBoard() {
 	return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? "每日一局" : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzMood()}
+${qualHtml()}
 ${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
 ${pzKept()}
 <p class="pz-line">以下整局保留</p>
@@ -5112,7 +5273,7 @@ var labThreats = [
 function labConsHtml() {
 	let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs.map(([k, n]) => `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? "on" : ""}">${n}</button>`).join("")}</div>${labTab === "board" ? "" : `<p class="labmsg">${labMsg || "点下面的按钮立即生效"}</p>`}`;
 	if (labTab === "give") {
-		h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`).join("")}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`).join("")}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div>`;
+		h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`).join("")}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`).join("")}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
 	} else if (labTab === "event") {
 		h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD).map((k) => `<button type="button" data-lab="god" data-key="${k}"><img alt="" src="${icon(k)}">${GOD[k].n}</button>`).join("")}</div><h2>事件</h2><div class="lab-btns">${labEvents.map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`).join("")}</div><h2>妖怪</h2><div class="lab-btns">${labThreats.map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`).join("")}</div>`;
 	} else if (labTab === "boss") {
@@ -5296,6 +5457,19 @@ function labDo(a, k, v) {
 			GOD[k].go();
 			labMsg = `${GOD[k].n} 生效`;
 		}
+		labRender();
+		return;
+	}
+	if (a === "mood") {
+		if (k === "zero") {
+			P.mood = 0;
+			P.moodOn = false;
+		} else if (k === "half" || k === "full") {
+			P.mood = 0;
+			P.moodOn = false;
+			moodAdd(k === "half" ? MOOD.max / 2 : MOOD.max);
+		} else if (k === "roar") moodRoar();
+		labMsg = `年味：${Math.floor(P.mood)} / ${MOOD.max}`;
 		labRender();
 		return;
 	}
@@ -5549,7 +5723,7 @@ $("menu").onclick = (e) => {
 	const b = e.target.closest("button");
 	if (!b || b.disabled) return;
 	const d = b.dataset;
-	if (d.lab !== undefined) return;
+	if (d.lab !== undefined || d.qual !== undefined) return;
 	if (d.log) {
 		menu("log");
 		return;
@@ -6943,7 +7117,7 @@ var LAMP_Y = {
 	lotus: -4
 }, LAMP_C = 186, WIN_C = 460;
 var lampMap = new Map();
-var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, festAt = -1e9, festLen = 0;
+var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, lampTick = 0, festAt = -1e9, festLen = 0;
 var lampTh = (i, j) => {
 	const v = i * .7548776662 + j * .569840291;
 	return 4 + 90 * (v - Math.floor(v));
@@ -6991,16 +7165,64 @@ function shine(x, y, r, a, t = GL.warm, h = GL.amber, ha = a) {
 		stamp(hotG, h, x, y, k);
 	}
 }
+function nightLite(cx, cy, L, ck, sky, fest, lv) {
+	for (const o of L) {
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
+		else {
+			if (o.k === "pole") stamp(g, POLE, x, y);
+			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
+			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
+		}
+	}
+	const n = sky.night, d = sky.dusk, a = Math.min(.68, .3 * d + .55 * n);
+	if (a > .005) {
+		const c = [
+			255,
+			160,
+			84
+		].map((v, k) => Math.round(v * (1 - n) + [
+			26,
+			42,
+			96
+		][k] * n));
+		g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+		g.fillRect(0, 0, W, H);
+	}
+	g.globalCompositeOperation = "source-over";
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
+		g.globalAlpha = Math.min(1, o.q);
+		if (o.k === "string") {
+			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
+			else for (let k = 0; k < STR_N; k++) {
+				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
+				if (kq <= 0) continue;
+				g.globalAlpha = kq;
+				stamp(g, lampTex.mini[1], x + sx, y + sy);
+			}
+			continue;
+		}
+		stamp(g, lampTex[o.k][1], x, y);
+	}
+	g.globalAlpha = 1;
+	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+	if (burst.length) fwDraw(burst);
+}
 function nightGround(cx, cy) {
 	const now = performance.now(), dt = clamp((now - lampLast) / 1e3, 0, .05);
 	lampLast = now;
 	if (mode !== "pause" && mode !== "pick") lampClock += dt;
+	const lv = qualNow();
+	let force = false;
 	if (lampRun !== P) {
 		lampRun = P;
 		lampSeen = P.moodN;
 		hotNow = 0;
 		festAt = -1e9;
 		lampMap.clear();
+		force = true;
 	}
 	const born = P.moodN > lampSeen;
 	if (born) {
@@ -7010,11 +7232,15 @@ function nightGround(cx, cy) {
 	if (lampMap.size > 400) lampMap.clear();
 	const sky = skyAt(T, !!P.dawn, P.sun), ck = lampClock, heat = clamp(P.mood / 100, 0, 1), fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
 	hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
-	const nw = Math.ceil(W / LR) + 1, nh = Math.ceil(H / LR) + 1;
-	if (litC.width !== nw || litC.height !== nh) {
+	const lr = lv >= 1 ? 12 : LR, nw = Math.ceil(W / lr) + 1, nh = Math.ceil(H / lr) + 1;
+	let resized = false;
+	if (lv < 2 && (litC.width !== nw || litC.height !== nh)) {
 		litC.width = hotC.width = nw;
 		litC.height = hotC.height = nh;
+		resized = true;
 	}
+	lampTick++;
+	const upd = lv === 0 || force || resized || lampTick % 2 === 0;
 	const L = [];
 	for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++) for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
 		const o = lampAt(i, j), want = P.mood >= o.th;
@@ -7029,6 +7255,10 @@ function nightGround(cx, cy) {
 		L.push(o);
 	}
 	L.sort((a, b) => a.y - b.y);
+	if (lv >= 2) {
+		nightLite(cx, cy, L, ck, sky, fest, lv);
+		return;
+	}
 	for (const o of L) {
 		const x = o.x - cx, y = o.y - cy;
 		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
@@ -7038,100 +7268,103 @@ function nightGround(cx, cy) {
 			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
 		}
 	}
-	const n = sky.night, up = .1 * heat + .1 * hotNow;
-	litG.setTransform(1, 0, 0, 1, 0, 0);
-	hotG.setTransform(1, 0, 0, 1, 0, 0);
-	litG.globalAlpha = hotG.globalAlpha = 1;
-	litG.fillStyle = rgbOf([
-		sky.amb[0] + 2 * up * n,
-		sky.amb[1] - .25 * up * n,
-		sky.amb[2] - .5 * up * n
-	]);
-	litG.fillRect(0, 0, nw, nh);
-	const warm = hotNow * n;
-	hotG.fillStyle = rgbOf([
-		.05 * sky.dusk + .25 * warm,
-		.015 * sky.dusk + .03 * warm,
-		.045 * warm
-	]);
-	hotG.fillRect(0, 0, nw, nh);
-	litG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-	hotG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-	if (sky.dusk > .01) {
-		litG.globalAlpha = sky.dusk * .75;
-		stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-		hotG.globalAlpha = sky.dusk * .8;
-		stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-	}
-	if (n > .01) {
-		litG.globalAlpha = n * .3;
-		stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
-	}
-	shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
-	const day = .35 + .65 * n, big = 1 + .22 * hotNow;
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy, br = calm ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
-		if (o.k === "string") for (const d of [
-			-78,
-			0,
-			78
-		]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
-		else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
-		else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
-		else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
-	}
-	for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
-		const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
-		if (q <= 0) continue;
-		const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
-		winL.push([
-			x,
-			y,
-			q,
-			i + j & 1
+	const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+	if (upd) {
+		const n = sky.night, up = .1 * heat + .1 * hotNow;
+		litG.setTransform(1, 0, 0, 1, 0, 0);
+		hotG.setTransform(1, 0, 0, 1, 0, 0);
+		litG.globalAlpha = hotG.globalAlpha = 1;
+		litG.fillStyle = rgbOf([
+			sky.amb[0] + 2 * up * n,
+			sky.amb[1] - .25 * up * n,
+			sky.amb[2] - .5 * up * n
 		]);
-		shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
-	}
-	let cap = 26;
-	for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
-	if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
-	for (const f of FX) {
-		if (cap <= 0) break;
-		if (f.k !== "boom" && f.k !== "zap") continue;
-		cap--;
-		const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
-		shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
-	}
-	nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
-	const gl = P.glow;
-	if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
-		const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
-		shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
-	}
-	const burst = fest > 0 ? fwList(ck - festAt, festLen) : [];
-	for (const b of burst) {
-		const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
-		if (b.t > 0 && q > 0) {
-			hotG.globalAlpha = q * (.4 + .6 * n);
-			stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+		litG.fillRect(0, 0, nw, nh);
+		const warm = hotNow * n;
+		hotG.fillStyle = rgbOf([
+			.05 * sky.dusk + .25 * warm,
+			.015 * sky.dusk + .03 * warm,
+			.045 * warm
+		]);
+		hotG.fillRect(0, 0, nw, nh);
+		litG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+		hotG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+		if (sky.dusk > .01) {
+			litG.globalAlpha = sky.dusk * .75;
+			stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+			hotG.globalAlpha = sky.dusk * .8;
+			stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+		}
+		if (n > .01) {
+			litG.globalAlpha = n * .3;
+			stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
+		}
+		shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
+		const day = .35 + .65 * n, big = 1 + .22 * hotNow;
+		for (const o of L) {
+			if (o.q <= 0) continue;
+			const x = o.x - cx, y = o.y - cy, br = calm || lv >= 1 ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
+			if (o.k === "string") for (const d of [
+				-78,
+				0,
+				78
+			]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
+			else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
+			else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
+			else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
+		}
+		if (lv < 1) for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
+			const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
+			if (q <= 0) continue;
+			const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
+			winL.push([
+				x,
+				y,
+				q,
+				i + j & 1
+			]);
+			shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
+		}
+		let cap = 26;
+		for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
+		if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
+		for (const f of FX) {
+			if (cap <= 0) break;
+			if (f.k !== "boom" && f.k !== "zap") continue;
+			cap--;
+			const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
+			shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
+		}
+		nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
+		const gl = P.glow;
+		if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
+			const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
+			shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
+		}
+		for (const b of burst) {
+			const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
+			if (b.t > 0 && q > 0) {
+				hotG.globalAlpha = q * (.4 + .6 * n);
+				stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+			}
+		}
+		for (const h of HZ) {
+			if (h.t < 0) continue;
+			const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
+			litG.globalAlpha = .45 * n;
+			hotG.globalAlpha = .9;
+			stamp(litG, GL.dark, x, y, k);
+			stamp(hotG, GL.dark, x, y, k);
 		}
 	}
-	for (const h of HZ) {
-		if (h.t < 0) continue;
-		const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
-		litG.globalAlpha = .45 * n;
-		hotG.globalAlpha = .9;
-		stamp(litG, GL.dark, x, y, k);
-		stamp(hotG, GL.dark, x, y, k);
-	}
+	const n = sky.night;
 	g.imageSmoothingEnabled = true;
 	if (n > 0 || sky.dusk > 0 || P.dawn) {
 		g.globalCompositeOperation = "multiply";
-		g.drawImage(litC, 0, 0, nw * LR, nh * LR);
+		g.drawImage(litC, 0, 0, nw * lr, nh * lr);
 	}
 	g.globalCompositeOperation = "lighter";
-	g.drawImage(hotC, 0, 0, nw * LR, nh * LR);
+	g.drawImage(hotC, 0, 0, nw * lr, nh * lr);
 	for (const [x, y, q, k] of winL) {
 		g.globalAlpha = .42 * q;
 		stamp(g, WINDOWS[k], x, y);
@@ -7178,11 +7411,11 @@ function nightGround(cx, cy) {
 	if (burst.length) fwDraw(burst);
 }
 var popped = -1;
-function fwList(t, len) {
-	const a = [], gap = calm ? .9 : .34;
+function fwList(t, len, lv = 0) {
+	const a = [], gap = calm ? .9 : .34, step = lv >= 2 ? 4 : lv >= 1 ? 2 : 1;
 	if (t < .1) popped = -1;
-	for (let i = 0; i * gap < len - 1.8; i++) {
-		const at = .45 + i * gap + .2 * hash(i, 3), q = t - at;
+	for (let n = 0; n * step * gap < len - 1.8; n++) {
+		const i = n * step, at = .45 + n * step * gap + .2 * hash(i, 3), q = t - at;
 		if (q < -.45 || q > 1.9) continue;
 		if (q > 0 && i > popped) {
 			popped = i;
@@ -11119,9 +11352,18 @@ for (const [k, x, y] of [
 ]) add(k, x * W / 900, y * H / 700);
 menu();
 var last = performance.now();
+var qLast = 0, qSeen = qualNow();
 function frame(now) {
 	const dt = clamp((now - last) / 1e3, .001, .034);
 	last = now;
+	const gap = qLast ? now - qLast : 0;
+	qLast = now;
+	qualFrame(Q, gap, mode === "play" && !document.hidden);
+	const ql = qualNow();
+	if (ql !== qSeen) {
+		qSeen = ql;
+		resize();
+	}
 	if (mode === "play") step(dt);
 	else if (mode === "menu") for (const e of E) e.t += dt;
 	music();

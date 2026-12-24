@@ -16,6 +16,7 @@ import { slots } from './hud';
 import { menu, dexHtml } from './menu';
 import { pauseBoard } from './pause-board';
 import { quipTrigger } from './quips';
+import { MOOD, moodAdd, moodRoar } from './night';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -374,7 +375,7 @@ function labConsHtml() {
       )
       .join(
         '',
-      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div>`;
+      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
   } else if (labTab === 'event') {
     h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD)
       .map(
@@ -548,6 +549,19 @@ export function labDo(a: string, k?: any, v?: any) {
       GOD[k].go();
       labMsg = `${GOD[k].n} 生效`;
     }
+    labRender();
+    return;
+  }
+  if (a === 'mood') {
+    if (k === 'zero') {
+      P.mood = 0;
+      P.moodOn = false;
+    } else if (k === 'half' || k === 'full') {
+      P.mood = 0;
+      P.moodOn = false;
+      moodAdd(k === 'half' ? MOOD.max / 2 : MOOD.max);
+    } else if (k === 'roar') moodRoar();
+    labMsg = `年味：${Math.floor(P.mood)} / ${MOOD.max}`;
     labRender();
     return;
   }

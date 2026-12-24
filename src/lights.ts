@@ -7,6 +7,7 @@ import { g, RED, circ, ell, rect, line, poly, arc, texOf, stamp } from './gfx';
 import { sfx } from './audio';
 import { skyAt } from './night';
 import { nianLights } from './nianfight-draw';
+import { qualNow } from './quality-ui';
 
 // ---------- 提前画好的贴图 ----------
 // 圆形光斑：stops 是 [位置, 颜色]
@@ -297,6 +298,7 @@ let lampRun: any = null, // 换一局就清空
   lampClock = 0,
   lampLast = 0,
   lampSeen = 0, // 已经庆祝过几次满格
+  lampTick = 0,
   festAt = -1e9,
   festLen = 0;
 // 门槛用低差异序列：任意一屏里都是有的早亮有的晚亮，不会扎堆
@@ -356,18 +358,67 @@ function shine(x, y, r, a, t = GL.warm, h: any = GL.amber, ha = a) {
   }
 }
 
+// 省电二档：不画小画布，天色压一层半透明纯色，灯只画灯身不画光晕
+function nightLite(cx, cy, L, ck, sky, fest, lv) {
+  for (const o of L) {
+    const x = o.x - cx,
+      y = o.y - cy;
+    if (o.k === 'string') stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
+    else {
+      if (o.k === 'pole') stamp(g, POLE, x, y);
+      else ell(x + 2, y, o.k === 'box' ? 21 : 27, o.k === 'box' ? 7 : 10, '#0e423d');
+      if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
+    }
+  }
+  const n = sky.night,
+    d = sky.dusk,
+    a = Math.min(0.68, 0.3 * d + 0.55 * n);
+  if (a > 0.005) {
+    const c = [255, 160, 84].map((v, k) => Math.round(v * (1 - n) + [26, 42, 96][k] * n));
+    g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    g.fillRect(0, 0, W, H);
+  }
+  g.globalCompositeOperation = 'source-over';
+  for (const o of L) {
+    if (o.q <= 0) continue;
+    const x = o.x - cx,
+      y = o.y - cy,
+      age = ck - o.at;
+    g.globalAlpha = Math.min(1, o.q);
+    if (o.k === 'string') {
+      if (!o.on || age > 1) stamp(g, STR_ON, x, y);
+      else
+        for (let k = 0; k < STR_N; k++) {
+          const [sx, sy] = strAt(k),
+            kq = clamp((age - k * 0.07) * 6, 0, 1);
+          if (kq <= 0) continue;
+          g.globalAlpha = kq;
+          stamp(g, lampTex.mini[1], x + sx, y + sy);
+        }
+      continue;
+    }
+    stamp(g, lampTex[o.k][1], x, y);
+  }
+  g.globalAlpha = 1;
+  const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+  if (burst.length) fwDraw(burst);
+}
+
 // 地面画完后调用；此时画布原点在屏幕左上角，cx、cy 是镜头位置
 export function nightGround(cx: number, cy: number) {
   const now = performance.now(),
     dt = clamp((now - lampLast) / 1000, 0, 0.05);
   lampLast = now;
   if (mode !== 'pause' && mode !== 'pick') lampClock += dt;
+  const lv = qualNow();
+  let force = false;
   if (lampRun !== P) {
     lampRun = P;
     lampSeen = P.moodN;
     hotNow = 0;
     festAt = -1e9;
     lampMap.clear();
+    force = true;
   }
   const born = P.moodN > lampSeen;
   if (born) {
@@ -380,12 +431,17 @@ export function nightGround(cx: number, cy: number) {
     heat = clamp(P.mood / 100, 0, 1),
     fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
   hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
-  const nw = Math.ceil(W / LR) + 1,
-    nh = Math.ceil(H / LR) + 1;
-  if (litC.width !== nw || litC.height !== nh) {
+  const lr = lv >= 1 ? 12 : LR,
+    nw = Math.ceil(W / lr) + 1,
+    nh = Math.ceil(H / lr) + 1;
+  let resized = false;
+  if (lv < 2 && (litC.width !== nw || litC.height !== nh)) {
     litC.width = hotC.width = nw;
     litC.height = hotC.height = nh;
+    resized = true;
   }
+  lampTick++;
+  const upd = lv === 0 || force || resized || lampTick % 2 === 0;
 
   // 1. 灯身（没点亮的样子）先画在地上，跟地面一起变暗
   const L: Lamp[] = [];
@@ -406,6 +462,10 @@ export function nightGround(cx: number, cy: number) {
       L.push(o);
     }
   L.sort((a, b) => a.y - b.y);
+  if (lv >= 2) {
+    nightLite(cx, cy, L, ck, sky, fest, lv);
+    return;
+  }
   for (const o of L) {
     const x = o.x - cx,
       y = o.y - cy;
@@ -417,114 +477,118 @@ export function nightGround(cx: number, cy: number) {
     }
   }
 
-  // 2. 底色：天色加上年味带来的一点暖意
-  const n = sky.night,
-    up = 0.1 * heat + 0.1 * hotNow;
-  litG.setTransform(1, 0, 0, 1, 0, 0);
-  hotG.setTransform(1, 0, 0, 1, 0, 0);
-  litG.globalAlpha = hotG.globalAlpha = 1;
-  litG.fillStyle = rgbOf([sky.amb[0] + 2 * up * n, sky.amb[1] - 0.25 * up * n, sky.amb[2] - 0.5 * up * n]);
-  litG.fillRect(0, 0, nw, nh);
-  const warm = hotNow * n;
-  hotG.fillStyle = rgbOf([0.05 * sky.dusk + 0.25 * warm, 0.015 * sky.dusk + 0.03 * warm, 0.045 * warm]);
-  hotG.fillRect(0, 0, nw, nh);
-  litG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-  hotG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-  // 夕阳从左上斜照，入夜后换成右上的月光
-  if (sky.dusk > 0.01) {
-    litG.globalAlpha = sky.dusk * 0.75;
-    stamp(litG, GL.warm, W * 0.04, -H * 0.08, (Math.hypot(W, H) * 1.9) / 128);
-    hotG.globalAlpha = sky.dusk * 0.8;
-    stamp(hotG, GL.sun, W * 0.04, -H * 0.08, (Math.hypot(W, H) * 1.9) / 128);
-  }
-  if (n > 0.01) {
-    litG.globalAlpha = n * 0.3;
-    stamp(litG, GL.soft, W * 0.92, -H * 0.02, (Math.max(W, H) * 1.7) / 128);
-  }
-
-  // 3. 光源：玩家身边、院灯、窗光、爆炸和火
-  shine(P.x - cx, P.y - cy, 165, 0.75 * n, GL.soft, null);
-  const day = 0.35 + 0.65 * n, // 天还亮时灯光淡一些
-    big = 1 + 0.22 * hotNow;
-  for (const o of L) {
-    if (o.q <= 0) continue;
-    const x = o.x - cx,
-      y = o.y - cy,
-      br = calm ? 1 : 1 + 0.045 * Math.sin(ck * 2.1 + o.s) + 0.03 * Math.sin(ck * 5.3 + o.s * 3),
-      a = o.q * day;
-    if (o.k === 'string')
-      for (const d of [-78, 0, 78]) shine(x + d, y - 14, 128 * br * big, 0.8 * a, GL.warm, GL.amber, 0.62 * a);
-    else if (o.k === 'pole') shine(x + 12, y - 20, 185 * br * big, 0.95 * a, GL.warm, GL.red, 0.85 * a);
-    else if (o.k === 'box') shine(x, y - 10, 165 * br * big, 0.95 * a, GL.warm, GL.amber, 0.9 * a);
-    else shine(x, y - 4, 130 * br * big, 0.85 * a, GL.warm, GL.red, 0.7 * a);
-  }
-  for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++)
-    for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
-      const th = 30 + 62 * hash(i + 31, j + 17),
-        q = clamp((P.mood - th) / 4, 0, 1) * day;
-      if (q <= 0) continue;
-      const x = (i + 0.2 + 0.6 * hash(i, j + 3)) * WIN_C - cx,
-        y = (j + 0.2 + 0.6 * hash(j, i + 5)) * WIN_C - cy;
-      winL.push([x, y, q, (i + j) & 1]);
-      shine(x, y, 130, 0.5 * q, GL.warm, GL.amber, 0.3 * q);
+  const burst = fest > 0 ? fwList(ck - festAt, festLen, lv) : [];
+  if (upd) {
+    // 2. 底色：天色加上年味带来的一点暖意
+    const n = sky.night,
+      up = 0.1 * heat + 0.1 * hotNow;
+    litG.setTransform(1, 0, 0, 1, 0, 0);
+    hotG.setTransform(1, 0, 0, 1, 0, 0);
+    litG.globalAlpha = hotG.globalAlpha = 1;
+    litG.fillStyle = rgbOf([sky.amb[0] + 2 * up * n, sky.amb[1] - 0.25 * up * n, sky.amb[2] - 0.5 * up * n]);
+    litG.fillRect(0, 0, nw, nh);
+    const warm = hotNow * n;
+    hotG.fillStyle = rgbOf([0.05 * sky.dusk + 0.25 * warm, 0.015 * sky.dusk + 0.03 * warm, 0.045 * warm]);
+    hotG.fillRect(0, 0, nw, nh);
+    litG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+    hotG.setTransform(1 / lr, 0, 0, 1 / lr, 0, 0);
+    // 夕阳从左上斜照，入夜后换成右上的月光
+    if (sky.dusk > 0.01) {
+      litG.globalAlpha = sky.dusk * 0.75;
+      stamp(litG, GL.warm, W * 0.04, -H * 0.08, (Math.hypot(W, H) * 1.9) / 128);
+      hotG.globalAlpha = sky.dusk * 0.8;
+      stamp(hotG, GL.sun, W * 0.04, -H * 0.08, (Math.hypot(W, H) * 1.9) / 128);
     }
-  let cap = 26;
-  for (const z of ZN) if (z.k === 'fire' && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, 0.7 * n, GL.warm, GL.red);
-  if (n > 0.01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, 0.7 * n, GL.warm, GL.amber, 0.4 * n);
-  for (const f of FX) {
-    if (cap <= 0) break;
-    if (f.k !== 'boom' && f.k !== 'zap') continue;
-    cap--;
-    const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? 0.35 : 0.8) * n;
-    shine(
-      f.x - cx,
-      f.y - cy,
-      f.r * 1.5 + 60,
-      q,
-      f.k === 'zap' ? GL.soft : GL.warm,
-      f.k === 'zap' ? null : GL.amber,
-      q * 0.6,
-    );
-  }
-  // 年兽战的机关：红灯笼、铜锣、鞭炮
-  nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
-  // 醒狮吼：暖光从吼的地方扩开，把夜色推开，再慢慢收回
-  const gl = P.glow;
-  if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
-    const t = T - gl.t,
-      r = 90 + 900 * (1 - Math.exp(-t * 3.4)),
-      a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
-    shine(gl.x - cx, gl.y - cy, r, a * (0.25 + 0.75 * n), GL.disc, GL.discHot, a);
-  }
-  const burst = fest > 0 ? fwList(ck - festAt, festLen) : [];
-  for (const b of burst) {
-    const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? 0.25 : 0.55);
-    if (b.t > 0 && q > 0) {
-      hotG.globalAlpha = q * (0.4 + 0.6 * n);
-      stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+    if (n > 0.01) {
+      litG.globalAlpha = n * 0.3;
+      stamp(litG, GL.soft, W * 0.92, -H * 0.02, (Math.max(W, H) * 1.7) / 128);
     }
-  }
 
-  // 危险圈底下把灯光收掉，红圈在满院金光里也一眼看得见
-  for (const h of HZ) {
-    if (h.t < 0) continue;
-    const x = h.x - cx,
-      y = h.y - cy,
-      k = (h.r * 2.7) / 128;
-    litG.globalAlpha = 0.45 * n;
-    hotG.globalAlpha = 0.9;
-    stamp(litG, GL.dark, x, y, k);
-    stamp(hotG, GL.dark, x, y, k);
+    // 3. 光源：玩家身边、院灯、窗光、爆炸和火
+    shine(P.x - cx, P.y - cy, 165, 0.75 * n, GL.soft, null);
+    const day = 0.35 + 0.65 * n, // 天还亮时灯光淡一些
+      big = 1 + 0.22 * hotNow;
+    for (const o of L) {
+      if (o.q <= 0) continue;
+      const x = o.x - cx,
+        y = o.y - cy,
+        br = calm || lv >= 1 ? 1 : 1 + 0.045 * Math.sin(ck * 2.1 + o.s) + 0.03 * Math.sin(ck * 5.3 + o.s * 3),
+        a = o.q * day;
+      if (o.k === 'string')
+        for (const d of [-78, 0, 78]) shine(x + d, y - 14, 128 * br * big, 0.8 * a, GL.warm, GL.amber, 0.62 * a);
+      else if (o.k === 'pole') shine(x + 12, y - 20, 185 * br * big, 0.95 * a, GL.warm, GL.red, 0.85 * a);
+      else if (o.k === 'box') shine(x, y - 10, 165 * br * big, 0.95 * a, GL.warm, GL.amber, 0.9 * a);
+      else shine(x, y - 4, 130 * br * big, 0.85 * a, GL.warm, GL.red, 0.7 * a);
+    }
+    if (lv < 1)
+      for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++)
+        for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
+          const th = 30 + 62 * hash(i + 31, j + 17),
+            q = clamp((P.mood - th) / 4, 0, 1) * day;
+          if (q <= 0) continue;
+          const x = (i + 0.2 + 0.6 * hash(i, j + 3)) * WIN_C - cx,
+            y = (j + 0.2 + 0.6 * hash(j, i + 5)) * WIN_C - cy;
+          winL.push([x, y, q, (i + j) & 1]);
+          shine(x, y, 130, 0.5 * q, GL.warm, GL.amber, 0.3 * q);
+        }
+    let cap = 26;
+    for (const z of ZN) if (z.k === 'fire' && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, 0.7 * n, GL.warm, GL.red);
+    if (n > 0.01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, 0.7 * n, GL.warm, GL.amber, 0.4 * n);
+    for (const f of FX) {
+      if (cap <= 0) break;
+      if (f.k !== 'boom' && f.k !== 'zap') continue;
+      cap--;
+      const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? 0.35 : 0.8) * n;
+      shine(
+        f.x - cx,
+        f.y - cy,
+        f.r * 1.5 + 60,
+        q,
+        f.k === 'zap' ? GL.soft : GL.warm,
+        f.k === 'zap' ? null : GL.amber,
+        q * 0.6,
+      );
+    }
+    // 年兽战的机关：红灯笼、铜锣、鞭炮
+    nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
+    // 醒狮吼：暖光从吼的地方扩开，把夜色推开，再慢慢收回
+    const gl = P.glow;
+    if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
+      const t = T - gl.t,
+        r = 90 + 900 * (1 - Math.exp(-t * 3.4)),
+        a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
+      shine(gl.x - cx, gl.y - cy, r, a * (0.25 + 0.75 * n), GL.disc, GL.discHot, a);
+    }
+    for (const b of burst) {
+      const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? 0.25 : 0.55);
+      if (b.t > 0 && q > 0) {
+        hotG.globalAlpha = q * (0.4 + 0.6 * n);
+        stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+      }
+    }
+
+    // 危险圈底下把灯光收掉，红圈在满院金光里也一眼看得见
+    for (const h of HZ) {
+      if (h.t < 0) continue;
+      const x = h.x - cx,
+        y = h.y - cy,
+        k = (h.r * 2.7) / 128;
+      litG.globalAlpha = 0.45 * n;
+      hotG.globalAlpha = 0.9;
+      stamp(litG, GL.dark, x, y, k);
+      stamp(hotG, GL.dark, x, y, k);
+    }
   }
 
   // 4. 压到主画布上：先乘明暗，再加暖光
+  const n = sky.night;
   g.imageSmoothingEnabled = true;
   if (n > 0 || sky.dusk > 0 || P.dawn) {
     g.globalCompositeOperation = 'multiply';
-    g.drawImage(litC, 0, 0, nw * LR, nh * LR);
+    g.drawImage(litC, 0, 0, nw * lr, nh * lr);
   }
   g.globalCompositeOperation = 'lighter';
-  g.drawImage(hotC, 0, 0, nw * LR, nh * LR);
+  g.drawImage(hotC, 0, 0, nw * lr, nh * lr);
   for (const [x, y, q, k] of winL) {
     g.globalAlpha = 0.42 * q;
     stamp(g, WINDOWS[k], x, y);
@@ -589,12 +653,14 @@ export function nightGround(cx: number, cy: number) {
 // ---------- 烟花：在“天上”，跟着屏幕走，画在怪的下面 ----------
 type Burst = { x: number; y: number; t: number; c: number; r: number; w: number; s: number };
 let popped = -1;
-function fwList(t: number, len: number): Burst[] {
+function fwList(t: number, len: number, lv = 0): Burst[] {
   const a: Burst[] = [],
-    gap = calm ? 0.9 : 0.34;
+    gap = calm ? 0.9 : 0.34,
+    step = lv >= 2 ? 4 : lv >= 1 ? 2 : 1;
   if (t < 0.1) popped = -1;
-  for (let i = 0; i * gap < len - 1.8; i++) {
-    const at = 0.45 + i * gap + 0.2 * hash(i, 3),
+  for (let n = 0; n * step * gap < len - 1.8; n++) {
+    const i = n * step,
+      at = 0.45 + n * step * gap + 0.2 * hash(i, 3),
       q = t - at;
     if (q < -0.45 || q > 1.9) continue;
     if (q > 0 && i > popped) {

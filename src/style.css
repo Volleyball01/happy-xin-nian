@@ -835,6 +835,44 @@ button:focus-visible {
 .pz-hp span {
   position: relative;
 }
+.pz-mood {
+  display: grid;
+  gap: 6px;
+}
+.pz-mood p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3a1416;
+}
+.pz-mood p b {
+  color: var(--red);
+}
+.pz-moodbar i {
+  background: linear-gradient(90deg, #f0a43c, #e23b1a);
+}
+.pz-qual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7a5348;
+}
+.pz-qual .seg {
+  margin-top: 0;
+}
+.pz-qual .seg button {
+  min-height: 38px;
+  padding: 0 16px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pz-qual .seg .on {
+  color: #fff;
+}
 .pz-chips {
   display: flex;
   flex-wrap: wrap;

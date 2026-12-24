@@ -853,6 +853,105 @@ const tests=[
   ok(fired,'剩下的机关应放响');eq(snap(),a,'演出前后的成绩');eq(G.x('mode'),'over','应弹结算');eq(G.x('M.best[0].w'),1,'记一次通关');
   G.click('接着守岁');steps(G,1);eq(G.x('P.nian.g.length'),0,'机关应收走');
 }],
+['自动省电画质：持续慢才降级，偶尔卡、开局头 2 秒、暂停和切后台都不算，只降不升',()=>{
+  const G=create({seed:1});
+  const r=G.x(`(()=>{
+    const fast=(q,n)=>{for(let i=0;i<n;i++)qualFrame(q,16,true);return q};
+    const slow=(q,n,ms=40)=>{for(let i=0;i<n;i++)qualFrame(q,ms,true);return q};
+    const o={};
+    let q=qualNew('auto');qualStartRun(q);
+    // 头 2 秒即使慢也不算
+    slow(q,100);o.warm=q.level;fast(q,20);
+    // 快帧保持 0
+    fast(q,300);o.fast=q.level;
+    // 持续慢：约 3 秒降一级，再约 3 秒降二级，封顶 2
+    slow(q,260);o.slow=q.level;
+    // 降了以后快帧不会自动升
+    fast(q,400);o.noUp=q.level;
+    // 偶尔卡一下（30 帧一次 150ms）3 秒内多数还是快帧，不降
+    q=qualNew('auto');qualStartRun(q);fast(q,200);
+    for(let i=0;i<400;i++)qualFrame(q,i%30===0?150:16,true);o.occ=q.level;
+    // 单次超大卡顿（切后台回来）也不算
+    q=qualNew('auto');qualStartRun(q);fast(q,200);qualFrame(q,5000,true);fast(q,300);o.hitch=q.level;
+    // 暂停/弹窗期间不累计
+    q=qualNew('auto');qualStartRun(q);fast(q,200);
+    for(let i=0;i<200;i++)qualFrame(q,40,false);
+    fast(q,300);o.paused=q.level;
+    // 新一局从上次级别开始
+    q=qualNew('auto');qualStartRun(q);slow(q,260);const lv=q.level;
+    qualStartRun(q);o.keep=[lv,q.level,qualEff(q)];
+    return o;
+  })()`);
+  eq(r.warm,0,'开局头 2 秒慢不该降级');
+  eq(r.fast,0,'正常快帧不该降级');
+  eq(r.slow,2,'持续慢应降到二级封顶');
+  eq(r.noUp,2,'降级后快帧不应自动升级');
+  eq(r.occ,0,'偶尔卡一下不该降级');
+  eq(r.hitch,0,'单次超大间隔不该降级');
+  eq(r.paused,0,'暂停或切后台期间不该降级');
+  eq(JSON.stringify(r.keep),JSON.stringify([2,2,2]),'下一局应从上次的级别开始');
+}],
+['画质开关：自动/完整/省电，手动选了不自动变；旧存档能读，练功房改动能保存',()=>{
+  const G=create({seed:1,storage:{nian2:JSON.stringify({money:5})}});
+  eq(G.x('M.qual'),'auto','旧存档缺画质字段应默认自动');
+  eq(G.x('qualMode()'),'auto','运行时模式');
+  eq(G.x('qualNow()'),0,'自动档从 0 开始');
+  const q=G.x(`(()=>{const a=qualNew('full');qualStartRun(a);for(let i=0;i<500;i++)qualFrame(a,40,true);
+    const b=qualNew('save');qualStartRun(b);for(let i=0;i<300;i++)qualFrame(b,16,true);
+    const c=qualNew('auto');qualStartRun(c);qualSetMode(c,'save');
+    return {full:qualEff(a),fullLv:a.level,save:qualEff(b),switched:qualEff(c)}})()`);
+  eq(q.full,0,'选完整应固定 0 级');
+  eq(q.fullLv,0,'手动选完整时自动级别不应变');
+  eq(q.save,2,'选省电应固定 2 级');
+  eq(q.switched,2,'切到省电应立刻用 2 级');
+  G.x("qualSet('save')");
+  eq(G.x('M.qual'),'save','选择应写进存档对象');
+  eq(JSON.parse(G.store.nian2).qual,'save','选择应写进 localStorage');
+  eq(G.x('qualNow()'),2,'省电档画质级别');
+  const H=create({seed:1,storage:{nian2:JSON.stringify({money:5,qual:'save'})}});
+  eq(H.x('M.qual'),'save','新存档应读回画质选择');
+  eq(H.x('qualNow()'),2,'读回后按省电画质画');
+  const L=create({seed:1,storage:{nian2:JSON.stringify({money:5})}});
+  L.x('labSetup();labStart()');
+  L.x("qualSet('full')");
+  const saved=JSON.parse(L.store.nian2);
+  eq(saved.qual,'full','练功房改画质应写入正式存档');
+  eq(saved.money,5,'练功房改画质不应覆盖其他进度');
+  L.x('labToMenu()');
+  eq(L.x('M.qual'),'full','退出练功房后画质选择保持');
+  eq(L.x('M.money'),5,'退出练功房后正式进度不变');
+}],
+['暂停面板年味行：显示当前值、满格作用、怎么涨和挨打限制，数值取自 MOOD',()=>{
+  const G=quiet();
+  G.x('P.mood=42');
+  const h=G.x('pauseBoard()');
+  ok(h.includes('年味')&&h.includes(`42 / `+G.x('MOOD.max')),'应显示当前年味和上限');
+  for(const k of['scareT','scareSp','scareHurt','kill','killT','elite','boss','cai','riddle','roar','hitRest'])
+    ok(h.includes(String(G.x('MOOD.'+k))),`年味说明应包含 MOOD.${k} 的数值`);
+  ok(h.includes('击退小怪')&&h.includes('灯')&&h.includes('烟花'),'应说明怎么涨和满了有什么用');
+  for(const k of['auto','full','save'])ok(h.includes(`data-qual="${k}"`),`暂停面板应有画质按钮 ${k}`);
+  const H=quiet();H.x(`P.mood=MOOD.max;P.moodOn=true`);
+  ok(H.x('pauseBoard()').includes('已满'),'满格时应提示');
+}],
+['练功房年味按钮：清零、加到一半、涨满、吼掉一次都有效，不改正式存档',()=>{
+  const raw=JSON.stringify({money:9,qual:'auto'});
+  const G=create({seed:2,storage:{nian2:raw}});
+  G.x("labSetup();labStart();P.pend=0;P.q=[]");
+  const m0=JSON.stringify(G.x('M'));
+  G.x("labOpen();labDo('tab','give')");
+  ok(G.els.menu.innerHTML.includes('data-lab="mood"')&&G.els.menu.innerHTML.includes('加到一半'),'练功房应有年味按钮');
+  G.x("labDo('mood','full')");eq(G.x('P.mood'),G.x('MOOD.max'),'涨满');eq(G.x('P.moodOn'),true,'涨满应保持满格');
+  G.x("labDo('mood','roar')");eq(G.x('P.mood'),G.x('MOOD.max')-G.x('MOOD.roar'),'吼掉一次应掉 MOOD.roar');
+  eq(G.x('P.moodOn'),false,'吼掉后不再满格');
+  G.x("labDo('mood','half')");eq(G.x('P.mood'),G.x('MOOD.max')/2,'加到一半');eq(G.x('P.moodOn'),false,'一半不满');
+  G.x("labDo('mood','zero')");eq(G.x('P.mood'),0,'清零');eq(G.x('P.moodOn'),false,'清零后不满');
+  eq(JSON.stringify(G.x('M')),m0,'练功房年味按钮不能改正式存档');
+  G.x("labOpen('board')");
+  ok(G.els.menu.innerHTML.includes('年味')&&G.els.menu.innerHTML.includes('data-qual="save"'),'练功房现状沿用同一暂停面板');
+  G.x('labToMenu()');
+  eq(JSON.stringify(G.x('M')),m0,'退出练功房后正式存档不变');
+  eq(G.store.nian2,raw,'练功房操作不应改写正式存档');
+}],
 ];
 
 let failed=0;
