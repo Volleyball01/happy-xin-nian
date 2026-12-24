@@ -4,7 +4,7 @@ import { $ } from './dom';
 import { BOSS_AT, clock, pct } from './util';
 import { WP, evoName } from './data-gear';
 import { SRC } from './data-world';
-import { save } from './save';
+import { save, syncSave } from './save';
 import { reset, ach, guard, runRecord } from './stats';
 import { pauseBoard } from './pause-board';
 import { panel } from './panel';
@@ -18,6 +18,13 @@ import { flagSettle, flagRow } from './flag';
 import { leftPack } from './leftover';
 import { briefHtml } from './brief';
 import { cardBox, cardNote } from './card';
+import { pcStop } from './papercut';
+import { rivalStop } from './rival';
+import { pcInfo } from './papercut-draw';
+import { festClear } from './door';
+import { zdSrc } from './zodiac';
+import { lfOn, lfSkip, lfStart } from './lantern';
+import { ksOpen } from './keepsake';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -27,7 +34,11 @@ export const dmgs = () => {
     ...Object.keys(P.dmg)
       .sort((a, b) => P.dmg[b] - P.dmg[a])
       .map(k => [
-        WP[k] ? (P.evo[k] ? evoName(k, P.evo[k]) : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
+        WP[k]
+          ? P.evo[k]
+            ? evoName(k, P.evo[k])
+            : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')
+          : (k === 'ult' && zdSrc()) || SRC[k] || k,
         `${Math.round(P.dmg[k]).toLocaleString()} 伤害，占 ${pct(P.dmg[k] / sum)}`,
       ]),
   ];
@@ -35,6 +46,17 @@ export const dmgs = () => {
 export function pause() {
   if (mode === 'play') {
     if (P.winT > 0) finaleStart(); // 刚赢就切后台、关网页：先把成绩存下来
+    if (lfOn()) {
+      setMode('pause');
+      setOpts([]);
+      panel('歇一会儿', '已经过关啦，成绩记好了。', {
+        acts: [
+          ['接着逛', pause],
+          ['结束巡游', () => lfSkip(true), 1],
+        ],
+      });
+      return;
+    }
     if (P.lab && !(P.winT > 0)) {
       labOpen();
       return;
@@ -64,7 +86,7 @@ export function pause() {
             ],
     });
   } else if (mode === 'pause') {
-    if (P.lab && labIsOpen()) {
+    if (P.lab && !lfOn() && labIsOpen()) {
       labResume();
       return;
     }
@@ -74,6 +96,7 @@ export function pause() {
   }
 }
 export function pay() {
+  syncSave();
   // 把本局铜钱换成压岁钱，只发新增部分
   const all = Math.round((P.money + P.bossK * 20 + T / 12) * P.df.coin),
     n = Math.max(0, all - P.paid);
@@ -85,6 +108,7 @@ export function pay() {
 export const score = () => P.kills + P.lv * 30 + P.cai * 200 + P.bossK * 800 + (P.won ? 3000 : 0);
 export function settle(win, bossDeath = false) {
   if (P.lab) return 0;
+  syncSave();
   const n = pay(),
     b = M.best[M.df] || { t: 0, k: 0, w: 0 },
     di = M.df;
@@ -113,6 +137,9 @@ export function settle(win, bossDeath = false) {
 }
 export function over(win) {
   happenStop();
+  pcStop();
+  rivalStop();
+  festClear();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;
@@ -125,9 +152,10 @@ export function over(win) {
     ['击退', P.kills],
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
-    ...flagRow(),
+    ...flagRow(win),
     ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),
+    ...pcInfo(),
     ...dmgs(),
   ];
   if (lab) {
@@ -138,6 +166,7 @@ export function over(win) {
         info,
         acts: [
           ['重新配置', labReconfig],
+          ['看合影', () => ksOpen(win), 1],
           ['回主菜单', labToMenu, 1],
         ],
       },
@@ -150,19 +179,34 @@ export function over(win) {
           '复制战绩',
           e => {
             const t = `《年兽来了》每日一局 ${P.day || dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
-            navigator.clipboard
-              ?.writeText(t)
-              .then(() => {
-                e.target.textContent = '已复制';
-              })
-              .catch(() => {
-                e.target.textContent = t;
-              });
+            const fail = () => {
+              e.target.textContent = t; // 复制不了就把文字摆出来，长按或截图
+            };
+            const p = navigator.clipboard?.writeText(t);
+            if (!p) return fail();
+            p.then(() => {
+              e.target.textContent = '已复制';
+            }).catch(fail);
           },
           1,
         ],
       ]
     : [];
+  // 整段演出跳过去了、或者选了直接看结算的，这里还能去逛
+  const lf =
+    win && !P.lfSeen
+      ? [
+          [
+            '看元宵巡游',
+            () => {
+              P.winPay = n; // 结过账了，回来别再算一次
+              lfStart(() => over(true));
+            },
+            1,
+          ],
+        ]
+      : [];
+  const pic = [['看合影', () => ksOpen(win), 1]];
   const html = briefHtml(win ? 'win' : 'dead') + cardBox();
   const boss = BS.find(q => q.fin),
     left = boss && Math.ceil((boss.hp / boss.mhp) * 100);
@@ -187,6 +231,8 @@ export function over(win) {
           },
           1,
         ],
+        ...pic,
+        ...lf,
         ...cp,
       ],
     });
@@ -204,6 +250,7 @@ export function over(win) {
           },
           1,
         ],
+        ...pic,
         ...cp,
       ],
     });
@@ -230,6 +277,7 @@ export function over(win) {
             },
             1,
           ],
+          ...pic,
           ...cp,
         ],
       },

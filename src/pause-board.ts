@@ -1,4 +1,5 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { rivalLine } from './rival';
 import { P, setP, T, AL } from './state';
 import { clock, pct } from './util';
 import { END_CFG, endGoldOk, endShieldOk } from './endless';
@@ -11,6 +12,10 @@ import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 import { flagBoard } from './flag';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
+import { DOOR, SEAL } from './door';
+import { ZD, ZOO, zdIcon, zdSrc } from './zodiac';
+
+import { YR } from './yuanri';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
 function pzProbe(ps = {}, bfs = {}) {
@@ -187,6 +192,7 @@ function pzNian() {
 <p><b>恐惧 ${Math.floor(b.fear || 0)}%：</b>涨满就撕掉一层纸，撕满 ${FEAR.layers} 层它就逃跑。把血打空也算赢。</p>
 <p><b>怎么涨：</b>碰一下红灯笼 +${FEAR.lamp}、铜锣 +${FEAR.gong}、鞭炮 +${FEAR.crack}，哪个都行，离年兽越近涨得越多，用完 ${FEAR.back} 秒后再冒出来。醒狮吼 +${FEAR.ult}；灯笼、爆竹、铜锣这三样武器打中它也会涨一点。</p>
 <p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
+${cpPair() ? `<p><b>春联也能镇它：</b>院里会多一个空门框，走过去贴上，定住年兽 ${SEAL.sec} 秒，恐惧 +${SEAL.fear}。每撕一层可以再用一次。</p>` : ''}
 </section>`;
 }
 // 春联：三条各是什么、现在的实际数值、还差多少触发
@@ -215,8 +221,37 @@ function pzCouplet(sum) {
           )
         : '') +
       (c.b ? row('cp_' + c.b, '横批', CP_B[c.b].s, '', CP_B[c.b].d()) : '')
-    }${P.dmg.couplet ? pzBar('本局伤害', P.dmg.couplet, sum) : ''}</div>`,
+    }${P.dmg.couplet ? pzBar('本局伤害', P.dmg.couplet, sum) : ''}</div>${
+      cpPair()
+        ? `<p class="pz-none">门框：凑齐时在身边落一道，之后隔 ${DOOR.gap} 秒且又触发 ${DOOR.n} 次，或者隔 ${DOOR.late} 秒且又触发过，就再落一道。立 ${DOOR.sec} 秒，挡住小怪和子弹，精英变慢，你能自由穿过。</p>`
+        : ''
+    }`,
     cpPair() ? `已触发 ${c.n} 次` : '',
+  );
+}
+// 生肖：大招后半段是什么、平时有什么、强化到几级。没选就不提
+function pzZodiac() {
+  const z = P.zo;
+  if (!z.k) return '';
+  const o = ZOO[z.k];
+  return pzSection(
+    '生肖',
+    `<div class="pz-cp"><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>${o.n}</em>${o.s}</b>${pzPips(z.lv, ZD.max)}</div><p>大招先放醒狮吼，再接这一招：${o.d(z.lv)}。<small>每次最多打掉每只 Boss ${+(ZD.cap * 100).toFixed(1)}% 的血，醒狮吼另算；招没放完时，击退妖怪攒大招只算 ${pct(ZD.busy)}</small></p></div><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>平时</em>一直有效</b></div><p>${o.p()}</p></div>${
+      z.lv < ZD.max
+        ? `<div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>下一级</em>升级时偶尔能抽到</b></div><p>${o.up[z.lv]()}</p></div>`
+        : ''
+    }</div>`,
+    `已强化 ${z.lv}/${ZD.max}`,
+  );
+}
+// 《元日》：亮过一句以后才露面，没亮的只给一点提示
+function pzYuanri() {
+  const n = P.yr.lit.filter(Boolean).length;
+  if (!n) return '';
+  return pzSection(
+    '《元日》',
+    `<div class="pz-yr">${YR.poem.map((t, i) => (P.yr.lit[i] ? `<p class="on">${t}</p>` : `<p>？？？？？？？<small>${YR.hint[i]}</small></p>`)).join('')}</div>`,
+    `${n} / 4 句`,
   );
 }
 export function pauseBoard() {
@@ -235,7 +270,7 @@ export function pauseBoard() {
   const other = Object.keys(P.dmg)
     .filter(k => !P.wp[k] && k !== 'couplet')
     .sort((a, b) => P.dmg[b] - P.dmg[a])
-    .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : SRC[k] || k, P.dmg[k], sum))
+    .map(k => pzBar(WP[k] ? `${WP[k].n}（已换下）` : (k === 'ult' && zdSrc()) || SRC[k] || k, P.dmg[k], sum))
     .join('');
   return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
@@ -246,8 +281,11 @@ ${pzMood()}
 ${qualHtml()}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
+${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
+${pzZodiac()}
 ${pzCouplet(sum)}
+${pzYuanri()}
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection(
   '宝物',

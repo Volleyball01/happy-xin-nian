@@ -1,43 +1,7 @@
-// 小年兽和纸蝙蝠的换皮贴纸：开局前画好，画怪时按怪物编号挑一款。只换样子，数值和行为不变
+// 普通小怪的换皮贴纸（小年兽和纸蝙蝠画在这里，其余在 sprites-skins2.ts）：开局前画好，画怪时按怪物编号挑一款。只换样子，数值和行为不变
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
 import { SP } from './sprites';
-
-// 朝左时整张贴纸会左右翻转，带字的款另画一张字先反过来的，翻完正好是正的
-const withFu = (w, h, fn) => ({ ...sprite(w, h, () => fn(1)), l: sprite(w, h, () => fn(-1)) });
-
-const fuSign = (x, y, r, mirror) => {
-  poly(GOLD, x, y - r - 1.5, x + r + 1.5, y, x, y + r + 1.5, x - r - 1.5, y);
-  poly(RED, x, y - r, x + r, y, x, y + r, x - r, y);
-  g.save();
-  g.translate(x, y);
-  g.scale(mirror, 1);
-  g.fillStyle = '#ffe9a8';
-  g.font = `700 ${r * 1.25}px KaiTi,serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText('福', 0, 0.5);
-  g.restore();
-};
-const skinTwinkle = (x, y, r) =>
-  poly(
-    '#fff',
-    x,
-    y - r,
-    x + r * 0.28,
-    y - r * 0.28,
-    x + r,
-    y,
-    x + r * 0.28,
-    y + r * 0.28,
-    x,
-    y + r,
-    x - r * 0.28,
-    y + r * 0.28,
-    x - r,
-    y,
-    x - r * 0.28,
-    y - r * 0.28,
-  );
+import { SKIN2, SKIN_RARE2, withFu, fuSign, skinTwinkle, melonCap } from './sprites-skins2';
 
 // 和原版同一副身子和五官，只换颜色
 const nianBody = (skin, foot, curl, horn = GOLD) => {
@@ -95,17 +59,6 @@ const skinCrackers = () => {
   }
   line('#7a5a3a', 1.4, 0, -22, 2, -24);
   skinTwinkle(2.5, -24, 3.6);
-};
-const melonCap = () => {
-  g.fillStyle = '#2b2330';
-  g.beginPath();
-  g.ellipse(0, -7, 11.5, 10, 0, Math.PI, 0);
-  g.fill();
-  line('#5a4d63', 1, -5, -8, -1.5, -16);
-  line('#5a4d63', 1, 5, -8, 1.5, -16);
-  rect(RED, -12, -9, 24, 3.4, 1.5);
-  circ(0, -18, 3.2, '#e8453c');
-  rect('#59d6a0', -2, -9.5, 4, 4, 1);
 };
 const handLantern = () => {
   line('#8a4b2a', 2.4, 10, 8, 19, -3);
@@ -200,6 +153,7 @@ const skinFret = (x, y, s) => {
 };
 
 export const SKIN = {
+  ...SKIN2,
   nian: [
     SP.nian,
     // 橘色虎头帽
@@ -257,6 +211,7 @@ export const SKIN = {
 
 // 稀有金款：金身、元宝和白色星光，没有精英怪那圈光晕和血条
 export const SKIN_RARE = {
+  ...SKIN_RARE2,
   nian: nianSkin(() => {
     nianBody('#ffcc2e', '#c98a0c', '#fff3b0', RED);
     ell(0, -13, 9, 4.5, '#ffe57a');

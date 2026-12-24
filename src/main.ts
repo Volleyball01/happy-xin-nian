@@ -11,6 +11,7 @@ import './sprites-weapons';
 import './weapons2-draw';
 import './sprites-skins';
 import './sprites-nian';
+import './sprites-zodiac';
 import './data-gear';
 import './data-world';
 import './audio';
@@ -27,18 +28,39 @@ import './projectiles';
 import './enemies';
 import './nianfight';
 import './couplet';
+import './door';
+import './fu';
+import './yuanri';
+import './zodiac';
 import './finale';
 import './happen';
 import './happen-draw';
+import './papercut-gen';
+import './papercut';
+import './papercut-draw';
+import './rival';
+import './rival-draw';
 import './happen2-data';
 import './happen2';
 import './happen2-draw';
+import './happen3-data';
+import './happen3';
+import './parade-data';
+import './parade-draw';
+import './parade';
+import './photo';
+import './lantern';
+import './lantern-draw';
+import './keepsake';
 import './loop';
 import './garden';
 import './scenery';
 import './lights';
 import './nianfight-draw';
 import './couplet-draw';
+import './door-draw';
+import './fu-draw';
+import './zodiac-draw';
 import './finale-draw';
 import './draw-overlay';
 import './draw';
@@ -65,6 +87,8 @@ import { add } from './spawn';
 import { step } from './loop';
 import { draw } from './draw';
 import { hud } from './hud';
+import { pcBusy } from './papercut';
+import { lfOn } from './lantern';
 import { menu } from './menu';
 import { qualFrame } from './quality';
 import { Q, qualNow } from './quality-ui';
@@ -99,7 +123,7 @@ function frame(now) {
     resize();
   }
   // 倍速就是一帧多走几步，每步大小不变，玩法和 1 倍一样；弹出面板就停，跨年演出按原速放
-  for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === 'play'; i--) {
+  for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === 'play'; i--) {
     const show = P.winT > 0;
     step(dt);
     if (!show && P.winT > 0) break; // 刚进演出，这一帧不再多走

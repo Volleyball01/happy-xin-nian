@@ -5,6 +5,7 @@ import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP, evoNam
 import { sfx } from './audio';
 import { u, ps, sk, note, ach, heal } from './stats';
 import { ask } from './panel';
+import { ZD, zdCanUp, zdOpt } from './zodiac';
 
 export const wOpt = k => {
   const L = P.wp[k] || 0,
@@ -138,13 +139,15 @@ export function roll() {
     for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([0.75, () => kOpt(k)]);
   if (P.lv > 8 || few())
     for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([0.22, () => uOpt(k)]);
-  const out = evo.slice();
+  const out: any[] = evo.slice(0, 3);
   while (out.length < 3 && pool.length) {
     let s = rn.up() * pool.reduce((a, b) => a + b[0], 0),
       i = 0;
     while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
     out.push(pool.splice(i, 1)[0][1]());
   }
+  // 生肖强化是额外的第四张，不影响武器和宝物出现的机会
+  if (out.length && zdCanUp() && P.lv >= ZD.from && rn.up() < ZD.p) out.push(zdOpt());
   return out.length ? out : fullOpts();
 }
 // 能升的都升满了：给两个实惠，免得面板空着关不掉
@@ -174,7 +177,7 @@ export function levelUp() {
   P.pend--;
   sfx('level');
   const show = () =>
-    ask('升级了', touch ? '选一个' : '选一个，也可以按数字键 1 到 3', opts, {
+    ask('升级了', touch ? '选一个' : `选一个，也可以按数字键 1 到 ${Math.max(3, opts.length)}`, opts, {
       acts:
         P.rr > 0
           ? [

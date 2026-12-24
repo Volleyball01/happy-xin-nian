@@ -9,9 +9,13 @@ import { hurt, die, push, boom, lvD } from './combat';
 import { gods } from './events';
 import { scratchAsk } from './happen2';
 import { quipTrigger } from './quips';
+import { pcBusy } from './papercut';
+import { zdCast } from './zodiac';
+import { lfOn } from './lantern';
 
 export function use(k) {
   M.seen[k] = 1;
+  if (k === 'wine') P.yr.wine = 1;
   const it = FOOD[k] || ITEM[k];
   if (FOOD[k]) {
     P.eat = (P.eat || 0) + 1;
@@ -75,7 +79,7 @@ export function edict() {
   }
 }
 export function ult() {
-  if (mode !== 'play' || P.winT > 0 || (!P.labUlt && P.ult < 100)) return;
+  if (mode !== 'play' || P.winT > 0 || pcBusy() || lfOn() || (!P.labUlt && P.ult < 100)) return;
   quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);
@@ -83,14 +87,18 @@ export function ult() {
   setEB([]);
   setHZ([]);
   sfx('roar');
-  note('醒狮吼！', 40);
+  if (!P.zo.k) note('醒狮吼！', 40);
   P.glow = { x: P.x, y: P.y, t: T }; // 吼亮夜空，lights.ts 画
   FX.push({ k: 'ult', x: P.x, y: P.y, t: 0, l: 0.9 });
   FX.push({ k: 'wave', x: P.x, y: P.y, r: 620, t: 0, l: 0.7, c: RED });
   for (const e of [...E])
     if (onScreen(e)) {
-      const q = Math.max(200 * lvD(), e.boss ? e.mhp * 0.035 : 0);
-      hurt(e, q / (e.boss ? pw() : 1), 'ult', 0, 0, 1);
+      // 选了生肖，小怪只推开，留给紧接着的招
+      if (!P.zo.k || e.boss || e.el > 2) {
+        const q = Math.max(200 * lvD(), e.boss ? e.mhp * 0.035 : 0);
+        hurt(e, q / (e.boss ? pw() : 1), 'ult', 0, 0, 1);
+      }
       if (e.hp > 0) push(e, 700, e.boss ? 3 : 2.5);
     }
+  zdCast();
 }

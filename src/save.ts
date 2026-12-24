@@ -20,10 +20,37 @@ export const restoreLabSnap = () => {
   Object.assign(M, JSON.parse(JSON.stringify(labSnap)), diskSave());
   labSnap = null;
 };
+// 这个页面上次读到或写下的内容。磁盘上变了，说明另一个标签页存过
+const rawSave = () => {
+  try {
+    return localStorage.getItem('nian2');
+  } catch {
+    return null;
+  }
+};
+let lastRaw = rawSave();
+// 结算、解锁、买东西之前调用：别的标签页存过的话，先接上它的进度，再加自己这一笔
+export const syncSave = () => {
+  const raw = rawSave();
+  if ((P && P.lab) || labSnap !== null || !raw || raw === lastRaw) return;
+  const d = diskSave(),
+    mine: any = {
+      ch: M.ch,
+      zo: M.zo,
+      df: M.df,
+      flag: M.flag,
+      rid: Math.max(M.rid || 0, d.rid || 0),
+      ramSum: Math.max(M.ramSum || 0, d.ramSum || 0),
+    };
+  for (const k of ['seen', 'god', 'ach'] as const) mine[k] = { ...d[k], ...M[k] };
+  Object.assign(M, d, mine);
+  lastRaw = raw;
+};
 export const save = () => {
   if (P && P.lab) return;
   try {
     localStorage.setItem('nian2', JSON.stringify(M));
+    lastRaw = rawSave();
   } catch {}
 };
 // 只改一项设置：以磁盘上最新的存档为底，别把另一个标签页刚打的成绩盖掉
@@ -31,8 +58,14 @@ const saveOne = (k: string) => {
   const v = (M as any)[k];
   if (labSnap !== null) labSnap[k] = v;
   try {
+    const same = rawSave() === lastRaw;
     localStorage.setItem('nian2', JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
+    if (same) lastRaw = rawSave();
   } catch {}
+};
+// 对局中途记一笔（年俗见闻、窗花）用这个，练功房不写
+export const savePart = (k: string) => {
+  if (!P?.lab) saveOne(k);
 };
 export const saveMute = () => saveOne('mute');
 export const saveQual = () => saveOne('qual');

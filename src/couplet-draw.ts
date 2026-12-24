@@ -154,11 +154,11 @@ export function cpPaper(q) {
   put(SP.couplet, q.x, y, 1.25, 1, Math.sin(T * 3) * 0.12);
 }
 // 屏幕外的红纸：边上给个箭头，免得忘了捡
-export function cpEdge() {
+export function cpEdge(sign = 1) {
   for (const q of GEM) {
     if (q.k !== 'couplet') continue;
-    const dx = q.x - P.x,
-      dy = q.y - P.y;
+    const dx = (q.x - P.x) * sign,
+      dy = (q.y - P.y) * sign;
     if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
     const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
       x = W / 2 + dx * k,

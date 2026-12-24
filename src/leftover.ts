@@ -7,6 +7,7 @@ import { FOOD, DUR } from './data-world';
 import { sfx } from './audio';
 import { say, spark, heal, speed, size, note, near } from './stats';
 import { use } from './items';
+import { savePart } from './save';
 import { hurt, lvD } from './combat';
 
 export const LEFT = {
@@ -117,6 +118,13 @@ function leftCatch(o) {
 }
 
 export function leftStep(dt: number) {
+  // 通关时已经记过一次剩菜：之后又吃掉或跑掉的，跟着改
+  const n = (P.left?.length || 0) + (P.eat || 0) * 100;
+  if (P.won && !P.daily && !P.lab && P.leftN !== undefined && P.leftN !== n) {
+    leftPack();
+    savePart('left');
+  }
+  P.leftN = n;
   if (!P.left?.length) return;
   P.left = P.left.filter(o => {
     const dx = o.x - P.x,

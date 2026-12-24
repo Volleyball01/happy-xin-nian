@@ -41,6 +41,8 @@ export const THIEF = {
   cap: 15, // 最多偷多少
   back: 2, // 打倒后几倍还
 };
+// 这两种血量是垫出来的，只数打中几下，别的地方不要按血量结算
+export const runner = e => e.k === 'hbman' || e.k === 'thief';
 export type ScratchOut = { p: number; money: number; pend?: number; miss?: boolean };
 export const SCRATCH: { n: string; tag: string; out: ScratchOut[] }[] = [
   { n: '稳稳当当', tag: '肯定有奖', out: [{ p: 1, money: 15 }] },

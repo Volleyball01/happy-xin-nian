@@ -1,5 +1,6 @@
 // 屏幕层：天气、屏幕外指示、大字提示和摇杆
-import { W, H, mode, P, BS, OB, T, joy } from './state';
+import { noteSec } from './stats';
+import { W, H, mode, P, BS, OB, T, joy, M } from './state';
 import { clamp, TAU } from './util';
 import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
@@ -10,6 +11,10 @@ import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
 import { cpEdge, cpPad } from './couplet-draw';
 import { happenScreen } from './happen-draw';
+import { pcScreen } from './papercut-draw';
+import { fuEdge, fuSign, yrBanner } from './fu-draw';
+import { nfArrow } from './nianfight-draw';
+import { zdScreen } from './zodiac-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -38,9 +43,10 @@ export function drawOverlay(cx: number, cy: number) {
     g.fillStyle = l;
     g.fillRect(0, 0, W, H);
   }
+  const sign = fuSign();
   for (const o of P.winT > 0 || P.show ? [] : [...OB, ...BS]) {
-    const dx = o.x - P.x,
-      dy = o.y - P.y;
+    const dx = (o.x - P.x) * sign,
+      dy = (o.y - P.y) * sign;
     if (Math.abs(dx) > W / 2 - 10 || Math.abs(dy) > H / 2 - 10) {
       const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
         x = W / 2 + dx * k,
@@ -53,7 +59,9 @@ export function drawOverlay(cx: number, cy: number) {
       poly(o.boss ? RED : GOLD, 24, -9, 36, 0, 24, 9);
       g.restore();
       put(
-        SP[o.boss ? o.k : { cai: 'cai', market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]],
+        SP[
+          o.boss ? o.k : { cai: 'cai', market: 'stall', gamble: 'stove', riddle: 'riddle', papercut: 'papercut' }[o.k]
+        ],
         x,
         y,
         o.boss ? 0.24 : 0.38,
@@ -61,21 +69,29 @@ export function drawOverlay(cx: number, cy: number) {
     }
   }
   if (!(P.winT > 0)) {
-    cpEdge();
-    nianOverlay();
+    cpEdge(sign);
+    fuEdge(sign);
+    nianOverlay(sign);
+    sealHint(cx, cy);
   }
   happenScreen(cx, cy);
+  pcScreen();
+  zdScreen();
   finaleScreen();
+  if (!(P.winT > 0)) yrBanner();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;
-    g.globalAlpha = clamp(Math.min(n.t * 5, (2.6 - n.t) * 3), 0, 1);
-    const fs = Math.min(n.z * 1.5, W / (n.s.length + 1));
+    g.globalAlpha = clamp(Math.min(n.t * 5, (noteSec(n.s) - n.t) * 3), 0, 1);
+    // 长句子在标点处折成两行：手机上字看得清，电脑上不压到两边的春联
+    const cut = n.s.length > (W < 900 ? 16 : 22) ? Math.max(n.s.indexOf('：'), n.s.indexOf('！')) + 1 : 0,
+      ls = cut > 1 && cut < n.s.length ? [n.s.slice(0, cut), n.s.slice(cut)] : [n.s],
+      fs = Math.min(n.z * 1.5, W / (Math.max(...ls.map(t => t.length)) + 1));
     g.font = `400 ${fs}px "Ma Shan Zheng",KaiTi,serif`;
     g.lineWidth = 8;
     g.strokeStyle = RED;
-    g.strokeText(n.s, W / 2, H * 0.34);
+    ls.forEach((t, i) => g.strokeText(t, W / 2, H * 0.34 + i * fs * 1.25));
     g.fillStyle = '#fff';
-    g.fillText(n.s, W / 2, H * 0.34);
+    ls.forEach((t, i) => g.fillText(t, W / 2, H * 0.34 + i * fs * 1.25));
     g.globalAlpha = 1;
   }
   if (joy && mode === 'play') {
@@ -88,4 +104,14 @@ export function drawOverlay(cx: number, cy: number) {
     circ((joy.x + (joy.dx / m) * q) * k, (joy.y + (joy.dy / m) * q) * k, 24, PAPER);
     g.globalAlpha = 1;
   }
+}
+// 第一次见到空门框：从主角指过去。机关那条新手提示还在时不抢
+function sealHint(cx: number, cy: number) {
+  const s = P.door?.seal;
+  if (!s || s.st !== 'ready' || M.seen.sealTip || P.nian?.tip || mode !== 'play') return;
+  if (Math.hypot(s.x - P.x, s.y - P.y) < 90) return;
+  g.save();
+  g.translate(-cx, -cy);
+  nfArrow(s);
+  g.restore();
 }

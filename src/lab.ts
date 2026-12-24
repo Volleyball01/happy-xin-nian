@@ -1,5 +1,24 @@
 // 练功房：全开的体验和测试模式，所有改动都不进入正式存档
-import { mode, setMode, P, E, setE, BS, setBS, setEB, setHZ, T, setT, setOpts, rn, setRn, M } from './state';
+import {
+  mode,
+  setMode,
+  P,
+  E,
+  setE,
+  grid,
+  GEM,
+  setGEM,
+  BS,
+  setBS,
+  setEB,
+  setHZ,
+  T,
+  setT,
+  setOpts,
+  rn,
+  setRn,
+  M,
+} from './state';
 import { $ } from './dom';
 import { clamp, clock, BOSS_AT } from './util';
 import { icon } from './sprites';
@@ -9,7 +28,7 @@ import { reset, maxChg, need } from './stats';
 import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
 import { audio } from './audio';
 import { panel, close } from './panel';
-import { use } from './items';
+import { ult, use } from './items';
 import { fortune, threat, bossIn } from './spawn';
 import { levelUp } from './upgrades';
 import { slots } from './hud';
@@ -21,10 +40,17 @@ import { END_CFG } from './endless';
 import { setFast } from './speed';
 import { Q } from './quality-ui';
 import { finaleStart } from './finale';
-import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
-import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpTextL, cpTextU } from './couplet';
+import { lfStart } from './lantern';
+import { pcStop, pcForce } from './papercut';
+import { rivalStop, rivalForce } from './rival';
 import { happenStop, happenForce, happenButtons, HAPS } from './happen';
 import { side2Force } from './happen2';
+import { FEAR, nianBosses, nianFear, nianGears, nianLayerTo } from './nianfight';
+import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpPair, cpTextL, cpTextU } from './couplet';
+import { doorDrop, festClear, SEAL } from './door';
+import { fuDrop, FU } from './fu';
+import { yrLight, yrNew } from './yuanri';
+import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -46,7 +72,7 @@ const labNum = (v: any, lo: number, hi: number, fb = 0) => {
 };
 
 function labDefaultCfg(): any {
-  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: cpNorm(null) };
+  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: cpNorm(null), zo: '', zl: 0 };
 }
 function labNormCfg(raw: any): any {
   const o: any = labDefaultCfg();
@@ -75,10 +101,12 @@ function labNormCfg(raw: any): any {
   }
   if (o.up.small && o.up.big) delete o.up.big;
   o.cp = cpNorm(raw.cp);
+  o.zo = zdNorm(raw.zo);
+  o.zl = o.zo ? labInt(raw.zl, 0, ZD.max, 0) : 0;
   return o;
 }
 
-let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: null },
+let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: null, zo: '', zl: 0 },
   labCfgLoaded = false;
 let labOpenFlag = false;
 let labTab = 'when';
@@ -130,6 +158,8 @@ function labSyncCfgFromP() {
   }
   if (o.up.small && o.up.big) delete o.up.big;
   o.cp = cpNorm(P.cp);
+  o.zo = P.zo.k;
+  o.zl = P.zo.lv;
   labCfg = o;
   labSaveCfg();
 }
@@ -195,10 +225,17 @@ export function labSetUp(k: string, v: any) {
 let labWhenMin: any = null;
 function labJump(t: number, dm?: any) {
   happenStop();
+  pcStop();
+  rivalStop();
+  P.lf = null; // 正逛着元宵灯会也停
+  P.q = []; // 旧场景排着队的开剪、刮奖、电话都不算了
+  grid.clear();
   setE([]);
   setBS([]);
   setEB([]);
   setHZ([]);
+  setGEM(GEM.filter(q => q.k !== 'fu' && q.k !== 'couplet')); // 到点会再掉，别攒成两张
+  festClear();
   Object.assign(P, {
     nian: null,
     nianAway: 0,
@@ -258,6 +295,9 @@ export function labSeek(toT: any) {
 export function labExit() {
   labOpenFlag = false;
   happenStop();
+  pcStop();
+  rivalStop();
+  if (P) festClear();
   if (hasLabSnap()) {
     // 倍速和自动降过的画质不带进正式对局
     setFast(1);
@@ -340,6 +380,7 @@ export function labStart() {
   P.chg = 1 + (P.sk.roll2 || 0);
   P.cp.noB = false;
   cpLoad(c.cp);
+  zdSet(c.zo, c.zl);
   labSeek(c.startMin * 60);
   P.lab = 1;
   labSaveCfg();
@@ -407,6 +448,23 @@ const labCpNext = (c, key: string) => {
   return cpNorm(n);
 };
 
+// 生肖：选一个，再选强化几级；live 时多一个马上放大招
+function labZodiac(k: string, lv: number, live: boolean) {
+  const btn = (key, name, on, dis = false) =>
+    `<button type="button" data-lab="zo" data-key="${key}" class="${on ? 'on' : ''}" ${dis ? 'disabled' : ''}>${name}</button>`;
+  return `<h2>生肖</h2><div class="lab-btns lab-cp">${btn('k,', '不带', !k)}${zdKeys
+    .map(q => btn('k,' + q, `<img alt="" src="${icon(zdIcon(q))}">${ZOO[q].n}`, k === q))
+    .join('')}</div><div class="lab-btns">${Array.from({ length: ZD.max + 1 }, (_, i) =>
+    btn('l,' + i, i ? `强化 ${i} 级` : '没强化', k && lv === i, !k),
+  ).join(
+    '',
+  )}${live ? '<button type="button" class="on" data-lab="act" data-key="ultnow">马上放大招</button>' : ''}</div><p class="labhint">${k ? `${ZOO[k].s}：${ZOO[k].d(lv)}。平时${ZOO[k].p()}` : '大招只有醒狮吼'}</p>`;
+}
+const labZoNext = (k: string, lv: number, key: string): [string, number] => {
+  const [a, v] = key.split(',');
+  return a === 'k' ? [zdNorm(v), v ? lv : 0] : [k, labInt(v, 0, ZD.max, 0)];
+};
+
 function labSetupHtml() {
   const c = labCfg;
   return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
@@ -426,7 +484,7 @@ function labSetupHtml() {
       '',
     )}</div><div class="lab-custom"><input type="number" min="0" max="60" step="1" data-lab="timemin" value="${c.startMin}"> 分钟（0–60）</div>
 <p class="cd">死斗强度从 30 分钟起算，开局越晚妖怪越强，60 分钟基本一碰就倒</p>
-${labCouplet(labCfg.cp)}${labSteppers(false)}</div>`;
+${labZodiac(labCfg.zo, labCfg.zl, false)}${labCouplet(labCfg.cp)}${labSteppers(false)}</div>`;
 }
 
 const labTabs: [string, string][] = [
@@ -496,7 +554,7 @@ function labConsHtml() {
     )
     .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
   if (labTab === 'when') {
-    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button></div><div class="lab-btns">${[
+    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button><button type="button" data-lab="show" data-key="lantern">看元宵巡游</button></div><div class="lab-btns">${[
       ['-60', '退 1 分钟'],
       ['60', '进 1 分钟'],
       ['300', '进 5 分钟'],
@@ -521,7 +579,7 @@ function labConsHtml() {
       )
       .join(
         '',
-      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
+      )}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="ultnow">马上放大招</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
   } else if (labTab === 'event') {
     h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD)
       .map(
@@ -531,7 +589,7 @@ function labConsHtml() {
       .map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`)
       .join(
         '',
-      )}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>妖怪</h2><div class="lab-btns">${labThreats
+      )}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>剪窗花</h2><div class="lab-btns"><button type="button" data-lab="papercut" data-key="long"><img alt="" src="${icon('papercut')}">完整演出</button><button type="button" data-lab="papercut" data-key="short">短版</button></div><h2>隔壁村的狮子</h2><div class="lab-btns"><button type="button" data-lab="rival" data-key="visit"><img alt="" src="${icon('rival')}">来抢青</button><button type="button" data-lab="rival" data-key="gang">师徒踢馆</button><button type="button" data-lab="rival" data-key="help">来帮忙打年兽</button></div><h2>妖怪</h2><div class="lab-btns">${labThreats
       .map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`)
       .join('')}</div>`;
   } else if (labTab === 'boss') {
@@ -541,9 +599,9 @@ function labConsHtml() {
         '',
       )}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p><h2>年兽战</h2><div class="lab-btns"><button type="button" data-lab="nian" data-key="gears">机关马上冒出来</button><button type="button" data-lab="nian" data-key="fear">恐惧涨满</button><button type="button" data-lab="nian" data-key="1">撕到第二层</button><button type="button" data-lab="nian" data-key="2">撕到最后一层</button></div><p class="labhint">先召唤年兽，再点这几个才有用。</p>`;
   } else if (labTab === 'couplet') {
-    h += `<div class="lab-btns"><button type="button" class="on" data-lab="act" data-key="paper">掉一张红纸</button></div>${labCouplet(P.cp)}`;
+    h += `<div class="lab-btns"><button type="button" class="on" data-lab="act" data-key="paper">掉一张红纸</button><button type="button" data-lab="fest" data-key="door">落一道门框</button><button type="button" data-lab="fest" data-key="seal">年兽战空门框</button><button type="button" data-lab="fest" data-key="fu">掉一张福字</button><button type="button" data-lab="fest" data-key="daofu">掉一张倒福</button><button type="button" data-lab="fest" data-key="poem">《元日》亮一句</button></div><p class="labhint">门框和空门框要先配好上下联；空门框还要先召唤年兽。</p>${labCouplet(P.cp)}`;
   } else if (labTab === 'config') {
-    h += labSteppers(true);
+    h += labZodiac(P.zo.k, P.zo.lv, true) + labSteppers(true);
   } else if (labTab === 'toggle') {
     const tg = (k: string, n: string, on: any) =>
       `<button type="button" data-lab="toggle" data-key="${k}" class="${on ? 'on' : ''}">${n}：${on ? '开' : '关'}</button>`;
@@ -584,7 +642,9 @@ function labPreset(name: string) {
   o.ch = labCfg.ch;
   o.df = labCfg.df;
   o.startMin = labCfg.startMin;
+  o.zo = labCfg.zo;
   if (name === 'max') {
+    o.zl = ZD.max;
     for (const k in WP) {
       o.wp[k] = 6;
       o.evo[k] = 1;
@@ -651,6 +711,12 @@ export function labDo(a: string, k?: any, v?: any) {
       labRender();
       return;
     }
+    if (a === 'zo') {
+      [labCfg.zo, labCfg.zl] = labZoNext(labCfg.zo, labCfg.zl, k);
+      labSaveCfg();
+      labRender();
+      return;
+    }
     if (a === 'preset') {
       labPreset(k);
       return;
@@ -708,6 +774,13 @@ export function labDo(a: string, k?: any, v?: any) {
     labRender();
     return;
   }
+  if (a === 'zo') {
+    zdSet(...labZoNext(P.zo.k, P.zo.lv, k));
+    labSyncCfgFromP();
+    labMsg = P.zo.k ? `生肖：${ZOO[P.zo.k].n}` : '不带生肖';
+    labRender();
+    return;
+  }
   if (a === 'use') {
     if (FOOD[k] || ITEM[k]) {
       use(k);
@@ -746,6 +819,11 @@ export function labDo(a: string, k?: any, v?: any) {
     return;
   }
   if (a === 'show') {
+    if (k === 'lantern') {
+      labResume();
+      lfStart(labResume);
+      return;
+    }
     labJump(BOSS_AT + 5);
     P.labShown = 0;
     finaleStart('win', labResume);
@@ -756,6 +834,32 @@ export function labDo(a: string, k?: any, v?: any) {
     else if (k === 'fear') nianFear(FEAR.max);
     else nianLayerTo(Number(k));
     labResume();
+    return;
+  }
+  if (a === 'fest') {
+    if (k === 'fu' || k === 'daofu') {
+      fuDrop(P.x + FU.near * 0.6, P.y, k === 'daofu');
+      labResume();
+    } else if (k === 'poem') {
+      const i = P.yr.lit.indexOf(0);
+      if (i >= 0) yrLight(i);
+      else P.yr = yrNew();
+      labResume();
+    } else if (!cpPair()) {
+      labMsg = '先在下面配好上联和下联';
+      labRender();
+    } else if (k === 'door') {
+      doorDrop();
+      labResume();
+    } else if (!nianBosses().length) {
+      labMsg = '先到「召唤 Boss」里叫年兽出来';
+      labRender();
+    } else {
+      for (const b of nianBosses()) b.sealAt = -1;
+      P.door.seal = null;
+      P.door.wait = SEAL.wait;
+      labResume();
+    }
     return;
   }
   if (a === 'mood') {
@@ -782,6 +886,16 @@ export function labDo(a: string, k?: any, v?: any) {
   if (a === 'happen') {
     if (HAPS[k]) labMsg = happenForce(k) ? `触发：${HAPS[k].n}，点“继续”看` : '年兽在场，先打完它';
     else labMsg = side2Force(k) || labMsg;
+    labRender();
+    return;
+  }
+  if (a === 'papercut') {
+    labMsg = pcForce(k === 'long') ? '铺好红纸了，点“继续”开剪' : 'Boss 在场，先打完它';
+    labRender();
+    return;
+  }
+  if (a === 'rival') {
+    labMsg = rivalForce(k) ? '点“继续”看' : '年兽在场，先打完它';
     labRender();
     return;
   }
@@ -829,6 +943,11 @@ export function labDo(a: string, k?: any, v?: any) {
     } else if (k === 'ult') {
       P.ult = 100;
       labMsg = '大招已充满';
+    } else if (k === 'ultnow') {
+      P.ult = 100;
+      labResume();
+      ult();
+      return;
     } else if (k === 'lv1' || k === 'lv10') {
       const n = k === 'lv1' ? 1 : 10;
       P.lv += n;

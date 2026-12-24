@@ -1443,6 +1443,9 @@ body.finale #dash,
 body.finale #ult {
   visibility: hidden;
 }
+body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #labbtn, #row > div:first-child) {
+  visibility: hidden;
+}
 #panel.hold #acts {
   pointer-events: none;
 }
@@ -1848,15 +1851,23 @@ body.finale #ult {
 }
 /* 选联面板上的“现在这副”，和暂停面板里的春联 */
 #menu .cp-now {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 8px;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border: 2px dashed #e6c793;
+  border-radius: 12px;
+  text-align: left;
   font-size: 14px;
+  line-height: 1.5;
+}
+#menu .cp-now p {
+  margin: 3px 0 0;
+}
+.cp-now strong {
+  margin: 0 8px;
+  color: var(--red);
 }
 .cp-now span {
-  padding: 2px 10px;
+  padding: 1px 8px;
   border-radius: 6px;
   background: var(--red);
   color: #ffe9a8;
@@ -1931,6 +1942,23 @@ body.finale #ult {
 }
 .streak small {
   color: #7a5348;
+}
+.cutpics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: flex-end;
+}
+.cutpics span {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.cutpics img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
 }
 /* 刮刮乐卡片：银灰涂层从左到右刮开，点一下直接露出 */
 .hsc {
@@ -2161,4 +2189,174 @@ body.finale #ult {
 }
 .card-in p {
   font-size: 15px;
+}
+/* 暂停面板里的《元日》 */
+.pz-yr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pz .pz-yr p {
+  padding: 5px 8px;
+  border: 2px dashed #e6c793;
+  border-radius: 10px;
+  text-align: center;
+  color: #7a5348;
+}
+.pz-yr small {
+  display: block;
+  font-size: 12px;
+}
+.pz .pz-yr p.on {
+  border-style: solid;
+  border-color: #f0b429;
+  background: var(--red);
+  color: #ffe9a8;
+  font:
+    400 20px/1.6 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+}
+@media (max-width: 620px) {
+  .pz-yr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 生肖：主菜单一排头像、大招按钮上的头像 */
+.zds {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 480px;
+  margin: 12px auto 0;
+}
+.zds button {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 62px;
+  padding: 4px 0 3px;
+  background: #fff;
+  border: 2px solid #e6c793;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.zds img {
+  height: 36px;
+}
+.zds i {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 7px;
+  border: 3px solid #d9b98a;
+  border-radius: 50%;
+}
+.zds .on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.zdd {
+  margin: 6px auto 0;
+  max-width: 34em;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#ultz {
+  position: relative;
+  display: block;
+  height: 44px;
+  margin: 0 auto -7px;
+}
+#ultz[hidden] {
+  display: none;
+}
+#ult.zd b {
+  font-size: 14px;
+  text-shadow:
+    0 0 3px #3a1416,
+    0 1px 2px #3a1416;
+}
+@media (max-width: 620px) {
+  .zds {
+    gap: 5px;
+  }
+  .zdd {
+    font-size: 13px;
+  }
+}
+/* 多了一排生肖，角色收紧一点，开始按钮不用往下翻 */
+#menu:has(.zds) .chs img {
+  height: 66px;
+}
+@media (max-width: 620px) {
+  #menu:has(.zds) .chs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #menu:has(.zds) .chs button {
+    padding: 6px 0 4px;
+    font-size: 14px;
+  }
+  #menu:has(.zds) .chs img {
+    height: 52px;
+  }
+  #menu:has(.zds) .chs small {
+    font-size: 12px;
+  }
+}
+/* 合影贺卡：盖在结算页上面，图按屏幕高度缩放 */
+#shot {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #2a0a10f2;
+  color: var(--paper);
+  text-align: center;
+}
+#shot img {
+  min-height: 0;
+  max-width: min(100%, 640px);
+  max-height: calc(100% - 104px);
+  object-fit: contain;
+  border-radius: 8px;
+  -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+#shot img[hidden] {
+  display: none;
+}
+#shot p {
+  margin: 0;
+  font-size: 14px;
+}
+#shot div {
+  display: flex;
+  gap: 12px;
+}
+#shot button {
+  min-width: 128px;
+  min-height: 44px;
+  border: 2px solid var(--gold, #f0b429);
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#shot button.sub {
+  background: transparent;
+}
+#shot button:disabled {
+  opacity: 0.5;
 }

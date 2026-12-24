@@ -5,7 +5,7 @@ import { TAU, clamp, BOSS_AT } from './util';
 import { RED, GOLD } from './gfx';
 import { THREAT } from './data-world';
 import { ac, tone } from './audio';
-import { save, mul, shuf } from './save';
+import { savePart, mul, shuf } from './save';
 import { note, say, spark, size, pw } from './stats';
 import { die, hurt, push, boom, lvD } from './combat';
 import { ask } from './panel';
@@ -24,6 +24,11 @@ import {
 import { MJ, RUNNER } from './happen2-data';
 import { mjStart, mjStep, hbmanStart, hbmanStep, hbmanEnd, side2Tick, side2Stop } from './happen2';
 import { mjGround, mjTop, mjScreen, hbmanGround, hbmanTop } from './happen2-draw';
+import { WF } from './happen3-data';
+import { wfStart, wfStep, wfGround } from './happen3';
+import { PARADE, PHOTO } from './parade-data';
+import { parStart, parStep, parEnd, parGround, parTop } from './parade';
+import { phStart, phStep, phGround, phTop, phScreen } from './photo';
 
 // 数值都在这里
 export const HAP = {
@@ -185,7 +190,8 @@ function rainOpen(s, q) {
     return;
   }
   if (q.k === 'empty') {
-    say(RAIN_EMPTY[(s.r() * RAIN_EMPTY.length) | 0], q.x, q.y - 26, '#ffd9a0', 17);
+    // 文案按落点挑，不动本局序列：捡不捡都不影响后面掉什么
+    say(RAIN_EMPTY[((q.a * 997) | 0) % RAIN_EMPTY.length], q.x, q.y - 26, '#ffd9a0', 17);
     hapSfx('empty');
     return;
   }
@@ -444,6 +450,37 @@ export const HAPS: Record<string, HapDef> = {
     ground: s => hbmanGround(s),
     top: s => hbmanTop(s),
   },
+  fuzi: {
+    n: '满院写福',
+    d: `地上铺开一个大福字，${WF.sec} 秒内踩着笔画走、在笔画边打跑妖怪，把 ${WF.strokes.length} 笔都写红。写完清一大片、回血 ${Math.round(WF.heal * 100)}%，还多一次强化`,
+    icon: 'hapFu',
+    span: WF.sec + 4,
+    start: s => wfStart(s),
+    step: (s, dt) => wfStep(s, dt),
+    ground: s => wfGround(s),
+  },
+  parade: {
+    n: '庙会巡游队',
+    d: `舞狮锣鼓穿场走 ${PARADE.sec} 秒。走在金圈里武器冷却快 ${Math.round(PARADE.cd * 100)}%，小怪被推开。开头 ${PARADE.grace} 秒之后跟上 ${Math.ceil((PARADE.sec - PARADE.grace) * PARADE.need)} 秒，得 ${PARADE.coin} 铜钱、回血 ${Math.round(PARADE.heal * 100)}%`,
+    icon: 'hapParade',
+    span: PARADE.sec + 4,
+    start: s => parStart(s),
+    step: (s, dt) => parStep(s, dt),
+    end: () => parEnd(),
+    ground: s => parGround(s),
+    top: s => parTop(s),
+  },
+  photo: {
+    n: '来拍全家福',
+    d: `摄影师倒数 ${PHOTO.sec} 秒，站进取景框，妖怪种类越多越好。框里小怪定住 ${PHOTO.stun} 秒，每种 ${PHOTO.coin} 铜钱，最多 ${PHOTO.max}`,
+    icon: 'hapPhoto',
+    span: PHOTO.sec + 4,
+    start: s => phStart(s),
+    step: (s, dt) => phStep(s, dt),
+    ground: s => phGround(s),
+    top: s => phTop(s),
+    screen: s => phScreen(s),
+  },
 };
 
 // ---------- 抽取和排期 ----------
@@ -475,7 +512,7 @@ export function hapMark(k: string) {
   const h = hapSave();
   h.left = hapLeft().filter(q => q !== k);
   h.met[k] = 1;
-  save();
+  savePart('hap');
 }
 const hapBetween = (r: () => number, [a, b]: number[]) => a + r() * (b - a);
 export function hapState(): any {

@@ -453,14 +453,16 @@ export function cpAsk() {
   const c = P.cp,
     o = cpRoll(),
     now = [
-      c.u && `上联「${CP_U[c.u].s}」${c.ul} 级`,
-      c.l && `下联「${CP_L[c.l].s}」${c.ll} 级`,
-      c.b && `横批「${CP_B[c.b].s}」`,
+      c.u && [`上联 ${c.ul} 级`, CP_U[c.u].s, cpTextU()],
+      c.l && [`下联 ${c.ll} 级`, CP_L[c.l].s, cpTextL()],
+      c.b && ['横批', CP_B[c.b].s, CP_B[c.b].d()],
     ].filter(Boolean),
     lead = !c.u ? '挑一条上联，它决定什么时候触发' : !c.l ? '再挑一条下联，它决定触发什么' : '升一级、换一条，都行';
   c.picks++;
   ask('捡到红纸', lead, o, {
-    html: now.length ? `<p class="cp-now">${now.map(t => `<span>${t}</span>`).join('')}</p>` : '',
+    html: now.length
+      ? `<div class="cp-now"><b>门上现在贴着</b>${now.map(([a, s, d]) => `<p><span>${a}</span><strong>${s}</strong>${d}</p>`).join('')}</div>`
+      : '',
     acts: cpPair()
       ? [
           [

@@ -2,7 +2,23 @@
 import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
 import { GOLD } from './gfx';
 import { sfx } from './audio';
-import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen, ramHit } from './stats';
+import {
+  noteSec,
+  need,
+  ps,
+  sk,
+  bf,
+  speed,
+  size,
+  maxChg,
+  rollCd,
+  key,
+  near,
+  pickMul,
+  xpMul,
+  regen,
+  ramHit,
+} from './stats';
 import { director } from './spawn';
 import { hurt, push, lvD } from './combat';
 import { use } from './items';
@@ -15,8 +31,14 @@ import { levelUp } from './upgrades';
 import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
+import { pcBusy, pcHot, pcStep } from './papercut';
 import { cpAsk, cpEvent, cpStep } from './couplet';
 import { leftStep } from './leftover';
+import { doorStep, festClear } from './door';
+import { fuTurn, fuStep, fuTake } from './fu';
+import { yrStep } from './yuanri';
+import { zdHot, zdMoney, zdStep } from './zodiac';
+import { lfOn, lfStep } from './lantern';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -35,7 +57,7 @@ export function pickups(dt) {
       q.got = true;
       if (q.k === 'coin') {
         P.xp += q.v * xm;
-        P.money += q.v * 0.055 * (1 + 0.1 * (P.mu.coin || 0));
+        P.money += (q.v * 0.055 + (q.m || 0)) * (1 + 0.1 * (P.mu.coin || 0)) * zdMoney();
         if (!q.cp) cpEvent('coin');
         sfx('coin');
         while (P.xp >= P.need) {
@@ -47,7 +69,8 @@ export function pickups(dt) {
       } else if (q.k === 'couplet') {
         P.q.push(cpAsk);
         sfx('paper');
-      } else use(q.k);
+      } else if (q.k === 'fu') fuTake(q);
+      else use(q.k);
     }
   }
   setGEM(GEM.filter(q => !q.got));
@@ -65,10 +88,10 @@ export function input() {
     }
   }
   const m = Math.hypot(x, y);
-  return m ? [x / m, y / m] : [0, 0];
+  return m ? fuTurn(x / m, y / m) : [0, 0]; // 倒福时画面倒着，方向按玩家看到的来
 }
 export function dash() {
-  if (mode === 'play') {
+  if (mode === 'play' && !pcBusy() && !lfOn()) {
     if (P.dash > 0) {
       if (P.chg > 0) P.dbuf = 1;
       return;
@@ -87,10 +110,12 @@ export function dash() {
 }
 export function step(dt, mv = input()) {
   if (P.labSlow) dt *= 0.5;
+  if (lfOn()) return lfStep(dt, mv); // 元宵大巡游
   // 打赢年兽：整个主循环交给跨年演出
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
-  if (P.q.length || P.pend > 0) {
+  if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
+  if ((P.q.length || (P.pend > 0 && !zdHot())) && !pcHot()) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;
@@ -169,6 +194,10 @@ export function step(dt, mv = input()) {
   nianFight(dt);
   cpStep(dt);
   w2Step(dt);
+  doorStep(dt);
+  fuStep(dt);
+  yrStep(dt);
+  zdStep(dt);
   pickups(dt);
   leftStep(dt);
   const pf = Math.pow(0.94, dt * 60);
@@ -185,6 +214,6 @@ export function step(dt, mv = input()) {
     t.y -= 34 * dt;
   }
   setTX(TX.filter(t => t.t < 0.6));
-  if (P.note && (P.note.t += dt) > 2.6) P.note = null;
+  if (P.note && (P.note.t += dt) > noteSec(P.note.s)) P.note = null;
   if (P.winT > 0) finaleStart();
 }

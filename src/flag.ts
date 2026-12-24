@@ -147,12 +147,13 @@ export function flagBoard() {
   return `<section class="flag-pz ${st.s}"><h2>立的 flag</h2><p><b>${FLAGS[P.flag].n}</b></p><p>${st.why}。${tail}</p></section>`;
 }
 // 结算里的一行
-export function flagRow(): [string, string][] {
+// more：这一局还能接着玩
+export function flagRow(more = false): [string, string][] {
   if (!P.flag) return [];
   const f = FLAGS[P.flag];
   if (P.flagRes === 'ok') return [['目标', `${f.n}：做到了，多拿 ${P.flagGot} 压岁钱`]];
   // 通关结算时还能接着守岁补上的
-  if (!P.flagRes && P.won && !f.win) return [['目标', `${f.n}：还差一点，接着守岁还能补上`]];
+  if (more && !P.flagRes && P.won && !f.win) return [['目标', `${f.n}：还差一点，接着守岁还能补上`]];
   return [['目标', `flag 倒了：${f.down}`]];
 }
 
