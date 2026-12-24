@@ -21,6 +21,9 @@ import {
   phoneScreen,
   TRAIN_ART,
 } from './happen-draw';
+import { MJ, RUNNER } from './happen2-data';
+import { mjStart, mjStep, hbmanStart, hbmanStep, hbmanEnd, side2Tick, side2Stop } from './happen2';
+import { mjGround, mjTop, mjScreen, hbmanGround, hbmanTop } from './happen2-draw';
 
 // 数值都在这里
 export const HAP = {
@@ -419,6 +422,28 @@ export const HAPS: Record<string, HapDef> = {
     ground: s => phoneGround(s),
     screen: (s, cx, cy) => phoneScreen(s, cx, cy),
   },
+  mj: {
+    n: '麻将三刻',
+    d: `${MJ.sec} 秒满地麻将牌，走过去就捡。三张一样就“碰”，掀飞一圈妖怪；碰 ${MJ.need} 次“胡了”，清一大片还多一次强化`,
+    icon: 'hapMj',
+    span: MJ.sec + 6,
+    start: s => mjStart(s),
+    step: (s, dt) => mjStep(s, dt),
+    ground: s => mjGround(s),
+    top: s => mjTop(s),
+    screen: s => mjScreen(s),
+  },
+  hbman: {
+    n: '会跑的红包',
+    d: `大红包长了腿，边跑边掉铜钱。${RUNNER.sec} 秒内追着打中 ${RUNNER.hits} 下，爆一地铜钱加一次强化`,
+    icon: 'hbman',
+    span: RUNNER.sec + 6,
+    start: s => hbmanStart(s),
+    step: (s, dt) => hbmanStep(s, dt),
+    end: s => hbmanEnd(s),
+    ground: s => hbmanGround(s),
+    top: s => hbmanTop(s),
+  },
 };
 
 // ---------- 抽取和排期 ----------
@@ -473,6 +498,7 @@ export function hapState(): any {
     used: false,
     card: null,
     streak: 0,
+    seed: (r() * 4294967296) | 0, // 小毛贼和刮刮乐用
   });
 }
 export function happenStart(k: string) {
@@ -489,6 +515,7 @@ export function happenStop() {
   if (h.cur) HAPS[h.cur.k].end?.(h.cur);
   h.cur = null;
   h.card = null;
+  side2Stop(h);
 }
 // 练功房直接触发
 export function happenForce(k: string) {
@@ -548,6 +575,7 @@ export function happenTick(dt: number) {
       h.cur = null;
     }
   }
+  side2Tick(h, dt);
   if (!P.lab && !P.labNoSpawn) hapAuto(h);
 }
 
@@ -588,5 +616,13 @@ export const happenButtons = () =>
     .map(
       ([k, v]) =>
         `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`,
+    )
+    .join('') +
+  [
+    ['thief', '小毛贼'],
+    ['scratch', '刮刮乐'],
+  ]
+    .map(
+      ([k, n]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(k)}">${n}</button>`,
     )
     .join('');

@@ -1614,3 +1614,83 @@ body.finale #ult {
 .streak small {
   color: #7a5348;
 }
+/* 刮刮乐卡片：银灰涂层从左到右刮开，点一下直接露出 */
+.hsc {
+  position: relative;
+  overflow: hidden;
+  width: min(360px, 100%);
+  margin: 14px auto 0;
+  padding: 18px 12px;
+  border: 3px solid var(--gold);
+  border-radius: 14px;
+  background: #fff3c4;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+.hsc b {
+  font:
+    400 30px/1.15 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: #7a5348;
+}
+.hsc-win b {
+  color: var(--red);
+}
+.hsc span {
+  font-weight: 700;
+}
+.hsc div,
+.hsc i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.hsc div {
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(115deg, #b9bfc6 0 9px, #d8dde2 9px 18px);
+  color: #6a4a40;
+  font-weight: 700;
+  animation: hsc-wipe 0.9s 0.25s ease-in-out forwards;
+}
+.hsc i {
+  left: -30px;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 4px double #a86a10;
+  animation: hsc-coin 0.9s 0.25s ease-in-out forwards;
+}
+.hsc.done div,
+.hsc.done i {
+  display: none;
+}
+@keyframes hsc-wipe {
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes hsc-coin {
+  30% {
+    transform: translate(110px, -18px);
+  }
+  55% {
+    transform: translate(170px, 18px);
+  }
+  to {
+    opacity: 0;
+    transform: translate(420px, -10px);
+  }
+}
+/* 只有一个选项时放中间 */
+@media (min-width: 621px) {
+  #opts .opt:only-child {
+    grid-column: 2;
+  }
+}
