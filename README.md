@@ -19,11 +19,23 @@
 
 ## 文件
 
-- `index.html`：游戏本体（第二版），样式、代码、画面和声音都在里面
+- `index.html`：游戏本体（第二版），由 `src/` 构建出来的单个文件，不要手改
+- `src/`：源码（TypeScript、样式、页面骨架）
 - `v1/index.html`：第一版，留作对照
 - `tools/sim.js`：自动玩家，用来测难度，需要 Node.js
 - `docs/`：脑洞池，以及技术栈和发行的方向
 - `AGENTS.md`：给 AI 编程助手看的项目说明
+
+## 改代码
+
+需要 Node.js。只改 `src/`，改完构建并检查：
+
+```
+npm ci
+npm run dev        # 边改边看
+npm run typecheck
+npm run check      # 构建并跑行为检查
+```
 
 ## 测难度
 

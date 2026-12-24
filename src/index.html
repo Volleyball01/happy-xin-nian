@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>年兽来了</title>
+<meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of four folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat three bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="c" aria-label="游戏画面"></canvas><div id="vig"></div>
+<div id="hud"><div id="xp"><i></i></div>
+  <div id="row"><div><span id="lv">1 级</span><div id="hpb"><i id="hpf"></i><span id="hpt"></span></div><div id="slots"></div></div><div id="time">0:00</div>
+  <div id="right"><div id="stat"><span id="kills">0 击退</span><span id="cash">0 铜钱</span></div>
+    <button id="mute" aria-label="声音开关"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button>
+    <button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+  <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div></div><div id="bfs"></div>
+</div>
+<button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><b>大招</b></button>
+<div id="panel"><div id="card"><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

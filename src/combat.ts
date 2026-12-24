@@ -1,0 +1,171 @@
+// 战斗：伤害、击退、掉落
+import { mode, P, setEB, setHZ, FX, GEM, BS, setBS, T } from './state';
+import { R, pick } from './util';
+import { RED, GOLD, PAPER } from './gfx';
+import { FOOD, ITEM, DF } from './data-world';
+import { sfx } from './audio';
+import { wpick } from './save';
+import { u, ps, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note } from './stats';
+import { bossIn } from './spawn';
+import { over } from './results';
+
+export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
+  if (e.hp <= 0) return;
+  d *= pw() * R(0.9, 1.1);
+  const cr = Math.random() < crit();
+  if (cr) d *= 2;
+  e.fl = 0.09;
+  P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
+  e.hp -= d;
+  if (!e.boss) {
+    const k = (e.el > 2 || e.k === 'stone' ? 0.25 : 1) * (1 + 0.2 * u('kb'));
+    e.kx += kx * k;
+    e.ky += ky * k;
+  }
+  if (onScreen(e))
+    say(
+      Math.round(d) + (cr ? '!' : ''),
+      e.x + R(-8, 8),
+      e.y - e.r,
+      cr ? '#ff9d5c' : d > 70 ? '#ffdf5e' : '#fff',
+      cr ? 20 : d > 70 ? 18 : 14,
+    );
+  if (!sub) {
+    const c = sk('chain');
+    if (c && Math.random() < [0.08, 0.14, 0.2][c - 1]) {
+      let n = c + 1;
+      const p = [e.x, e.y];
+      near(e.x, e.y, 95, o => {
+        if (n > 0 && o !== e) {
+          n--;
+          p.push(o.x, o.y);
+          hurt(o, (d / pw()) * 0.4, 'chain', 0, 0, 1);
+        }
+      });
+      if (p.length > 2) FX.push({ k: 'chain', p, t: 0, l: 0.18 });
+    }
+    if (!e.boss) {
+      const r = sk('root'),
+        z = sk('daze');
+      if (r && Math.random() < [0.04, 0.07, 0.1][r - 1]) e.root = 1.2;
+      if (z && Math.random() < [0.03, 0.05, 0.08][z - 1]) e.stun = 1;
+    }
+  }
+  if (e.hp <= 0) die(e);
+}
+export function drop(k, x, y) {
+  if (k === 'dumpling' || GEM.reduce((a, q) => a + ((q.k !== 'coin') as any), 0) < 14) GEM.push({ k, x, y });
+}
+export function die(e) {
+  P.kills++;
+  P.ult = Math.min(100, P.ult + (100 / (110 + T * 2.4)) * (1 + 0.08 * ps('wind')) * (e.el > 2 ? 12 : 1));
+  sfx('kill');
+  spark(e.x, e.y, e.el > 2 || e.boss ? 40 : 5, [RED, GOLD, PAPER], e.boss ? 420 : 150);
+  if (u('leech') && Math.random() < 0.04 * u('leech')) P.hp = Math.min(P.mhp, P.hp + 1);
+  if (e.boss) {
+    setBS(BS.filter(b => b !== e));
+    P.bossK++;
+    P.shake = 1;
+    sfx('evo');
+    setEB([]);
+    setHZ([]);
+    if (e.k === 'boss' && P.df === DF[2]) {
+      bossIn('boss2');
+      BS.at(-1).x = e.x;
+      BS.at(-1).y = e.y;
+      P.inv = 1.5;
+      return;
+    }
+    if (e.fin && !P.won) {
+      P.won = true;
+      P.wonAt = T;
+      P.winT = 1.4;
+      return;
+    }
+    GEM.push({ k: 'packet', x: e.x, y: e.y });
+    P.money += 40;
+    return;
+  }
+  if (e.el > 2) {
+    GEM.push({ k: 'packet', x: e.x, y: e.y });
+    P.money += 15;
+    return;
+  }
+  const L = luck();
+  if (T > P.nf && T > P.nofood) {
+    P.nf = T + (P.hp < P.mhp * 0.45 ? 9 : 19) / L;
+    drop(P.hp < P.mhp * 0.35 ? 'dumpling' : wpick(FOOD), e.x, e.y);
+  } else if (T > P.ni) {
+    P.ni = T + 22 / L;
+    drop(wpick(ITEM), e.x, e.y);
+  } else if (T > P.nm) {
+    P.nm = T + 36 / L;
+    drop('horse', e.x, e.y);
+  }
+  if (GEM.length > 240) {
+    const q = pick(GEM);
+    if (q.v) {
+      q.v += e.xp;
+      return;
+    }
+  }
+  GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5) });
+}
+export function ouch(d, bullet?) {
+  if (P.inv > 0 || P.dash > 0 || bf('gold') || P.winT > 0 || mode !== 'play') return;
+  if (P.sh > 0) {
+    P.sh--;
+    P.inv = 0.7;
+    sfx('shield');
+    spark(P.x, P.y, 14, ['#7db4ff', '#fff'], 220);
+    say('挡住！', P.x, P.y - 40, '#a9d4ff', 20);
+    return;
+  }
+  d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
+  P.hp -= d;
+  P.inv = 0.8;
+  P.shake = 0.25;
+  sfx('hurt');
+  spark(P.x, P.y, 10, [RED, '#fff']);
+  say('-' + Math.round(d), P.x, P.y - 40, '#ff9d94', 20);
+  if (P.hp <= 0) {
+    if (P.rev > 0) {
+      P.rev--;
+      P.hp = P.mhp * 0.5;
+      P.inv = 2.5;
+      note('妈祖保佑，起死回生！', 32);
+      sfx('evo');
+      setEB([]);
+      near(P.x, P.y, 260, e => push(e, 900, 1.5));
+      FX.push({ k: 'wave', x: P.x, y: P.y, r: 300, t: 0, l: 0.6, c: '#7db4ff' });
+    } else {
+      P.hp = 0;
+      over(false);
+    }
+  }
+}
+export function push(e, f, stun = 0) {
+  if (e.boss) {
+    e.stun = Math.max(e.stun, stun * 0.4);
+    return;
+  }
+  const a = Math.atan2(e.y - P.y, e.x - P.x);
+  e.kx += Math.cos(a) * f;
+  e.ky += Math.sin(a) * f;
+  e.stun = Math.max(e.stun, stun);
+}
+export function boom(x, y, r, d, src, big?) {
+  FX.push({ k: 'boom', x, y, r, t: 0, l: 0.38, c: pick([RED, GOLD, '#2fb5a0', '#ff7aa2']) });
+  near(x, y, r, e => {
+    const a = Math.atan2(e.y - y, e.x - x);
+    hurt(e, d, src, Math.cos(a) * 120, Math.sin(a) * 120);
+  });
+  spark(x, y, big ? 14 : 6, [GOLD, '#fff', RED], 240);
+  sfx('boom');
+}
+export const zap = (e, d, src) => {
+  FX.push({ k: 'zap', x: e.x, y: e.y, r: 24, t: 0, l: 0.24, s: Array.from({ length: 7 }, () => R(-14, 14)) });
+  hurt(e, d, src, 0, 0, 1);
+  sfx('zap');
+};
+export const lvD = () => 1 + T / 110; // 道具伤害随时间成长

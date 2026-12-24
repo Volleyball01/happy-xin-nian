@@ -1,0 +1,173 @@
+// 主循环：拾取、输入读取、翻滚、每帧推进
+import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
+import { GOLD } from './gfx';
+import { sfx } from './audio';
+import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near } from './stats';
+import { director } from './spawn';
+import { hurt, push, lvD } from './combat';
+import { use } from './items';
+import { weapons } from './weapons';
+import { bullets, allies } from './projectiles';
+import { enemies } from './enemies';
+import { levelUp } from './upgrades';
+import { over } from './results';
+
+export function pickups(dt) {
+  const pr = 84 * (1 + 0.3 * ps('bowl')) * size(),
+    xm = (1 + 0.08 * ps('bowl')) * (bf('zuzong') ? 1.6 : 1) * (P.wx?.k === 'mid' ? 2 : 1);
+  for (const q of GEM) {
+    const dx = P.x - q.x,
+      dy = P.y - q.y,
+      m = Math.hypot(dx, dy) || 1;
+    if (m < (q.k === 'coin' ? pr : Math.max(60, pr * 0.7))) q.fly = q.fly || 120;
+    if (q.fly) {
+      q.fly += 900 * dt;
+      q.x += (dx / m) * Math.min(m, q.fly * dt);
+      q.y += (dy / m) * Math.min(m, q.fly * dt);
+    }
+    if (m < 22) {
+      q.got = true;
+      if (q.k === 'coin') {
+        P.xp += q.v * xm;
+        P.money += q.v * 0.055 * (1 + 0.1 * (P.mu.coin || 0));
+        sfx('coin');
+        while (P.xp >= P.need) {
+          P.xp -= P.need;
+          P.lv++;
+          P.need = need(P.lv);
+          P.pend++;
+        }
+      } else use(q.k);
+    }
+  }
+  setGEM(GEM.filter(q => !q.got));
+}
+
+export const K: Record<string, boolean> = {};
+export function input() {
+  let x = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0),
+    y = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0);
+  if (joy) {
+    const m = Math.hypot(joy.dx, joy.dy);
+    if (m > 8) {
+      x = joy.dx / m;
+      y = joy.dy / m;
+    }
+  }
+  const m = Math.hypot(x, y);
+  return m ? [x / m, y / m] : [0, 0];
+}
+export function dash() {
+  if (mode === 'play') {
+    if (P.dash > 0) {
+      if (P.chg > 0) P.dbuf = 1;
+      return;
+    }
+    if (P.chg <= 0) return;
+    P.dbuf = 0;
+    if (P.chg === maxChg()) P.dcd = rollCd();
+    P.chg--;
+    P.dash = 0.22;
+    P.rolls++;
+    P.rh = new Set();
+    P.inv = Math.max(P.inv, 0.5 + 0.06 * sk('rollcd'));
+    sfx('dash');
+  }
+}
+export function step(dt, mv = input()) {
+  if (P.q.length || P.pend > 0) {
+    if (!P.winT) {
+      if (P.pend > 0) levelUp();
+      else P.q.shift()();
+      return;
+    }
+  }
+  setT(T + dt);
+  for (const k of ['inv', 'dash', 'shake']) P[k] = Math.max(0, P[k] - dt);
+  for (const k in P.bf) P.bf[k] = Math.max(0, P.bf[k] - dt);
+  if (P.chg < maxChg()) {
+    P.dcd -= dt;
+    if (P.dcd <= 0) {
+      P.chg++;
+      P.dcd = rollCd();
+    }
+  }
+  if (P.dash <= 0 && P.dbuf) {
+    P.dbuf = 0;
+    if (P.chg > 0) dash();
+  }
+  const snow = P.wx?.k === 'snow',
+    v = speed();
+  if (P.dash > 0) {
+    const q = 660 * (snow ? 1.4 : 1);
+    P.x += P.dx * q * dt;
+    P.y += P.dy * q * dt;
+    if (PT.length < 240) PT.push({ x: P.x, y: P.y + 8, vx: 0, vy: 0, r: 7, c: GOLD, t: 0, l: 0.3, a: 0 });
+    P.vx = P.dx * v;
+    P.vy = P.dy * v;
+    if (sk('ram'))
+      near(P.x, P.y, 30 * size(), e => {
+        if (P.rh.has(e.id)) return;
+        P.rh.add(e.id);
+        hurt(e, 45 * sk('ram') * lvD() * size(), 'ram', 0, 0, 1);
+        if (e.hp > 0) push(e, 850, sk('ramst') ? 1.5 : 0);
+        P.shake = Math.max(P.shake, 0.12);
+      });
+  } else {
+    let [mx, my] = mv;
+    if ((mx || my) && bf('wine')) {
+      const a = Math.sin(T * 5) * 0.7,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      [mx, my] = [mx * c - my * s, mx * s + my * c];
+    }
+    const f = 1 - Math.exp(-(snow ? 2.6 : 22) * dt);
+    P.vx += (mx * v - P.vx) * f;
+    P.vy += (my * v - P.vy) * f;
+    P.x += P.vx * dt;
+    P.y += P.vy * dt;
+    if (mv[0] || mv[1]) {
+      P.dx = mv[0];
+      P.dy = mv[1];
+      if (Math.abs(mv[0]) > 0.1) P.face = Math.sign(mv[0]);
+      P.walk += dt;
+    } else P.walk = 0;
+  }
+  P.hp = Math.min(P.mhp, P.hp + (0.3 * ps('dump') + (bf('laba') ? P.mhp * 0.035 : 0)) * dt);
+  director(dt);
+  grid.clear();
+  for (const e of E)
+    if (!e.boss) {
+      const k = key(e.x, e.y),
+        c = grid.get(k);
+      c ? c.push(e) : grid.set(k, [e]);
+    }
+  P.lan = [];
+  weapons(dt, P);
+  if (P.clone) weapons(dt, P.clone);
+  allies(dt);
+  bullets(dt);
+  if (mode !== 'play') return;
+  enemies(dt);
+  if (mode !== 'play') return;
+  pickups(dt);
+  const pf = Math.pow(0.94, dt * 60);
+  for (const p of PT) {
+    p.t += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= pf;
+    p.vy *= pf;
+  }
+  setPT(PT.filter(p => p.t < p.l));
+  for (const t of TX) {
+    t.t += dt;
+    t.y -= 34 * dt;
+  }
+  setTX(TX.filter(t => t.t < 0.6));
+  if (P.note && (P.note.t += dt) > 2.6) P.note = null;
+  if (P.winT && (P.winT -= dt) <= 0) {
+    P.winT = 0;
+    over(true);
+  }
+}

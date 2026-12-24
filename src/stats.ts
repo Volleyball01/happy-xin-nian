@@ -1,0 +1,202 @@
+// 开局与属性计算
+import {
+  W,
+  setW,
+  H,
+  setH,
+  S,
+  setS,
+  P,
+  setP,
+  E,
+  setE,
+  setB,
+  setEB,
+  setHZ,
+  setFX,
+  setGEM,
+  PT,
+  setPT,
+  TX,
+  setTX,
+  BS,
+  setBS,
+  setZN,
+  setAL,
+  setOB,
+  setT,
+  rn,
+  grid,
+  M,
+} from './state';
+import { cv } from './dom';
+import { R, pick, TAU } from './util';
+import { SY } from './data-gear';
+import { CH, DF, ACH } from './data-world';
+import { sfx } from './audio';
+import { save, shuf } from './save';
+
+export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
+export function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2),
+    w = innerWidth || 900,
+    h = innerHeight || 700;
+  setS(Math.sqrt(w * h) / 800);
+  setW(w / S);
+  setH(h / S);
+  cv.width = w * d;
+  cv.height = h * d;
+  setS(S * d);
+}
+export function reset(daily?) {
+  setT(0);
+  setE([]);
+  setB([]);
+  setEB([]);
+  setHZ([]);
+  setFX([]);
+  setGEM([]);
+  setPT([]);
+  setTX([]);
+  setBS([]);
+  setZN([]);
+  setAL([]);
+  setOB([]);
+  const ch = daily ? 'lion' : M.ch,
+    mu = daily ? {} : M.up,
+    hp = CH[ch].hp + 10 * (mu.hp || 0);
+  setP({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    hp,
+    mhp: hp,
+    ch,
+    mu,
+    daily,
+    df: DF[daily ? 0 : M.df],
+    face: 1,
+    walk: 0,
+    inv: 0,
+    dash: 0,
+    dcd: 0,
+    chg: 1,
+    dx: 1,
+    dy: 0,
+    xp: 0,
+    need: 5,
+    lv: 1,
+    pend: 0,
+    kills: 0,
+    rr: 3 + (mu.rr || 0),
+    wp: {},
+    ps: {},
+    sk: {},
+    up: {},
+    cd: {},
+    evo: {},
+    dmg: {},
+    bf: {},
+    syn: {},
+    m: 1,
+    q: [],
+    spawn: 0,
+    th: 0,
+    fo: 0,
+    shake: 0,
+    won: false,
+    sh: 0,
+    rev: 0,
+    ult: 0,
+    money: 0,
+    nf: 18,
+    ni: 32,
+    nm: 26,
+    nofood: 0,
+    rage: 1,
+    seg: [],
+    rolls: 0,
+    cai: 0,
+    bossK: 0,
+    paid: 0,
+    maxW: 1,
+    lan: [],
+    dbuf: 0,
+  });
+  P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
+    shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),
+  );
+  if (ch === 'dragon') P.seg = Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 }));
+}
+export const need = l => Math.round(3 + l * 1.9 + l * l * 0.13);
+export const u = k => P.up[k] || 0,
+  ps = k => P.ps[k] || 0,
+  sk = k => P.sk[k] || 0,
+  bf = k => P.bf[k] > 0;
+export const pw = () =>
+  (1 + 0.1 * ps('fu') + 0.05 * u('atk') + 0.04 * (P.mu.atk || 0)) *
+  (bf('shengshang') ? 2 : 1) *
+  (bf('wine') ? 1.5 : 1) *
+  P.rage;
+export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
+  cdr = () => 1 - 0.07 * ps('clock');
+export const luck = () => 1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0);
+export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
+export const speed = () =>
+  160 * CH[P.ch].sp * (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) * (bf('candy') ? 1.4 : 1);
+export const size = () => 1 + 0.12 * (u('big') - u('small'));
+export const maxChg = () => 1 + sk('roll2'),
+  rollCd = () => 1.8 * (1 - 0.12 * sk('rollcd')) * (1 - 0.08 * ps('wind'));
+export const armor = () => 0.94 ** ps('lock') * 0.96 ** u('arm') * (bf('zuzong') ? 0.5 : 1);
+export const say = (s, x, y, c = '#fff', z = 15) => {
+  if (TX.length < 70 || z > 18) TX.push({ s, x, y, c, z, t: 0 });
+};
+export const spark = (x, y, n, cols, v = 150) => {
+  for (let i = 0; i < n && PT.length < 260; i++) {
+    const a = R(0, TAU),
+      q = R(v * 0.3, v);
+    PT.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, r: R(2, 5), c: pick(cols), t: 0, l: R(0.25, 0.6), a });
+  }
+};
+export const key = (x, y) => (Math.floor(x / 64) + 5e4) * 1e5 + Math.floor(y / 64) + 5e4;
+export function near(x, y, r, fn) {
+  for (let i = Math.floor((x - r - 30) / 64); i <= Math.floor((x + r + 30) / 64); i++)
+    for (let j = Math.floor((y - r - 30) / 64); j <= Math.floor((y + r + 30) / 64); j++) {
+      const c = grid.get((i + 5e4) * 1e5 + j + 5e4);
+      if (c) for (const e of c) if (e.hp > 0 && (e.x - x) ** 2 + (e.y - y) ** 2 < (r + e.r) ** 2) fn(e);
+    }
+  for (const b of [...BS]) if (b.hp > 0 && (b.x - x) ** 2 + (b.y - y) ** 2 < (r + b.r) ** 2) fn(b);
+}
+export const nearest = (x, y, m = 520) => {
+  let q = null,
+    d = m * m;
+  for (const e of E) {
+    const k = (e.x - x) ** 2 + (e.y - y) ** 2;
+    if (k < d && e.hp > 0) {
+      d = k;
+      q = e;
+    }
+  }
+  return q;
+};
+export const onScreen = e => Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
+export const note = (s, z = 26) => {
+  P.note = { s, z, t: 0 };
+};
+export const heal = n => {
+  n = Math.round(n);
+  const h = Math.min(P.mhp, P.hp + n) - P.hp;
+  if (h <= 0) return;
+  P.hp += h;
+  say('+' + Math.round(h), P.x, P.y - 40, '#9df0b0', 20);
+};
+export const ach = k => {
+  if (!M.ach[k] && !P.daily) {
+    M.ach[k] = 1;
+    M.money += 100;
+    save();
+    note('成就：' + ACH[k][0], 24);
+    sfx('evo');
+  }
+};

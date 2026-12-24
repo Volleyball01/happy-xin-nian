@@ -1,0 +1,77 @@
+// 声音：音效和背景音乐
+import { mode, BS } from './state';
+
+export let ac,
+  master,
+  muted = false,
+  beat = 0,
+  nextT = 0;
+export const lastS = {};
+export function audio() {
+  if (ac) return ac.resume();
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return;
+  ac = new A();
+  master = ac.createGain();
+  master.gain.value = muted ? 0 : 0.45;
+  const c = ac.createDynamicsCompressor();
+  master.connect(c).connect(ac.destination);
+}
+export function tone(f, t, l, v, ty: OscillatorType = 'sine', to?: number) {
+  const o = ac.createOscillator(),
+    a = ac.createGain();
+  o.type = ty;
+  o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + l);
+  a.gain.setValueAtTime(v, t);
+  a.gain.exponentialRampToValueAtTime(0.0001, t + l);
+  o.connect(a).connect(master);
+  o.start(t);
+  o.stop(t + l);
+}
+export const hz = n => 440 * 2 ** ((n - 69) / 12);
+export function sfx(k) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (t - (lastS[k] || -9) < 0.07) return;
+  lastS[k] = t;
+  if (k === 'shot') tone(520, t, 0.07, 0.05, 'square', 200);
+  if (k === 'kill') tone(240, t, 0.09, 0.06, 'triangle', 90);
+  if (k === 'boom') tone(130, t, 0.35, 0.2, 'sawtooth', 35);
+  if (k === 'gong') {
+    tone(196, t, 0.9, 0.13);
+    tone(293, t, 0.6, 0.06);
+  }
+  if (k === 'zap') tone(1500, t, 0.14, 0.05, 'sawtooth', 120);
+  if (k === 'coin') tone(1100 + Math.random() * 250, t, 0.08, 0.035, 'sine', 1700);
+  if (k === 'hurt') tone(210, t, 0.25, 0.2, 'square', 70);
+  if (k === 'dash') tone(300, t, 0.2, 0.08, 'triangle', 900);
+  if (k === 'level') [60, 64, 67, 72, 76].forEach((n, i) => tone(hz(n + 7), t + i * 0.06, 0.35, 0.1, 'triangle'));
+  if (k === 'evo') [60, 67, 72, 76, 79, 84].forEach((n, i) => tone(hz(n), t + i * 0.08, 0.6, 0.12, 'triangle'));
+  if (k === 'shield') tone(880, t, 0.3, 0.12, 'triangle', 1500);
+  if (k === 'roar') {
+    tone(95, t, 1.3, 0.35, 'sawtooth', 38);
+    tone(70, t + 0.1, 1.3, 0.3, 'square', 30);
+  }
+}
+export const MEL = [
+  0, 4, 7, 9, 7, 4, 2, 0, 2, 4, 7, 12, 9, 7, 4, 2, 7, 9, 12, 14, 12, 9, 7, 4, 2, 4, 2, 0, -3, 0, 2, 0,
+]; // 原创五声小调
+export function music() {
+  if (!ac || mode !== 'play') return;
+  if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
+  const d = BS.length ? 0.15 : 0.19;
+  while (nextT < ac.currentTime + 0.2) {
+    const i = beat++,
+      b = i % 16;
+    if ([0, 3, 6, 8, 11, 14].includes(b)) tone(b % 8 ? 120 : 88, nextT, 0.16, b % 8 ? 0.1 : 0.2, 'sine', 48);
+    if (i % 2 === 0 && ((i >> 5) % 4 !== 3 || b < 8))
+      tone(hz(67 + MEL[(i / 2) % 32] - (BS.length ? 5 : 0)), nextT, 0.3, 0.045, 'triangle');
+    if (b === 12) tone(900, nextT, 0.05, 0.03, 'square', 500);
+    nextT += d;
+  }
+}
+
+export function setMuted(v) {
+  muted = v;
+}

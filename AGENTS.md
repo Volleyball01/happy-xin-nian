@@ -1,24 +1,39 @@
 # 项目说明（所有 AI 助手共用）
 
-《年兽来了》是单文件网页游戏：原生 JavaScript 加 Canvas 2D，没有依赖，没有构建步骤。用中文和用户交流，界面文字也用中文。
+《年兽来了》是网页游戏：TypeScript 加 Canvas 2D，没有运行时依赖，用 Vite 打包成单个 HTML。用中文和用户交流，界面文字也用中文。
 
 ## 约定
 
-- 只改 `index.html`。`v1/` 是存档，不要动。
-- 保持单文件、零依赖、双击就能打开。图形用代码画，声音用 WebAudio 合成。
+- 只改 `src/`。根目录 `index.html` 是构建产物，不要手改，但要跟源码一起提交。`v1/` 是存档，不要动。
+- 产物保持单文件、零依赖、双击就能打开。图形用代码画，声音用 WebAudio 合成。
 - 界面上写的数值必须和代码一致。改了 `WP`、`PS`、`SK`、`UP` 的数值，要同时改说明文字。
 - 存档键是 `nian2`。改存档结构时要兼容旧数据，不能让玩家丢进度。
 - 手机宽 375 像素时不能横向滚动，触屏操作必须可用。
 - 每日一局的随机选择要走 `rn.ev`、`rn.en`、`rn.up`，不要直接用 `Math.random`。
+- 游戏逻辑和绘制分开，自动玩家才能脱离浏览器测难度。
 
-## index.html 里的结构（按顺序）
+## 命令
 
-1. 画笔和贴纸：`sprite()` 自动加纸边和受击闪白，图都在 `SP`
-2. 数据表：武器 `WP`、宝物 `PS`、身手 `SK`、小属性 `UP`、连携 `SY`、补给 `FOOD`、道具 `ITEM`、神明 `GOD`、角色 `CH`、难度 `DF`、成就 `ACH`
-3. 声音：`sfx()`、`music()`
-4. 逻辑：`reset()`、`director()`（出怪和事件）、`hurt()`、`weapons()`、`bossAI()`、`step()`
-5. 绘制：`draw()`、`hud()`
-6. 面板和菜单：`ask()`、`roll()`、`menu()`、`over()`
+第一次先 `npm ci`。
+
+- `npm run dev`：开发服务器
+- `npm run build`：由 `src/` 生成根目录 `index.html`
+- `npm run typecheck`：类型检查（暂时 `strict: false`）
+- `npm run check`：先构建，再跑行为检查 `tools/check.js`
+
+## src/ 的结构
+
+- 页面：`index.html`、`style.css`、入口 `main.ts`（引入顺序就是初始化顺序）
+- 共享状态：`state.ts`。会被重新赋值的变量放这里，别的模块用 `setP()` 这类函数赋值；类型在 `types.ts`
+- 基础：`dom.ts`、`util.ts`、`gfx.ts`（画笔；`sprite()` 自动加纸边和受击闪白）
+- 贴纸 `SP`：`sprites.ts` 和 `sprites-*.ts`
+- 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
+- 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
+- 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
+- 界面：`panel.ts`、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
+- 声音与存档：`audio.ts`、`save.ts`
+
+模块之间允许函数互相引用，但模块顶层执行的代码不能依赖循环引用里的模块。`tools/harness.js` 按名字读取产物里的内部函数，所以构建不压缩、不改名，顶层名字在全部模块里不能重复。
 
 ## 改完必做
 
@@ -28,7 +43,7 @@
 node tools/check.js index.html
 ```
 
-再运行自动玩家，确认不报错，难度没有跑偏：
+再运行 `npm run typecheck` 和 `npm run check`，再运行自动玩家，确认不报错，难度没有跑偏：
 
 ```
 node tools/sim.js index.html 8 good 0 lion 0 q
@@ -39,7 +54,7 @@ node tools/sim.js index.html 8 poor 0 lion 0 q
 
 没有永久强化时，good 的参考通关率：普通约 75% 到 85%，困难约 50% 到 60%，噩梦约 5% 到 15%。poor 在普通约 10%。局数少，波动会很大。
 
-然后在浏览器里看一遍电脑和手机宽度的画面，控制台不能有报错。
+然后在浏览器里打开构建出的 `index.html` 看一遍电脑和手机宽度的画面，控制台不能有报错。
 
 ## 创意文档
 
@@ -47,5 +62,5 @@ node tools/sim.js index.html 8 poor 0 lion 0 q
 
 ## Git
 
-- 用户没要求时，不要提交或推送。
+- 直接在 main 上开发，不开分支和 PR。被派来干活的 AI 不要提交或推送，由主对话验收后统一提交。
 - 不要提交密钥、`.env` 或个人信息。

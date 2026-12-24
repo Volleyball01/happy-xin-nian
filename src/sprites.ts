@@ -1,0 +1,293 @@
+// 贴纸：主角大招形象、小怪、掉落物、武器和道具
+import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
+
+export const SP: Record<string, any> = {
+  hero: [0, 1].map(f =>
+    sprite(52, 60, () => {
+      const k = f ? 3 : -3;
+      line(GOLD, 8, -7, 16, -8 + k, 25);
+      line(GOLD, 8, 7, 16, 8 + k, 25);
+      rect(INK, -14 + k, 23, 11, 5, 2);
+      rect(INK, 3 + k, 23, 11, 5, 2);
+      rect('#e8453c', -13, 4, 26, 15, 7);
+      for (const x of [-9, -3, 3, 9]) circ(x, 18, 3.4, '#fff');
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * (0.05 + (i / 8) * 0.9);
+        circ(Math.cos(a) * 21, -6 + Math.sin(a) * 15, 5, '#fff');
+      }
+      circ(0, -9, 20, RED);
+      poly(GOLD, -20, -18, -15, -29, -7, -24);
+      poly(GOLD, 20, -18, 15, -29, 7, -24);
+      circ(0, -27, 4, '#2f9e8f');
+      line(GOLD, 4, -15, -19, -5, -17);
+      line(GOLD, 4, 15, -19, 5, -17);
+      circ(-8, -11, 6, '#fff');
+      circ(8, -11, 6, '#fff');
+      circ(-6.5, -11, 3, INK);
+      circ(9.5, -11, 3, INK);
+      ell(1, -3, 5, 3.5, GOLD);
+      rect('#7a0f18', -11, 2, 22, 8, 4);
+      rect('#fff', -8, 2, 16, 3);
+      swirl(GOLD, 1.8, -15, -2, 4);
+      swirl(GOLD, 1.8, 15, -2, 4, -1);
+    }),
+  ),
+  nian: sprite(38, 36, () => {
+    ell(0, 3, 16, 13, '#7d4ea3');
+    poly(GOLD, -10, -7, -13, -17, -4, -10);
+    poly(GOLD, 10, -7, 13, -17, 4, -10);
+    rect('#5a3480', -12, 12, 8, 5, 2);
+    rect('#5a3480', 4, 12, 8, 5, 2);
+    circ(-5, -1, 4, '#fff');
+    circ(6, -1, 4, '#fff');
+    circ(-4, -1, 2, INK);
+    circ(7, -1, 2, INK);
+    poly('#fff', -6, 7, -3, 12, 0, 7, 3, 12, 6, 7);
+    swirl('#b98ad8', 1.6, -11, 5, 3);
+  }),
+  bat: sprite(44, 26, () => {
+    poly('#d9622b', 0, -3, -20, -11, -18, 1, -12, -1, -9, 7, -4, 3, 0, 9, 4, 3, 9, 7, 12, -1, 18, 1, 20, -11);
+    circ(0, 0, 7, '#b8441a');
+    poly('#b8441a', -6, -4, -6, -12, -1, -6);
+    poly('#b8441a', 6, -4, 6, -12, 1, -6);
+    circ(-2.6, -1, 2, '#ffe08a');
+    circ(2.6, -1, 2, '#ffe08a');
+  }),
+  ghost: sprite(36, 46, () => {
+    line(INK, 2, 0, -22, 0, -16);
+    rect(GOLD, -8, -18, 16, 4, 1);
+    ell(0, -4, 15, 13, '#4aa3c7');
+    for (const x of [-7, 0, 7]) ell(x, -4, 2, 12, '#2f7fa3');
+    rect(GOLD, -8, 8, 16, 4, 1);
+    for (const x of [-5, 0, 5]) line('#2f7fa3', 2, x, 12, x + 1, 20);
+    circ(-5, -6, 3.4, '#fff');
+    circ(5, -6, 3.4, '#fff');
+    circ(-5, -5, 1.8, INK);
+    circ(5, -5, 1.8, INK);
+    ell(0, 2, 3, 3.6, INK);
+  }),
+  stone: sprite(54, 54, () => {
+    rect('#6f7d83', -20, 10, 40, 14, 4);
+    rect('#8d9aa0', -17, -6, 34, 22, 9);
+    circ(0, -9, 17, '#a9b5b9');
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + (i / 7) * Math.PI;
+      circ(Math.cos(a) * 17, -9 + Math.sin(a) * 15, 5, '#8d9aa0');
+    }
+    line('#59666b', 3.5, -11, -15, -4, -12);
+    line('#59666b', 3.5, 11, -15, 4, -12);
+    circ(-6, -8, 3, '#c9252d');
+    circ(6, -8, 3, '#c9252d');
+    rect('#59666b', -9, -1, 18, 6, 3);
+    poly('#fff', -6, -1, -3, 4, 0, -1, 3, 4, 6, -1);
+    swirl('#6f7d83', 2, -10, 9, 4);
+    swirl('#6f7d83', 2, 10, 9, 4, -1);
+  }),
+  bomber: sprite(34, 48, () => {
+    line('#7a5a3a', 2.5, 0, -14, 4, -21);
+    circ(5, -22, 3.4, '#ffdf5e');
+    rect('#e23b5a', -11, -14, 22, 30, 5);
+    rect(GOLD, -11, -14, 22, 5, 2);
+    rect(GOLD, -11, 10, 22, 5, 2);
+    line(INK, 2.5, -8, -6, -3, -3);
+    line(INK, 2.5, 8, -6, 3, -3);
+    circ(-4, -1, 2.4, INK);
+    circ(4, -1, 2.4, INK);
+    ell(0, 5, 3.5, 2.5, INK);
+    rect(INK, -8, 16, 6, 5, 2);
+    rect(INK, 2, 16, 6, 5, 2);
+  }),
+  coin: [
+    ['#f0b429', '#a86a10'],
+    ['#59c9a5', '#1c7a5e'],
+    ['#a9d4ff', '#2a62a8'],
+  ].map(([a, b]) =>
+    sprite(
+      14,
+      14,
+      () => {
+        circ(0, 0, 7, a);
+        arc(b, 1.4, 0, 0, 5.4, 0, 7);
+        rect(b, -2, -2, 4, 4);
+      },
+      1.2,
+    ),
+  ),
+  dumpling: sprite(32, 24, () => {
+    g.fillStyle = '#f3dfb8';
+    g.beginPath();
+    g.moveTo(-14, 6);
+    g.quadraticCurveTo(0, -22, 14, 6);
+    g.quadraticCurveTo(0, 14, -14, 6);
+    g.fill();
+    for (let i = -2; i < 3; i++) line('#c9a66a', 1.8, i * 5, -4 + Math.abs(i) * 2, i * 4, 2);
+  }),
+  horse: sprite(28, 28, () => {
+    g.lineWidth = 8;
+    g.lineCap = 'butt';
+    g.strokeStyle = RED;
+    g.beginPath();
+    g.arc(0, -2, 8, Math.PI, 0);
+    g.lineTo(8, 8);
+    g.moveTo(-8, -2);
+    g.lineTo(-8, 8);
+    g.stroke();
+    rect('#e5e5e5', -12, 6, 8, 5);
+    rect('#e5e5e5', 4, 6, 8, 5);
+  }),
+  packet: sprite(28, 36, () => {
+    rect(RED, -12, -16, 24, 32, 3);
+    poly('#a81a22', -12, -16, 12, -16, 0, -4);
+    circ(0, -3, 6, GOLD);
+    rect('#a86a10', -2, -5, 4, 4);
+  }),
+  cracker: sprite(
+    14,
+    30,
+    () => {
+      line('#7a5a3a', 2, 0, -10, 2, -14);
+      rect(RED, -5, -10, 10, 22, 2);
+      rect(GOLD, -5, -10, 10, 3);
+      rect(GOLD, -5, 9, 10, 3);
+    },
+    1.6,
+  ),
+  lantern: sprite(
+    30,
+    38,
+    () => {
+      line(INK, 2, 0, -18, 0, -13);
+      rect(GOLD, -6, -14, 12, 4, 1);
+      ell(0, -2, 13, 11, RED);
+      ell(0, -2, 6, 11, '#e8453c');
+      rect(GOLD, -6, 7, 12, 4, 1);
+      line(GOLD, 2, -3, 11, -3, 17);
+      line(GOLD, 2, 3, 11, 3, 17);
+    },
+    2,
+  ),
+  gong: sprite(
+    38,
+    38,
+    () => {
+      circ(0, 0, 17, '#a86a10');
+      circ(0, 0, 14, GOLD);
+      arc('#a86a10', 1.8, 0, 0, 9, 0, 7);
+      circ(0, 0, 4, '#ffe08a');
+      line(RED, 3, -9, -14, 0, -19, 9, -14);
+    },
+    2,
+  ),
+  thunder: sprite(
+    24,
+    38,
+    () => {
+      rect('#ffd75e', -10, -17, 20, 34, 2);
+      line(RED, 2.4, -5, -12, 5, -12);
+      poly(RED, 2, -9, -6, 3, -1, 3, -3, 13, 6, -1, 1, -1, 4, -9);
+    },
+    2,
+  ),
+  scissors: sprite(
+    38,
+    38,
+    () => {
+      for (const s of [-1, 1]) {
+        g.save();
+        g.rotate(s * 0.42);
+        rect('#dfe7ea', -3, -18, 6, 22, 3);
+        arc(RED, 4, 0, 11, 6, 0, 7);
+        g.restore();
+      }
+      circ(0, 2, 2.6, INK);
+    },
+    2,
+  ),
+  firework: sprite(
+    24,
+    40,
+    () => {
+      poly(RED, -7, -9, 0, -19, 7, -9);
+      rect('#2f9e8f', -6, -9, 12, 18, 1);
+      rect(GOLD, -6, -3, 12, 4);
+      line('#7a5a3a', 2.4, 0, 9, 0, 19);
+    },
+    2,
+  ),
+  fu: sprite(
+    34,
+    34,
+    () => {
+      poly(RED, 0, -17, 17, 0, 0, 17, -17, 0);
+      g.fillStyle = GOLD;
+      g.font = '700 17px KaiTi,serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('福', 0, 1);
+    },
+    2,
+  ),
+  shoes: sprite(
+    36,
+    24,
+    () => {
+      g.fillStyle = '#27323a';
+      g.beginPath();
+      g.moveTo(-15, -8);
+      g.lineTo(-4, -8);
+      g.quadraticCurveTo(4, 2, 14, 3);
+      g.quadraticCurveTo(17, 8, 14, 8);
+      g.lineTo(-15, 8);
+      g.fill();
+      rect('#fff', -16, 6, 32, 4, 2);
+      line(RED, 2.5, -5, -3, 2, -1);
+    },
+    2,
+  ),
+  clock: sprite(
+    28,
+    36,
+    () => {
+      rect('#8a4b2a', -11, -16, 22, 5, 2);
+      rect('#8a4b2a', -11, 11, 22, 5, 2);
+      poly('#bfe6e0', -8, -11, 8, -11, 1, 0, 8, 11, -8, 11, -1, 0);
+      poly(GOLD, -5, -6, 5, -6, 0, 0);
+      poly(GOLD, -7, 11, 7, 11, 0, 4);
+    },
+    2,
+  ),
+  gourd: sprite(
+    28,
+    38,
+    () => {
+      line('#5b7a2a', 3, 0, -13, 4, -18);
+      circ(0, -7, 7, '#e0a23c');
+      circ(0, 7, 11, '#e0a23c');
+      line(RED, 3, -6, -1, 6, -1);
+      circ(-4, 5, 2.5, '#ffe0a0');
+    },
+    2,
+  ),
+  bowl: sprite(
+    36,
+    30,
+    () => {
+      for (const [x, y] of [
+        [-7, -5],
+        [7, -5],
+        [0, -10],
+      ])
+        circ(x, y, 5, '#ffdf5e');
+      g.fillStyle = '#2f9e8f';
+      g.beginPath();
+      g.arc(0, -3, 15, 0, Math.PI);
+      g.fill();
+      rect('#1d7568', -16, -5, 32, 4, 2);
+      rect('#1d7568', -6, 10, 12, 4, 1);
+    },
+    2,
+  ),
+};
+SP.dump = SP.dumpling;
+
+export const icon = k => SP[k].url || SP[k][0].url;

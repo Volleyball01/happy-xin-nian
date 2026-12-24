@@ -1,0 +1,276 @@
+// 每帧绘制
+import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T } from './state';
+import { main, calm } from './dom';
+import { R, clamp, TAU } from './util';
+import { g, setG, GOLD, PAPER, circ, ell, rect, line, arc, put } from './gfx';
+import { SP } from './sprites';
+import { FOOD } from './data-world';
+import { bf, size, maxChg, rollCd } from './stats';
+import { ground } from './scenery';
+import { drawOverlay } from './draw-overlay';
+
+export function draw() {
+  setG(main);
+  g.setTransform(S, 0, 0, S, 0, 0);
+  let cx = P.x - W / 2,
+    cy = P.y - H / 2;
+  if (P.shake && !calm) {
+    cx += R(-6, 6) * P.shake * 2;
+    cy += R(-6, 6) * P.shake * 2;
+  }
+  ground(cx, cy);
+  if (P.wx?.k === 'snow') {
+    g.globalAlpha = 0.35;
+    g.fillStyle = '#e9f2ee';
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 1;
+  }
+  g.translate(-cx, -cy);
+  const vis = (o, m = 60) => o.x > cx - m && o.x < cx + W + m && o.y > cy - m && o.y < cy + H + m;
+  for (const z of ZN)
+    if (vis(z, 160)) {
+      const q = Math.min(1, z.t * 4, (z.l - z.t) * 2);
+      g.globalAlpha = 0.42 * q;
+      const c = { smoke: '#cfe0c8', poison: '#7ec850', fire: '#f0762c' }[z.k];
+      circ(z.x, z.y, z.r, c);
+      g.globalAlpha = 0.5 * q;
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.26 + z.t * (z.k === 'fire' ? 3 : 0.7);
+        circ(
+          z.x + Math.cos(a) * z.r * 0.55,
+          z.y + Math.sin(a) * z.r * 0.55,
+          z.r * 0.3,
+          z.k === 'fire' ? '#ffd75e' : z.k === 'poison' ? '#4f9a34' : '#eef5ea',
+        );
+      }
+      g.globalAlpha = 1;
+    }
+  for (const o of OB) {
+    if (o.k === 'cai') {
+      g.globalAlpha = 0.25;
+      circ(o.x, o.y, 95, o.on ? '#ffe08a' : '#fff');
+      g.globalAlpha = 1;
+      arc('#fff', 3, o.x, o.y, 95, 0, TAU);
+      if (o.p) arc(GOLD, 9, o.x, o.y, 95, -Math.PI / 2, -Math.PI / 2 + (o.p / 8) * TAU);
+      line('#8a4b2a', 7, o.x, o.y, o.x, o.y - 112);
+      line('#b5733f', 3, o.x - 1, o.y, o.x - 1, o.y - 112);
+      put(SP.cai, o.x, o.y - 122 + Math.sin(T * 3) * 4);
+    } else {
+      ell(o.x, o.y + 42, 40, 10, '#0f4f4988');
+      g.globalAlpha = 0.3 + 0.15 * Math.sin(T * 4);
+      circ(o.x, o.y, 62, '#ffe9a8');
+      g.globalAlpha = 1;
+      put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]], o.x, o.y);
+    }
+  }
+  for (const h of HZ) {
+    const q = clamp(h.t / h.l, 0, 1);
+    if (h.t < 0) continue;
+    g.globalAlpha = 0.28;
+    circ(h.x, h.y, h.r, '#e23b1a');
+    g.globalAlpha = 0.5;
+    circ(h.x, h.y, h.r * q, '#e23b1a');
+    g.globalAlpha = 1;
+    arc('#ffd9a0', 2.5, h.x, h.y, h.r, 0, 7);
+  }
+  for (const b of BS)
+    if (b.st === 'aim') {
+      g.save();
+      g.translate(b.x, b.y);
+      g.rotate(b.a);
+      g.globalAlpha = 0.38;
+      rect('#e23b1a', 0, -48, 520, 96, 10);
+      g.restore();
+    }
+  if (bf('cake')) {
+    g.globalAlpha = 0.16;
+    circ(P.x, P.y, 230, '#fffaf0');
+    g.globalAlpha = 1;
+  }
+  for (const q of GEM)
+    if (vis(q)) {
+      if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y);
+      else {
+        const y = q.y + Math.sin(T * 4) * 3;
+        g.globalAlpha = 0.4;
+        circ(q.x, y, 26, FOOD[q.k] ? '#ffe9a8' : q.k === 'packet' ? '#ff9d94' : '#a9d4ff');
+        g.globalAlpha = 1;
+        put(SP[q.k], q.x, y, 1.1);
+      }
+    }
+  for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
+  const sz = size();
+  ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, '#0f4f49aa');
+  for (const f of FX) {
+    const q = f.t / f.l;
+    if (f.k === 'gong' && f.t > 0) {
+      g.globalAlpha = 1 - q;
+      arc(GOLD, 9 * (1 - q) + 2, f.o.x, f.o.y, f.r * Math.min(1, q * 1.2), 0, 7);
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'wave') {
+      g.globalAlpha = 1 - q;
+      arc(f.c, 26 * (1 - q) + 3, f.x, f.y, f.r * q, 0, 7);
+      g.globalAlpha = 1;
+    }
+  }
+  for (let i = P.seg.length - 1; i >= 0; i--) {
+    const s = P.seg[i];
+    put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
+  }
+  const L: any[] = E.filter(e => vis(e, 120));
+  L.push(P, ...AL);
+  if (P.clone) L.push(P.clone);
+  L.sort((a, c) => a.y - c.y);
+  const hero = (o, al) => {
+    g.globalAlpha = al;
+    put(
+      SP[P.ch][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
+      o.x,
+      o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0),
+      sz,
+      P.face,
+      P.dash > 0 ? P.face * (1 - P.dash / 0.22) * TAU : 0,
+    );
+    g.globalAlpha = 1;
+  };
+  for (const e of L) {
+    if (e === P) {
+      if (bf('gold')) {
+        g.globalAlpha = 0.45;
+        circ(P.x, P.y, 46 * sz, GOLD);
+        g.globalAlpha = 1;
+      }
+      hero(P, bf('mist') ? 0.45 : P.inv > 0 && P.dash <= 0 && Math.sin(T * 45) > 0.3 ? 0.35 : 1);
+      if (P.sh)
+        for (let i = 0; i < P.sh; i++) {
+          const a = T * 2 + (i / P.sh) * TAU;
+          put(SP.shield, P.x + Math.cos(a) * 38, P.y + Math.sin(a) * 32, 0.5);
+        }
+      if (bf('mirror')) {
+        g.globalAlpha = 0.5 + 0.2 * Math.sin(T * 9);
+        arc('#cfeef5', 5, P.x, P.y, 54, 0, 7);
+        g.globalAlpha = 1;
+      }
+      continue;
+    }
+    if (e === P.clone) {
+      hero(e, 0.6);
+      continue;
+    }
+    if (e.k === 'guard' || e.k === 'villager') {
+      put(SP[e.k], e.x, e.y - Math.abs(Math.sin(e.t * 9)) * 4, 1, 1, e.hit ? 0.5 : 0);
+      continue;
+    }
+    const by = e.k === 'bat' || e.k === 'ghost' ? Math.sin(e.t * 6) * 4 : -Math.abs(Math.sin(e.t * 7)) * 3,
+      sq = e.k === 'bomber' && e.fuse ? 1 + Math.sin(e.t * 40) * 0.12 : 1;
+    if (e.el > 2) {
+      g.globalAlpha = 0.4;
+      circ(e.x, e.y, e.r + 13, GOLD);
+      g.globalAlpha = 1;
+    }
+    put(
+      SP[e.k],
+      e.x,
+      e.y + by,
+      e.z * sq,
+      P.x < e.x ? -1 : 1,
+      e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
+      e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
+    );
+    if (e.stun > 0)
+      for (let i = 0; i < 3; i++) {
+        const a = T * 6 + i * 2.1;
+        circ(e.x + Math.cos(a) * e.r * 0.8, e.y - e.r - 8 + Math.sin(a) * 4, 3.2, '#ffdf5e');
+      }
+    else if (e.root > 0) put(SP.thunder, e.x, e.y - 2, 0.55);
+    if (e.el > 2) {
+      rect('#06302d', e.x - 26, e.y - e.r - 22, 52, 6, 3);
+      rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
+    }
+  }
+  for (const [x, y] of P.lan) {
+    g.globalAlpha = 0.25;
+    circ(x, y, 23, '#ffb35c');
+    g.globalAlpha = 1;
+    put(SP.lantern, x, y);
+  }
+  for (const q of B) if (q.t >= 0 && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+  for (const f of FX) {
+    const q = f.t / f.l;
+    if (f.k === 'boom') {
+      g.globalAlpha = (1 - q) * 0.5;
+      circ(f.x, f.y, f.r * (0.5 + q * 0.5), f.c);
+      g.globalAlpha = 1 - q;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        line(
+          i % 2 ? '#ffe08a' : '#fff',
+          3.5,
+          f.x + Math.cos(a) * f.r * q * 0.65,
+          f.y + Math.sin(a) * f.r * q * 0.65,
+          f.x + Math.cos(a) * f.r * (0.35 + q * 0.65),
+          f.y + Math.sin(a) * f.r * (0.35 + q * 0.65),
+        );
+      }
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'zap') {
+      const p = f.s.flatMap((s, i) => [f.x + (i === 6 ? 0 : s), f.y - (6 - i) * 62]);
+      g.globalAlpha = 1 - q;
+      ell(f.x, f.y, f.r, f.r * 0.55, '#fff2a866');
+      line('#f0b429', 9, ...p);
+      line('#fffbe0', 4, ...p);
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'chain') {
+      g.globalAlpha = 1 - q;
+      line('#c79bff', 6, ...f.p);
+      line('#fff', 2.5, ...f.p);
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'ult') {
+      g.globalAlpha = Math.min(0.6, (1 - q) * 1.4);
+      put(SP.hero[0], f.x, f.y - 20, 4 + q * 7);
+      g.globalAlpha = 1;
+    }
+  }
+  for (const q of EB)
+    if (vis(q)) {
+      circ(q.x, q.y, q.r + 3, PAPER);
+      circ(q.x, q.y, q.r, q.own ? '#3d7fc4' : '#e23b1a');
+      circ(q.x - 1.5, q.y - 1.5, q.r * 0.45, '#ffd75e');
+    }
+  for (const p of PT) {
+    const s = p.r * (1 - p.t / p.l);
+    g.fillStyle = p.c;
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.a + p.t * 8);
+    g.fillRect(-s, -s, s * 2, s * 2);
+    g.restore();
+  }
+  const by = P.y + 38 * sz;
+  rect('#06302d', P.x - 23, by, 46, 7, 3);
+  rect(P.hp < P.mhp * 0.3 ? '#ff5a4d' : '#7fdc8a', P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
+  const mc = maxChg(),
+    cw = 44 / mc;
+  for (let i = 0; i < mc; i++) {
+    const q = i < P.chg ? 1 : i === P.chg ? 1 - P.dcd / rollCd() : 0;
+    if (q > 0) rect(q === 1 ? GOLD : '#a8873a', P.x - 22 + i * cw, by + 9, (cw - 2) * q, 3, 1);
+  }
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  for (const t of TX) {
+    g.globalAlpha = clamp((0.6 - t.t) * 5, 0, 1);
+    g.font = `800 ${t.z}px system-ui,"Microsoft YaHei",sans-serif`;
+    g.lineWidth = 3.5;
+    g.strokeStyle = '#3a1416';
+    g.strokeText(t.s, t.x, t.y);
+    g.fillStyle = t.c;
+    g.fillText(t.s, t.x, t.y);
+  }
+  g.globalAlpha = 1;
+  g.translate(cx, cy);
+  drawOverlay(cx, cy);
+}

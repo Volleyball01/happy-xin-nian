@@ -1,0 +1,205 @@
+// 出怪与事件
+import { W, H, mode, P, E, setE, BS, setBS, OB, setOB, T, rn, nextId, M } from './state';
+import { R, pick, TAU } from './util';
+import { RED, GOLD } from './gfx';
+import { TYPE, THREAT, FORT } from './data-world';
+import { sfx } from './audio';
+import { wpick } from './save';
+import { spark, note, heal, ach } from './stats';
+import { shop, gamble, riddle } from './events';
+
+export const grow = () => {
+  const m = T / 60;
+  return 1 + m * 0.24 + m * m * 0.07 + m * m * m * 0.02;
+};
+export function add(k, x, y, o: any = {}) {
+  const [h, s, d, r, xp] = TYPE[k],
+    m = T / 60,
+    q = grow() * (o.el || 1) * P.df.hp;
+  if (mode === 'play') M.seen[k] = 1;
+  const e = {
+    k,
+    x,
+    y,
+    hp: h * q,
+    mhp: h * q,
+    sp: s * R(0.88, 1.12) * (1 + m * 0.03) * P.df.sp,
+    dmg: d * (1 + m * 0.16) * P.df.dmg,
+    r: r * (o.z || 1),
+    xp,
+    z: o.z || 1,
+    el: o.el || 0,
+    fl: 0,
+    kx: 0,
+    ky: 0,
+    t: R(0, 9),
+    cd: R(1, 3),
+    lh: 0,
+    dh: 0,
+    stun: 0,
+    root: 0,
+    slow: 0,
+    id: nextId(),
+    vx: o.vx,
+    vy: o.vy,
+  };
+  E.push(e);
+  return e;
+}
+export function edge(): [number, number] {
+  const a = R(0, TAU),
+    q = Math.hypot(W, H) / 2 + 40;
+  return [P.x + Math.cos(a) * q, P.y + Math.sin(a) * q];
+}
+export function choose() {
+  const t = T;
+  return wpick(
+    {
+      nian: [10],
+      bat: [t > 50 ? 5 + t / 120 : 0],
+      ghost: [t > 130 ? 2 + t / 200 : 0],
+      stone: [t > 210 ? (t - 150) / 130 : 0],
+      bomber: [t > 300 ? 2.4 : 0],
+    },
+    rn.en,
+  );
+}
+export function bossIn(k) {
+  const c = {
+    xi: ['夕', 4500, 86, 15, 44],
+    king: ['石狮王', 24000, 62, 22, 54],
+    boss: ['年兽', 110000, 76, 26, 56],
+    boss2: ['年兽真身', 70000, 98, 30, 56],
+  }[k];
+  M.seen[k] = 1;
+  if (k === 'boss') {
+    setE([]);
+    setBS([]);
+  }
+  const hp = c[1] * P.df.hp,
+    b = {
+      k,
+      n: c[0],
+      boss: 1,
+      fin: k === 'boss' || k === 'boss2',
+      x: P.x,
+      y: P.y - H / 2 - 110,
+      hp,
+      mhp: hp,
+      sp: c[2] * P.df.sp,
+      dmg: c[3] * P.df.dmg,
+      r: c[4],
+      xp: 0,
+      z: 1,
+      fl: 0,
+      kx: 0,
+      ky: 0,
+      t: 0,
+      cd: 2.4,
+      lh: 0,
+      dh: 0,
+      stun: 0,
+      root: 0,
+      slow: 0,
+      id: nextId(),
+      st: 'walk',
+    };
+  BS.push(b);
+  E.push(b);
+  note(c[0] + '来了！', 34);
+  sfx('roar');
+  P.shake = 0.8;
+  return b;
+}
+export const ring = (n = 26, r = 300) => {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU;
+    add('nian', P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
+  }
+};
+export function threat(k) {
+  if (k === 'swarm') {
+    note('蝙蝠群来了');
+    const a = R(0, TAU),
+      q = Math.hypot(W, H) / 2 + 60;
+    for (let i = 0; i < 18 + T / 18; i++) {
+      const s = R(-190, 190),
+        b = q + R(0, 170);
+      add('bat', P.x + Math.cos(a) * b - Math.sin(a) * s, P.y + Math.sin(a) * b + Math.cos(a) * s, {
+        vx: -Math.cos(a) * 165,
+        vy: -Math.sin(a) * 165,
+      });
+    }
+  } else if (k === 'ring') {
+    note('被包围了');
+    ring();
+  } else if (k === 'elite') {
+    note('精英出现，打败它请神明');
+    add(['stone', 'nian', 'ghost'][(rn.en() * 3) | 0], ...edge(), { el: T > 440 ? 15 : T > 240 ? 11 : 6, z: 2 });
+  } else bossIn(k);
+}
+export function fortune(k) {
+  if (k === 'snow') {
+    P.wx = { k, t: 32 };
+    note('下雪了，脚下打滑');
+    return;
+  }
+  if (k === 'mid') {
+    P.wx = { k, t: 32 };
+    note('子时到，妖怪更凶，经验翻倍');
+    return;
+  }
+  const a = rn.ev() * TAU,
+    o = { k, x: P.x + Math.cos(a) * 290, y: P.y + Math.sin(a) * 290, t: 0, l: 45, p: 0 };
+  OB.push(o);
+  note({ cai: '采青！站进圈里撑 8 秒', market: '年货摊开张了', gamble: '灶王爷摆了赌局', riddle: '有人挂出了灯谜' }[k]);
+}
+export function director(dt) {
+  P.spawn -= dt;
+  const fin = BS.some(b => b.fin),
+    cai = OB.some(o => o.k === 'cai' && o.on);
+  const cap = Math.min(330, 9 + T * 0.36 + Math.max(0, T - 300) * 0.5) * (fin ? 0.35 : 1) * (cai ? 1.35 : 1);
+  if (P.spawn <= 0) {
+    P.spawn = cai ? 0.2 : 0.32;
+    const n = (1 + T / 95 + Math.max(0, T - 300) / 55) | 0;
+    for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
+  }
+  let ev = THREAT[P.th];
+  if (!ev && P.won)
+    ev = [P.wonAt + (P.th - THREAT.length + 1) * 32, pick(['swarm', 'ring', 'elite', 'elite', 'xi', 'king'])];
+  if (ev && T >= ev[0]) {
+    P.th++;
+    threat(ev[1]);
+  }
+  const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
+  if (T >= f) {
+    fortune(P.bag[P.fo % P.bag.length]);
+    P.fo++;
+  }
+  if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
+  for (const o of OB) {
+    o.t += dt;
+    const m = Math.hypot(o.x - P.x, o.y - P.y);
+    if (o.k === 'cai') {
+      o.on = m < 95;
+      if (o.on) {
+        o.p += dt;
+        if (o.p >= 8) {
+          o.done = 1;
+          P.cai++;
+          P.pend += 2;
+          P.money += 25;
+          heal(25);
+          note('采青成功！', 34);
+          sfx('evo');
+          spark(o.x, o.y - 60, 40, [RED, GOLD, '#8cc95f'], 380);
+          if (P.cai >= 3) ach('cai');
+        }
+      }
+    } else if (m < 62) {
+      o.done = 1;
+      P.q.push({ market: shop, gamble: gamble, riddle: riddle }[o.k]);
+    }
+  }
+  setOB(OB.filter(o => !o.done && o.t < o.l));
+}

@@ -1,0 +1,18 @@
+{
+  "name": "happy-xin-nian",
+  "version": "2.0.0",
+  "private": true,
+  "description": "年兽来了：单文件网页游戏",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run build && node tools/check.js index.html"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

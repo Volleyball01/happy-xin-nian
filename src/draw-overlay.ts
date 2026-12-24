@@ -1,0 +1,70 @@
+// 屏幕层：天气、屏幕外指示、大字提示和摇杆
+import { W, H, mode, P, BS, OB, T, joy } from './state';
+import { clamp, TAU } from './util';
+import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
+import { SP } from './sprites';
+import { SNOW } from './scenery';
+
+export function drawOverlay(cx: number, cy: number) {
+  if (P.wx?.k === 'mid') {
+    const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * 0.55);
+    l.addColorStop(0, '#160a3000');
+    l.addColorStop(1, '#160a30c8');
+    g.fillStyle = l;
+    g.fillRect(0, 0, W, H);
+  }
+  if (P.wx?.k === 'snow') {
+    g.fillStyle = '#fff';
+    for (const [x, y, r, o] of SNOW) {
+      const fx = (((x * W - cx * 0.8 + Math.sin(T + o) * 20) % W) + W) % W,
+        fy = (((y * H + T * 60 * r * 0.6 - cy * 0.8) % H) + H) % H;
+      g.beginPath();
+      g.arc(fx, fy, r, 0, TAU);
+      g.fill();
+    }
+  }
+  for (const o of [...OB, ...BS]) {
+    const dx = o.x - P.x,
+      dy = o.y - P.y;
+    if (Math.abs(dx) > W / 2 - 10 || Math.abs(dy) > H / 2 - 10) {
+      const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
+        x = W / 2 + dx * k,
+        y = H / 2 + dy * k,
+        a = Math.atan2(dy, dx);
+      g.save();
+      g.translate(x, y);
+      circ(0, 0, 22, PAPER);
+      g.rotate(a);
+      poly(o.boss ? RED : GOLD, 24, -9, 36, 0, 24, 9);
+      g.restore();
+      put(
+        SP[o.boss ? o.k : { cai: 'cai', market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]],
+        x,
+        y,
+        o.boss ? 0.24 : 0.38,
+      );
+    }
+  }
+  if (P.note) {
+    const n = P.note;
+    g.globalAlpha = clamp(Math.min(n.t * 5, (2.6 - n.t) * 3), 0, 1);
+    const fs = Math.min(n.z * 1.5, W / (n.s.length + 1));
+    g.font = `400 ${fs}px "Ma Shan Zheng",KaiTi,serif`;
+    g.lineWidth = 8;
+    g.strokeStyle = RED;
+    g.strokeText(n.s, W / 2, H * 0.34);
+    g.fillStyle = '#fff';
+    g.fillText(n.s, W / 2, H * 0.34);
+    g.globalAlpha = 1;
+  }
+  if (joy && mode === 'play') {
+    const k = W / innerWidth,
+      m = Math.hypot(joy.dx, joy.dy) || 1,
+      q = Math.min(m, 46);
+    g.globalAlpha = 0.35;
+    circ(joy.x * k, joy.y * k, 56, '#06302d');
+    g.globalAlpha = 0.8;
+    circ((joy.x + (joy.dx / m) * q) * k, (joy.y + (joy.dy / m) * q) * k, 24, PAPER);
+    g.globalAlpha = 1;
+  }
+}

@@ -1,4 +1,4 @@
-// sim.js 和 check.js 的公共部分：在桩环境里加载单文件游戏。
+// sim.js 和 check.js 的公共部分：在桩环境里加载单文件游戏（构建产物 index.html，或旧版单文件）。
 // 每次 create() 都是一份全新的游戏实例（全局状态、计数器、存档互不影响）。
 const fs=require('fs');
 
@@ -9,8 +9,9 @@ const STUBS=['Math','Date','document','matchMedia','addEventListener','requestAn
 function loader(file){
   let src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0];
   // 在游戏的块级作用域里留一个 eval 入口，测试可以读写任意内部变量
-  const hook=';__expose(__c=>eval(__c));',mark='let last=performance.now();';
-  if(src.includes(mark))src=src.replace(mark,()=>hook+mark);
+  // 构建产物和旧版单文件都在启动帧循环之前声明 last（构建后空格、let/var 可能不同）
+  const hook=';__expose(__c=>eval(__c));',mark=/(?:let|var|const) last\s*=\s*performance\.now\(\);/;
+  if(mark.test(src))src=src.replace(mark,m=>hook+m);
   else{const i=src.lastIndexOf('}');src=src.slice(0,i)+hook+src.slice(i)}
   const factory=new Function(...STUBS,src);
 

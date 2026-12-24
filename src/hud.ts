@@ -1,0 +1,57 @@
+// 顶部状态栏和武器格子
+import { mode, P, BS, T } from './state';
+import { $ } from './dom';
+import { clamp, clock } from './util';
+import { icon } from './sprites';
+import { WP, PS, SY } from './data-gear';
+import { BUFF } from './data-world';
+import { sfx } from './audio';
+import { syn, bf, note } from './stats';
+
+export let bfS = '';
+export function hud() {
+  $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
+  $('lv').textContent = P.lv + ' 级';
+  $('time').textContent = clock(T);
+  $('kills').textContent = P.kills + ' 击退';
+  $('cash').textContent = (P.money | 0) + ' 铜钱';
+  $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
+  $('hpt').textContent =
+    Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (P.sh ? `　盾 ${P.sh}` : '') + (P.rev ? `　复活 ${P.rev}` : '');
+  $('vig').className = mode !== 'menu' && P.hp < P.mhp * 0.3 ? 'low' : '';
+  $('dash').className = P.chg ? '' : 'cd';
+  $('ult').className = P.ult >= 100 ? 'full' : '';
+  $('ultf').style.height = P.ult + '%';
+  const b = BS.at(-1);
+  $('boss').hidden = !b;
+  if (b) {
+    $('bn').textContent = b.n;
+    $('bf').style.width = clamp((b.hp / b.mhp) * 100, 0, 100) + '%';
+  }
+  const s =
+    Object.keys(P.bf)
+      .filter(bf)
+      .map(k => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`)
+      .join('') +
+    (P.clone ? `<span><img alt="" src="${icon('laotian')}">分身 ${Math.ceil(P.clone.t)}</span>` : '') +
+    (P.wx ? `<span>${P.wx.k === 'snow' ? '下雪' : '子时'} ${Math.ceil(P.wx.t)}</span>` : '');
+  if (s !== bfS) $('bfs').innerHTML = bfS = s;
+}
+export function slots() {
+  const S1 = (k, n, l, e?) =>
+    `<span class="${e ? 'evo' : ''}"><img alt="${n}" src="${icon(k)}"><small>${e ? '' : l}</small></span>`;
+  $('slots').innerHTML =
+    Object.keys(P.wp)
+      .map(k => S1(k, WP[k].n, P.wp[k], P.evo[k]))
+      .join('') +
+    Object.keys(P.ps)
+      .map(k => S1(k, PS[k].n, P.ps[k]))
+      .join('');
+  SY.forEach((s, i) => {
+    if (syn(i) && !P.syn[i]) {
+      P.syn[i] = 1;
+      note('连携：' + s[2], 32);
+      sfx('evo');
+    }
+  });
+}
