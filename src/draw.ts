@@ -9,6 +9,7 @@ import { FOOD } from './data-world';
 import { bf, size, maxChg, rollCd } from './stats';
 import { ground } from './scenery';
 import { nightGround, scareDraw, scareShake } from './lights';
+import { nianGround, nianTop, nianPose, nianSkinOf } from './nianfight-draw';
 import { drawOverlay } from './draw-overlay';
 import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
@@ -68,6 +69,7 @@ export function draw() {
       put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]], o.x, o.y);
     }
   }
+  nianGround();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -184,7 +186,8 @@ export function draw() {
         }
       }
     }
-    const skin = skinOf(e),
+    if (e.fin && nianPose(e)) continue;
+    const skin = e.fin ? nianSkinOf(e) : skinOf(e),
       face = P.x < e.x ? -1 : 1;
     put(
       (face < 0 && skin.l) || skin,
@@ -259,6 +262,7 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
+  nianTop();
   for (const q of EB)
     if (vis(q)) {
       circ(q.x, q.y, q.r + 3, PAPER);

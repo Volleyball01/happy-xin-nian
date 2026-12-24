@@ -5,6 +5,7 @@ import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
 import { SNOW } from './scenery';
 import { calm } from './dom';
+import { nianOverlay } from './nianfight-draw';
 import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
 
@@ -57,6 +58,7 @@ export function drawOverlay(cx: number, cy: number) {
       );
     }
   }
+  if (!(P.winT > 0)) nianOverlay();
   finaleScreen();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;

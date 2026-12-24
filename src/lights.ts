@@ -6,6 +6,7 @@ import { clamp, hash, TAU } from './util';
 import { g, RED, circ, ell, rect, line, poly, arc, texOf, stamp } from './gfx';
 import { sfx } from './audio';
 import { skyAt } from './night';
+import { nianLights } from './nianfight-draw';
 
 // ---------- 提前画好的贴图 ----------
 // 圆形光斑：stops 是 [位置, 颜色]
@@ -383,6 +384,8 @@ export function nightGround(cx: number, cy: number) {
       q * 0.6,
     );
   }
+  // 年兽战的机关：红灯笼、铜锣、鞭炮
+  nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
   // 醒狮吼：暖光从吼的地方扩开，把夜色推开，再慢慢收回
   const gl = P.glow;
   if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {

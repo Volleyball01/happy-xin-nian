@@ -795,6 +795,64 @@ const tests=[
   steps(G,2);eq(G.els.title.textContent,'天亮了','演完弹原面板');eq(G.x('P.dawn'),true,'天已亮');eq(G.x('M.money'),money,'不重复结算');
   const H=setup();steps(H,1);H.x('finaleSkip()');eq(H.els.title.textContent,'天亮了','能跳过');H.click('继续死斗');eq(H.x('P.dawn'),true,'死斗里保持天亮');steps(H,3);eq(H.x('P.show'),null,'村民退场');
 }],
+['年兽战：登场后冒出三个机关，走近就启动，各涨恐惧；离得远涨得少；用过一阵再冒出来',()=>{
+  const nian=(k='boss')=>{const G=quiet();G.x(`P.wp={};P.labGod=1;T=600;bossIn('${k}');BS[0].hp=BS[0].mhp=1e12;BS[0].cd=1e9;BS[0].sp=0;P.spawn=1e9`);return G};
+  const use=(G,k,far)=>{G.x(`{const o=P.nian.g.find(o=>o.k==='${k}');P.x=o.x;P.y=o.y;BS[0].x=P.x+${far};BS[0].y=P.y;BS[0].fear=0;BS[0].stun=0}`);steps(G,3.2);return G.x('BS[0].fear')};
+  const A=nian();steps(A,2);eq(A.x("P.nian.g.map(o=>o.k+o.st).join()"),'lampready,gongready,crackready','两秒后的机关');A.render();
+  ok(A.x('P.nian.g.every(o=>Math.hypot(o.x-P.x,o.y-P.y)<=FEAR.dist[1]+1)'),'机关应在玩家附近');ok(A.x('P.nian.tip'),'头一回应有提示');
+  for(const k of['lamp','gong','crack']){
+    const n=nian();steps(n,2);const a=use(n,k,150);n.render();const f=nian();steps(f,2);const b=use(f,k,1200);
+    ok(a>=11.9&&a<=26,`${k} 近处涨了 ${a}`);ok(b>0&&b<a*.75,`${k} 远处涨了 ${b}，近处 ${a}`);
+    eq(n.x('BS[0].hp'),1e12,`${k} 不应伤到年兽的血`);eq(n.x('P.nian.tip'),false,'用过一次就不再提示');eq(n.x('M.seen.fearTip'),1,'记住已经会了');
+    n.x('P.x+=3000');steps(n,A.x('FEAR.back')+4);ok(n.x("P.nian.g.every(o=>o.st==='ready'&&Math.hypot(o.x-P.x,o.y-P.y)<FEAR.lost)"),`${k} 用过后都应在玩家身边重新冒出来`)}
+  const Q=quiet();Q.x("P.wp={};bossIn('xi');bossIn('king')");steps(Q,2);ok(!Q.x('P.nian'),'夕和石狮王没有机关');ok(!Q.x('BS.some(b=>b.fear)'),'夕和石狮王没有恐惧');Q.render();eq(Q.els.fear.hidden,true,'夕和石狮王不显示恐惧条');
+}],
+['年兽战：灯笼、铜锣、爆竹和醒狮吼会涨恐惧，别的武器不会；年味越高越快，害怕时按倍率',()=>{
+  const G=quiet();G.x("P.wp={};bossIn('boss');BS[0].hp=BS[0].mhp=1e12");
+  const hit=k=>{G.x('BS[0].fear=0;BS[0].fcd=null');G.x(`hurt(BS[0],1,'${k}')`);return G.x('BS[0].fear')};G.x('P.mood=0');
+  for(const k of['lantern','gong','cracker','ult'])ok(hit(k)>0,`${k} 应涨恐惧`);for(const k of['scissors','firework','thunder','item'])eq(hit(k),0,`${k} 的恐惧`);
+  G.x("BS[0].fear=0;BS[0].fcd=null;for(let i=0;i<50;i++)hurt(BS[0],1,'cracker')");eq(G.x('BS[0].fear'),G.x('FEAR.hit.cracker'),'同一瞬间打很多下只算一次');
+  const a=hit('ult');G.x('P.mood=100');ok(Math.abs(hit('ult')/a-G.x('1+FEAR.mood'))<1e-9,'年味 100 时的倍率');G.x('BS[0].scare=5');ok(Math.abs(hit('ult')/a-G.x('FEAR.scare'))<1e-9,'害怕时的倍率');
+  G.render();ok(G.els.feart.textContent.includes('×'+G.x('FEAR.scare')),'害怕时恐惧条上应写倍率');
+}],
+['年兽战：恐惧满了撕一层，乱窜时不攻击也不伤人，血量不变；第三次吓跑就是通关',()=>{
+  const G=quiet();G.x("P.wp={};bossIn('boss');BS[0].hp=BS[0].mhp*.6");const hp=G.x('BS[0].hp');
+  for(let n=1;n<=2;n++){
+    G.x("EB=[{x:P.x+200,y:P.y,vx:0,vy:0,r:9,d:9,t:0}];BS[0].fear=100;GEM=[]");G.x('step(1/60,[0,0])');eq(G.x('BS[0].layer'),n,'撕掉的层数');eq(G.x('BS[0].fear'),0,'撕完恐惧清零');
+    eq(G.x('EB.length'),0,'撕层时清掉子弹');ok(G.x('GEM.length')>0,'应掉铜钱');eq(G.x('BS[0].hp'),hp,'撕层不动血量');G.render();ok(G.els.fearn.textContent.includes(String(3-n)),'恐惧条应写还差几次');
+    for(let i=0;i<180;i++){G.x('P.inv=0;P.hp=P.mhp;P.pend=0;P.q=[];BS[0].x=P.x+5;BS[0].y=P.y');G.x('step(1/60,[0,0])')}eq(G.x('P.hp'),G.x('P.mhp'),'乱窜时撞到玩家不应受伤');eq(G.x('EB.length'),0,'乱窜时不应攻击');G.render();
+    steps(G,1);ok(!G.x('BS[0].flee>0'),'乱窜应结束')}
+  G.x('P.inv=99;P.pend=0;P.q=[];BS[0].fear=100');G.x('step(1/60,[0,0])');eq(G.x('P.won'),true,'第三次应通关');ok(G.x('P.winT')>0,'应走原来的胜利流程');eq(G.x('BS.length'),0,'年兽应离场');eq(G.x('P.bossK'),1,'算打败一只 Boss');G.render();
+  for(let i=0;i<900&&G.x('mode')!=='over';i++){G.x('P.pend=0;P.q=[]');G.x('step(1/60,[0,0])')}G.render();eq(G.x('mode'),'over','应进入结算');eq(G.x('M.ach.win'),1,'通关成就');
+}],
+['年兽战：噩梦吓跑三次换真身，真身有自己的恐惧条，再吓跑三次才通关；返场的年兽吓跑照给奖励',()=>{
+  const scare=(G,n)=>{for(let i=0;i<n;i++){G.x('P.inv=9;P.pend=0;P.q=[];BS[0].flee=0;BS[0].fear=100');G.x('step(1/60,[0,0])')}};
+  const G=quiet({df:2});G.x("P.wp={};bossIn('boss')");scare(G,3);eq(G.x("BS.map(b=>b.k).join()"),'boss2','应换成真身');eq(G.x('P.won'),false,'真身没走不算通关');eq(G.x('BS[0].fear||0'),0,'真身的恐惧从零开始');eq(G.x('BS[0].layer||0'),0,'真身还没撕过');G.render();
+  scare(G,3);eq(G.x('P.won'),true,'真身吓跑后应通关');G.render();
+  const R=quiet();R.x("P.wp={};P.won=true;P.wonAt=600;T=900;P.end={done:{0:1,1:1,2:1},previewed:{}};bossIn('boss',true).ret=1;P.money=0");for(let i=0;i<3;i++){R.x('P.inv=9;BS[0].flee=0;BS[0].fear=100;P.pend=0');R.x('step(1/60,[0,0])')}
+  eq(R.x('P.retK'),1,'返场年兽数');eq(R.x('P.pend'),2,'返场奖励的升级');ok(R.x("GEM.some(q=>q.k==='packet')"),'返场奖励的红包');ok(R.x('P.money')>=100,'返场奖励的铜钱');
+}],
+['年兽战：吼叫有预兆，掉的年味和次数有上限，满格时不吼，用机关能打断',()=>{
+  const mk=m=>{const G=quiet();G.x(`P.wp={};P.labGod=1;bossIn('boss');BS[0].cd=1e9;BS[0].sp=0;P.mood=${m};P.nian={g:[],ev:[],n:0,tip:false,used:0}`);return G};
+  const run=(G,s)=>{for(let i=0;i<s*60;i++){G.x('P.x+=0;if(P.nian)for(const o of P.nian.g){o.st="wait";o.t=-9}');G.x('step(1/60,[0,0])')}};
+  const G=mk(90);run(G,G.x('FEAR.roarAt')+.5);ok(G.x('BS[0].wind>0'),'应先憋气');eq(G.x('P.mood'),90,'憋气时不掉');G.render();run(G,2);eq(G.x('P.mood'),90-G.x('FEAR.roar'),'吼完掉的年味');G.render();
+  run(G,120);eq(G.x('P.mood'),90-G.x('FEAR.roar*FEAR.roarMax'),'一场最多吼几次');
+  const F=mk(0);F.x('moodAdd(100)');F.x('BS[0].scare=0');run(F,40);eq(F.x('P.mood'),100,'满格时不应吼');
+  const C=mk(90);run(C,C.x('FEAR.roarAt')+.5);C.x("P.nian.g=[{k:'lamp',x:P.x,y:P.y,a:0,st:'ready',t:1,n:0,rev:false,hit:[]}]");C.x('step(1/60,[0,0])');ok(!C.x('BS[0].wind>0'),'机关应打断');steps(C,3);eq(C.x('P.mood'),90,'打断后不掉年味');
+}],
+['年兽战：练功房用的三个函数；年兽离场后机关收走',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=1;bossIn('boss')");steps(G,.1);G.x('nianFear(40)');eq(G.x('BS[0].fear'),40,'直接涨恐惧');G.x('nianLayerTo(2)');eq(G.x('BS[0].layer'),2,'跳到第几层');eq(G.x('BS[0].fear'),0,'跳层后恐惧');G.render();
+  G.x('nianGears()');steps(G,1);eq(G.x("P.nian.g.filter(o=>o.st!=='wait').length"),3,'机关重放');G.x('BS=[];E=[]');steps(G,8);eq(G.x('P.nian.g.length'),0,'年兽不在时机关应收走');G.render();
+}],
+['吓跑年兽接跨年倒数：年兽只演逃跑不变彩纸，没用上的机关放响庆祝也不改成绩',()=>{
+  const G=quiet();G.x("P.wp={};T=600;bossIn('boss');for(let i=0;i<8;i++)add('nian',P.x+90,P.y+i*9);nianGears()");steps(G,1.2);
+  G.x("P.inv=1e9;BS[0].layer=2;BS[0].fear=100");for(let i=0;i<20&&!(G.x('P.winT>0'));i++)G.x('step(1/60,[0,0])');
+  eq(G.x('P.nianAway'),1,'应记为吓跑');G.x('step(1/60,[0,0])');ok(G.x('finaleOn()'),'应进入倒数');eq(G.x('P.show.runners.some(r=>r.e.fin)'),false,'年兽不该再变彩纸');
+  const snap=()=>JSON.stringify(G.x('[T,P.kills,P.money,P.lv,P.xp,P.dmg]')),a=snap();let fired=false;
+  for(let i=0;i<900&&G.x('mode')==='play';i++){G.x('step(1/60,[0,0])');fired=fired||G.x("P.nian.g.some(o=>o.st==='fire')");if(i%20===0)G.render()}
+  ok(fired,'剩下的机关应放响');eq(snap(),a,'演出前后的成绩');eq(G.x('mode'),'over','应弹结算');eq(G.x('M.best[0].w'),1,'记一次通关');
+  G.click('接着守岁');steps(G,1);eq(G.x('P.nian.g.length'),0,'机关应收走');
+}],
 ];
 
 let failed=0;

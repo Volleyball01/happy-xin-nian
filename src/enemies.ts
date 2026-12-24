@@ -9,6 +9,7 @@ import { add, edge } from './spawn';
 import { ouch, KB_BUILD, KB_GAP, KB_STAND_T } from './combat';
 import { endDmDmg } from './endless';
 import { MOOD } from './night';
+import { nianAct } from './nianfight';
 
 export function shoot(x, y, a, v, d, r = 7) {
   EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d: endDmDmg(d), t: 0 });
@@ -127,7 +128,7 @@ export function enemies(dt) {
     }
     if (e.boss) {
       if (e.scare > 0) e.scare -= dt;
-      if (!fz) bossAI(e, dt, dx, dy, m);
+      if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
     } else {
       let s = e.sp * wx * (e.slow > 0 ? 0.5 : 1) * (cake && m < 230 ? 0.25 : 1);
       if (fz || e.root > 0) s = 0;
@@ -203,6 +204,7 @@ export function enemies(dt) {
       e.dmg &&
       m < e.r + pr &&
       e.hp > 0 &&
+      !(e.flee > 0) &&
       !mist &&
       !fz &&
       !(P.ch === 'stilts' && !(e.el > 2) && (e.k === 'nian' || e.k === 'bat'))

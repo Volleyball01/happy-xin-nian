@@ -30,6 +30,7 @@ import { speed } from './stats';
 import { moodAdd } from './night';
 import { lightsFest } from './lights';
 import { over, settle } from './results';
+import { nianFight } from './nianfight';
 
 // 时长（秒）：改节奏只动这里。count 是每个数停多久，一下比一下快
 export const FIN = {
@@ -70,7 +71,7 @@ export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   // 屏幕上剩下的妖怪记下来演“吓跑、变彩纸”，然后整场清空
   const near = o => Math.abs(o.x - P.x) < W / 2 + 40 && Math.abs(o.y - P.y) < H / 2 + 40;
   const runners = [...E, ...BS.filter(b => !E.includes(b))]
-    .filter(near)
+    .filter(e => near(e) && !(e.fin && P.nianAway)) // 被吓跑的年兽有自己的逃跑画面
     .slice(0, 140)
     .map(e => ({
       e,
@@ -170,6 +171,7 @@ export function finaleStep(dt: number, mv: number[]) {
   }
   setTX(TX.filter(t => t.t < 0.6));
   setFX(FX.filter(f => (f.t += dt) < f.l));
+  nianFight(dt); // 没用上的机关一起放响庆祝，场上已经没有妖怪，不影响成绩
   // 天慢慢亮
   const k = Math.max(0, Math.min(1, (s.t - s.dawn) / (s.kind === 'win' ? Math.min(2.8, s.end - s.dawn) : 2.4)));
   P.sun = k * k * (3 - 2 * k);

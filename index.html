@@ -1509,6 +1509,44 @@ body.finale #ult {
 #moodh[hidden] {
   display: none;
 }
+/* 年兽的恐惧条，在血条下面 */
+#fear {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+#fear[hidden] {
+  display: none;
+}
+#fear b,
+#fear small {
+  flex: none;
+  font-size: 14px;
+}
+#fear span {
+  flex: 1;
+  height: 11px;
+  border: 2px solid var(--paper);
+  border-radius: 9px;
+  background: #06302d;
+  overflow: hidden;
+}
+#fear i {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #4bb4ea, #b9ecff);
+}
+#fear.hot span {
+  border-color: #b9ecff;
+  box-shadow: 0 0 9px #6fd0ff;
+}
+#fear.run b {
+  color: #b9ecff;
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -1518,7 +1556,7 @@ body.finale #ult {
   <div id="right"><div id="stat"><span id="labtag" hidden>练功房</span><span id="kills">0 击退</span><span id="cash">0 铜钱</span></div>
     <button id="mute" aria-label="声音开关"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button>
     <button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
-  <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div></div><div id="bfs"></div>
+  <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div><p id="fear" hidden><b id="feart">恐惧</b><span><i id="fearf"></i></span><small id="fearn"></small></p></div><div id="bfs"></div>
 </div>
 <button id="labbtn" hidden>练功台</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><b>大招</b></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
@@ -2811,6 +2849,330 @@ function skinOf(e) {
 	return h % SKIN_RARE_ONE_IN === 0 ? SKIN_RARE[e.k] : list[Math.floor(h / SKIN_RARE_ONE_IN) % list.length];
 }
 
+// src/sprites-nian.ts
+var inside = (shape, fn) => {
+	g.save();
+	g.beginPath();
+	shape();
+	g.clip();
+	fn();
+	g.restore();
+};
+var petal5 = (x, y, r, c, c2, n = 5) => {
+	for (let i = 0; i < n; i++) {
+		const a = i / n * TAU - Math.PI / 2;
+		circ(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .5, c);
+	}
+	circ(x, y, r * .36, c2);
+};
+var peony = (x, y, r) => {
+	for (const [dx, dy, a] of [
+		[
+			-1.05,
+			.5,
+			2.6
+		],
+		[
+			1.05,
+			.5,
+			.5
+		],
+		[
+			.1,
+			-1.15,
+			-1.5
+		]
+	]) ell(x + dx * r, y + dy * r, r * .52, r * .26, "#1f9a5b", a);
+	petal5(x, y, r * 1.08, "#fff0f3", "#fff", 7);
+	petal5(x, y, r * .84, "#ff5d86", "#d81e4c", 6);
+	petal5(x, y, r * .44, "#d81e4c", "#ffd23f");
+};
+var blueVine = (x, y, r, d = 1) => {
+	swirl("#2c5fb8", 2.4, x, y, r, d);
+	ell(x + d * r * 1.15, y - r * .7, r * .5, r * .24, "#2c5fb8", -.7 * d);
+	ell(x + d * r * 1.05, y + r * .8, r * .46, r * .22, "#6f9be0", .7 * d);
+};
+var fishScale = (c1, c2, y0, y1) => {
+	let n = 0;
+	for (let y = y0; y < y1; y += 9, n++) for (let x = -60 + n % 2 * 8; x < 66; x += 16) {
+		circ(x, y, 8.6, c2);
+		circ(x, y - 1.8, 7.2, c1);
+	}
+};
+var nianBlush = (c = "#ff8f8f") => {
+	ell(-33, 9, 8, 5, c);
+	ell(33, 9, 8, 5, c);
+};
+var paperBit = (x, y, r, a, c) => {
+	g.save();
+	g.translate(x, y);
+	g.rotate(a);
+	poly("#fffaf0", -r - 2, -r * .7, -r * .2, -r - 1.6, r + 2, -r * .5, r * .7, r * .9, 0, r * .45, -r * .6, r + 2);
+	poly(c, -r + 1, -r * .5, -r * .2, -r + 1.5, r - .5, -r * .4, r * .5, r * .5, 0, r * .1, -r * .5, r * .8);
+	g.restore();
+};
+var LOOK = {
+	boss: [{
+		mane: [
+			"#2c5fb8",
+			"#eef3fb",
+			"#5f8fdc",
+			"#eef3fb"
+		],
+		leg: "#234c96",
+		body: "#f3f5f7",
+		face: "#fbfaf3",
+		ear: "#2c5fb8",
+		brow: "#2c5fb8",
+		nose: "#5f8fdc",
+		cloth: () => {
+			petal5(0, 53, 12, "#2c5fb8", "#fff");
+			blueVine(-32, 44, 8, -1);
+			blueVine(32, 44, 8);
+			arc("#2c5fb8", 2, 0, 18, 53, .2, Math.PI - .2);
+		},
+		mask: () => {
+			petal5(0, -37, 11, "#2c5fb8", "#ffd23f");
+			for (const d of [-1, 1]) {
+				blueVine(d * 24, -34, 5.5, d);
+				blueVine(d * 37, 21, 5.5, d);
+			}
+			arc("#2c5fb8", 1.8, 0, -6, 45.5, 0, TAU);
+		},
+		scrap: [
+			"#8f3ba6",
+			"#7a2f8f",
+			"#e8762c"
+		]
+	}, {
+		mane: ["#ffd23f", "#1f9a5b"],
+		leg: "#1f9a5b",
+		body: "#e6325c",
+		face: "#ff9fb4",
+		ear: "#ffd23f",
+		brow: "#a3123a",
+		nose: "#ffd23f",
+		cloth: () => {
+			peony(-30, 40, 13);
+			peony(30, 40, 13);
+			peony(0, 52, 12);
+		},
+		mask: () => {
+			peony(0, -40, 11);
+			peony(-39, 18, 8);
+			peony(39, 18, 8);
+		},
+		scrap: [
+			"#fbfaf3",
+			"#2c5fb8",
+			"#5f8fdc"
+		]
+	}],
+	boss2: [{
+		mane: [
+			"#0f8f86",
+			GOLD,
+			"#23b7a4",
+			GOLD
+		],
+		leg: "#0b6b66",
+		body: "#17a398",
+		face: "#3cc4b0",
+		ear: "#ffe08a",
+		brow: "#0b5a56",
+		nose: GOLD,
+		cloth: () => fishScale("#2ab9a8", "#ffd873", 14, 64),
+		mask: () => {
+			fishScale("#48cdb9", "#ffe39a", -58, -28);
+			ell(0, 2, 41, 26, "#4fd2bd");
+		},
+		scrap: [
+			"#c02a34",
+			"#8c1420",
+			"#2b1a30"
+		]
+	}, {
+		mane: [
+			"#ff9d2e",
+			"#fff3da",
+			"#ff7a2e",
+			"#fff3da"
+		],
+		leg: "#e0661c",
+		body: "#ffb52e",
+		face: "#ffcf4a",
+		ear: "#ff7a2e",
+		brow: INK,
+		nose: "#e8476f",
+		cloth: () => {
+			for (const d of [-1, 1]) for (let i = 0; i < 3; i++) line(INK, 5, d * 58, 22 + i * 12, d * 44, 27 + i * 11, d * (34 - i * 5), 26 + i * 12);
+			petal5(0, 54, 9, RED, "#fff");
+		},
+		mask: () => {
+			line(INK, 4.5, -11, -46, 11, -46);
+			line(INK, 4.5, -8, -38, 8, -38);
+			line(INK, 4.5, -11, -30, 11, -30);
+			line(INK, 4.5, 0, -46, 0, -30);
+			for (const d of [-1, 1]) {
+				line(INK, 4.5, d * 47, -10, d * 38, -7);
+				line(INK, 4.5, d * 46, 18, d * 40, 17);
+			}
+		},
+		scrap: [
+			"#3cc4b0",
+			"#17a398",
+			GOLD
+		]
+	}]
+};
+var wideEyes = () => {
+	for (const d of [-1, 1]) {
+		circ(d * 19, -8, 13.5, INK);
+		circ(d * 19, -8, 12, "#fff");
+		circ(d * 19 + 3, -5, 4.6, INK);
+		circ(d * 19 + 1.4, -7, 1.7, "#fff");
+	}
+};
+var shutEyes = (c = INK) => {
+	for (const d of [-1, 1]) line(c, 5, d * 29, -17, d * 12, -8, d * 29, 0);
+};
+var wailMouth = (w = 21, h = 17) => {
+	ell(0, 27, w, h, "#7a1430");
+	ell(0, 36, w * .62, h * .42, "#ff7f93");
+	for (const d of [-1, 1]) poly("#fff", d * w * .72, 16, d * w * .3, 11.5, d * w * .42, 22);
+};
+function nianLayer(o, run) {
+	const n = o.mane.length;
+	for (let i = 0; i < 13; i++) {
+		const a = Math.PI * .9 + i / 12 * Math.PI * 1.2, k = run ? 1.05 : 1;
+		circ(Math.cos(a) * 58 * k, -6 + Math.sin(a) * 52 * k, run ? 15.5 : 17, o.mane[i % n]);
+	}
+	if (run) {
+		rect(o.leg, -54, 32, 26, 24, 9);
+		rect(o.leg, 24, 44, 26, 26, 9);
+	} else {
+		rect(o.leg, -52, 38, 26, 30, 9);
+		rect(o.leg, 26, 38, 26, 30, 9);
+	}
+	ell(0, 18, 56, 42, o.body);
+	inside(() => g.ellipse(0, 18, 56, 42, 0, 0, TAU), o.cloth);
+	poly(PAPER, -30, -42, -58, -70, -44, -28);
+	poly(PAPER, 30, -42, 58, -70, 44, -28);
+	poly(o.ear, -35, -42, -52, -62, -43, -34);
+	poly(o.ear, 35, -42, 52, -62, 43, -34);
+	circ(0, -6, 49, o.face);
+	inside(() => g.arc(0, -6, 49, 0, TAU), o.mask);
+	nianBlush();
+	if (run) {
+		shutEyes();
+		ell(0, 5, 9, 6, o.nose);
+		wailMouth();
+		for (const d of [-1, 1]) {
+			line(PAPER, 21, d * 60, 18, d * 63, -18, d * 38, -44);
+			line(o.leg, 16, d * 60, 18, d * 63, -18, d * 38, -44);
+			ell(d * 33, -45, 16, 11.5, PAPER, d * .35);
+			ell(d * 33, -45, 13.5, 9, o.leg, d * .35);
+			for (const q of [
+				-6.5,
+				0,
+				6.5
+			]) ell(d * 21.5, -40 + q * .95, 4.6, 2.6, "#fff3da", d * -.2);
+		}
+	} else {
+		line(o.brow, 6.5, -33, -24, -13, -31);
+		line(o.brow, 6.5, 33, -24, 13, -31);
+		wideEyes();
+		ell(0, 8, 11, 7, o.nose);
+		circ(-3.6, 9, 2.2, INK);
+		circ(3.6, 9, 2.2, INK);
+		line("#7a1430", 5, -24, 27, -16, 22, -8, 28, 0, 22, 8, 28, 16, 22, 24, 27);
+		poly("#fff", -20, 25, -12, 25, -16, 35);
+		poly("#fff", 20, 25, 12, 25, 16, 35);
+	}
+	const S = o.scrap;
+	paperBit(-61, 30, 9, .4, S[0]);
+	paperBit(57, 44, 8, 2.1, S[1]);
+	paperBit(-24, 62, 7, 1.2, S[1]);
+	paperBit(66, -20, 8, -.5, S[2]);
+	if (!run) paperBit(-54, -44, 7, 2.6, S[0]);
+}
+function nianBare(dou, trim, step) {
+	const skin = "#ffd3ad", dark = "#eda67a";
+	for (const d of [-1, 1]) {
+		const y = d === step ? -30 : -8;
+		line(PAPER, 20, d * 38, 22, d * 66, y);
+		line(skin, 15, d * 38, 22, d * 66, y);
+		circ(d * 67, y - 1, 9.5, skin);
+	}
+	rect(dark, -40, step > 0 ? 38 : 50, 24, 22, 10);
+	rect(dark, 16, step > 0 ? 50 : 38, 24, 22, 10);
+	ell(0, 30, 46, 34, skin);
+	poly(trim, -20, 8, 20, 8, 42, 34, 0, 69, -42, 34);
+	poly(dou, -17, 12, 17, 12, 36, 34, 0, 63.5, -36, 34);
+	poly("#fff3da", -24, -44, -46, -68, -39, -30);
+	poly("#fff3da", 24, -44, 46, -68, 39, -30);
+	circ(-39, -20, 8, dark);
+	circ(39, -20, 8, dark);
+	circ(0, -20, 39, skin);
+	for (const [x, y, x2] of [
+		[
+			-7,
+			-70,
+			-11
+		],
+		[
+			0,
+			-74,
+			1
+		],
+		[
+			8,
+			-69,
+			12
+		]
+	]) line(INK, 3.2, x * .5, -57, x2, (y - 57) / 2, x, y);
+	ell(-28, -6, 7, 4.6, "#ff9a8a");
+	ell(28, -6, 7, 4.6, "#ff9a8a");
+	line("#b8693f", 4.5, -28, -35, -12, -42);
+	line("#b8693f", 4.5, 28, -35, 12, -42);
+	for (const d of [-1, 1]) line(INK, 4.6, d * 25, -30, d * 10, -22, d * 25, -15);
+	ell(0, -12, 7, 4.8, "#f08a6a");
+	ell(0, 4, 15, 12, "#7a1430");
+	ell(0, 10, 9, 5, "#ff7f93");
+	for (const d of [-1, 1]) poly("#fff", d * 11, -4, d * 4, -8, d * 6, 1);
+	g.fillStyle = trim;
+	g.font = "700 27px KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("福", 0, 38);
+	g.textBaseline = "alphabetic";
+	g.textAlign = "start";
+}
+var nianSheet = (fn) => sprite(172, 156, fn, 3.5);
+var NIAN_SP = Object.fromEntries(Object.entries(LOOK).map(([k, L]) => [k, {
+	lay: L.map((o) => ({
+		idle: nianSheet(() => nianLayer(o, false)),
+		run: nianSheet(() => nianLayer(o, true))
+	})),
+	bare: [-1, 1].map((s) => nianSheet(() => k === "boss" ? nianBare(RED, GOLD, s) : nianBare("#1f9a5b", "#ffd23f", s)))
+}]));
+var nianLook = (k, layer, run = false) => {
+	const L = NIAN_SP[k]?.lay;
+	if (!L || !layer) return SP[k];
+	const o = L[Math.min(layer, L.length) - 1];
+	return run ? o.run : o.idle;
+};
+var nianScrap = (k, layer) => layer < 1 ? k === "boss2" ? [
+	"#c02a34",
+	"#8c1420",
+	GOLD
+] : [
+	"#8f3ba6",
+	"#e8762c",
+	GOLD
+] : LOOK[k][Math.min(layer, 2) - 1].mane.concat(LOOK[k][Math.min(layer, 2) - 1].body);
+var tearEdge = (n, seed) => Array.from({ length: n + 1 }, (_, i) => (i % 2 ? 1 : -1) * (5 + 8 * hash(i, seed)) + 10 * Math.sin(i * .9 + seed));
+
 // src/data-gear.ts
 var WP = {
 	cracker: {
@@ -3983,7 +4345,7 @@ var MOOD_TXT = {
 		"家家灯火，岁岁平安！",
 		"灯火通明，喜气洋洋！"
 	],
-	scare: "灯火满院，年兽怕了！",
+	scare: "灯火满院，年兽更怕了！",
 	hint: "打妖怪，院子就亮"
 };
 var moodFull = () => !!P.moodOn;
@@ -5225,6 +5587,1039 @@ $("opts").onclick = (e) => {
 	if (b) take(+b.dataset.i);
 };
 
+// src/nianfight.ts
+var FEAR = {
+	max: 100,
+	layers: 3,
+	mood: .3,
+	scare: 1.6,
+	near: 240,
+	far: 640,
+	floor: .5,
+	lamp: 12,
+	lampSec: 1,
+	lampT: 5,
+	lampR: 270,
+	gong: 17,
+	gongR: 520,
+	gongT: .75,
+	gongStun: 1.1,
+	crack: 17,
+	crackN: 24,
+	crackGap: .085,
+	crackR: 56,
+	crackD: 26,
+	touch: 66,
+	back: 10,
+	dist: [215, 290],
+	lost: 600,
+	hit: {
+		lantern: .5,
+		cracker: .5,
+		gong: 1
+	},
+	hitGap: .5,
+	ult: 20,
+	flee: 3.6,
+	fleeWait: .5,
+	fleeSp: 330,
+	coins: 9,
+	money: 12,
+	roar: 8,
+	roarAt: 15,
+	roarGap: 26,
+	roarMax: 3,
+	roarWarn: 1.6
+};
+var FEAR_TXT = {
+	tip: "年兽怕红、怕响、怕火！快去碰一碰",
+	torn: ["撕下一层！再吓两次", "又撕一层！再吓一次它就跑"],
+	away: "年兽吓跑啦！",
+	lamp: "怕红",
+	gong: "怕响",
+	crack: "怕火",
+	choke: "吼不出来了！"
+};
+var KINDS = [
+	"lamp",
+	"gong",
+	"crack"
+];
+var nianBosses = () => BS.filter((b) => b.fin && b.hp > 0);
+var nianEvent = (k, x, y, l, o = {}) => {
+	const N = P.nian;
+	if (!N) return;
+	if (N.ev.length > 90) N.ev.shift();
+	N.ev.push({
+		k,
+		x,
+		y,
+		t: 0,
+		l,
+		...o
+	});
+};
+function crackPt(o, i) {
+	const s = (i - (FEAR.crackN - 1) / 2) * 14.5, v = Math.sin(i * .62) * 17, c = Math.cos(o.a), n = Math.sin(o.a);
+	return [o.x + c * s - n * v, o.y + (n * s + c * v) * .8];
+}
+var fearMul = (b) => b.scare > 0 ? FEAR.scare : 1 + FEAR.mood * P.mood / 100;
+function fearAdd(b, n) {
+	if (!b.fin || b.hp <= 0) return 0;
+	const o = b.fear || 0;
+	b.fear = Math.min(FEAR.max, o + n * fearMul(b));
+	return b.fear - o;
+}
+var fearFar = (d) => 1 - (1 - FEAR.floor) * clamp((d - FEAR.near) / (FEAR.far - FEAR.near), 0, 1);
+function fearHit(b, src) {
+	if (src === "ult") {
+		fearAdd(b, FEAR.ult);
+		chokeRoar(b);
+		return;
+	}
+	const n = FEAR.hit[src];
+	if (!n) return;
+	const c = b.fcd || (b.fcd = {});
+	if (T - (c[src] ?? -9) < FEAR.hitGap) return;
+	c[src] = T;
+	fearAdd(b, n);
+}
+function chokeRoar(b) {
+	if (!(b.wind > 0)) return;
+	b.wind = 0;
+	b.roarNext = T + FEAR.roarGap;
+	say(FEAR_TXT.choke, b.x, b.y - b.r - 62, "#ffe9a8", 22);
+}
+function nianTear(b) {
+	const from = b.layer || 0;
+	b.layer = from + 1;
+	b.fear = 0;
+	b.wind = b.stun = 0;
+	b.st = "walk";
+	b.cd = 1.6;
+	setEB([]);
+	setHZ([]);
+	P.shake = Math.max(P.shake, .45);
+	nianEvent("tear", b.x, b.y, 1.5, {
+		b: b.k,
+		from,
+		s: b.id + from
+	});
+	nianSfx("rip");
+	const v = Math.max(2, Math.round(P.need * .7 / FEAR.coins));
+	for (let i = 0; i < FEAR.coins; i++) {
+		const a = i / FEAR.coins * TAU + from, r = 46 + 40 * hash(i, b.id);
+		GEM.push({
+			k: "coin",
+			v,
+			x: b.x + Math.cos(a) * r,
+			y: b.y + Math.sin(a) * r
+		});
+	}
+	P.money += FEAR.money;
+	P.nianTorn = (P.nianTorn || 0) + 1;
+	if (b.layer < FEAR.layers) {
+		b.flee = FEAR.flee;
+		b.fa = Math.atan2(b.y - P.y, b.x - P.x);
+		note(FEAR_TXT.torn[from] || FEAR_TXT.torn[0], 30);
+		return;
+	}
+	const real = b.k === "boss" && P.df === DF[2];
+	if (!real) {
+		P.nianAway = 1;
+		nianEvent("away", b.x, b.y, 3.2, {
+			b: b.k,
+			d: b.x < P.x ? -1 : 1
+		});
+		nianSfx("cry");
+		note(FEAR_TXT.away, 38);
+	}
+	b.hp = 0;
+	die(b);
+}
+function nianAct(b, dt, dx, dy, m) {
+	if (b.flee > 0) {
+		b.flee -= dt;
+		b.stun = 0;
+		if (FEAR.flee - b.flee < FEAR.fleeWait) return true;
+		const lim = Math.min(W, H) / 2 - 70, out = m < lim * .75 ? 1 : m > lim ? -.9 : 0, k = Math.floor((FEAR.flee - b.flee) / .62), side = (hash(k, b.id) < .5 ? -1 : 1) * (out > 0 ? .75 : 1);
+		const vx = -dx / m * out - dy / m * side, vy = -dy / m * out + dx / m * side, a = Math.atan2(vy, vx), turn = Math.atan2(Math.sin(a - b.fa), Math.cos(a - b.fa));
+		b.fa += turn * Math.min(1, dt * 9);
+		b.x += Math.cos(b.fa) * FEAR.fleeSp * dt;
+		b.y += Math.sin(b.fa) * FEAR.fleeSp * dt;
+		if (b.flee <= 0) {
+			b.st = "walk";
+			b.cd = 1.5;
+		}
+		return true;
+	}
+	if (b.fear >= FEAR.max) {
+		nianTear(b);
+		return true;
+	}
+	if (b.wind > 0) {
+		if (b.stun > 0) {
+			chokeRoar(b);
+			return false;
+		}
+		b.wind -= dt;
+		if (b.wind <= 0) {
+			b.roarN = (b.roarN || 0) + 1;
+			b.roarNext = T + FEAR.roarGap;
+			moodRoar(FEAR.roar);
+			sfx("roar");
+			P.shake = Math.max(P.shake, .35);
+			nianEvent("roar", b.x, b.y, .9);
+			b.cd = 1;
+		}
+		return true;
+	}
+	b.roarNext ??= T + FEAR.roarAt;
+	if (T >= b.roarNext && b.st === "walk" && !(b.stun > 0)) {
+		if ((b.roarN || 0) >= FEAR.roarMax || P.moodOn || b.scare > 0 || P.mood < FEAR.roar) b.roarNext = T + 5;
+		else b.wind = FEAR.roarWarn;
+	}
+	return false;
+}
+function gearPlace(N, o) {
+	let best = -1e9;
+	const s = ++N.n;
+	for (let i = 0; i < 12; i++) {
+		const a = (i + hash(s, 7)) / 12 * TAU, r = FEAR.dist[0] + (FEAR.dist[1] - FEAR.dist[0]) * hash(i, s), x = P.x + Math.cos(a) * Math.min(r, Math.max(170, W / 2 - 70)), y = P.y + Math.sin(a) * r;
+		let q = 60 * hash(s, i + 20);
+		const apart = (p, k, lim) => q += k * Math.min(lim, Math.hypot(p.x - x, p.y - y));
+		for (const p of N.g) if (p !== o && p.st !== "wait") apart(p, 1, 380);
+		for (const p of OB) apart(p, 1, 220);
+		for (const b of BS) apart(b, .6, 260);
+		if (q > best) {
+			best = q;
+			o.x = x;
+			o.y = y;
+			o.a = Math.cos(a) > 0 === Math.sin(a) > 0 ? -.35 : .35;
+		}
+	}
+	o.st = "ready";
+	o.t = 0;
+	o.n = 0;
+	o.hit = [];
+	nianSfx("up");
+}
+var gearNew = (k, t) => ({
+	k,
+	x: P.x,
+	y: P.y,
+	a: 0,
+	st: "wait",
+	t: -t,
+	n: 0,
+	rev: false,
+	hit: []
+});
+function gearFear(o, b, n, x = o.x, y = o.y) {
+	const d = fearAdd(b, n * fearFar(Math.hypot(b.x - x, b.y - y)));
+	chokeRoar(b);
+	return d;
+}
+function gearFire(o) {
+	o.st = "fire";
+	o.t = 0;
+	o.n = 0;
+	o.hit = [];
+	const N = P.nian;
+	N.used++;
+	if (N.tip && nianBosses().length) {
+		N.tip = false;
+		M.seen.fearTip = 1;
+	}
+	if (o.k === "lamp") {
+		nianSfx("lamp");
+		for (const b of nianBosses()) say(`${FEAR_TXT.lamp} +${Math.round(gearFear(o, b, FEAR.lamp))}`, b.x, b.y - b.r - 40, "#ff9d94", 22);
+	}
+	if (o.k === "gong") nianSfx("gong");
+	if (o.k === "crack") {
+		const [ax, ay] = crackPt(o, 0), [bx, by] = crackPt(o, FEAR.crackN - 1);
+		o.rev = Math.hypot(bx - P.x, by - P.y) < Math.hypot(ax - P.x, ay - P.y);
+	}
+}
+var gearTouch = (o) => {
+	if (o.k !== "crack") return Math.hypot(o.x - P.x, o.y - P.y) < FEAR.touch;
+	for (let i = 0; i < FEAR.crackN; i++) {
+		const [x, y] = crackPt(o, i);
+		if (Math.hypot(x - P.x, y - P.y) < FEAR.touch * .7) return true;
+	}
+	return false;
+};
+function gearRun(N, o, dt) {
+	const bs = nianBosses();
+	if (o.k === "lamp") {
+		for (const b of bs) if (Math.hypot(b.x - o.x, b.y - o.y) < FEAR.lampR) fearAdd(b, FEAR.lampSec * dt);
+		return o.t >= FEAR.lampT;
+	}
+	if (o.k === "gong") {
+		const r = FEAR.gongR * Math.min(1, o.t / FEAR.gongT);
+		if (o.t <= FEAR.gongT) {
+			for (const e of [...E]) {
+				if (e.hp <= 0 || o.hit.includes(e.id) || Math.hypot(e.x - o.x, e.y - o.y) > r + e.r) continue;
+				o.hit.push(e.id);
+				if (!e.fin) {
+					if (!e.boss) push(e, 620, .7);
+					continue;
+				}
+				say(`${FEAR_TXT.gong} +${Math.round(gearFear(o, e, FEAR.gong))}`, e.x, e.y - e.r - 40, "#ffdf5e", 22);
+				if (!(e.flee > 0)) e.stun = Math.max(e.stun, FEAR.gongStun);
+				if (e.st !== "walk") {
+					e.st = "walk";
+					e.cd = 1.2;
+				}
+			}
+			for (const q of EB) if (!q.own && Math.hypot(q.x - o.x, q.y - o.y) < r) q.t = 99;
+		}
+		if (o.t > FEAR.gongT && o.n === 0) {
+			o.n = 1;
+			for (const b of bs) if (!o.hit.includes(b.id)) gearFear(o, b, FEAR.gong);
+		}
+		return o.t >= 1.7;
+	}
+	while (o.n < FEAR.crackN && o.t >= .35 + o.n * FEAR.crackGap) {
+		const i = o.rev ? FEAR.crackN - 1 - o.n : o.n, [x, y] = crackPt(o, i), big = o.n === FEAR.crackN - 1;
+		o.n++;
+		for (const b of bs) o.hit[0] = (o.hit[0] || 0) + gearFear(o, b, FEAR.crack / FEAR.crackN, x, y);
+		near(x, y, big ? FEAR.crackR * 1.6 : FEAR.crackR, (e) => {
+			if (e.boss) return;
+			const a = Math.atan2(e.y - y, e.x - x);
+			hurt(e, FEAR.crackD * lvD(), "item", Math.cos(a) * 150, Math.sin(a) * 150, 1);
+		});
+		nianEvent("pop", x, y, big ? .6 : .42, {
+			i: o.n,
+			big
+		});
+		nianEvent("paper", x, y, 14, { i: o.n + N.used * 40 });
+		nianSfx("pop");
+		if (big) {
+			sfx("boom");
+			for (const b of bs) say(`${FEAR_TXT.crack} +${Math.round(o.hit[0])}`, b.x, b.y - b.r - 40, "#ffb35c", 22);
+		}
+	}
+	return o.n >= FEAR.crackN && o.t >= .35 + FEAR.crackN * FEAR.crackGap + .5;
+}
+function nianFight(dt) {
+	const on = nianBosses().length > 0;
+	let N = P.nian;
+	if (!on && !N) return;
+	if (!N) N = P.nian = {
+		g: [],
+		ev: [],
+		n: Math.round(T),
+		tip: !M.seen.fearTip,
+		used: 0
+	};
+	if (on && !N.g.length) N.g = KINDS.map((k, i) => gearNew(k, .5 + i * .35));
+	for (const o of N.g) {
+		o.t += dt;
+		if (o.st === "wait") {
+			if (on && o.t >= 0) gearPlace(N, o);
+		} else if (o.st === "ready") {
+			if (!on) {
+				if (P.winT > 0 && o.t > .3) gearFire(o);
+				else if (!(P.winT > 0)) {
+					o.st = "out";
+					o.t = 0;
+				}
+			} else if (o.t > .35 && gearTouch(o)) gearFire(o);
+			else if (o.t > 2.5 && Math.hypot(o.x - P.x, o.y - P.y) > FEAR.lost) {
+				o.st = "out";
+				o.t = 0;
+			}
+		} else if (o.st === "fire") {
+			if (gearRun(N, o, dt)) {
+				o.st = "wait";
+				o.t = -FEAR.back;
+			}
+		} else if (o.t > .3) {
+			o.st = "wait";
+			o.t = -.1;
+		}
+	}
+	if (!on) N.g = N.g.filter((o) => o.st !== "wait");
+}
+var nianFear = (n) => {
+	for (const b of nianBosses()) b.fear = clamp((b.fear || 0) + n, 0, FEAR.max);
+};
+var nianGears = () => {
+	if (P.nian) P.nian.g = nianBosses().length ? KINDS.map((k, i) => gearNew(k, .1 + i * .1)) : [];
+};
+var nianLayerTo = (n) => {
+	for (const b of nianBosses()) {
+		b.layer = clamp(n, 0, FEAR.layers - 1);
+		b.fear = b.flee = 0;
+	}
+};
+var noiseBuf;
+var nianSnd = {};
+function hiss(t, l, v, f, to = f, q = .8) {
+	if (!noiseBuf) {
+		noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+		const d = noiseBuf.getChannelData(0);
+		for (let i = 0; i < d.length; i++) d[i] = hash(i, 3) * 2 - 1;
+	}
+	const s = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain();
+	s.buffer = noiseBuf;
+	b.type = "bandpass";
+	b.Q.value = q;
+	b.frequency.setValueAtTime(f, t);
+	b.frequency.exponentialRampToValueAtTime(to, t + l);
+	a.gain.setValueAtTime(v, t);
+	a.gain.exponentialRampToValueAtTime(1e-4, t + l);
+	s.connect(b).connect(a).connect(master);
+	s.start(t, hash(t, 1) * .4);
+	s.stop(t + l);
+}
+function nianSfx(k) {
+	if (!ac) return;
+	const t = ac.currentTime;
+	if (t - (nianSnd[k] ?? -9) < .05) return;
+	nianSnd[k] = t;
+	if (k === "up") tone(520, t, .16, .05, "triangle", 1040);
+	if (k === "lamp") {
+		hiss(t, .5, .3, 300, 1500);
+		[
+			67,
+			74,
+			79
+		].forEach((n, i) => tone(440 * 2 ** ((n - 69) / 12), t + .05 + i * .07, .7, .08, "triangle"));
+	}
+	if (k === "gong") {
+		for (const [f, v, l] of [
+			[
+				98,
+				.26,
+				2.2
+			],
+			[
+				147,
+				.18,
+				2
+			],
+			[
+				233,
+				.13,
+				1.7
+			],
+			[
+				311,
+				.1,
+				1.3
+			],
+			[
+				466,
+				.07,
+				.9
+			]
+		]) tone(f, t, l, v, "sine", f * 1.04);
+		hiss(t, .25, .25, 2600, 900);
+	}
+	if (k === "pop") {
+		hiss(t, .07, .5, 1500 + 1800 * hash(t * 100, 2), 500, .6);
+		tone(190, t, .06, .12, "square", 60);
+	}
+	if (k === "rip") {
+		hiss(t, .16, .45, 1400, 2600, 1.4);
+		hiss(t + .13, .4, .75, 2200, 5200, 1.1);
+	}
+	if (k === "cry") for (let i = 0; i < 5; i++) tone(620 - i * 34, t + .2 + i * .26, .24, .09, "triangle", 400 - i * 24);
+}
+
+// src/nianfight-draw.ts
+var lampBig = (on) => sprite(104, 150, () => {
+	line("#7a3f22", 7, -40, 70, -40, -58);
+	line("#7a3f22", 7, 40, 70, 40, -58);
+	line("#9a5630", 8, -48, -60, 48, -60);
+	poly(GOLD, -52, -64, -44, -70, 44, -70, 52, -64, 48, -60, -48, -60);
+	rect("#6a6f6a", -48, 66, 16, 7, 2);
+	rect("#6a6f6a", 32, 66, 16, 7, 2);
+	const a = on ? "#ff4a30" : "#b53a34", b = on ? "#ff8a4a" : "#c9524a";
+	line(GOLD, 3, 0, -60, 0, -44);
+	ell(0, -8, 37, 32, a);
+	ell(0, -8, 24, 32, b);
+	ell(0, -8, 10, 32, on ? "#ffd27a" : "#d8685c");
+	rect(GOLD, -19, -45, 38, 8, 3);
+	rect(GOLD, -19, 21, 38, 8, 3);
+	for (const x of [
+		-12,
+		-4,
+		4,
+		12
+	]) line(on ? "#ff6a45" : "#b53a34", 3, x, 30, x, 50);
+	poly("#ffe08a", 0, -26, 17, -8, 0, 10, -17, -8);
+	g.fillStyle = RED;
+	g.font = "700 21px KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("春", 0, -7);
+	g.textBaseline = "alphabetic";
+	g.textAlign = "start";
+});
+var NF_LAMP = [lampBig(false), lampBig(true)];
+var NF_FRAME = sprite(130, 146, () => {
+	for (const d of [-1, 1]) {
+		line("#a3202a", 9, d * 52, 66, d * 48, -54);
+		line("#d8393f", 3, d * 50, 60, d * 46, -50);
+		rect("#7d1820", d * 52 - 13, 62, 26, 8, 3);
+		circ(d * 55, -60, 6, GOLD);
+	}
+	line("#a3202a", 10, -58, -58, 58, -58);
+	line("#d8393f", 3, -54, -60, 54, -60);
+	for (const x of [-26, 26]) line("#7a4a2a", 2.5, x, -54, x * .8, -34);
+});
+var NF_GONG = sprite(96, 96, () => {
+	circ(0, 0, 45, "#a86a14");
+	circ(0, 0, 41, "#e8a92c");
+	circ(0, 0, 33, "#c98a1e");
+	circ(0, 0, 30, "#f3c04a");
+	circ(0, 0, 15, "#ffe08a");
+	arc("#fff3c4", 3, 0, 0, 36, 3.5, 4.6);
+	for (let i = 0; i < 12; i++) circ(Math.cos(i / 12 * TAU) * 37, Math.sin(i / 12 * TAU) * 37, 1.8, "#8a5410");
+});
+var NF_MALLET = sprite(70, 26, () => {
+	line("#8a4b2a", 6, -28, 0, 14, 0);
+	rect("#c9252d", 10, -10, 20, 20, 7);
+	rect("#ffd873", 14, -10, 4, 20);
+});
+var NF_CRACK = sprite(26, 38, () => {
+	for (const d of [-1, 1]) {
+		g.save();
+		g.rotate(d * .32);
+		rect("#d92b2f", -4.5, d > 0 ? 2 : -17, 9, 15, 3);
+		rect("#ff6a55", -2.5, d > 0 ? 2 : -17, 2.6, 15, 1);
+		rect("#ffd23f", -4.5, d > 0 ? 13.5 : -17, 9, 3.4, 1);
+		g.restore();
+	}
+	circ(0, 0, 3, "#ffd23f");
+}, 1.6);
+var NF_HEAD = sprite(40, 40, () => {
+	for (let i = 0; i < 8; i++) ell(Math.cos(i / 8 * TAU) * 11, Math.sin(i / 8 * TAU) * 11, 6, 6, i % 2 ? RED : "#ff6a3d");
+	circ(0, 0, 9, GOLD);
+	circ(0, 0, 4, "#fff3da");
+});
+var NF_ICON = {
+	lamp: sprite(44, 44, () => {
+		line(GOLD, 3, 0, -20, 0, -12);
+		ell(0, 0, 17, 14, "#f2452e");
+		ell(0, 0, 8, 14, "#ffb055");
+		rect(GOLD, -8, -16, 16, 4, 1);
+		rect(GOLD, -8, 12, 16, 4, 1);
+		line("#f2452e", 3, 0, 16, 0, 21);
+	}),
+	gong: sprite(44, 44, () => {
+		circ(0, 0, 19, "#a86a14");
+		circ(0, 0, 16, "#f3c04a");
+		circ(0, 0, 7, "#ffe08a");
+	}),
+	crack: sprite(44, 44, () => {
+		g.rotate(-.6);
+		for (const x of [
+			-12,
+			0,
+			12
+		]) {
+			rect("#d92b2f", x - 4.5, -11, 9, 24, 3);
+			rect("#ffd23f", x - 4.5, -11, 9, 5, 1);
+		}
+		line("#7a4a2a", 2.5, -15, -13, 15, -13);
+	})
+};
+var NF_FLOWER = texOf(300, 300, 1.5, () => {
+	const lace = (n, r, a, b, off = 0) => {
+		for (let i = 0; i < n; i++) {
+			const q = (i + off) / n * TAU;
+			ell(Math.cos(q) * r, Math.sin(q) * r, a, b, "#fff", q);
+		}
+	};
+	arc("#fff", 5, 0, 0, 142, 0, TAU);
+	lace(24, 130, 6, 5);
+	arc("#fff", 3, 0, 0, 118, 0, TAU);
+	lace(12, 92, 20, 9);
+	lace(12, 96, 5, 5, .5);
+	arc("#fff", 4, 0, 0, 66, 0, TAU);
+	lace(8, 44, 16, 8);
+	lace(8, 53, 4, 4, .5);
+	g.globalCompositeOperation = "destination-out";
+	lace(12, 94, 11, 3);
+	lace(8, 45, 9, 2.6);
+	g.globalCompositeOperation = "source-over";
+	circ(0, 0, 20, "#fff");
+	g.globalCompositeOperation = "destination-out";
+	circ(0, 0, 9, "#fff");
+	g.globalCompositeOperation = "source-in";
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 150);
+	l.addColorStop(0, "#ffd27a");
+	l.addColorStop(.55, "#ff7a3a");
+	l.addColorStop(1, "#ff3a2a");
+	g.fillStyle = l;
+	g.fillRect(-150, -150, 300, 300);
+	const m = g.createRadialGradient(0, 0, 0, 0, 0, 150);
+	m.addColorStop(0, "rgba(255,64,30,.62)");
+	m.addColorStop(.7, "rgba(225,24,24,.52)");
+	m.addColorStop(.93, "rgba(200,16,24,.38)");
+	m.addColorStop(1, "rgba(200,16,24,0)");
+	g.globalCompositeOperation = "destination-over";
+	g.fillStyle = m;
+	g.fillRect(-150, -150, 300, 300);
+});
+var NF_FONT = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,serif`;
+function brush$1(s, x, y, z, t, l, col, edge, rot = -.12) {
+	const k = calm ? 1 : t < .12 ? 1.7 - t / .12 * .8 : 1 - .1 * Math.max(0, 1 - (t - .12) * 8) * -1, a = clamp(Math.min(t * 16, (l - t) * 4), 0, 1);
+	if (a <= 0) return;
+	g.save();
+	g.globalAlpha = a;
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(k, k);
+	g.font = NF_FONT(z);
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	g.lineWidth = z * .2;
+	g.strokeStyle = edge;
+	g.strokeText(s, 0, 0);
+	g.fillStyle = col;
+	g.fillText(s, 0, 0);
+	g.restore();
+}
+function bubble$1(s, x, y, z = 17) {
+	g.font = `700 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	const w = s.length * z + 20;
+	rect(RED, x - w / 2 - 2, y - z - 11, w + 4, z + 16, 12);
+	poly(RED, x - 9, y + 3, x + 9, y + 3, x, y + 15);
+	rect(PAPER, x - w / 2, y - z - 9, w, z + 12, 10);
+	poly(PAPER, x - 6, y + 2, x + 6, y + 2, x, y + 11);
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y - z / 2 - 2.5);
+	g.textBaseline = "alphabetic";
+}
+var nfClock = 0, nfLast = 0;
+function nfTick(N) {
+	const now = performance.now(), dt = mode === "play" || mode === "over" ? clamp((now - nfLast) / 1e3, 0, .05) : 0;
+	nfLast = now;
+	nfClock += dt;
+	if (!N.ev.length) return;
+	for (const e of N.ev) e.t += dt;
+	N.ev = N.ev.filter((e) => e.t < e.l);
+}
+var outBack = (q) => q >= 1 ? 1 : 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2;
+function nianLights(add) {
+	const N = P.nian;
+	if (!N) return;
+	for (const o of N.g) {
+		if (o.st === "ready") add(o.x, o.y, o.k === "crack" ? 190 : 130, .75, o.k !== "gong");
+		if (o.st === "fire" && o.k === "lamp") {
+			const q = Math.min(1, o.t * 5, (FEAR.lampT - o.t) * 1.6);
+			add(o.x, o.y, FEAR.lampR * 1.25, q, true);
+			add(o.x, o.y, FEAR.lampR * .8, q, true);
+		}
+		if (o.st === "fire" && o.k === "gong" && o.t < 1) add(o.x, o.y, 330, 1 - o.t, false);
+	}
+	let c = 6;
+	for (let i = N.ev.length - 1; i >= 0 && c > 0; i--) {
+		const e = N.ev[i];
+		if (e.k !== "pop") continue;
+		c--;
+		add(e.x, e.y, e.big ? 260 : 150, (1 - e.t / e.l) * (calm ? .4 : .9), true);
+	}
+}
+function nianGround() {
+	const N = P.nian;
+	if (!N) return;
+	nfTick(N);
+	for (const e of N.ev) if (e.k === "paper") paperDraw(e);
+	for (const o of N.g) if (o.st === "ready" || o.st === "fire" || o.st === "out") gearDraw(N, o);
+	g.globalAlpha = 1;
+}
+var PAPER_V = 5, paperTex = [];
+function paperBits(v, q, x0, y0) {
+	const d = 1 - (1 - q) ** 3;
+	for (let i = 0; i < 6; i++) {
+		const a = hash(i, v) * TAU, r = (14 + 44 * hash(v, i + 9)) * d, x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r * .7 - (calm ? 0 : Math.sin(q * Math.PI) * 34 * hash(i, v + 5)), z = 3.4 + 3 * hash(i + 3, v), c = Math.cos(a * 3 + q * 9) * z, s = Math.sin(a * 3 + q * 9) * z * .7;
+		poly(i % 5 ? i % 2 ? "#e2322f" : "#b81f27" : "#ffcf4a", x - c, y - s, x + s * .8, y - c * .6, x + c, y + s, x - s * .8, y + c * .6);
+	}
+}
+function paperDraw(e) {
+	if (Math.abs(e.x - P.x) > W / 2 + 70 || Math.abs(e.y - P.y) > H / 2 + 70) return;
+	const v = e.i % PAPER_V;
+	g.globalAlpha = Math.min(1, (e.l - e.t) / 3);
+	if (e.t < .5) paperBits(v, e.t / .5, e.x, e.y);
+	else stamp(g, paperTex[v] ??= texOf(136, 104, 2, () => paperBits(v, 1, 0, 0)), e.x, e.y);
+}
+function gearDraw(N, o) {
+	const pop = o.st === "ready" ? outBack(clamp(o.t / .32, 0, 1)) : o.st === "out" ? clamp(1 - o.t / .3, 0, 1) : 1, ready = o.st === "ready";
+	if (pop <= 0) return;
+	const beat = calm ? .5 : .5 + .5 * Math.sin(nfClock * 5);
+	if (ready && o.k !== "crack") {
+		g.globalAlpha = .24 + .14 * beat;
+		ell(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, "#ffd35e");
+		g.globalAlpha = .95;
+		g.strokeStyle = "#ffe9a8";
+		g.lineWidth = 3;
+		g.beginPath();
+		g.ellipse(o.x, o.y + 34, FEAR.touch * pop, FEAR.touch * .6 * pop, 0, 0, TAU);
+		g.stroke();
+		g.globalAlpha = 1;
+	}
+	if (o.k === "lamp") lampDraw(o, pop);
+	if (o.k === "gong") gongDraw(o, pop);
+	if (o.k === "crack") crackDraw(o, pop, beat);
+	if (ready) {
+		const y = o.y - (o.k === "crack" ? 34 : 88) - (calm ? 0 : 3 * Math.sin(nfClock * 3 + o.x));
+		g.globalAlpha = clamp(o.t * 4 - .6, 0, 1);
+		rect(PAPER, o.x - 29, y - 17, 58, 30, 8);
+		rect(RED, o.x - 26, y - 14, 52, 24, 6);
+		g.fillStyle = "#ffe9a8";
+		g.font = "800 19px system-ui,\"Microsoft YaHei\",sans-serif";
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillText(FEAR_TXT[o.k], o.x, y - 1);
+		g.textBaseline = "alphabetic";
+		if (N.tip) {
+			const b = calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4));
+			poly(PAPER, o.x - 21, y - 47 - b, o.x + 21, y - 47 - b, o.x, y - 19 - b);
+			poly(GOLD, o.x - 15, y - 44 - b, o.x + 15, y - 44 - b, o.x, y - 24 - b);
+		}
+		g.globalAlpha = 1;
+	}
+}
+function lampDraw(o, pop) {
+	const lit = o.st === "fire", t = o.t, end = FEAR.lampT - t;
+	if (lit) {
+		const q = 1 - Math.exp(-t * 7), a = Math.min(1, t * 6, end * 1.6);
+		g.save();
+		g.translate(o.x, o.y + 20);
+		g.scale(1, .72);
+		g.globalAlpha = .68 * a;
+		g.rotate(calm ? 0 : t * .22);
+		stamp(g, NF_FLOWER, 0, 0, FEAR.lampR / 142 * q);
+		g.restore();
+		if (t < .5) {
+			g.globalAlpha = 1 - t * 2;
+			g.strokeStyle = "#ffd27a";
+			g.lineWidth = 10 * (1 - t * 2) + 2;
+			g.beginPath();
+			g.ellipse(o.x, o.y + 20, FEAR.lampR * q, FEAR.lampR * .72 * q, 0, 0, TAU);
+			g.stroke();
+		}
+		g.globalAlpha = 1;
+	}
+	ell(o.x, o.y + 72, 50 * pop, 11 * pop, "#0f4f4999");
+	const k = pop * (lit && t < .3 && !calm ? 1 + .16 * Math.sin(t / .3 * Math.PI) : 1), on = lit && end > .25;
+	put(NF_LAMP[on ? 1 : 0], o.x, o.y, k, 1, calm ? 0 : Math.sin(nfClock * 2.2) * .02);
+}
+function gongDraw(o, pop) {
+	const lit = o.st === "fire", t = o.t, sw = lit && !calm ? Math.sin(t * 34) * 7 * Math.exp(-t * 2.4) : 0;
+	ell(o.x, o.y + 70, 62 * pop, 12 * pop, "#0f4f4999");
+	put(NF_FRAME, o.x, o.y, pop);
+	put(NF_GONG, o.x + sw, o.y + 4, pop * (lit ? 1 + .1 * Math.exp(-t * 9) : 1), 1, sw * .012);
+	const a = lit ? t < .08 ? -.9 + t / .08 * .9 : -.9 * Math.min(1, (t - .08) * 3) : -.9;
+	put(NF_MALLET, o.x + 62 - (lit ? 12 * Math.exp(-t * 8) : 0), o.y + 18, pop, -1, -a);
+}
+var strTex = {};
+var stringTex = (o) => strTex[o.a] ??= [texOf(440, 260, 1, () => {
+	g.strokeStyle = "#ffd35e";
+	g.lineWidth = 62;
+	g.lineCap = g.lineJoin = "round";
+	g.beginPath();
+	for (let i = 0; i < FEAR.crackN; i++) g.lineTo(...crackPt({
+		...o,
+		x: 0,
+		y: 0
+	}, i));
+	g.stroke();
+}), texOf(440, 260, 2, () => crackDraw({
+	...o,
+	x: 0,
+	y: 0,
+	st: "fire",
+	n: 0,
+	t: 0,
+	still: true
+}, 1, 0))];
+function crackDraw(o, pop, beat) {
+	const n = FEAR.crackN, L = Array.from({ length: n }, (_, i) => crackPt(o, i)), left = (i) => o.st !== "fire" || (o.rev ? n - 1 - i : i) >= o.n, show = Math.ceil(n * clamp(pop, 0, 1));
+	if (o.st === "ready" && show === n) {
+		const [glow, body] = stringTex(o);
+		g.globalAlpha = .2 + .14 * beat;
+		stamp(g, glow, o.x, o.y);
+		g.globalAlpha = 1;
+		stamp(g, body, o.x, o.y);
+		return;
+	}
+	g.strokeStyle = "#7a4a2a";
+	g.lineWidth = 3;
+	g.beginPath();
+	for (let i = 0; i < show; i++) if (left(i)) g.lineTo(L[i][0], L[i][1] + 1);
+	g.stroke();
+	for (let i = 0; i < show; i++) {
+		if (!left(i)) continue;
+		const [x, y] = L[i], [ax, ay] = L[Math.max(0, i - 1)], [bx, by] = L[Math.min(n - 1, i + 1)];
+		const near = o.st === "fire" && !calm && !o.still && (o.rev ? n - 1 - i : i) - o.n < 5 ? Math.sin(nfClock * 60 + i) * 2 : 0;
+		ell(x, y + 9, 12, 4, "#0f4f4966");
+		put(NF_CRACK, x, y + near, 1.05, 1, Math.atan2(by - ay, bx - ax));
+	}
+	for (const i of [0, n - 1]) if (i < show && left(i)) put(NF_HEAD, ...L[i], 1.1);
+	if (o.st === "fire" && o.n < n && !o.still) {
+		const [x, y] = L[o.rev ? n - 1 - o.n : o.n];
+		for (let i = 0; i < 7; i++) {
+			const a = hash(i, Math.floor(nfClock * 30)) * TAU, r = 8 + 15 * hash(Math.floor(nfClock * 30), i);
+			line(i % 2 ? "#fff3c4" : "#ffb03a", 2.6, x + Math.cos(a) * 4, y + Math.sin(a) * 4, x + Math.cos(a) * r, y + Math.sin(a) * r);
+		}
+		circ(x, y, 6, "#fff8dc");
+	}
+}
+var TEAR_AT = .24;
+var nianSkinOf = (e) => nianLook(e.k, e.layer || 0);
+function nianPose(e) {
+	if (e.flee > 0) {
+		const s = FEAR.flee - e.flee, go = s > FEAR.fleeWait, hop = calm || !go ? 0 : Math.abs(Math.sin(s * 15)) * 15, step = Math.floor(s * 9.5) % 2 ? 1 : -1, jump = s > TEAR_AT && !go && !calm ? Math.sin((s - TEAR_AT) / (FEAR.fleeWait - TEAR_AT) * Math.PI) * 30 : 0;
+		if (go && !calm) for (let i = 1; i < 5; i++) {
+			const q = (s * 6 + i) % 1, d = 26 + (i - 1 + q) * 24;
+			g.globalAlpha = .5 * (1 - (i - 1 + q) / 4);
+			circ(e.x - Math.cos(e.fa) * d + 9 * (hash(i, Math.floor(s * 6 + i)) - .5), e.y + 60 - Math.sin(e.fa) * d * .8, 15 - i * 2 + 5 * q, "#fff3da");
+		}
+		g.globalAlpha = 1;
+		put(nianLook(e.k, e.layer, true), e.x, e.y - hop - jump, 1, step, (go ? Math.cos(e.fa || 0) * .16 : 0) + (calm ? 0 : Math.sin(s * 15) * .07), e.fl > 0);
+		weep(e.x, e.y - hop - jump, s, 24, 12);
+		if (s > .25 && s < 2) bubble$1(e.layer > 1 ? "别过来别过来！" : "哎哟妈呀！", e.x, e.y - e.r - 48 - jump);
+		return true;
+	}
+	if (e.wind > 0) {
+		const q = 1 - e.wind / FEAR.roarWarn, k = 1 + .2 * q + (calm ? 0 : Math.sin(q * 60) * .015 * q);
+		put(nianSkinOf(e), e.x, e.y - 8 * q, k, 1, 0, e.fl > 0);
+		if (e.scare > 0) scareDraw(e);
+		g.lineCap = "round";
+		for (let i = 0; i < 16; i++) {
+			const a = i / 16 * TAU + hash(i, 4), p = (q * 3.2 + hash(i, 8)) % 1, r = 150 - 88 * p;
+			g.globalAlpha = .85 * p;
+			line("#cfeef5", 4, e.x + Math.cos(a) * (r + 20), e.y + 12 + Math.sin(a) * (r + 20) * .85, e.x + Math.cos(a) * r, e.y + 12 + Math.sin(a) * r * .85);
+		}
+		g.globalAlpha = 1;
+		bubble$1("要吼了……", e.x, e.y - e.r * k - 36);
+		arc("#06302d", 8, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU);
+		arc("#9fdcf2", 5, e.x, e.y + 8, 84, -Math.PI / 2, -Math.PI / 2 + TAU * q);
+		return true;
+	}
+	return false;
+}
+function weep(x, y, t, ex, up) {
+	for (let i = 0; i < 10; i++) {
+		const d = i % 2 ? 1 : -1, q = (t * 2.1 + i * .1) % 1, px = x + d * (ex + 62 * q), py = y - up - 60 * q * (1 - q) * 1.7 + 46 * q * q;
+		g.globalAlpha = Math.min(1, (1 - q) * 2);
+		ell(px, py, 5.4 - q * 1.5, 7.6 - q * 2, "#fff", d * (.9 - q));
+		ell(px, py, 3.8 - q * 1.2, 5.8 - q * 1.8, "#5cc0f2", d * (.9 - q));
+	}
+	g.globalAlpha = 1;
+}
+function nianTop() {
+	const N = P.nian;
+	if (!N) return;
+	for (const o of N.g) if (o.st === "fire" && o.k === "gong") gongWave(o);
+	for (const e of N.ev) {
+		if (e.k === "pop") popDraw(e);
+		if (e.k === "roar") roarDraw(e);
+		if (e.k === "away") awayDraw(e);
+	}
+	for (const e of N.ev) if (e.k === "tear") tearDraw(e);
+	g.globalAlpha = 1;
+	if (N.tip && mode === "play") tipArrow(N);
+}
+function gongWave(o) {
+	for (let i = 0; i < 3; i++) {
+		const t = o.t - i * .13, q = t / FEAR.gongT;
+		if (q <= 0 || q >= 1.25) continue;
+		const r = FEAR.gongR * Math.min(1.1, q), a = clamp((1.25 - q) * 1.6, 0, 1);
+		g.beginPath();
+		for (let k = 0; k <= 72; k++) {
+			const an = k / 72 * TAU, rr = r * (1 + .035 * Math.abs(Math.sin(an * 12)));
+			g.lineTo(o.x + Math.cos(an) * rr, o.y + Math.sin(an) * rr);
+		}
+		g.lineJoin = "round";
+		if (!i) {
+			g.globalAlpha = a * .8;
+			g.strokeStyle = "#a8480f";
+			g.lineWidth = 17 * (1 - q * .4);
+			g.stroke();
+		}
+		g.globalAlpha = a;
+		g.strokeStyle = i ? "#f7c548" : "#ffe9a0";
+		g.lineWidth = (i ? 4 : 9) * (1 - q * .4);
+		g.stroke();
+	}
+	brush$1("咣！", o.x, o.y - 96 - 14 * o.t, 74, o.t, 1.1, "#ffe08a", "#9c1c22");
+}
+var popTex = [];
+var popStar = (v) => {
+	for (const [k, c] of [
+		[1, "#e2322f"],
+		[.74, "#ffb52e"],
+		[.42, "#fff8dc"]
+	]) {
+		g.fillStyle = c;
+		g.beginPath();
+		for (let i = 0; i < 18; i++) {
+			const a = i / 18 * TAU + v, rr = 52 * k * (i % 2 ? .58 : .9 + .3 * hash(i, v));
+			g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+		}
+		g.fill();
+	}
+};
+function popDraw(e) {
+	const q = e.t / e.l, z = e.big ? 2.1 : 1, r = (17 + 25 * Math.sqrt(q)) * z;
+	g.globalAlpha = .35 * (1 - q);
+	circ(e.x + 6, e.y - 10 - 26 * q, r * .8, "#e9ddcc");
+	g.globalAlpha = 1 - q;
+	stamp(g, popTex[e.i % 4] ??= texOf(150, 150, 2, () => popStar(e.i % 4)), e.x, e.y, r * (1 - q * .25) / 52);
+	if (e.i % 6 === 2) brush$1("啪", e.x + 20, e.y - 34 - 20 * q, 30, e.t, e.l, "#fff3c4", "#b81f27", e.i % 4 * .1 - .15);
+	if (e.big) brush$1("砰！", e.x, e.y - 60, 60, e.t, e.l, "#ffe08a", "#b81f27");
+}
+function roarDraw(e) {
+	const q = e.t / e.l;
+	for (let i = 0; i < 4; i++) {
+		const p = q * 1.3 - i * .12;
+		if (p <= 0 || p >= 1) continue;
+		g.globalAlpha = (1 - p) * .75;
+		arc("#8fb9e8", 12 * (1 - p) + 2, e.x, e.y, 60 + 420 * p, 0, TAU);
+	}
+	brush$1("吼！", e.x, e.y - 100, 64, e.t, e.l, "#dff2ff", "#28466e", .08);
+}
+function awayDraw(e) {
+	const t = e.t, run = Math.max(0, t - .42), x = e.x + e.d * (330 * run + 260 * run * run), hop = calm ? 0 : run ? Math.abs(Math.sin(run * 14)) * 20 : Math.sin(Math.min(1, t / .42) * Math.PI) * 36, y = e.y - hop - 26 * run;
+	ell(x, e.y - 26 * run + 66, 46 - hop * .6, 12, "#0f4f4988");
+	if (!calm) for (let i = 1; run > 0 && i < 6; i++) {
+		const q = run * 7 % 1, d = 30 + (i + q) * 30;
+		if (d > 330 * run + 40) break;
+		g.globalAlpha = .6 * (1 - (i + q) / 7);
+		circ(x - e.d * d, e.y - 26 * run + 60 - 5 * hash(i, 3), 8 + i * 2.4, "#fff3da");
+	}
+	g.globalAlpha = 1;
+	put(NIAN_SP[e.b].bare[Math.floor(t * 10) % 2], x, y, 1, 1, e.d * (run ? .2 : 0) + (calm ? 0 : Math.sin(t * 20) * .05));
+	weep(x, y, t, 20, 24);
+	if (t > .3) bubble$1("呜呜呜，明年再来！", x, y - 88);
+}
+function tearDraw(e) {
+	const t = e.t, s = nianLook(e.b, e.from), z = tearEdge(11, e.s), h = s.h, w = s.w, ty = (i) => -h / 2 + h * i / 11;
+	const half = (d) => {
+		g.beginPath();
+		g.moveTo(d * w / 2, -h / 2);
+		for (let i = 0; i <= 11; i++) g.lineTo(z[i], ty(i));
+		g.lineTo(d * w / 2, h / 2);
+		g.closePath();
+	};
+	const edge = (upto, wd) => {
+		g.beginPath();
+		for (let i = 0; i <= upto; i++) g.lineTo(z[i], ty(i));
+		g.strokeStyle = "#fffaf0";
+		g.lineWidth = wd;
+		g.lineJoin = "round";
+		g.stroke();
+	};
+	if (t < TEAR_AT) {
+		const q = t / TEAR_AT, sh = calm ? 0 : Math.sin(t * 90) * 4;
+		put(s, e.x + sh, e.y, 1.03);
+		g.save();
+		g.translate(e.x + sh, e.y);
+		edge(Math.ceil(q * 11), 9);
+		g.restore();
+	} else {
+		const p = t - TEAR_AT, q = p / (e.l - TEAR_AT);
+		for (const d of [-1, 1]) {
+			g.save();
+			g.globalAlpha = clamp((1 - q) * 2.4, 0, 1);
+			const o = 1 - Math.exp(-p * 5);
+			g.translate(e.x + d * (14 + 92 * o) + (calm ? 0 : Math.sin(p * 7) * 9), e.y - 46 * o + 190 * p * p);
+			g.rotate(d * (.12 + .95 * o + .3 * p));
+			g.scale(calm ? 1 : Math.cos(p * 3.4) * .35 + .65, 1);
+			g.save();
+			half(d);
+			g.clip();
+			g.drawImage(s.n, -w / 2, -h / 2, w, h);
+			g.restore();
+			edge(11, 6);
+			g.restore();
+		}
+		const cols = nianScrap(e.b, e.from);
+		for (let i = 0; i < 34; i++) {
+			const a = hash(i, e.s) * TAU, v = 70 + 170 * hash(e.s, i), o = 1 - Math.exp(-p * 4), x = e.x + Math.cos(a) * v * o + Math.sin(p * 6 + i) * 6, y = e.y + Math.sin(a) * v * o * .8 - 40 * o + 120 * p * p, r = 4 + 6 * hash(i, 77), c = Math.cos(a + p * 7) * r, n = Math.sin(a + p * 7) * r;
+			g.globalAlpha = clamp((1 - q) * 2.5, 0, 1);
+			poly(i % 4 ? cols[i % cols.length] : "#fffaf0", x - c, y - n, x + n * .7, y - c * .7, x + c, y + n * .6);
+		}
+	}
+	brush$1("刺啦！", e.x + 6, e.y - 122, 72, t, 1.15, "#fff", RED, -.1);
+}
+function tipArrow(N) {
+	let o = null, d = 1e9;
+	for (const q of N.g) {
+		if (q.st !== "ready") continue;
+		const m = Math.hypot(q.x - P.x, q.y - P.y);
+		if (m < d) {
+			d = m;
+			o = q;
+		}
+	}
+	if (!o || d < 90) return;
+	g.save();
+	g.translate(P.x, P.y);
+	g.rotate(Math.atan2(o.y - P.y, o.x - P.x));
+	g.translate(62 + (calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4))), 0);
+	poly(PAPER, -5, -13, 14, -13, 14, -25, 44, 0, 14, 25, 14, 13, -5, 13);
+	poly(RED, 0, -8, 19, -8, 19, -15, 36, 0, 19, 15, 19, 8, 0, 8);
+	g.restore();
+}
+function nianOverlay() {
+	const N = P.nian;
+	if (!N) return;
+	for (const o of N.g) {
+		if (o.st !== "ready") continue;
+		const dx = o.x - P.x, dy = o.y - P.y;
+		if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+		const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k;
+		g.save();
+		g.translate(x, y);
+		circ(0, 0, 25, RED);
+		circ(0, 0, 21, "#ffe9b0");
+		g.rotate(Math.atan2(dy, dx));
+		poly(GOLD, 27, -10, 41, 0, 27, 10);
+		g.restore();
+		put(NF_ICON[o.k], x, y, .7);
+	}
+	if (!N.tip || mode !== "play" || !N.g.some((o) => o.st === "ready")) return;
+	const s = FEAR_TXT.tip, z = Math.min(24, W / (s.length + 3)), w = z * (s.length + 1.4), y = H * (W < H ? .65 : .86);
+	rect(PAPER, W / 2 - w / 2 - 3, y - z * .95 - 3, w + 6, z * 1.9 + 6, 12);
+	rect(RED, W / 2 - w / 2, y - z * .95, w, z * 1.9, 10);
+	g.fillStyle = "#ffe9a8";
+	g.font = `800 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, W / 2, y + 1);
+	g.textBaseline = "alphabetic";
+}
+var fearS = "";
+function fearHud(b) {
+	const on = !!b?.fin, n = on ? Math.floor(clamp(b.fear || 0, 0, FEAR.max)) : 0, lay = on ? b.layer || 0 : 0, t = !on ? "" : b.flee > 0 ? "吓坏了！" : b.scare > 0 ? `恐惧 ×${FEAR.scare}　${Math.ceil(b.scare)} 秒` : "恐惧", s = [
+		on,
+		n,
+		lay,
+		t
+	].join();
+	if (s === fearS) return;
+	fearS = s;
+	$("fear").hidden = !on;
+	if (!on) return;
+	$("feart").textContent = t;
+	$("fearf").style.transform = `scaleX(${n / FEAR.max})`;
+	$("fear").className = b.flee > 0 ? "run" : n >= 75 ? "hot" : "";
+	$("fearn").textContent = `还差 ${FEAR.layers - lay} 次`;
+	$("fear").setAttribute("aria-label", `恐惧 ${n}，再吓满 ${FEAR.layers - lay} 次就逃走`);
+}
+
 // src/lights.ts
 var glowOf = (stops) => texOf(128, 128, 1, () => {
 	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
@@ -5629,6 +7024,7 @@ function nightGround(cx, cy) {
 		const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
 		shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
 	}
+	nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
 	const gl = P.glow;
 	if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
 		const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
@@ -5872,7 +7268,7 @@ function finaleStart(kind = "win", after) {
 		end = dawn + c.dawn;
 	}
 	const near = (o) => Math.abs(o.x - P.x) < W / 2 + 40 && Math.abs(o.y - P.y) < H / 2 + 40;
-	const runners = [...E, ...BS.filter((b) => !E.includes(b))].filter(near).slice(0, 140).map((e) => ({
+	const runners = [...E, ...BS.filter((b) => !E.includes(b))].filter((e) => near(e) && !(e.fin && P.nianAway)).slice(0, 140).map((e) => ({
 		e,
 		x: e.x,
 		y: e.y,
@@ -5999,6 +7395,7 @@ function finaleStep(dt, mv) {
 	}
 	setTX(TX.filter((t) => t.t < .6));
 	setFX(FX.filter((f) => (f.t += dt) < f.l));
+	nianFight(dt);
 	const k = Math.max(0, Math.min(1, (s.t - s.dawn) / (s.kind === "win" ? Math.min(2.8, s.end - s.dawn) : 2.4)));
 	P.sun = k * k * (3 - 2 * k);
 	if (s.t >= s.end) finaleEnd();
@@ -6462,8 +7859,9 @@ function hud() {
 	if (lb) lb.hidden = !P.lab || mode !== "play";
 	const b = BS.find((q) => q.k === "boss" || q.k === "boss2") || BS.at(-1);
 	$("boss").hidden = !b;
+	fearHud(b);
 	if (b) {
-		$("bn").textContent = b.n + (b.scare > 0 ? `（害怕 ${Math.ceil(b.scare)}）` : "");
+		$("bn").textContent = b.n;
 		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
 	}
 	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "");
@@ -7053,6 +8451,7 @@ function hurt(e, d, src, kx = 0, ky = 0, sub) {
 	const cr = Math.random() < crit();
 	if (cr) d *= 2;
 	if (e.scare > 0) d *= MOOD.scareHurt;
+	if (e.fin) fearHit(e, src);
 	e.fl = .09;
 	P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
 	e.hp -= d;
@@ -8475,7 +9874,7 @@ function enemies(dt) {
 		}
 		if (e.boss) {
 			if (e.scare > 0) e.scare -= dt;
-			if (!fz) bossAI(e, dt, dx, dy, m);
+			if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
 		} else {
 			let s = e.sp * wx * (e.slow > 0 ? .5 : 1) * (cake && m < 230 ? .25 : 1);
 			if (fz || e.root > 0) s = 0;
@@ -8555,7 +9954,7 @@ function enemies(dt) {
 				if (e.vx == null) [e.x, e.y] = edge();
 			}
 		}
-		if (e.dmg && m < e.r + pr && e.hp > 0 && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1));
+		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1));
 		if (mode !== "play") return;
 	}
 	setE(E.filter((e) => e.hp > 0));
@@ -8707,6 +10106,7 @@ function step(dt, mv = input()) {
 	if (mode !== "play") return;
 	enemies(dt);
 	if (mode !== "play") return;
+	nianFight(dt);
 	pickups(dt);
 	const pf = Math.pow(.94, dt * 60);
 	for (const p of PT) {
@@ -9178,6 +10578,7 @@ function drawOverlay(cx, cy) {
 			}[o.k]], x, y, o.boss ? .24 : .38);
 		}
 	}
+	if (!(P.winT > 0)) nianOverlay();
 	finaleScreen();
 	if (P.note && !(P.winT > 0)) {
 		const n = P.note;
@@ -9258,6 +10659,7 @@ function draw() {
 			}[o.k]], o.x, o.y);
 		}
 	}
+	nianGround();
 	for (const h of HZ) {
 		const q = clamp(h.t / h.l, 0, 1);
 		if (h.t < 0) continue;
@@ -9360,7 +10762,8 @@ function draw() {
 				}
 			}
 		}
-		const skin = skinOf(e), face = P.x < e.x ? -1 : 1;
+		if (e.fin && nianPose(e)) continue;
+		const skin = e.fin ? nianSkinOf(e) : skinOf(e), face = P.x < e.x ? -1 : 1;
 		put(face < 0 && skin.l || skin, e.x + scareShake(e), e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0), e.z * sq * (e.scare > 0 ? .92 : 1), face, e.stun > 0 ? .18 : Math.sin(e.t * 7) * .06, e.fl > 0 || e.fuse && Math.sin(e.t * 40) > 0);
 		if (e.stun > 0) for (let i = 0; i < 3; i++) {
 			const a = T * 6 + i * 2.1;
@@ -9422,6 +10825,7 @@ function draw() {
 			g.globalAlpha = 1;
 		}
 	}
+	nianTop();
 	for (const q of EB) if (vis(q)) {
 		circ(q.x, q.y, q.r + 3, PAPER);
 		circ(q.x, q.y, q.r, q.own ? "#3d7fc4" : "#e23b1a");

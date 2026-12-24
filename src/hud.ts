@@ -9,6 +9,7 @@ import { sfx } from './audio';
 import { syn, bf, note } from './stats';
 import { END_TXT } from './endless';
 import { moodHint } from './night';
+import { fearHud } from './nianfight-draw';
 
 let moodS = '';
 // 年味条：只有变了才动页面
@@ -52,8 +53,9 @@ export function hud() {
   if (lb) lb.hidden = !P.lab || mode !== 'play';
   const b = BS.find(q => q.k === 'boss' || q.k === 'boss2') || BS.at(-1);
   $('boss').hidden = !b;
+  fearHud(b);
   if (b) {
-    $('bn').textContent = b.n + (b.scare > 0 ? `（害怕 ${Math.ceil(b.scare)}）` : '');
+    $('bn').textContent = b.n;
     $('bf').style.width = clamp((b.hp / b.mhp) * 100, 0, 100) + '%';
   }
   const s =

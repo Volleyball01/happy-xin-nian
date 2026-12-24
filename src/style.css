@@ -1500,3 +1500,41 @@ body.finale #ult {
 #moodh[hidden] {
   display: none;
 }
+/* 年兽的恐惧条，在血条下面 */
+#fear {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+#fear[hidden] {
+  display: none;
+}
+#fear b,
+#fear small {
+  flex: none;
+  font-size: 14px;
+}
+#fear span {
+  flex: 1;
+  height: 11px;
+  border: 2px solid var(--paper);
+  border-radius: 9px;
+  background: #06302d;
+  overflow: hidden;
+}
+#fear i {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #4bb4ea, #b9ecff);
+}
+#fear.hot span {
+  border-color: #b9ecff;
+  box-shadow: 0 0 9px #6fd0ff;
+}
+#fear.run b {
+  color: #b9ecff;
+}

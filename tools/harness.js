@@ -50,13 +50,14 @@ function loader(file){
 // 自动玩家用到的内部对象
 const view=G=>G.x(`({get P(){return P},get E(){return E},get EB(){return EB},get HZ(){return HZ},get GEM(){return GEM},get OB(){return OB},get BS(){return BS},get mode(){return mode},get T(){return T},get opts(){return opts},M,begin,step,take,dash,ult,close,menu})`);
 
-// 自动玩家：走位
-function mover(Z,skill){return function(){const P=Z.P;let x=0,y=0;const rad=skill==='good'?150:95;
+// 自动玩家：走位。fear 为真时会去踩年兽战的机关
+function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;const rad=skill==='good'?150:95;
   for(const e of Z.E){const dx=P.x-e.x,dy=P.y-e.y,m=Math.hypot(dx,dy)-e.r;if(m<rad+(e.r>40?120:0)){const w=(1/Math.max(6,m))**1.5*400;x+=dx/(m+e.r)*w;y+=dy/(m+e.r)*w}}
   for(const b of Z.EB){const dx=P.x-b.x,dy=P.y-b.y,m=Math.hypot(dx,dy);if(m<90){x+=dx/m*12;y+=dy/m*12}}
   for(const h of Z.HZ){const dx=P.x-h.x,dy=P.y-h.y,m=Math.hypot(dx,dy)||1;if(m<h.r+25){x+=dx/m*25;y+=dy/m*25}}
   let g=null,d=1e9;for(const q of Z.GEM){const m=Math.hypot(q.x-P.x,q.y-P.y)-(q.k!=='coin'?200:0);if(m<d){d=m;g=q}}
   for(const o of Z.OB){const m=Math.hypot(o.x-P.x,o.y-P.y);if(m<500&&!(o.k==='cai'&&m<60)){g=o;break}}
+  if(fear&&P.nian){let q=1e9;for(const o of P.nian.g)if(o.st==='ready'){const m=Math.hypot(o.x-P.x,o.y-P.y);if(m<q){q=m;g=o}}}
   if(g){const m=Math.hypot(g.x-P.x,g.y-P.y)||1;x+=(g.x-P.x)/m*2.6;y+=(g.y-P.y)/m*2.6}
   const m=Math.hypot(x,y);if(m>30)Z.dash();if(Z.P.ult>=100&&(Z.E.length>60||Z.BS.length))Z.ult();return m<.1?[0,0]:[x/m,y/m]}}
 

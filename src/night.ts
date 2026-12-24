@@ -18,13 +18,13 @@ export const MOOD = {
   cai: 6,
   riddle: 6,
   roar: 15, // Boss 登场吼一声掉多少
-  scareT: 20, // 年兽害怕几秒
+  scareT: 20, // 年兽害怕几秒（这段时间恐惧也涨得更快，见 nianfight.ts 的 FEAR.scare）
   scareSp: 0.8, // 害怕时的移速倍率
   scareHurt: 1.2, // 害怕时受到的伤害倍率
 };
 export const MOOD_TXT = {
   full: ['灯火满院，红红火火！', '满院灯火，年年有余！', '家家灯火，岁岁平安！', '灯火通明，喜气洋洋！'],
-  scare: '灯火满院，年兽怕了！',
+  scare: '灯火满院，年兽更怕了！',
   hint: '打妖怪，院子就亮',
 };
 
