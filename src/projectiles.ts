@@ -261,21 +261,4 @@ export function allies(dt) {
     }
   }
   setAL(AL.filter(a => a.t < a.l));
-  let q = P;
-  for (const s of P.seg) {
-    const dx = s.x - q.x,
-      dy = s.y - q.y,
-      m = Math.hypot(dx, dy) || 1;
-    if (m > 23) {
-      s.x = q.x + (dx / m) * 23;
-      s.y = q.y + (dy / m) * 23;
-    }
-    q = s;
-    near(s.x, s.y, 15, e => {
-      if (T - e.dh > 0.4) {
-        e.dh = T;
-        hurt(e, 20 * (1 + T / 45), 'dragon', (e.x - s.x) * 6, (e.y - s.y) * 6);
-      }
-    });
-  }
 }

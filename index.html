@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>年兽来了</title>
-<meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of four folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat three bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
+<meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of several folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat three bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9252d'/%3E%3Cpath d='M12 27 10 7l15 11zM52 27l2-20-15 11z' fill='%23f0b429'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%237d4ea3'/%3E%3Ccircle cx='23' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='41' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='24' cy='32' r='3.5' fill='%233a1416'/%3E%3Ccircle cx='40' cy='32' r='3.5' fill='%233a1416'/%3E%3Cpath d='m20 44 4 8 4-8 4 8 4-8 4 8 4-8z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
@@ -605,8 +605,8 @@ button:focus-visible {
 }
 .chs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 16px;
 }
 .chs button {
@@ -627,6 +627,13 @@ button:focus-visible {
 }
 .chs .lk img {
   filter: grayscale(1) opacity(0.6);
+}
+.chs .hid img {
+  filter: brightness(0) opacity(0.3);
+}
+.chs b {
+  font-size: 15px;
+  line-height: 1.3;
 }
 .chs small {
   font-size: 13px;
@@ -719,11 +726,17 @@ button:focus-visible {
 }
 @media (max-width: 620px) {
   .chs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .chs button {
+    padding: 6px 2px 4px;
   }
   .chs img {
-    height: 62px;
+    height: 54px;
+  }
+  .chs b {
+    font-size: 14px;
   }
   .lst {
     grid-template-columns: minmax(0, 1fr);
@@ -2302,7 +2315,7 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 }
 @media (max-width: 620px) {
   #menu:has(.zds) .chs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
   }
   #menu:has(.zds) .chs button {
@@ -2310,7 +2323,7 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
     font-size: 14px;
   }
   #menu:has(.zds) .chs img {
-    height: 52px;
+    height: 46px;
   }
   #menu:has(.zds) .chs small {
     font-size: 12px;
@@ -2369,6 +2382,70 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 }
 #shot button:disabled {
   opacity: 0.5;
+}
+
+/* 图鉴里的角色：说明长，给宽一点 */
+.dex.ch {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+@media (max-width: 620px) {
+  .dex.ch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 隐藏角色解锁时，结算页上的小惊喜 */
+.cubcard {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+  font-size: 15px;
+}
+.cubcard p {
+  margin: 0;
+}
+.cubcard b {
+  display: block;
+  font:
+    400 26px/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: var(--red);
+}
+.cubcard em {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--teal);
+}
+.cubcard img {
+  width: 76px;
+  animation: cubpeek 0.9s ease-out;
+}
+.cubcard.peek {
+  display: block;
+  text-align: center;
+}
+@keyframes cubpeek {
+  0% {
+    transform: translateY(60%) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-14%) scale(1.08);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cubcard img {
+    animation: none;
+  }
 }
 /*$vite$:1*/</style>
 </head>
@@ -3076,6 +3153,207 @@ Object.assign(SP, {
 		line("#6b4a34", 2.2, -4, 3, 4, 3);
 	})
 });
+
+// src/sprites-roles.ts
+var PURPLE = "#9a63c4", PURPLE2 = "#7d4ea3";
+var cubArt = (k, scared = false) => {
+	line(PURPLE2, 9, -7, 20, -8 + k, 30);
+	line(PURPLE2, 9, 7, 20, 8 + k, 30);
+	rect(PURPLE2, -15 + k, 27, 13, 7, 3);
+	rect(PURPLE2, 2 + k, 27, 13, 7, 3);
+	line(PURPLE2, 5, 13, 20, 20, 14, 21, 6);
+	circ(21, 4, 5, "#f0a030");
+	ell(0, 17, 15, 12, PURPLE);
+	ell(0, 19, 9, 8, "#fff0d8");
+	if (scared) {
+		line(PURPLE, 7, -13, 12, -22, 0);
+		line(PURPLE, 7, 13, 12, 22, 0);
+	} else {
+		line(PURPLE, 7, -13, 13, -18, 20 - k);
+		line(PURPLE, 7, 13, 13, 18, 20 + k);
+	}
+	for (let i = 0; i < 11; i++) {
+		const a = Math.PI * .86 + i / 10 * Math.PI * 1.28, r = scared ? 23 : 20;
+		circ(Math.cos(a) * r, -9 + Math.sin(a) * (r - 1), 6, i % 2 ? "#f0a030" : "#e8762c");
+	}
+	circ(0, -8, 19, PURPLE);
+	for (const f of [-1, 1]) {
+		poly("#c98a4a", 14 * f, -19, 19 * f, -38, 3 * f, -24);
+		poly("#fff3da", 12.5 * f, -20, 17.5 * f, -35, 4.5 * f, -24);
+	}
+	ell(0, 0, 11, 7, "#c9a0e4");
+	const e = scared ? 6.6 : 5.6;
+	circ(-8, -10, e, "#fff");
+	circ(8, -10, e, "#fff");
+	circ(-7.4, -9.6, scared ? 2 : 3.4, INK);
+	circ(7.4, -9.6, scared ? 2 : 3.4, INK);
+	if (!scared) {
+		circ(-8.6, -11, 1.2, "#fff");
+		circ(6.2, -11, 1.2, "#fff");
+	}
+	circ(-14, -2, 3, "#f0a0b0");
+	circ(14, -2, 3, "#f0a0b0");
+	ell(0, -4, 2.6, 1.8, INK);
+	if (scared) ell(0, 3, 3.6, 4, INK);
+	else {
+		arc(INK, 1.7, 0, -2, 4, .4, 2.74);
+		poly("#fff", -4, 1.2, -1.4, 2, -3, 5);
+		poly("#fff", 4, 1.2, 1.4, 2, 3, 5);
+	}
+	rect("#2f9e8f", -14, 8, 28, 6, 3);
+	poly("#2f9e8f", 7, 12, 14, 12, 13, 24, 7, 22);
+	circ(0, 13, 3.6, GOLD);
+	circ(0, 14, 1.1, INK);
+};
+var chefArt = (k) => {
+	body(k, "#fff", RED, "#3f5560");
+	rect(RED, -8, 12, 16, 15, 3);
+	circ(-4, 10, 1.4, GOLD);
+	circ(4, 10, 1.4, GOLD);
+	face("#f7cfa8");
+	line(INK, 2.6, -1, 2, -7, 3.6);
+	line(INK, 2.6, 1, 2, 7, 3.6);
+	for (const [x, y, r] of [
+		[
+			-9,
+			-26,
+			8
+		],
+		[
+			9,
+			-26,
+			8
+		],
+		[
+			0,
+			-30,
+			9
+		]
+	]) circ(x, y, r, "#fff");
+	rect("#fff", -13, -25, 26, 12, 2);
+	rect(RED, -14, -16, 28, 5, 2);
+	line("#d8cdbb", 1.6, -5, -26, -5, -19);
+	line("#d8cdbb", 1.6, 5, -26, 5, -19);
+	line("#8a4b2a", 3, 18, 20 + k, 22, 2 + k);
+	circ(22, 0 + k, 5, "#8d9aa0");
+	circ(22, 0 + k, 2.8, "#59666b");
+};
+Object.assign(SP, {
+	dragon2: two((k) => {
+		body(k, RED, GOLD, "#7a0f18");
+		line("#ffe08a", 2, -9, 12, 9, 12);
+		face();
+		g.fillStyle = GOLD;
+		g.beginPath();
+		g.arc(0, -10, 16, Math.PI, 0);
+		g.fill();
+		rect("#c9252d", -16, -11, 32, 4);
+		for (const f of [-1, 1]) {
+			line("#a86a10", 5, 9 * f, -20, 17 * f, -35);
+			line("#ffe08a", 2.6, 9 * f, -20, 17 * f, -35);
+			line("#ffe08a", 2.6, 13 * f, -28, 22 * f, -29);
+		}
+		for (let i = -2; i < 3; i++) poly(i % 2 ? RED : "#ff8a2e", i * 6 - 4, -23, i * 6, -33 + Math.abs(i) * 3, i * 6 + 4, -23);
+		circ(0, -16, 5, "#fff6d8");
+		circ(0, -16, 2.6, RED);
+	}),
+	chef: two(chefArt),
+	cub: two((k) => cubArt(k)),
+	cubJ: two((k) => cubArt(k, true)),
+	ing_meat: sprite(30, 26, () => {
+		rect("#b8444a", -12, -8, 24, 18, 6);
+		rect("#f0a0a0", -12, -2, 24, 4);
+		rect("#ffe3d8", -12, -8, 24, 5, 4);
+		rect("#ffe3d8", -12, 4, 24, 2.5);
+	}, 2),
+	ing_chili: sprite(30, 28, () => {
+		g.fillStyle = "#e8352a";
+		g.beginPath();
+		g.moveTo(-9, -8);
+		g.quadraticCurveTo(10, -10, 12, 10);
+		g.quadraticCurveTo(-4, 14, -9, -8);
+		g.fill();
+		line("#ff8a7a", 2, -3, -5, 6, 2);
+		line("#4f9a34", 3.5, -8, -7, -12, -12);
+		circ(-7, -8, 3.6, "#5fae3c");
+	}, 2),
+	ing_dough: sprite(30, 24, () => {
+		ell(0, 2, 13, 9, "#f6e6c4");
+		ell(-3, -1, 7, 4, "#fffaf0");
+		arc("#d9bd8a", 1.8, 2, 3, 7, .2, 1.9);
+	}, 2),
+	ing_fish: sprite(36, 26, () => {
+		poly("#e8453c", 8, 0, 17, -9, 14, 0, 17, 9);
+		ell(-2, 0, 13, 8, "#ff7a3a");
+		ell(-3, 3, 8, 3.6, "#ffe0a8");
+		circ(-9, -2, 2.2, "#fff");
+		circ(-9.4, -2, 1.2, INK);
+		arc("#ffd75e", 1.8, -1, 0, 4, -1.1, 1.1);
+		arc("#ffd75e", 1.8, 4, 0, 4, -1.1, 1.1);
+	}, 2),
+	wok: sprite(78, 58, () => {
+		rect("#a8502e", -19, 6, 38, 20, 5);
+		rect("#7a3218", -10, 12, 20, 14, 4);
+		circ(0, 21, 6, "#ff8a2e");
+		circ(0, 23, 3.4, "#ffdf5e");
+		g.fillStyle = "#3f4a50";
+		g.beginPath();
+		g.arc(0, -8, 28, .12, Math.PI - .12);
+		g.fill();
+		ell(0, -5, 28, 7, "#59666b");
+		ell(0, -4, 22, 4.6, "#2a3338");
+		line("#8a4b2a", 5, 26, -7, 38, -13);
+	}, 2.5),
+	ladle: sprite(54, 26, () => {
+		line("#8a4b2a", 4.5, -24, 0, 6, 0);
+		ell(14, 0, 12, 9, "#59666b");
+		ell(14, -1, 8.5, 5.6, "#a9b5b9");
+	}, 2),
+	dish_meat: sprite(46, 34, () => {
+		for (const [x, y] of [
+			[-9, -3],
+			[0, -8],
+			[9, -3],
+			[0, 0]
+		]) {
+			rect("#a33a2c", x - 6, y - 6, 12, 11, 3);
+			rect("#ffc9a8", x - 6, y - 6, 12, 3, 2);
+		}
+		ell(0, 7, 21, 7, "#fff");
+		ell(0, 5, 17, 4, "#d9674a");
+	}, 2),
+	dish_chili: sprite(46, 34, () => {
+		for (let i = 0; i < 7; i++) circ(-12 + i * 4, -2 - Math.sin(i / 6 * 3.14) * 8, 5, i % 2 ? "#e8352a" : "#d98a3a");
+		line("#ff5a3d", 3, -8, -12, -3, -8);
+		line("#ff5a3d", 3, 8, -11, 4, -7);
+		ell(0, 7, 21, 7, "#fff");
+		ell(0, 5, 17, 4, "#c9252d");
+	}, 2),
+	dish_dough: SP.dumpling,
+	dish_fish: sprite(56, 34, () => {
+		poly("#e8453c", 14, -3, 26, -14, 22, -3, 26, 6);
+		ell(0, -3, 19, 9, "#ff7a3a");
+		circ(-11, -5, 2.6, "#fff");
+		circ(-11.4, -5, 1.4, INK);
+		for (const x of [
+			-3,
+			4,
+			11
+		]) arc("#ffd75e", 2, x, -3, 5, -1.1, 1.1);
+		ell(0, 8, 25, 6, "#fff");
+		ell(0, 6, 20, 3, "#f0b429");
+	}, 2)
+});
+var drgTail = sprite(34, 26, () => {
+	poly("#f0b429", -4, -9, 16, -12, 6, -2, 17, 1, 5, 4, 14, 12, -5, 9);
+	ell(-6, 0, 8, 8, "#2f9e8f");
+	swirl("#59c9a5", 1.8, -6, 0, 4);
+}, 2);
+var drgPaper = sprite(26, 26, () => {
+	circ(0, 0, 11, "#e8453c");
+	poly("#ffd873", -3, -10, 4, 0, -3, 10, -8, 0);
+	line("#a81a22", 1.8, 5, -8, 8, 0, 5, 8);
+}, 2);
 
 // src/sprites-items.ts
 var folkFace = (x, y, who) => {
@@ -5365,6 +5643,153 @@ var artMedal = (k) => {
 	zsAt(0, 8, 3.7, ZS_HEAD[k]);
 };
 
+// src/roles-data.ts
+var DRG = {
+	start: 8,
+	max: 24,
+	gap: 23,
+	gapBack: 17,
+	dmg: 20,
+	grow: 45,
+	early: 45,
+	later: 300,
+	r: 15,
+	again: .4,
+	push: 6,
+	pushMin: 0,
+	pushT: 90,
+	arm: {
+		at: [
+			2,
+			5,
+			8,
+			11
+		],
+		k: [
+			"cracker",
+			"lantern",
+			"gong",
+			"scissors",
+			"firework",
+			"ironI",
+			"skewer"
+		],
+		m: .2,
+		slow: 6,
+		gold: .35
+	},
+	lamp: 27,
+	whip: {
+		sec: .42,
+		d: 12,
+		r0: 46,
+		r: [105, 165],
+		push: 20,
+		turns: 1.15
+	},
+	paper: {
+		sec: 3,
+		d: 6,
+		r: 24,
+		tick: .35,
+		max: 3
+	},
+	gold: {
+		d: 1.3,
+		r: 24,
+		fire: 5,
+		fireR: 58,
+		fireD: 16
+	}
+};
+var CHEF = {
+	need: 5,
+	every: 2.8,
+	life: 14,
+	max: 9,
+	pick: 96,
+	ladle: {
+		cd: 1.2,
+		d: 9,
+		r: 92,
+		arc: 2.1,
+		push: 50
+	},
+	wok: {
+		sec: 1.35,
+		toss: 3,
+		r: 112,
+		d: 13,
+		push: 80
+	},
+	heal: .06,
+	hot: {
+		sec: 8,
+		pw: .15,
+		r: .3
+	},
+	dump: {
+		n: 12,
+		d: 14,
+		r: 50,
+		sp: 430,
+		life: 2.6
+	},
+	fish: {
+		r: 230,
+		d: 28,
+		stun: .4,
+		push: 250,
+		money: 6
+	}
+};
+var CUB = {
+	away: 2,
+	see: 120,
+	awe: .25,
+	near: 100,
+	joinCd: 3,
+	need: 6,
+	gap: 25,
+	bump: {
+		d: 7,
+		r: 15,
+		cd: .5,
+		push: 90
+	},
+	roar: {
+		r: 160,
+		push: 150,
+		stun: 0
+	},
+	shot: {
+		d: 14,
+		r: 24,
+		sp: 500,
+		life: .95,
+		boom: 66,
+		boomD: 14
+	},
+	loud: [
+		"cracker",
+		"firework",
+		"gong"
+	],
+	loudMul: 1.1,
+	jump: {
+		every: 5,
+		sec: .7,
+		sp: 1.35
+	},
+	elder: {
+		stun: 2.2,
+		every: 14,
+		coins: 5,
+		money: 2
+	},
+	hint: "院墙外头，好像有个小家伙在偷看灯笼"
+};
+
 // src/data-gear.ts
 var WP = {
 	cracker: {
@@ -6345,6 +6770,90 @@ var QUIP_LINES = {
 		},
 		{
 			s: "热热闹闹，年味十足！",
+			c: ["any"]
+		}
+	],
+	chef: [
+		{
+			s: "起锅烧油，开整！",
+			c: ["start"]
+		},
+		{
+			s: "大菜上桌，拿下！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎哟，盐放多了！",
+			c: ["low"]
+		},
+		{
+			s: "嗯！这火候正好！",
+			c: ["eat"]
+		},
+		{
+			s: "猛火爆炒，走一个！",
+			c: ["ult"]
+		},
+		{
+			s: "一锅端，光盘行动！",
+			c: ["many"]
+		},
+		{
+			s: "年兽？正好缺人试菜！",
+			c: ["bossIn"]
+		},
+		{
+			s: "菜齐了，大家吃好！",
+			c: ["win"]
+		},
+		{
+			s: "颠勺全靠腕子活！",
+			c: ["any"]
+		},
+		{
+			s: "年年有余，顿顿有鱼！",
+			c: ["any"]
+		}
+	],
+	cub: [
+		{
+			s: "我不吓人，我守岁！",
+			c: ["start"]
+		},
+		{
+			s: "嘿嘿，我也挺厉害！",
+			c: ["bossKill"]
+		},
+		{
+			s: "呜……抱抱就好了！",
+			c: ["low"]
+		},
+		{
+			s: "过年的饭真香！",
+			c: ["eat"]
+		},
+		{
+			s: "看我学狮子，嗷！",
+			c: ["ult"]
+		},
+		{
+			s: "别跑呀，一起玩嘛！",
+			c: ["many"]
+		},
+		{
+			s: "咦，是爷爷来了！",
+			c: ["bossIn"]
+		},
+		{
+			s: "爷爷慢走，常回家！",
+			c: ["win"]
+		},
+		{
+			s: "灯笼红红，我捂着眼！",
+			c: ["any"]
+		},
+		{
+			s: "大家过年都要好好的！",
 			c: ["any"]
 		}
 	]
@@ -10733,8 +11242,9 @@ function w2Step(dt) {
 function weapons(dt, O) {
 	const mu = u("multi");
 	for (const k in P.wp) {
+		if (O.only && O.only !== k) continue;
 		const L = P.wp[k] - 1, w = WP[k], ev = P.evo[k], D = ((d) => d * O.m)(1);
-		if (k === "cracker" && ev === 2) fuseStep(dt, O);
+		if (k === "cracker" && ev === 2 && !O.only) fuseStep(dt, O);
 		if (k === "lantern") {
 			const pos = [];
 			const rings = ev ? [[
@@ -11302,21 +11812,6 @@ function allies(dt) {
 		}
 	}
 	setAL(AL.filter((a) => a.t < a.l));
-	let q = P;
-	for (const s of P.seg) {
-		const dx = s.x - q.x, dy = s.y - q.y, m = Math.hypot(dx, dy) || 1;
-		if (m > 23) {
-			s.x = q.x + dx / m * 23;
-			s.y = q.y + dy / m * 23;
-		}
-		q = s;
-		near(s.x, s.y, 15, (e) => {
-			if (T - e.dh > .4) {
-				e.dh = T;
-				hurt(e, 20 * (1 + T / 45), "dragon", (e.x - s.x) * 6, (e.y - s.y) * 6);
-			}
-		});
-	}
 }
 
 // src/enemies.ts
@@ -14226,7 +14721,843 @@ function cardPage() {
 }
 var cardNote = () => P.card ? [["拜年帖", `带${cardWhat(P.card.w, P.card.g)}开局`]] : [];
 
+// src/dragon.ts
+function dragonNew() {
+	P.seg = Array.from({ length: DRG.start }, (_, i) => ({
+		x: -24 * i - 24,
+		y: 0
+	}));
+	P.drg = {
+		ate: 0,
+		rolls: 0,
+		whip: null,
+		loose: 0,
+		paper: [],
+		arm: {},
+		gold: 0,
+		goldT: -9
+	};
+}
+function dragonStop() {
+	const d = P.drg;
+	d.whip = null;
+	d.loose = 0;
+	d.paper = [];
+	d.arm = {};
+	d.ate = P.eat || 0;
+	d.rolls = P.rolls;
+	for (const s of P.seg) s.born = 0;
+}
+var dragonMax = () => P.seg.length >= DRG.max;
+var dragonHung = () => Object.keys(P.wp).filter((k) => DRG.arm.k.includes(k)).filter((_, j) => j < DRG.arm.at.length && DRG.arm.at[j] < P.seg.length);
+var drgGrow = () => 1 + Math.min(T, DRG.early) / DRG.grow + Math.max(0, T - DRG.early) / DRG.later;
+var whipR = () => DRG.whip.r[0] + (DRG.whip.r[1] - DRG.whip.r[0]) * clamp((P.seg.length - DRG.start) / (DRG.max - DRG.start), 0, 1) + (P.drg.gold ? DRG.gold.r : 0);
+function dragonFollow(k = 1) {
+	let q = P;
+	for (let i = 0; i < P.seg.length; i++) {
+		const s = P.seg[i], gap = i < DRG.start ? DRG.gap : DRG.gapBack, dx = s.x - q.x, dy = s.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m > gap) {
+			s.x += (q.x + dx / m * gap - s.x) * k;
+			s.y += (q.y + dy / m * gap - s.y) * k;
+		}
+		q = s;
+	}
+}
+function dragonEat() {
+	const d = P.drg, n = Math.min((P.eat || 0) - d.ate, DRG.max - P.seg.length);
+	d.ate = P.eat || 0;
+	if (n <= 0) return;
+	const end = P.seg.at(-1) || P;
+	for (let i = 0; i < n; i++) P.seg.push({
+		x: end.x,
+		y: end.y,
+		born: T
+	});
+	say(`龙接上一节！${P.seg.length}/${DRG.max}`, P.x, P.y - 82, "#8ff0c8", 18);
+	spark(end.x, end.y, 14, [
+		GOLD,
+		"#59c9a5",
+		"#fff"
+	], 200);
+	if (dragonMax()) note(Object.keys(P.evo).length ? "龙长满了！" : "龙长满了！再进化一件武器就能化龙", 28);
+}
+function dragonGold() {
+	const d = P.drg;
+	d.gold = 1;
+	d.goldT = T;
+	note("金龙现世！", 40);
+	sfx("evo");
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: 420,
+		t: 0,
+		l: .8,
+		c: GOLD
+	});
+	P.glow = {
+		x: P.x,
+		y: P.y,
+		t: T
+	};
+	if (!calm) P.shake = Math.max(P.shake, .4);
+	for (const s of P.seg) spark(s.x, s.y, 4, [
+		GOLD,
+		RED,
+		"#fff"
+	], 240);
+}
+function dragonWhip(dt) {
+	const d = P.drg, w = d.whip, c = DRG.whip, R = whipR(), n = P.seg.length;
+	w.t += dt;
+	const q = Math.min(1, w.t / c.sec), turn = w.a + w.d * TAU * c.turns * (1 - (1 - q) ** 1.7), lag = Math.min(4.2, n * .17), k = 1 - Math.exp(-dt * 26);
+	P.seg.forEach((s, i) => {
+		const f = n > 1 ? i / (n - 1) : 1, r = c.r0 + (R - c.r0) * f, a = turn - w.d * lag * f;
+		s.x += (P.x + Math.cos(a) * r - s.x) * k;
+		s.y += (P.y + Math.sin(a) * r - s.y) * k;
+	});
+	w.r = R;
+	w.turn = turn;
+	near(P.x, P.y, R * Math.min(1, .35 + q * 1.1), (e) => {
+		if (w.hit.has(e.id)) return;
+		w.hit.add(e.id);
+		const m = Math.hypot(e.x - P.x, e.y - P.y) || 1;
+		hurt(e, c.d * drgGrow() * (d.gold ? DRG.gold.d : 1), "dragon", (e.x - P.x) / m * c.push, (e.y - P.y) / m * c.push, 1);
+	});
+	if (d.gold) while (w.n < DRG.gold.fire && q >= (w.n + 1) / (DRG.gold.fire + 1)) {
+		const a = w.a + w.d * w.n * TAU / DRG.gold.fire;
+		w.n++;
+		boom(P.x + Math.cos(a) * R * .86, P.y + Math.sin(a) * R * .86, DRG.gold.fireR, DRG.gold.fireD * drgGrow(), "dragon");
+	}
+	if (q >= 1) {
+		d.whip = null;
+		d.loose = .35;
+	}
+}
+function dragonPaper(dt) {
+	const d = P.drg, c = DRG.paper;
+	for (const o of d.paper) {
+		if (o.on) {
+			const l = o.p.at(-1);
+			if (Math.hypot(P.x - l[0], P.y - l[1]) >= 19) o.p.push([P.x, P.y]);
+			if (P.dash <= 0) o.on = false;
+		}
+		o.t += dt;
+		if ((o.tk -= dt) > 0) continue;
+		o.tk = c.tick;
+		const hit = new Set();
+		for (const [x, y] of o.p) near(x, y, c.r, (e) => {
+			if (hit.has(e.id)) return;
+			hit.add(e.id);
+			hurt(e, c.d * drgGrow(), "dragon", 0, 0, 1);
+		});
+	}
+	d.paper = d.paper.filter((o) => o.t < c.sec);
+}
+function dragonLamp(s, m) {
+	const L = P.wp.lantern - 1, d = WP.lantern.dmg[L] * (P.evo.lantern ? LANTERN$1.evoDmg / WP.lantern.dmg[L] : 1) * m, r = DRG.lamp * area(), a = Math.atan2(s.y - P.y, s.x - P.x) + Math.PI / 2 + Math.sin(T * 3) * .3;
+	for (const f of [-1, 1]) {
+		const x = s.x + Math.cos(a) * r * f, y = s.y + Math.sin(a) * r * f;
+		P.lan.push([x, y]);
+		near(x, y, 18, (e) => {
+			if (T - e.lh <= .32 * cdr()) return;
+			e.lh = T;
+			hurt(e, d, "lantern", (e.x - s.x) * 3, (e.y - s.y) * 3, 1);
+		});
+	}
+}
+function dragonArms(dt) {
+	const d = P.drg, m = d.gold ? DRG.arm.gold : DRG.arm.m;
+	dragonHung().forEach((k, j) => {
+		const s = P.seg[DRG.arm.at[j]], O = d.arm[k] ??= {
+			cd: { [k]: .5 + j * .3 },
+			only: k
+		};
+		O.x = s.x;
+		O.y = s.y;
+		O.m = m;
+		if (k === "lantern") dragonLamp(s, m);
+		else {
+			const was = O.cd[k];
+			weapons(dt, O);
+			if (O.cd[k] > was) O.cd[k] *= DRG.arm.slow;
+		}
+	});
+}
+function dragonStep(dt) {
+	const d = P.drg;
+	if ((P.eat || 0) !== d.ate) dragonEat();
+	if (!d.gold && dragonMax() && Object.keys(P.evo).length) dragonGold();
+	if (P.rolls !== d.rolls) {
+		d.rolls = P.rolls;
+		d.whip = {
+			t: 0,
+			a: Math.atan2(-P.dy, -P.dx),
+			d: P.dx < 0 ? -1 : 1,
+			hit: new Set(),
+			n: 0
+		};
+		d.paper.push({
+			p: [[P.x, P.y]],
+			t: 0,
+			tk: .1,
+			on: true
+		});
+		if (d.paper.length > DRG.paper.max) d.paper.shift();
+		sfx("swish");
+	}
+	if (d.whip) dragonWhip(dt);
+	else {
+		d.loose = Math.max(0, d.loose - dt);
+		dragonFollow(d.loose > 0 ? 1 - Math.exp(-dt * (10 + (.35 - d.loose) * 90)) : 1);
+	}
+	dragonPaper(dt);
+	dragonArms(dt);
+	const dmg = DRG.dmg * drgGrow() * (d.gold ? DRG.gold.d : 1);
+	P.seg.forEach((s, i) => {
+		if (Math.abs(s.x - P.x) > W) return;
+		const kb = i < DRG.start ? DRG.push * Math.max(DRG.pushMin, 1 - T / DRG.pushT) : 0;
+		near(s.x, s.y, DRG.r, (e) => {
+			if (T - e.dh > DRG.again) {
+				e.dh = T;
+				hurt(e, dmg, "dragon", (e.x - s.x) * kb, (e.y - s.y) * kb, 1);
+			}
+		});
+	});
+}
+
+// src/chef.ts
+var DISH = {
+	meat: {
+		ing: "肉",
+		n: "红烧肉",
+		d: () => `回 ${pct(CHEF.heal)} 生命，满血就给 1 层护盾`,
+		c: "#e58a96"
+	},
+	chili: {
+		ing: "辣椒",
+		n: "辣子鸡",
+		d: () => `${CHEF.hot.sec} 秒内伤害 +${pct(CHEF.hot.pw)}，颠勺范围 +${pct(CHEF.hot.r)}`,
+		c: "#ff5a3d"
+	},
+	dough: {
+		ing: "面团",
+		n: "漫天饺子",
+		d: () => `${CHEF.dump.n} 个饺子追着妖怪砸`,
+		c: "#fff3da"
+	},
+	fish: {
+		ing: "鲤鱼",
+		n: "年年有余",
+		d: () => `大鲤鱼甩尾，震晕一圈妖怪，得 ${CHEF.fish.money} 铜钱`,
+		c: "#ff9a4a"
+	}
+};
+var dishKeys = Object.keys(DISH);
+function chefNew() {
+	P.chef = {
+		r: mul(Math.floor(rn.ev() * 4294967296)),
+		list: [],
+		got: [],
+		next: 0,
+		wok: null,
+		ladle: {
+			cd: .6,
+			t: 9,
+			a: 0,
+			n: 0
+		},
+		hot: 0,
+		dump: [],
+		fish: null,
+		out: null,
+		n: 0
+	};
+}
+function chefStop() {
+	const c = P.chef;
+	c.list = [];
+	c.dump = [];
+	c.wok = c.fish = c.out = null;
+	c.hot = c.next = 0;
+}
+function chefKill(e) {
+	const c = P.chef;
+	if (c.next > 0 && !(e.el > 2) && !e.boss) return;
+	c.next = CHEF.every;
+	for (let i = 0; i < (e.el > 2 || e.boss ? 2 : 1) && c.list.length < CHEF.max; i++) c.list.push({
+		k: dishKeys[Math.floor(c.r() * dishKeys.length)],
+		x: e.x + i * 24,
+		y: e.y,
+		t: 0,
+		fly: 0
+	});
+}
+function chefDish(got) {
+	let best = got.at(-1), n = 0;
+	for (let i = got.length - 1; i >= 0; i--) {
+		const m = got.filter((k) => k === got[i]).length;
+		if (m > n) {
+			n = m;
+			best = got[i];
+		}
+	}
+	return best;
+}
+function chefPick(dt) {
+	const c = P.chef, pr = CHEF.pick * pickMul() * size();
+	c.list = c.list.filter((q) => {
+		q.t += dt;
+		if (q.t > CHEF.life) return false;
+		if (c.got.length >= CHEF.need) return true;
+		const dx = P.x - q.x, dy = P.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m < pr) q.fly = q.fly || 140;
+		if (q.fly) {
+			q.fly += 900 * dt;
+			q.x += dx / m * Math.min(m, q.fly * dt);
+			q.y += dy / m * Math.min(m, q.fly * dt);
+		}
+		if (m > 24) return true;
+		c.got.push(q.k);
+		c.popT = T;
+		sfx("coin");
+		return false;
+	});
+}
+function chefServe(k) {
+	const c = P.chef;
+	c.n++;
+	if (k !== "fish") c.out = {
+		k,
+		x: c.wok?.x ?? P.x,
+		y: (c.wok?.y ?? P.y) - 30,
+		t: 0
+	};
+	say(DISH[k].n + "！", P.x, P.y - 80, "#ffe9a8", 22);
+	sfx("level");
+	if (k === "meat") {
+		if (P.hp >= P.mhp - .5) P.sh = Math.max(P.sh, 1);
+		else heal(P.mhp * CHEF.heal);
+	}
+	if (k === "chili") c.hot = CHEF.hot.sec;
+	if (k === "dough") for (let i = 0; i < CHEF.dump.n; i++) {
+		const a = i / CHEF.dump.n * TAU;
+		c.dump.push({
+			x: P.x,
+			y: P.y - 10,
+			vx: Math.cos(a) * 330,
+			vy: Math.sin(a) * 330,
+			t: -.02 * i,
+			a,
+			e: null
+		});
+	}
+	if (k === "fish") {
+		const f = CHEF.fish;
+		c.fish = {
+			t: 0,
+			x: P.x,
+			y: P.y,
+			d: P.face || 1
+		};
+		P.money += f.money;
+		FX.push({
+			k: "wave",
+			x: P.x,
+			y: P.y,
+			r: f.r,
+			t: 0,
+			l: .55,
+			c: "#ff9a4a"
+		});
+		near(P.x, P.y, f.r, (e) => {
+			hurt(e, f.d * lvD(), "chef", 0, 0, 1);
+			if (e.hp > 0) push(e, f.push, f.stun);
+		});
+		if (!calm) P.shake = Math.max(P.shake, .35);
+		sfx("gong");
+	}
+}
+function chefCook(dt) {
+	const c = P.chef, k = CHEF.wok;
+	if (!c.wok) {
+		if (c.got.length < CHEF.need) return;
+		c.wok = {
+			x: P.x + (P.face || 1) * 34,
+			y: P.y + 14,
+			t: 0,
+			n: 0,
+			k: chefDish(c.got),
+			got: c.got
+		};
+		c.got = [];
+		spark(c.wok.x, c.wok.y, 8, ["#fff", "#cfd8d8"], 140);
+		sfx("slap");
+		return;
+	}
+	const w = c.wok;
+	w.t += dt;
+	while (w.n < k.toss && w.t >= k.sec * (w.n + .6) / k.toss) {
+		w.n++;
+		w.toss = T;
+		near(w.x, w.y, k.r, (e) => {
+			const a = Math.atan2(e.y - w.y, e.x - w.x);
+			hurt(e, k.d * lvD(), "chef", Math.cos(a) * k.push, Math.sin(a) * k.push, 1);
+		});
+		spark(w.x, w.y - 18, 9, [
+			"#ff8a2e",
+			"#ffdf5e",
+			"#fff"
+		], 230);
+		chefSfx();
+	}
+	if (w.t < k.sec) return;
+	chefServe(w.k);
+	c.wok = null;
+}
+var ladleR = () => CHEF.ladle.r * (P.chef.hot > 0 ? 1 + CHEF.hot.r : 1);
+function chefLadle(dt) {
+	const c = P.chef, l = c.ladle, k = CHEF.ladle;
+	l.t += dt;
+	l.cd -= dt;
+	if (l.cd > 0) return;
+	const r = ladleR(), e = nearest(P.x, P.y, r + 30);
+	if (!e) return;
+	l.cd = k.cd;
+	l.t = 0;
+	l.n++;
+	l.a = Math.atan2(e.y - P.y, e.x - P.x);
+	near(P.x, P.y, r, (o) => {
+		const a = Math.atan2(o.y - P.y, o.x - P.x), d = Math.abs(Math.atan2(Math.sin(a - l.a), Math.cos(a - l.a)));
+		if (d > k.arc / 2 && Math.hypot(o.x - P.x, o.y - P.y) > o.r + 22) return;
+		hurt(o, k.d * lvD(), "chef", Math.cos(a) * k.push, Math.sin(a) * k.push, 1);
+	});
+	chefSfx();
+}
+function chefDump(dt) {
+	const c = P.chef, k = CHEF.dump;
+	if (!c.dump.length) return;
+	const taken = new Set(c.dump.map((b) => b.e?.id));
+	c.dump = c.dump.filter((b) => {
+		b.t += dt;
+		if (b.t < 0) return true;
+		if (b.t > .22) {
+			if (!b.e || b.e.hp <= 0) {
+				let q = 1e9;
+				b.e = null;
+				for (const e of E) {
+					if (e.hp <= 0 || !onScreen(e)) continue;
+					const m = Math.hypot(e.x - b.x, e.y - b.y) + (taken.has(e.id) && !e.boss ? 260 : 0);
+					if (m < q) {
+						q = m;
+						b.e = e;
+					}
+				}
+				if (b.e) taken.add(b.e.id);
+			}
+			if (b.e) {
+				const dx = b.e.x - b.x, dy = b.e.y - b.y, m = Math.hypot(dx, dy) || 1, f = 1 - Math.exp(-dt * 9);
+				b.vx += (dx / m * k.sp - b.vx) * f;
+				b.vy += (dy / m * k.sp - b.vy) * f;
+				if (m < b.e.r + 12) {
+					boom(b.x, b.y, k.r, k.d * lvD(), "chef");
+					return false;
+				}
+			}
+		}
+		b.x += b.vx * dt;
+		b.y += b.vy * dt;
+		b.a += dt * 9;
+		return b.t < k.life;
+	});
+}
+function chefStep(dt) {
+	const c = P.chef;
+	c.next -= dt;
+	c.hot = Math.max(0, c.hot - dt);
+	if (c.out && (c.out.t += dt) > .5) {
+		c.out = null;
+		spark(P.x, P.y - 20, 8, [GOLD, "#fff"], 150);
+	}
+	if (c.fish && (c.fish.t += dt) > .75) c.fish = null;
+	chefPick(dt);
+	chefCook(dt);
+	chefLadle(dt);
+	chefDump(dt);
+}
+function chefLab(k) {
+	if (!dishKeys.includes(k)) return;
+	P.chef.wok = null;
+	P.chef.got = Array(CHEF.need).fill(k);
+}
+var chefSnd = -9;
+function chefSfx() {
+	if (!ac || ac.currentTime - chefSnd < .08) return;
+	const t = chefSnd = ac.currentTime;
+	tone(620, t, .12, .07, "triangle", 940);
+	tone(1480, t + .02, .09, .03, "square", 1100);
+}
+
+// src/cub.ts
+var ELDER = {
+	hi: "咦？这不是我家年年吗！",
+	reply: "爷爷！我在守岁呢",
+	hi2: "爷爷换了身新衣裳！",
+	gift: [
+		"拿着，压岁钱！",
+		"瘦了，多吃点！",
+		"作业写完了没有？",
+		"天冷，多穿点！"
+	],
+	torn: ["别看，爷爷的新衣裳！", "哎哟，爷爷的老脸哟！"]
+};
+function cubNew() {
+	P.cub = {
+		f: [],
+		shot: [],
+		join: 0,
+		jump: 0,
+		scare: 3,
+		used: 0,
+		elder: null,
+		n: 0
+	};
+}
+function cubStop() {
+	const c = P.cub;
+	for (const f of c.f) spark(f.x, f.y, 3, [GOLD, PAPER], 120);
+	c.f = [];
+	c.shot = [];
+	c.elder = null;
+	c.join = c.jump = 0;
+	c.scare = CUB.jump.every;
+}
+var cubKin = (e) => e.k === "nian" && !e.boss && !(e.el > 2);
+var cubAdd = (x, y) => P.cub.f.push({
+	x,
+	y,
+	t: 0,
+	cd: .3,
+	face: 1
+});
+var cubFill = () => {
+	while (P.cub.f.length < CUB.need) cubAdd(P.x - 30 * P.cub.f.length, P.y + 10);
+};
+function cubMeet(dt) {
+	const c = P.cub;
+	c.join -= dt;
+	let q = CUB.near, who = null;
+	near(P.x, P.y, CUB.see, (e) => {
+		if (!cubKin(e)) return;
+		if (!e.awe) {
+			e.awe = T;
+			e.stun = Math.max(e.stun, CUB.awe);
+		}
+		const m = Math.hypot(e.x - P.x, e.y - P.y);
+		if (m < q && T - e.awe > .25) {
+			q = m;
+			who = e;
+		}
+	});
+	if (!who || c.join > 0 || c.f.length >= CUB.need) return;
+	c.join = CUB.joinCd;
+	const { x, y } = who;
+	who.hp = 0;
+	die(who);
+	cubAdd(x, y);
+	say("跟你走！", x, y - 26, "#d9b8ff", 15);
+}
+function cubWalk(dt) {
+	const c = P.cub, b = CUB.bump;
+	let q = P;
+	c.f.forEach((f, i) => {
+		f.t += dt;
+		f.cd -= dt;
+		const gap = i ? CUB.gap : 34, dx = f.x - q.x, dy = f.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m > gap) {
+			const k = 1 - Math.exp(-dt * 13);
+			f.x += (q.x + dx / m * gap - f.x) * k;
+			f.y += (q.y + dy / m * gap - f.y) * k;
+			if (Math.abs(dx) > 2) f.face = dx > 0 ? -1 : 1;
+		}
+		q = f;
+		if (f.cd > 0) return;
+		near(f.x, f.y, b.r, (e) => {
+			if (cubKin(e) && T - (e.awe || -9) < 1) return;
+			f.cd = b.cd;
+			const a = Math.atan2(e.y - f.y, e.x - f.x);
+			hurt(e, b.d * lvD(), "cub", Math.cos(a) * b.push, Math.sin(a) * b.push, 1);
+		});
+	});
+	if (c.f.length >= CUB.need && (c.ready = (c.ready || 0) + dt) > .35 && (nearest(P.x, P.y, 420) || BS.length)) cubRoar();
+}
+function cubRoar() {
+	const c = P.cub, r = CUB.roar, used = new Set();
+	c.ready = 0;
+	c.n++;
+	say("嗷呜！", P.x, P.y - 70, "#ffe08a", 30);
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: r.r,
+		t: 0,
+		l: .5,
+		c: "#b98ad8"
+	});
+	near(P.x, P.y, r.r, (e) => push(e, r.push, r.stun));
+	P.shake = Math.max(P.shake, .2);
+	if (ac) {
+		tone(430, ac.currentTime, .34, .12, "sawtooth", 760);
+		tone(300, ac.currentTime + .22, .4, .1, "triangle", 170);
+	}
+	c.f.forEach((f, i) => {
+		let t = null, q = 420;
+		for (const e of E) {
+			if (e.hp <= 0 || used.has(e.id) && !e.boss) continue;
+			const m = Math.hypot(e.x - f.x, e.y - f.y) - (e.boss ? 150 : e.el > 2 ? 90 : 0);
+			if (m < q) {
+				q = m;
+				t = e;
+			}
+		}
+		if (t) used.add(t.id);
+		const a = t ? Math.atan2(t.y - f.y, t.x - f.x) : i / c.f.length * TAU;
+		c.shot.push({
+			x: f.x,
+			y: f.y,
+			vx: Math.cos(a) * CUB.shot.sp,
+			vy: Math.sin(a) * CUB.shot.sp,
+			t: 0,
+			hit: new Set()
+		});
+	});
+	c.f = [];
+}
+function cubShots(dt) {
+	const c = P.cub, s = CUB.shot;
+	c.shot = c.shot.filter((b) => {
+		b.t += dt;
+		b.x += b.vx * dt;
+		b.y += b.vy * dt;
+		near(b.x, b.y, s.r, (e) => {
+			if (b.hit.has(e.id)) return;
+			b.hit.add(e.id);
+			hurt(e, s.d * lvD(), "cub", b.vx * .5, b.vy * .5, 1);
+		});
+		if (b.t < s.life) return true;
+		boom(b.x, b.y, s.boom, s.boomD * lvD(), "cub");
+		return false;
+	});
+}
+function cubScare(dt) {
+	const c = P.cub, used = P.nian?.used || 0;
+	c.jump = Math.max(0, c.jump - dt);
+	c.scare -= dt;
+	const gear = used > c.used;
+	c.used = used;
+	if (!gear && (c.scare > 0 || !CUB.loud.some((k) => P.wp[k]) || !nearest(P.x, P.y, 300))) return;
+	c.scare = CUB.jump.every;
+	c.jump = CUB.jump.sec;
+	c.jumps = (c.jumps || 0) + 1;
+	say([
+		"哇！",
+		"呀！",
+		"好响！"
+	][c.jumps % 3], P.x, P.y - 56, "#ffe9a8", 17);
+	if (ac) tone(700, ac.currentTime, .16, .05, "triangle", 1300);
+}
+var cubSay = (s) => {
+	P.quip = {
+		s,
+		t: T
+	};
+	P.quipAt = T;
+};
+function cubElder() {
+	const c = P.cub, k = CUB.elder, b = BS.find((q) => q.fin && q.hp > 0);
+	if (!b) {
+		if (c.elder && T - c.elder.at > 2.6) c.elder = null;
+		return;
+	}
+	let o = c.elder;
+	if (o?.b !== b) o = c.elder = {
+		b,
+		at: -9,
+		s: "",
+		st: 0,
+		n: 0,
+		layer: b.layer || 0,
+		next: T + 1.7
+	};
+	const talk = (s) => {
+		o.s = s;
+		o.at = T;
+	};
+	if (o.st === 1 && T - o.at > 2.4) {
+		o.st = 2;
+		cubSay(b.k === "boss2" ? ELDER.hi2 : ELDER.reply);
+	}
+	if ((b.layer || 0) > o.layer) {
+		o.layer = b.layer;
+		talk(ELDER.torn[(o.layer - 1) % ELDER.torn.length]);
+		o.next = T + k.every;
+		return;
+	}
+	if (T < o.next || b.flee > 0) return;
+	o.next = T + k.every;
+	if (!o.st) {
+		o.st = 1;
+		talk(ELDER.hi);
+		b.stun = Math.max(b.stun, k.stun);
+		return;
+	}
+	talk(ELDER.gift[o.n++ % ELDER.gift.length]);
+	b.stun = Math.max(b.stun, .6);
+	const a = Math.atan2(P.y - b.y, P.x - b.x);
+	for (let i = 0; i < k.coins; i++) {
+		const d = b.r + 40 + i * 20;
+		GEM.push({
+			k: "coin",
+			v: 8,
+			m: k.money,
+			x: b.x + Math.cos(a) * d,
+			y: b.y + Math.sin(a) * d + i % 2 * 16
+		});
+	}
+	sfx("coin");
+}
+function cubStep(dt) {
+	cubMeet(dt);
+	cubWalk(dt);
+	cubShots(dt);
+	cubScare(dt);
+	cubElder();
+}
+var cubAway = () => clamp(Math.floor(Number(M.away)) || 0, 0, 99);
+function cubCount() {
+	if (P.lab || !P.nianAway || P.cubSeen) return;
+	P.cubSeen = 1;
+	M.away = Math.min(99, cubAway() + 1);
+	if (M.own.cub || M.away < CUB.away) return;
+	M.own.cub = 1;
+	P.cubNew = 1;
+}
+function cubCard() {
+	if (P.cubNew) return `<div class="cubcard"><img alt="" src="${icon("cub")}"><p><b>门口留下一只小的！</b>年兽跑远了，它没跟上，抱着灯笼不肯走。村里人说：那就一起守岁吧。<em>解锁角色「守岁小年兽」</em></p></div>`;
+	if (P.cubSeen && !M.own.cub) return "<p class=\"cubcard peek\">年兽跑的时候，院墙上探出个小脑袋，看了看灯笼，又缩回去了。</p>";
+	return "";
+}
+
+// src/roles.ts
+function roleNew(ch) {
+	P.seg = [];
+	P.drg = P.chef = P.cub = null;
+	if (ch === "dragon") dragonNew();
+	if (ch === "chef") chefNew();
+	if (ch === "cub") cubNew();
+}
+function roleStep(dt) {
+	if (P.drg) dragonStep(dt);
+	if (P.chef) chefStep(dt);
+	if (P.cub) cubStep(dt);
+}
+function roleStop() {
+	if (P?.drg) dragonStop();
+	if (P?.chef) chefStop();
+	if (P?.cub) cubStop();
+}
+var roleKill = (e) => {
+	if (P.chef) chefKill(e);
+};
+var rolePw = () => P.chef?.hot > 0 ? 1 + CHEF.hot.pw : 1;
+var roleSpeed = () => P.cub?.jump > 0 ? CUB.jump.sp : 1;
+var roleLoud = (src) => P.cub && CUB.loud.includes(src) ? CUB.loudMul : 1;
+var heroKey = () => P.drg?.gold ? "dragon2" : P.cub?.jump > 0 ? "cubJ" : P.ch;
+var roleHop = () => P.cub?.jump > 0 ? -Math.sin((1 - P.cub.jump / CUB.jump.sec) * Math.PI) * 16 : 0;
+var rolePct = (x) => `${Math.round(x * 100)}%`;
+var ROLE_MORE = {
+	dragon: () => `开局 ${DRG.start} 节，每吃一样东西接一节，最多 ${DRG.max} 节。爆竹、灯笼、铜锣、剪刀、烟花、铁花、糖葫芦串会挂到第 ${DRG.arm.at.map((i) => i + 1).join("、")} 节上，慢慢地再发一份 ${rolePct(DRG.arm.m)} 伤害的攻击。翻滚时甩尾扫一圈，路上留下纸龙 ${DRG.paper.sec} 秒。长满 ${DRG.max} 节又有一件进化武器，就化成金龙`,
+	chef: () => `打跑妖怪掉食材，捡够 ${CHEF.need} 样自动支锅。哪样最多就出哪道菜：${dishKeys.map((k) => `${DISH[k].ing}多出${DISH[k].n}（${DISH[k].d()}）`).join("，")}。颠勺会自动打身边的妖怪`,
+	cub: () => `小年兽妖怪见了它会愣一下，靠近了就跟着它走；凑够 ${CUB.need} 只，吼一声全撒出去。它怕响：爆竹、烟花、铜锣时不时吓得它一蹿，可是伤害 +${rolePct(CUB.loudMul - 1)}`
+};
+function roleRows() {
+	const d = P.drg, c = P.chef, b = P.cub;
+	if (d) {
+		const n = P.seg.length, hung = dragonHung(), evo = Object.keys(P.evo).length > 0;
+		return [
+			{
+				i: "scale",
+				em: "接龙",
+				b: `${n} / ${DRG.max} 节`,
+				t: dragonMax() ? "龙已经长满了" : "每吃一样东西接一节，碰到就伤敌"
+			},
+			{
+				i: hung[0] || "lantern",
+				em: "挂武器",
+				b: hung.length ? hung.map((k) => WP[k].n).join("、") : "还没挂上",
+				t: `能挂的武器依次挂到第 ${DRG.arm.at.map((i) => i + 1).join("、")} 节，出手慢一些，再发一份 ${rolePct(d.gold ? DRG.arm.gold : DRG.arm.m)} 伤害的攻击。雷符和香炉不能挂`
+			},
+			{
+				i: "dragon",
+				em: "翻滚",
+				b: "甩尾留纸龙",
+				t: `龙身甩一圈扫开妖怪，路上留下一段纸龙，伤敌 ${DRG.paper.sec} 秒`
+			},
+			{
+				i: "dragon2",
+				em: "化龙",
+				b: d.gold ? "金龙现世" : `还差${[!dragonMax() && `${DRG.max - n} 节`, !evo && "一件进化武器"].filter(Boolean).join("和")}`,
+				t: `长满 ${DRG.max} 节，又有一件进化武器，就化成金龙：龙身伤害 +${rolePct(DRG.gold.d - 1)}，挂着的武器伤害变成 ${rolePct(DRG.arm.gold)}，甩尾一路炸烟花`
+			}
+		];
+	}
+	if (c) return [
+		{
+			i: "wok",
+			em: "食材",
+			b: `${c.got.length} / ${CHEF.need} 样`,
+			t: `捡够 ${CHEF.need} 样自动支锅，哪样最多出哪道菜，一样多时听最后捡的。已经出锅 ${c.n} 道`
+		},
+		...dishKeys.map((k) => ({
+			i: "ing_" + k,
+			em: DISH[k].ing,
+			b: DISH[k].n,
+			t: DISH[k].d()
+		})),
+		{
+			i: "ladle",
+			em: "颠勺",
+			b: "自动打身边的妖怪",
+			t: `每 ${CHEF.ladle.cd} 秒颠一下，扫开一片；支锅时再颠 ${CHEF.wok.toss} 下，烫一圈`
+		}
+	];
+	if (b) return [{
+		i: "nian",
+		em: "跟班",
+		b: `${b.f.length} / ${CUB.need} 只`,
+		t: `小年兽妖怪见了你先愣一下，靠近了就跟着走，还会撞开别的妖怪。凑够 ${CUB.need} 只，吼一声全撒出去`
+	}, {
+		i: "cracker",
+		em: "怕响",
+		b: `伤害 +${rolePct(CUB.loudMul - 1)}`,
+		t: `爆竹、烟花、铜锣用起来更狠，就是时不时吓得一蹿，那 ${CUB.jump.sec} 秒跑得快 ${rolePct(CUB.jump.sp - 1)}`
+	}];
+	return [];
+}
+var roleLabBtns = () => P.drg ? [["龙身接满", "full"]] : P.chef ? dishKeys.map((k) => [`来一锅${DISH[k].n}`, k]) : P.cub ? [["跟班凑齐", "full"]] : [];
+function roleLabDo(k) {
+	if (P.drg) while (P.seg.length < DRG.max) P.seg.push({ ...P.seg.at(-1) || {
+		x: P.x,
+		y: P.y
+	} });
+	if (P.chef) chefLab(k);
+	if (P.cub) cubFill();
+}
+
 // src/menu.ts
+var chHid = (k) => CH[k].hide && !M.own[k];
 var dayKey = () => {
 	const d = new Date();
 	return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -14303,6 +15634,7 @@ function dexHtml(all) {
 			CP_B[k].d()
 		])
 	].map(([a, b, c]) => `<div><b>${b}</b><span>${a}：${c}</span></div>`).join("")}</div>
+    <h2>角色</h2><div class="dex a ch">${Object.keys(CH).map((k) => chHid(k) && !all ? `<div class="no"><img alt="" src="${icon(k)}"><b>？？？</b><span>${CH[k].hide}</span></div>` : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${ROLE_MORE[k] ? `${ROLE_MORE[k]()}。生命 ${CH[k].hp}` : CH[k].d}</span></div>`).join("")}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME).map((k) => it(k, ENAME[k], "", all || S[k], how(k))).join("")}</div>
     <h2>武器</h2><div class="dex">${Object.keys(WP).map((k) => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}${WP[k].ev2 ? `或${WP[k].ev2}` : ""}`, all || S[k], how(k))).join("")}</div>
     <h2>神明</h2><div class="dex">${Object.keys(GOD).map((k) => it(k, GOD[k].n, GOD[k].d, all || M.god[k], "请神明时选它一次")).join("")}</div>
@@ -14325,7 +15657,7 @@ function menu(pg = "main") {
 	let h = "";
 	if (pg === "main") {
 		const c = CH[M.ch], nw = hadSave && M.logVer !== "3.4.0";
-		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.4.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.4.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${chHid(k) ? "hid" : M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? "？？？" : CH[k].n}</b><small>${M.own[k] || chHid(k) ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>${zdPick()}`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
@@ -14416,6 +15748,10 @@ $("menu").onclick = (e) => {
 	syncSave();
 	if (d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up)) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
 	if (d.ch) {
+		if (chHid(d.ch)) {
+			$("menu").querySelector(".cd").textContent = CH[d.ch].hide;
+			return;
+		}
 		if (!M.own[d.ch]) {
 			if (M.money < CH[d.ch].cost) {
 				$("menu").querySelector(".cd").textContent = `${CH[d.ch].n}：${CH[d.ch].d}。还差 ${Math.ceil(CH[d.ch].cost - M.money)} 压岁钱`;
@@ -14426,10 +15762,7 @@ $("menu").onclick = (e) => {
 		}
 		M.ch = d.ch;
 		P.ch = d.ch;
-		P.seg = d.ch === "dragon" ? Array.from({ length: 8 }, (_, i) => ({
-			x: -24 * i - 24,
-			y: 0
-		})) : [];
+		roleNew(d.ch);
 	}
 	if (d.zo !== undefined) M.zo = zdNorm(d.zo);
 	if (d.df) M.df = +d.df;
@@ -14880,10 +16213,7 @@ function labStart() {
 	P.ch = c.ch;
 	P.df = DF[c.df];
 	P.mu = {};
-	P.seg = c.ch === "dragon" ? Array.from({ length: 8 }, (_, i) => ({
-		x: -24 * i - 24,
-		y: 0
-	})) : [];
+	roleNew(c.ch);
 	P.rr = 3;
 	P.wp = {};
 	for (const k in WP) if (c.wp[k] > 0) P.wp[k] = c.wp[k];
@@ -14958,10 +16288,11 @@ var labZoNext = (k, lv, key) => {
 	const [a, v] = key.split(",");
 	return a === "k" ? [zdNorm(v), v ? lv : 0] : [k, labInt(v, 0, ZD.max, 0)];
 };
+var labHid = (k) => CH[k].hide && !M.own[k] && labCfg.ch !== k;
 function labSetupHtml() {
 	const c = labCfg;
 	return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
-<h2>角色</h2><div class="chs">${Object.keys(CH).map((k) => `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? "on" : ""}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b></button>`).join("")}</div><p class="cd">${CH[c.ch].d}</p>
+<h2>角色</h2><div class="chs">${Object.keys(CH).map((k) => `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? "on" : ""} ${labHid(k) ? "hid" : ""}"><img alt="" src="${icon(k)}"><b>${labHid(k) ? "？？？" : CH[k].n}</b></button>`).join("")}</div><p class="cd">${CH[c.ch].d}</p>
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>
 <h2>开始时间</h2><div class="seg lab-time">${[
 		0,
@@ -15050,7 +16381,7 @@ function labConsHtml() {
 			["300", "进 5 分钟"]
 		].map(([k, n]) => `<button type="button" data-lab="hop" data-key="${k}">${n}</button>`).join("")}</div><div class="lab-custom">跳到第 <input type="number" min="0" max="60" step="0.5" inputmode="decimal" aria-label="跳到第几分钟" data-lab="whenmin" value="${Math.floor(T / 30) / 2}"> 分钟 <button type="button" data-lab="whengo">跳过去</button></div>${labWhen().map(([n, L], i) => `<h2>${n}</h2><div class="lab-btns">${L.map((q, j) => `<button type="button" data-lab="when" data-key="${i},${j}">${q[0]}</button>`).join("")}</div>`).join("")}`;
 	} else if (labTab === "give") {
-		h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`).join("")}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`).join("")}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="ultnow">马上放大招</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button></div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
+		h += `<h2>补给</h2><div class="lab-btns">${Object.keys(FOOD).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${FOOD[k][1]}</button>`).join("")}</div><h2>道具</h2><div class="lab-btns">${Object.keys(ITEM).map((k) => `<button type="button" data-lab="use" data-key="${k}"><img alt="" src="${icon(k)}">${ITEM[k][1]}</button>`).join("")}</div><h2>快捷</h2><div class="lab-btns"><button type="button" data-lab="act" data-key="money">加 100 铜钱</button><button type="button" data-lab="act" data-key="heal">回满血</button><button type="button" data-lab="act" data-key="ult">大招充满</button><button type="button" data-lab="act" data-key="ultnow">马上放大招</button><button type="button" data-lab="act" data-key="lv1">升 1 级</button><button type="button" data-lab="act" data-key="lv10">升 10 级</button>${roleLabBtns().map(([n, k]) => `<button type="button" class="on" data-lab="role" data-key="${k}">${n}</button>`).join("")}</div><h2>年味</h2><div class="lab-btns"><button type="button" data-lab="mood" data-key="zero">清零</button><button type="button" data-lab="mood" data-key="half">加到一半</button><button type="button" data-lab="mood" data-key="full">涨满</button><button type="button" data-lab="mood" data-key="roar">吼掉一次</button></div>`;
 	} else if (labTab === "event") {
 		h += `<h2>神明</h2><div class="lab-btns">${Object.keys(GOD).map((k) => `<button type="button" data-lab="god" data-key="${k}"><img alt="" src="${icon(k)}">${GOD[k].n}</button>`).join("")}</div><h2>事件</h2><div class="lab-btns">${labEvents.map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`).join("")}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>剪窗花</h2><div class="lab-btns"><button type="button" data-lab="papercut" data-key="long"><img alt="" src="${icon("papercut")}">完整演出</button><button type="button" data-lab="papercut" data-key="short">短版</button></div><h2>隔壁村的狮子</h2><div class="lab-btns"><button type="button" data-lab="rival" data-key="visit"><img alt="" src="${icon("rival")}">来抢青</button><button type="button" data-lab="rival" data-key="gang">师徒踢馆</button><button type="button" data-lab="rival" data-key="help">来帮忙打年兽</button></div><h2>妖怪</h2><div class="lab-btns">${labThreats.map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`).join("")}</div>`;
 	} else if (labTab === "boss") {
@@ -15382,6 +16713,11 @@ function labDo(a, k, v) {
 		labRender();
 		return;
 	}
+	if (a === "role") {
+		roleLabDo(k);
+		labResume();
+		return;
+	}
 	if (a === "threat") {
 		if (labThreats.some((q) => q[0] === k)) {
 			threat(k);
@@ -15661,15 +16997,7 @@ function finaleStep(dt, mv) {
 		if (Math.abs(mv[0]) > .1) P.face = Math.sign(mv[0]);
 		P.walk += dt;
 	} else P.walk = 0;
-	let q = P;
-	for (const g of P.seg) {
-		const dx = g.x - q.x, dy = g.y - q.y, m = Math.hypot(dx, dy) || 1;
-		if (m > 23) {
-			g.x = q.x + dx / m * 23;
-			g.y = q.y + dy / m * 23;
-		}
-		q = g;
-	}
+	dragonFollow();
 	const slowK = s.t < s.slow ? .3 : 1;
 	for (const p of PT) {
 		p.t += dt * slowK;
@@ -15868,6 +17196,7 @@ function step(dt, mv = input()) {
 	P.lan = [];
 	weapons(dt, P);
 	if (P.clone) weapons(dt, P.clone);
+	roleStep(dt);
 	allies(dt);
 	bullets(dt);
 	if (mode !== "play") return;
@@ -16866,7 +18195,7 @@ function pcStep(dt, mv) {
 			if (Math.abs(P.vx) > 12) P.face = Math.sign(P.vx);
 			P.walk += dt;
 		} else P.walk = 0;
-		pcDrag();
+		dragonFollow();
 		if ((s.snip -= dt * Math.min(1, s.v / 120)) <= 0) {
 			s.snip = .17;
 			pcSfx("snip");
@@ -16964,17 +18293,6 @@ function pcCrowd(s, dt) {
 			e.x += mx / m * 160 * dt;
 			e.y += my / m * 160 * dt;
 		}
-	}
-}
-function pcDrag() {
-	let q = P;
-	for (const o of P.seg) {
-		const dx = o.x - q.x, dy = o.y - q.y, m = Math.hypot(dx, dy) || 1;
-		if (m > 23) {
-			o.x = q.x + dx / m * 23;
-			o.y = q.y + dy / m * 23;
-		}
-		q = o;
 	}
 }
 function pcImpact(s, i, last) {
@@ -18050,6 +19368,7 @@ var doorNew = () => ({
 });
 function festClear() {
 	zdStop();
+	roleStop();
 	const d = P.door;
 	if (d) {
 		d.on = d.seal = null;
@@ -18403,6 +19722,10 @@ function pzZodiac() {
 	const o = ZOO[z.k];
 	return pzSection("生肖", `<div class="pz-cp"><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>${o.n}</em>${o.s}</b>${pzPips(z.lv, ZD.max)}</div><p>大招先放醒狮吼，再接这一招：${o.d(z.lv)}。<small>每次最多打掉每只 Boss ${+(ZD.cap * 100).toFixed(1)}% 的血，醒狮吼另算；招没放完时，击退妖怪攒大招只算 ${pct(ZD.busy)}</small></p></div><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>平时</em>一直有效</b></div><p>${o.p()}</p></div>${z.lv < ZD.max ? `<div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>下一级</em>升级时偶尔能抽到</b></div><p>${o.up[z.lv]()}</p></div>` : ""}</div>`, `已强化 ${z.lv}/${ZD.max}`);
 }
+function pzRole() {
+	const L = roleRows();
+	return L.length ? pzSection(CH[P.ch].n, `<div class="pz-cp">${L.map((r) => `<div>${pzImg(r.i)}<div class="pz-hd"><b><em>${r.em}</em>${r.b}</b></div><p>${r.t}</p></div>`).join("")}</div>`) : "";
+}
 function pzYuanri() {
 	const n = P.yr.lit.filter(Boolean).length;
 	if (!n) return "";
@@ -18424,6 +19747,7 @@ ${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
 ${pzKept()}
 ${rivalLine() ? pzSection("隔壁村的狮子", pzNone(rivalLine())) : ""}
 <p class="pz-line">以下整局保留</p>
+${pzRole()}
 ${pzZodiac()}
 ${pzCouplet(sum)}
 ${pzYuanri()}
@@ -19530,6 +20854,746 @@ function pcInfo() {
 	return [["亲手剪的窗花", `<span class="cutpics">${l.map((q) => `<span><img alt="${q.name}" src="${q.pic.toDataURL()}">${q.name}</span>`).join("")}</span>`]];
 }
 
+// src/zodiac-draw.ts
+var zdTexs = {};
+function zdPaper(w, h, z, edge, fn) {
+	const mk = () => {
+		const c = document.createElement("canvas");
+		c.width = Math.ceil((w + 2 * edge + 4) * z);
+		c.height = Math.ceil((h + 2 * edge + 4) * z);
+		return c;
+	}, base = mk(), out = mk(), tint = mk(), old = g;
+	setG(base.getContext("2d"));
+	g.setTransform(z, 0, 0, z, base.width / 2, base.height / 2);
+	fn();
+	setG(old);
+	if (edge) {
+		const x = tint.getContext("2d"), o = out.getContext("2d");
+		x.drawImage(base, 0, 0);
+		x.globalCompositeOperation = "source-in";
+		x.fillStyle = PAPER;
+		x.fillRect(0, 0, base.width, base.height);
+		for (let i = 0; i < 14; i++) o.drawImage(tint, Math.cos(i / 14 * TAU) * edge * z, Math.sin(i / 14 * TAU) * edge * z);
+		o.drawImage(base, 0, 0);
+	}
+	return {
+		c: edge ? out : base,
+		w: w + 2 * edge + 4,
+		h: h + 2 * edge + 4
+	};
+}
+var ZD_FIRE = [
+	"#ff5a4d",
+	"#ffcf4a",
+	"#ff8fb0",
+	"#6fe0c8"
+];
+function artFire(c) {
+	g.lineCap = "round";
+	for (const [n, r0, r1, w, col] of [
+		[
+			26,
+			34,
+			94,
+			3.4,
+			c
+		],
+		[
+			20,
+			22,
+			66,
+			3,
+			"#ffe9a8"
+		],
+		[
+			12,
+			8,
+			38,
+			3,
+			c
+		]
+	]) for (let i = 0; i < n; i++) {
+		const a = i / n * TAU + r1, k = .86 + .14 * hash(i, r1), x = Math.cos(a), y = Math.sin(a);
+		g.strokeStyle = col;
+		g.lineWidth = w;
+		g.beginPath();
+		g.moveTo(x * r0, y * r0);
+		g.lineTo(x * r1 * k, y * r1 * k);
+		g.stroke();
+		circ(x * r1 * k, y * r1 * k, w * 1.05, "#fff6d0");
+	}
+}
+function artGlow(c) {
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 100);
+	l.addColorStop(0, c);
+	l.addColorStop(1, c.slice(0, 7) + "00");
+	g.fillStyle = l;
+	g.fillRect(-100, -100, 200, 200);
+}
+function artRays() {
+	for (let i = 0; i < 24; i++) {
+		const a = i / 24 * TAU, w = i % 2 ? .05 : .085;
+		g.fillStyle = i % 2 ? "#ffd87388" : "#ffb03c88";
+		g.beginPath();
+		g.moveTo(Math.cos(a - w * .4) * 60, Math.sin(a - w * .4) * 60);
+		g.lineTo(Math.cos(a - w) * 200, Math.sin(a - w) * 200);
+		g.lineTo(Math.cos(a + w) * 200, Math.sin(a + w) * 200);
+		g.lineTo(Math.cos(a + w * .4) * 60, Math.sin(a + w * .4) * 60);
+		g.fill();
+	}
+}
+function artWord(s) {
+	g.save();
+	g.rotate(Math.PI / 4);
+	for (const [r, c] of [[58, GOLD], [53, RED]]) {
+		g.fillStyle = c;
+		g.beginPath();
+		g.roundRect(-r, -r, r * 2, r * 2, 7);
+		g.fill();
+	}
+	g.strokeStyle = "#ffd873";
+	g.lineWidth = 2;
+	g.strokeRect(-46, -46, 92, 92);
+	g.restore();
+	g.font = "400 98px \"Ma Shan Zheng\",KaiTi,STKaiti,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	g.lineWidth = 9;
+	g.strokeStyle = "#6b0d13";
+	g.strokeText(s, 0, 4);
+	g.fillStyle = "#ffe9a8";
+	g.fillText(s, 0, 4);
+	g.textBaseline = "alphabetic";
+}
+var ZD_ART = {
+	tiger: () => zdPaper(330, 214, 1.6, 4.5, artTiger),
+	paw: () => zdPaper(214, 270, 1.5, 5, artPaw),
+	slash: () => zdPaper(260, 264, 1.4, 0, artSlash),
+	monkey0: () => zdPaper(68, 90, 2, 2.5, () => artMonkey(0)),
+	monkey1: () => zdPaper(68, 90, 2, 2.5, () => artMonkey(1)),
+	rod: () => zdPaper(12, 88, 2, 2, artRod),
+	staff: () => zdPaper(86, 604, 1.3, 5, artStaff),
+	cloud: () => zdPaper(100, 48, 2, 2.5, () => artCloud()),
+	dhead: () => zdPaper(278, 214, 1.6, 4, artDragonHead),
+	dseg: () => zdPaper(84, 104, 1.5, 3, () => artDragonSeg()),
+	dseg2: () => zdPaper(84, 104, 1.5, 3, () => artDragonSeg(true)),
+	dtail: () => zdPaper(210, 96, 1.4, 3, () => artDragonTail()),
+	dleg: () => zdPaper(70, 84, 1.5, 3, artDragonLeg),
+	pearl: () => zdPaper(88, 88, 1.8, 3, artPearl),
+	pig0: () => zdPaper(162, 124, 1.8, 3, () => artPig(0)),
+	pig1: () => zdPaper(162, 124, 1.8, 3, () => artPig(1)),
+	lead0: () => zdPaper(162, 158, 2.4, 3, () => artPig(0, true)),
+	lead1: () => zdPaper(162, 158, 2.4, 3, () => artPig(1, true)),
+	ram0: () => zdPaper(180, 134, 1.9, 3.5, () => artRam(0)),
+	ram1: () => zdPaper(180, 134, 1.9, 3.5, () => artRam(1)),
+	fire0: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[0])),
+	fire1: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[1])),
+	fire2: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[2])),
+	fire3: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[3])),
+	glow: () => zdPaper(200, 200, .7, 0, () => artGlow("#ffc45cdd")),
+	rays: () => zdPaper(400, 400, 1, 0, artRays),
+	puff: () => zdPaper(100, 48, 1.4, 0, () => artCloud("#fff4dc", "#f6d79a"))
+};
+var ZD_NEED = {
+	tiger: [
+		"tiger",
+		"paw",
+		"slash"
+	],
+	monkey: [
+		"monkey0",
+		"monkey1",
+		"rod",
+		"staff",
+		"cloud",
+		"puff"
+	],
+	dragon: [
+		"dhead",
+		"dseg",
+		"dseg2",
+		"dtail",
+		"dleg",
+		"pearl",
+		"fire0",
+		"fire1",
+		"fire2",
+		"fire3"
+	],
+	pig: [
+		"pig0",
+		"pig1",
+		"lead0",
+		"lead1",
+		"puff"
+	],
+	sheep: [
+		"ram0",
+		"ram1",
+		"rays"
+	]
+};
+var zdTex = (k) => zdTexs[k] ??= ZD_ART[k]();
+var zdMedal = (k) => zdTexs["medal_" + k] ??= zdPaper(556, 556, .8, 6, () => artMedal(k));
+var zdWord = (s) => zdTexs[`w_${s}${fontIn(s)}`] ??= zdPaper(172, 172, 1.7, 3.5, () => artWord(s));
+function zdWarm(k) {
+	for (const n of ZD_NEED[k]) if (!zdTexs[n]) return zdTex(n), false;
+	if (!zdTexs.glow) return zdTex("glow"), false;
+	if (!zdTexs["medal_" + k]) return zdMedal(k), false;
+	for (const s of ZOO[k].s) if (!zdTexs[`w_${s}${fontIn(s)}`]) return zdWord(s), false;
+	return true;
+}
+function zdPut(t, x, y, k = 1, rot = 0, flip = 1, ky = k) {
+	g.save();
+	g.translate(x, y);
+	if (rot) g.rotate(rot);
+	g.scale(k * flip, ky);
+	g.drawImage(t.c, -t.w / 2, -t.h / 2, t.w, t.h);
+	g.restore();
+}
+var zdBack = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+var zdLite = () => calm || qualNow() >= 1;
+function zdGround() {
+	const k = P.zo?.k;
+	if (k) zdWarm(k);
+	const a = zdAct();
+	if (!a) return;
+	const dl = a.long ? 1.15 : .7, dt = a.t + .15, dim = clamp(dt * 8, 0, 1) * clamp((dl - dt) * 2.6, 0, 1) * (calm ? .3 : .55);
+	if (dim > 0) {
+		g.globalAlpha = dim;
+		g.fillStyle = "#2a0510";
+		const m = Math.hypot(W, H);
+		g.fillRect(P.x - m, P.y - m, m * 2, m * 2);
+		g.globalAlpha = 1;
+	}
+	const l = a.long ? 1.15 : .75, t = a.t + .12;
+	if (t > 0 && t < l) {
+		const q = zdBack(clamp(t / .32, 0, 1)), fit = Math.min(W, H) * .86 / 556;
+		g.globalAlpha = clamp((l - t) * 2.6, 0, 1) * .94;
+		zdPut(zdMedal(a.k), P.x, P.y, fit * q * (1 + .05 * t), calm ? 0 : (1 - q) * -1.6 + (t - .3) * .12);
+		g.globalAlpha = 1;
+	}
+	for (const f of a.fx) {
+		const q = f.t / f.l;
+		if (f.k === "claw") {
+			const r = f.r / 118;
+			g.globalAlpha = clamp((1 - q) * 2.2, 0, 1) * .95;
+			zdPut(zdTex("slash"), f.x, f.y, r, f.f * .35, f.f);
+			g.globalAlpha = 1;
+		}
+	}
+	if (a.k === "sheep" && a.b.length && a.i < 3 && a.i > 0) {
+		const o = clamp(a.t / .35, 0, 1), r = ZD.sheep.ring * o;
+		g.globalAlpha = .85;
+		zdPut(zdTex("glow"), P.x, P.y, r / 74);
+		if (!zdLite()) {
+			g.globalAlpha = .7;
+			zdPut(zdTex("rays"), P.x, P.y, r / 200 * 1.35, T * .35);
+		}
+		g.globalAlpha = 1;
+		arc("#fff3da", 9, P.x, P.y, r, 0, TAU);
+		arc(RED, 5, P.x, P.y, r, 0, TAU);
+		g.setLineDash([2, 22]);
+		g.lineDashOffset = -T * 26;
+		arc(GOLD, 11, P.x, P.y, r, 0, TAU);
+		g.setLineDash([]);
+		g.lineDashOffset = 0;
+	}
+	if (a.k === "tiger") {
+		for (const b of a.b) if (b.q != null) {
+			g.globalAlpha = .4;
+			ell(b.x, b.y + 62, 110, 24, "#0a2f2c");
+			g.globalAlpha = 1;
+		}
+	}
+	if (a.k === "pig") for (const b of a.b) ell(b.x, b.y + 52 * b.z, 52 * b.z, 11 * b.z, "#0f4f4999");
+}
+var zdFxTop = {
+	claw(f, q) {
+		const t = f.t, k = f.r / 104, s = t < .08 ? 1.75 - t / .08 * .75 : 1 + .04 * Math.sin(Math.min(1, (t - .08) / .12) * Math.PI);
+		if (t < .36) {
+			g.globalAlpha = clamp((.36 - t) * 7, 0, 1);
+			zdPut(zdTex("paw"), f.x, f.y, k * s, f.f * .28, f.f);
+		}
+		g.globalAlpha = 1 - q;
+		arc(PAPER, 16 * (1 - q) + 2, f.x, f.y, f.r * (.5 + .75 * Math.sqrt(q)), 0, TAU);
+		arc(GOLD, 8 * (1 - q) + 1, f.x, f.y, f.r * (.5 + .75 * Math.sqrt(q)), 0, TAU);
+		zdChips(f, q, f.last ? 26 : 15, f.r * 1.35);
+	},
+	ring(f, q) {
+		const x = f.on ? P.x : f.x, y = f.on ? P.y : f.y;
+		g.globalAlpha = (1 - q) * (f.soft ? .7 : 1);
+		arc(PAPER, (f.soft ? 8 : 26) * (1 - q) + 2, x, y, f.r * Math.sqrt(q), 0, TAU);
+		arc(f.soft ? "#8fe0a0" : GOLD, (f.soft ? 5 : 14) * (1 - q) + 1, x, y, f.r * Math.sqrt(q), 0, TAU);
+	},
+	sun(f, q) {
+		g.globalAlpha = (1 - q) * .95;
+		zdPut(zdTex("rays"), f.x, f.y, f.r / 200 * (.5 + .8 * Math.sqrt(q)), q * .5);
+		zdChips(f, q, 34, f.r * 1.1);
+	},
+	dust(f, q) {
+		g.globalAlpha = 1 - q;
+		for (let i = 0; i < 10; i++) {
+			const a = i / 10 * TAU + .2, r = f.r * (.5 + 1 * Math.sqrt(q));
+			zdPut(zdTex("puff"), f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * .62, .85 * (1 - q * .4), 0, i % 2 ? 1 : -1);
+		}
+		zdChips(f, q, 26, f.r * 1.9);
+	},
+	puff(f, q) {
+		g.globalAlpha = (1 - q) * .9;
+		zdPut(zdTex("puff"), f.x, f.y - q * 12, f.r / 46 * (.6 + .6 * q));
+	},
+	pow(f, q) {
+		g.globalAlpha = 1 - q * q;
+		const r = f.r * (.5 + .7 * Math.sqrt(q));
+		g.fillStyle = [
+			"#fff6d0",
+			"#ffcf4a",
+			"#ff7a4d"
+		][f.i];
+		g.beginPath();
+		for (let i = 0; i < 16; i++) {
+			const a = i / 16 * TAU + f.i, v = i % 2 ? r * .42 : r;
+			g.lineTo(f.x + Math.cos(a) * v, f.y + Math.sin(a) * v);
+		}
+		g.fill();
+	},
+	fire(f, q) {
+		const o = 1 - Math.exp(-f.t * 9), k = f.r / 100 * (.25 + .75 * o);
+		g.globalCompositeOperation = "lighter";
+		if (f.t < .3) {
+			g.globalAlpha = (1 - f.t / .3) * .7;
+			zdPut(zdTex("glow"), f.x, f.y, f.r / 100 * 1.3);
+		}
+		g.globalCompositeOperation = "source-over";
+		g.globalAlpha = clamp((1 - q) * 1.9, 0, 1);
+		zdPut(zdTex("fire" + f.c), f.x, f.y + 26 * q * q, k, f.g);
+	}
+};
+function zdChips(f, q, n, r) {
+	if (zdLite()) n >>= 1;
+	g.globalAlpha = clamp((1 - q) * 2, 0, 1);
+	for (let i = 0; i < n; i++) {
+		const a = hash(i, f.x) * TAU, v = r * (.35 + .75 * hash(i, 9)) * (1 - (1 - q) ** 3), s = 5 + 6 * hash(i, 4), w = Math.cos(q * 9 + i);
+		g.fillStyle = [
+			RED,
+			GOLD,
+			PAPER
+		][i % 3];
+		g.beginPath();
+		const x = f.x + Math.cos(a) * v, y = f.y + Math.sin(a) * v * .86 + 60 * q * q - 40 * q;
+		g.moveTo(x - s * w, y - s * .6);
+		g.lineTo(x + s * w, y - s * .3);
+		g.lineTo(x + s * w * .8, y + s * .7);
+		g.lineTo(x - s * w, y + s * .4);
+		g.fill();
+	}
+}
+var ZD_BODY = {
+	tiger(a) {
+		for (const b of a.b) {
+			if (b.q == null) continue;
+			const up = Math.sin(b.q * Math.PI), far = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), y = b.y - 78 - up * Math.min(150, 50 + far * .25), rot = b.face * ((b.q - .5) * .75);
+			if (!zdLite() && up > .15) for (let i = 2; i > 0; i--) {
+				g.globalAlpha = .16 * (3 - i);
+				zdPut(zdTex("tiger"), b.x - (b.x1 - b.x0) * .09 * i, y - (b.y1 - b.y0) * .09 * i, 1.08, rot, b.face);
+			}
+			g.globalAlpha = 1;
+			const sq = b.land && !b.out ? 1 - .12 * Math.max(0, 1 - (b.t - ZD.tiger.gap * .62) * 9) : 1;
+			zdPut(zdTex("tiger"), b.x, y, 1.12 * (2 - sq), rot, b.face, 1.12 * sq);
+		}
+	},
+	monkey(a) {
+		const c = ZD.monkey;
+		if (a.sx != null && a.t < 1) {
+			const q = clamp(a.t / .34, 0, 1), s = clamp((a.t - .62) / .3, 0, 1), y = a.sy - 250 - (1 - q * q) * (H + 200), k = 1 - s;
+			if (k > .02) zdPut(zdTex("staff"), a.sx, y + 270 * s, 1.05 * k, a.t > .34 ? Math.sin(a.t * 60) * .02 * Math.max(0, .6 - a.t) : 0);
+		}
+		const end = .62 + c.sec[a.lv];
+		for (const b of a.b) {
+			const out = b.up > 0, flip = b.hop > 0 ? (1 - b.hop / .34) * TAU * b.f : out ? b.up * 9 * b.f : 0, jump = b.hop > 0 ? Math.sin((1 - b.hop / .34) * Math.PI) * 70 : Math.abs(Math.sin(b.t * 11)) * 9, y = b.y - 12 - jump;
+			if (!out) ell(b.x, b.y + 34, 20, 6, "#0f4f4999");
+			else zdPut(zdTex("cloud"), b.x, y + 34, 1.15, 0, b.f);
+			const h = b.hit > 0 ? 1 - b.hit / .22 : 0, ang = b.f * (b.hit > 0 ? -1.5 + 3.3 * h : -.5 + .12 * Math.sin(b.t * 11));
+			if (b.hit > 0) {
+				g.globalAlpha = 1 - h;
+				const c0 = b.f > 0 ? -2.3 : Math.PI + 2.3, c1 = c0 + b.f * 2.9 * (.25 + .75 * h);
+				g.strokeStyle = "#ffe9a8";
+				g.lineWidth = 15 * (1 - h) + 3;
+				g.lineCap = "round";
+				g.beginPath();
+				g.arc(b.x + b.f * 8, y, 60, c0, c1, b.f < 0);
+				g.stroke();
+				g.globalAlpha = 1;
+			}
+			const z = 1.25;
+			zdPut(zdTex(Math.sin(b.t * 11) > 0 ? "monkey0" : "monkey1"), b.x, y, z, flip, b.f);
+			if (!flip) zdPut(zdTex("rod"), b.x + b.f * 20 + Math.sin(ang) * 34, y + 4 - Math.cos(ang) * 34, 1.28, ang);
+		}
+	},
+	dragon(a) {
+		const c = ZD.dragon, n = c.seg[a.lv], f = n > 38 ? 1.12 : 1;
+		for (let w = 0; w < c.n[a.lv]; w++) {
+			const seg = zdTex(w ? "dseg2" : "dseg"), L = zdDragonBody(a, w);
+			for (let j = L.length - 1; j >= 1; j--) {
+				const [x, y0, r] = L[j], q = j / n, k = f * (j < 4 ? .86 + .04 * j : 1.02 - .62 * Math.max(0, q - .25) ** 1.2), y = y0 + Math.sin((a.t - j * .034) * 16) * 5;
+				if (j === n) {
+					zdPut(zdTex("dtail"), x, y, k * 1.25, r);
+					continue;
+				}
+				if (j === 7 || j === Math.round(n * .52)) zdPut(zdTex("dleg"), x - Math.sin(r) * 38 * k, y + Math.cos(r) * 38 * k, k * 1.1, r);
+				zdPut(seg, x, y, k, r);
+			}
+			if (!L.length) continue;
+			const [x, y, r] = L[0], up = Math.cos(r) < 0 ? -1 : 1, [px, py] = zdDragonAt(a, a.t + .2, w);
+			zdPut(zdTex("dhead"), x, y, .98 * f, r + (up < 0 ? Math.PI : 0), up);
+			g.globalCompositeOperation = "lighter";
+			g.globalAlpha = .8;
+			zdPut(zdTex("glow"), px, py, .75);
+			g.globalAlpha = 1;
+			g.globalCompositeOperation = "source-over";
+			zdPut(zdTex("pearl"), px, py, .95, T * 5);
+		}
+	},
+	pig(a) {
+		for (const b of a.b) {
+			const s = Math.sin(b.t * 20 + b.i * 1.7), y = b.y - Math.abs(s) * 15 * b.z;
+			zdPut(zdTex((b.lead ? "lead" : "pig") + (s > 0 ? 0 : 1)), b.x, y, b.z, b.d * s * .07, b.d);
+		}
+	},
+	sheep(a) {
+		const L = [...a.b].sort((p, q) => p.y - q.y);
+		for (const b of L) {
+			const s = Math.sin(b.t * (a.i === 1 ? 8 : 20)), k = .92 + .35 * (b.q || 0), y = b.y - 14 - Math.abs(s) * 8;
+			ell(b.x, b.y + 42, 48 * k, 11, "#0f4f4999");
+			zdPut(zdTex("ram" + (s > 0 ? 0 : 1)), b.x, y, k, a.i >= 2 ? b.f * .16 : 0, b.f);
+		}
+	}
+};
+function zdTop() {
+	const a = zdAct();
+	if (!a) return;
+	g.save();
+	for (const f of a.fx) if (f.k === "puff" || f.k === "dust" || f.k === "ring" || f.k === "sun" || f.k === "claw" || f.k === "fire") zdFxTop[f.k](f, f.t / f.l);
+	g.globalAlpha = 1;
+	if (a.t >= 0) ZD_BODY[a.k](a);
+	for (const f of a.fx) if (f.k === "pow") zdFxTop[f.k](f, f.t / f.l);
+	g.restore();
+}
+function zdScreen() {
+	const a = zdAct();
+	if (!a || a.t < 0) return;
+	const end = a.long ? ZD_TITLE.long : ZD_TITLE.short;
+	if (a.t > end) return;
+	const s = ZOO[a.k].s, n = Math.min(124, (W - 24) / 4.1), k = n / 172, y = H * (W > H ? BS.length ? .33 : .19 : BS.length ? .35 : .2), out = clamp((end - a.t) / .22, 0, 1);
+	for (let i = 0; i < s.length; i++) {
+		const q = clamp((a.t - i * .075) / .17, 0, 1);
+		if (q <= 0) continue;
+		g.globalAlpha = Math.min(1, q * 2) * out;
+		zdPut(zdWord(s[i]), W / 2 + (i - 1.5) * n, y - (1 - out) * 30, k * 1.12 * (calm ? 1 : 2.1 - 1.1 * zdBack(q)), i % 2 ? .04 : -.04);
+	}
+	g.globalAlpha = 1;
+}
+
+// src/roles-draw.ts
+var drgTexs = {};
+var DRG_ART = {
+	head: () => zdPaper(278, 214, 1, 6, artDragonHead),
+	seg0: () => zdPaper(84, 104, .9, 4, () => artDragonSeg()),
+	seg1: () => zdPaper(84, 104, .9, 4, () => artDragonSeg(true)),
+	tail: () => zdPaper(210, 96, .9, 4, () => artDragonTail()),
+	fish: () => zdPaper(36, 26, 5, 1, SP.ing_fish.fn)
+};
+var drgTex = (k) => drgTexs[k] ??= DRG_ART[k]();
+var drgWave = (i) => calm ? 0 : Math.sin(T * 8 - i * .7) * 3;
+var drgPut = (t, x, y, k, r) => {
+	const up = Math.cos(r) < 0 ? -1 : 1;
+	zdPut(t, x, y, k, r + (up < 0 ? Math.PI : 0), up);
+};
+function dragonChain(L, head, sz, gold) {
+	const n = L.length, narrow = W < 700;
+	for (let i = n - 1; i >= 0; i--) {
+		const s = L[i], q = L[i - 1] || head, f = i / Math.max(8, n - 1), pop = s.born && T - s.born < .5 ? 1 + Math.sin((T - s.born) / .5 * Math.PI) * .7 : 1, r = Math.atan2(q.y - s.y, q.x - s.x), y = s.y + 6 + drgWave(i), k = (1.05 - .4 * f) * sz * pop * (narrow && i >= DRG.start ? .86 : 1);
+		if (narrow && i >= DRG.start) g.globalAlpha = .86;
+		if (gold) {
+			if (i === n - 1) drgPut(drgTex("tail"), s.x, y, k * .52, r);
+			else drgPut(drgTex("seg" + (i % 4 === 3 ? 1 : 0)), s.x, y, k * .5, r);
+		} else if (i === n - 1) drgPut({
+			c: drgTail.n,
+			w: drgTail.w,
+			h: drgTail.h
+		}, s.x, y, k * 1.15, r + Math.PI);
+		else put(SP.scale, s.x, y, k);
+		g.globalAlpha = 1;
+	}
+}
+function dragonBody(sz) {
+	const d = P.drg;
+	if (!d) {
+		return;
+	}
+	for (const o of d.paper) {
+		const a = clamp((DRG.paper.sec - o.t) * 2, 0, 1);
+		g.globalAlpha = .9 * a;
+		const at = (j) => {
+			const p = o.p[Math.floor(j / 2)], q = o.p[Math.min(o.p.length - 1, Math.ceil(j / 2))], l = o.p.at(-1), r = Math.atan2(l[1] - o.p[0][1], l[0] - o.p[0][0]) || 0, w = Math.sin(j * .85 - (calm ? 0 : T * 7)) * 7;
+			return [
+				(p[0] + q[0]) / 2 - Math.sin(r) * w,
+				(p[1] + q[1]) / 2 + Math.cos(r) * w,
+				r
+			];
+		};
+		const n = (o.p.length - 1) * 2;
+		for (let j = 0; j < n; j++) {
+			const [x, y, r] = at(j);
+			if (j) put(drgPaper, x, y, .72 + .4 * j / n, 1, r);
+			else drgPut(drgTex("tail"), x, y, .3, r);
+		}
+		const [x, y, r] = at(n);
+		drgPut(drgTex("head"), x, y, .26, r);
+		g.globalAlpha = 1;
+	}
+	if (d.whip?.r) {
+		const w = d.whip, q = clamp(w.t / DRG.whip.sec, 0, 1), a1 = w.turn - w.d * (Math.min(4.2, P.seg.length * .17) + .25), a0 = a1 - w.d * 1.9;
+		g.globalAlpha = .55 * (1 - q * .7);
+		g.strokeStyle = d.gold ? "#ffe08a" : "#a8f0d8";
+		g.lineCap = "round";
+		for (const [f, lw] of [[.98, 20], [.86, 9]]) {
+			g.lineWidth = lw * (1 - q * .6);
+			g.beginPath();
+			g.arc(P.x, P.y, w.r * f, a0, a1, w.d < 0);
+			g.stroke();
+		}
+		g.globalAlpha = 1;
+	}
+	dragonChain(P.seg, P, sz, d.gold);
+	dragonHung().forEach((k, j) => {
+		const s = P.seg[DRG.arm.at[j]], y = s.y - 13 + drgWave(DRG.arm.at[j]);
+		circ(s.x, y, 13, d.gold ? "#ffe08a" : PAPER);
+		arc(RED, 2, s.x, y, 13, 0, TAU);
+		put(SP[k], s.x, y, .55);
+	});
+	if (d.gold) {
+		const f = P.face || 1, y = P.y + 27 * sz + drgWave(0) * .6, boot = T - d.goldT < .9 ? 1 + (.9 - (T - d.goldT)) * 1.1 : 1;
+		if (qualNow() < 2) {
+			g.globalAlpha = .28 + (calm ? 0 : .07 * Math.sin(T * 5));
+			circ(P.x, P.y, 58 * sz * boot, "#ffd35e");
+			g.globalAlpha = 1;
+		}
+		zdPut(drgTex("head"), P.x + f * 14 * sz, y, .43 * sz * boot, 0, f);
+	}
+}
+var chefFlame = (x, y, r, i) => {
+	const h = r * (1.5 + (calm ? 0 : .4 * Math.sin(T * 17 + i * 2)));
+	poly("#ff7a2e", x - r * .7, y, x + (i % 2 ? 2 : -2), y - h, x + r * .7, y);
+	poly("#ffdf5e", x - r * .35, y, x, y - h * .55, x + r * .35, y);
+};
+function chefGround() {
+	const c = P.chef;
+	for (const q of c.list) {
+		if (q.t > CHEF.life - 3 && Math.sin(q.t * 14) > .3) continue;
+		const y = q.y + (calm ? 0 : Math.sin(T * 4 + q.x) * 3);
+		g.globalAlpha = .45;
+		circ(q.x, y, 19, "#fff3da");
+		g.globalAlpha = 1;
+		put(SP["ing_" + q.k], q.x, y, 1);
+	}
+	const w = c.wok;
+	if (!w) return;
+	const since = T - (w.toss ?? -9);
+	if (since < .4) {
+		g.globalAlpha = (1 - since / .4) * .5;
+		circ(w.x, w.y, CHEF.wok.r * (.5 + since * 1.25), "#ff9a3e");
+		g.globalAlpha = 1 - since / .4;
+		arc("#ffe08a", 7, w.x, w.y, CHEF.wok.r * (.5 + since * 1.25), 0, TAU);
+		g.globalAlpha = 1;
+	}
+}
+function chefTop() {
+	const c = P.chef, w = c.wok;
+	if (w) {
+		const pop = Math.min(1, w.t * 7), since = T - (w.toss ?? -9), up = since < .42 ? Math.sin(since / .42 * Math.PI) : 0;
+		ell(w.x, w.y + 27, 30, 8, "#0f4f4988");
+		for (let i = -1; i < 2; i++) chefFlame(w.x + i * 13, w.y + 10, 9, i + 1);
+		put(SP.wok, w.x, w.y - up * 6, pop, 1, up * -.18);
+		w.got.forEach((k, i) => {
+			const a = i / w.got.length * TAU + w.t * 5;
+			put(SP["ing_" + k], w.x + Math.cos(a) * 14, w.y - 14 - up * (34 + i % 3 * 13) + Math.sin(a) * 3, .62, 1, up * 5 + i);
+		});
+	}
+	const l = c.ladle;
+	if (l.t < .26) {
+		const q = l.t / .26, r = ladleR(), d = l.n % 2 ? 1 : -1, a0 = l.a - d * CHEF.ladle.arc / 2, a = a0 + d * CHEF.ladle.arc * (1 - (1 - q) ** 2), hot = c.hot > 0;
+		g.lineCap = "round";
+		for (const [f, lw, col] of [[
+			.82,
+			26,
+			hot ? "#ff6a2e" : "#ffe9c0"
+		], [
+			.86,
+			11,
+			hot ? "#ffdf5e" : "#fff"
+		]]) {
+			g.globalAlpha = (1 - q) * .75;
+			g.strokeStyle = col;
+			g.lineWidth = lw * (1 - q * .5);
+			g.beginPath();
+			g.arc(P.x, P.y, r * f, a0, a, d < 0);
+			g.stroke();
+		}
+		g.globalAlpha = 1;
+		put(SP.ladle, P.x + Math.cos(a) * r * .62, P.y + Math.sin(a) * r * .62, 1.45, 1, a);
+		if (hot && qualNow() < 2) for (let i = 0; i < 4; i++) {
+			const b = a0 + (a - a0) * (i / 3);
+			chefFlame(P.x + Math.cos(b) * r * .86, P.y + Math.sin(b) * r * .86 + 8, 11 * (1 - q * .5), i);
+		}
+	}
+	if (c.fish) {
+		const f = c.fish, q = clamp(f.t / .75, 0, 1), a = Math.PI * (1.05 + q * .9);
+		g.globalAlpha = clamp((1 - q) * 4, 0, 1);
+		zdPut(drgTex("fish"), f.x + f.d * Math.cos(a) * 165, f.y + 40 + Math.sin(a) * 150, 5, f.d * (q - .5) * 2.1, -f.d);
+		for (let i = 0; i < 8; i++) {
+			const b = Math.PI * (1.1 + i / 7 * .8);
+			circ(f.x + Math.cos(b) * 210 * q, f.y + 50 + Math.sin(b) * 90 * Math.sin(q * 3), 6 * (1 - q) + 2, "#8fd8f0");
+		}
+		g.globalAlpha = 1;
+	}
+	for (const b of c.dump) if (b.t >= 0) put(SP.dumpling, b.x, b.y, .95, 1, b.a);
+	if (c.out) {
+		const q = clamp(c.out.t / .5, 0, 1);
+		put(SP["dish_" + c.out.k], c.out.x + (P.x - c.out.x) * q * q, c.out.y - Math.sin(q * Math.PI) * 60 + (P.y - 46 - c.out.y) * q, 1.35);
+	}
+}
+function chefTray(sz) {
+	const c = P.chef, n = CHEF.need, y = P.y + 38 * sz + 26, pop = T - (c.popT ?? -9) < .18 ? 1.25 : 1;
+	rect("#fff3dae6", P.x - n * 9 - 3, y - 9, n * 18 + 6, 19, 9);
+	for (let i = 0; i < n; i++) {
+		const x = P.x + (i - (n - 1) / 2) * 18;
+		if (c.got[i]) put(SP["ing_" + c.got[i]], x, y, .56 * (i === c.got.length - 1 ? pop : 1));
+		else circ(x, y, 3, "#d9b98a");
+	}
+}
+function cubBuddy(x, y, t, f, k = 1, rot = 0) {
+	put(SP.nian, x, y - (calm ? 0 : Math.abs(Math.sin(t * 9)) * 4), k, f, rot);
+	if (!rot) {
+		const by = y - (calm ? 0 : Math.abs(Math.sin(t * 9)) * 4);
+		rect("#2f9e8f", x - 9 * k, by + 11 * k, 18 * k, 4 * k, 2);
+		circ(x, by + 14 * k, 2.2 * k, GOLD);
+	}
+}
+function cubGround() {
+	for (const f of P.cub.f) {
+		ell(f.x, f.y + 17, 13, 5, "#0f4f4988");
+		cubBuddy(f.x, f.y, f.t, f.face);
+	}
+}
+function cubBubble(s, x, y) {
+	g.font = "700 15px system-ui,\"Microsoft YaHei\",sans-serif";
+	const w = s.length * 15 + 22;
+	g.fillStyle = PAPER;
+	g.strokeStyle = "#7d4ea3";
+	g.lineWidth = 2.5;
+	g.beginPath();
+	g.roundRect(x - w / 2, y - 30, w, 30, 13);
+	g.fill();
+	g.stroke();
+	poly(PAPER, x - 7, y - 2, x + 7, y - 2, x, y + 9);
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y - 14);
+	g.textBaseline = "alphabetic";
+}
+function cubTop() {
+	const c = P.cub;
+	for (const b of c.shot) {
+		const a = Math.atan2(b.vy, b.vx);
+		g.globalAlpha = .5;
+		line("#d9b8ff", 14, b.x - Math.cos(a) * 46, b.y - Math.sin(a) * 46, b.x, b.y);
+		g.globalAlpha = 1;
+		cubBuddy(b.x, b.y, 0, b.vx < 0 ? -1 : 1, 1.25, b.t * 17 * (b.vx < 0 ? -1 : 1));
+	}
+	const o = c.elder;
+	if (o?.s && T - o.at < 2.4) cubBubble(o.s, o.b.x, o.b.y - o.b.r - 44);
+}
+function cubAwe(e) {
+	if (!P.cub || !e.awe || T - e.awe > CUB.awe) return;
+	g.font = "800 20px system-ui,sans-serif";
+	g.textAlign = "center";
+	g.lineWidth = 4;
+	g.strokeStyle = INK;
+	g.strokeText("?", e.x, e.y - e.r - 10);
+	g.fillStyle = "#ffdf5e";
+	g.fillText("?", e.x, e.y - e.r - 10);
+}
+function roleGround(sz, busy) {
+	if (P.drg) dragonBody(sz);
+	if (busy) return;
+	if (P.chef) chefGround();
+	if (P.cub) cubGround();
+}
+function roleTop(sz, busy) {
+	if (busy) return;
+	if (P.chef) {
+		chefTop();
+		if (!(P.winT > 0)) chefTray(sz);
+	}
+	if (P.cub) cubTop();
+}
+function lfRoleTail(s) {
+	if (!P.drg && !P.cub) return;
+	const n = P.drg ? Math.min(P.seg.length, 14) : 3, gap = P.drg ? 24 : 34, L = s.tail ??= Array.from({ length: n }, (_, i) => ({
+		x: s.x - (i + 1) * gap * s.face,
+		y: s.y + 12
+	}));
+	let q = {
+		x: s.x - (P.cub ? s.face * 14 : 0),
+		y: s.y + 14
+	};
+	for (const o of L) {
+		const dx = o.x - q.x, dy = o.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m > gap) {
+			o.x = q.x + dx / m * gap;
+			o.y = q.y + dy / m * gap;
+		}
+		q = o;
+	}
+	if (P.drg) dragonChain(L, s, 1.2, P.drg.gold);
+	else L.forEach((o, i) => cubBuddy(o.x, o.y + 8, s.walk ? s.t + i : 0, s.face, 1.1));
+}
+function ksRole(put2, front) {
+	if (P.drg && !front) {
+		const n = Math.min(P.seg.length, 16), gold = P.drg.gold, seg = {
+			fn: () => artDragonSeg(),
+			w: 90,
+			h: 110,
+			edge: 4
+		}, red = {
+			fn: () => artDragonSeg(true),
+			w: 90,
+			h: 110,
+			edge: 4
+		};
+		for (let i = n - 1; i >= 0; i--) {
+			const a = .42 + i / n * 4.4 * (n / 16), r = 175 + i * 3, x = 540 + Math.cos(a) * r, y = 770 + Math.sin(a) * r * .62;
+			if (gold) put2(i % 4 === 3 ? red : seg, x, y, 104 - i * 2.4, 1, a - Math.PI / 2);
+			else put2(SP.scale, x, y, 78 - i * 1.6);
+		}
+	}
+	if (!front) return;
+	if (P.cub) [
+		380,
+		700,
+		304
+	].forEach((x, i) => put2(SP.nian, x, 850 + i % 2 * 12, 92, i === 1 ? -1 : 1));
+	if (P.chef) {
+		put2(SP.wok, 384, 850, 128);
+		put2(SP.dish_fish, 700, 862, 84);
+	}
+}
+var ksHeroSp = () => SP[heroKey()]?.[0];
+
 // src/lantern-draw.ts
 SP.tuanhua = sprite(120, 120, () => {
 	circ(0, 0, 58, "#cb2028");
@@ -19751,7 +21815,8 @@ function lfHero(s) {
 	for (const behind of [true, false]) {
 		ring(ps.filter((k) => k in PS), 46, .5, -.7, false, behind);
 		ring(wp.filter((k) => k in WP), 74, .8, .9, true, behind);
-		if (behind) put(SP[P.ch][s.walk ? (s.walk * 9 | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
+		if (behind) lfRoleTail(s);
+		if (behind) put(SP[heroKey()][s.walk ? (s.walk * 9 | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
 	}
 }
 function lfMember(k, x, y, t, i) {
@@ -20112,7 +22177,9 @@ function ksHero(d) {
 		arc(RED, 4, x, y, 50, 0, TAU);
 		ksPut(SP[k], x, y, 80);
 	});
-	ksPut(SP[P.ch]?.[0], 540, 750, 310);
+	ksRole(ksPut, false);
+	ksPut(ksHeroSp(), 540, 750, 310);
+	ksRole(ksPut, true);
 	if (P.rv?.friend) ksPut(SP.rival?.[0], 792, 858, 164, -1);
 }
 function ksFront(d) {
@@ -20352,6 +22419,7 @@ function settle(win, bossDeath = false) {
 	};
 	if (P.kills >= 1e4) ach("kill");
 	if (win) {
+		cubCount();
 		ach("win");
 		if (di === 1) ach("hard");
 		if (di === 2) {
@@ -20436,7 +22504,7 @@ function over(win) {
 		() => ksOpen(win),
 		1
 	]];
-	const html = briefHtml(win ? "win" : "dead") + cardBox();
+	const html = briefHtml(win ? "win" : "dead") + (win ? cubCard() : "") + cardBox();
 	const boss = BS.find((q) => q.fin), left = boss && Math.ceil(boss.hp / boss.mhp * 100);
 	if (win) panel("过年好", "年兽被赶跑了，全村放鞭炮、端饺子庆祝。", {
 		html,
@@ -21383,7 +23451,7 @@ var KB_BUILD = .5, KB_GAP = .35, KB_STAND_T = [
 ];
 function hurt(e, d, src, kx = 0, ky = 0, sub) {
 	if (e.hp <= 0) return;
-	d *= pw() * R(.9, 1.1) * zdHard(e);
+	d *= pw() * R(.9, 1.1) * zdHard(e) * roleLoud(src);
 	const cr = Math.random() < crit();
 	if (cr) d *= 2;
 	if (e.scare > 0) d *= MOOD.scareHurt;
@@ -21468,6 +23536,7 @@ function die(e) {
 	P.kills++;
 	moodKill(e);
 	wfKill(e);
+	roleKill(e);
 	cpEvent("kill");
 	if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
 	else {
@@ -22336,10 +24405,7 @@ function reset(daily) {
 	P.fu = fuNew();
 	P.yr = yrNew();
 	P.zo = zdNew(zdOpen() ? M.zo : "");
-	if (ch === "dragon") P.seg = Array.from({ length: 8 }, (_, i) => ({
-		x: -24 * i - 24,
-		y: 0
-	}));
+	roleNew(ch);
 }
 var guard = () => {
 	if (T < (P.safeT || 0)) return;
@@ -22348,11 +24414,11 @@ var guard = () => {
 };
 var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
-var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * P.rage;
+var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * P.rage * rolePw();
 var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1);
 var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0);
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");
-var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1);
+var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed();
 var ultRate = () => (1 + .08 * ps("wind")) * zdCharge(), pickMul = () => 1 + .3 * ps("bowl"), xpMul = () => (1 + .08 * ps("bowl")) * (bf("zuzong") ? 1.6 : 1), regen = () => .3 * ps("dump") + (bf("laba") ? P.mhp * .035 : 0);
 var size = () => 1 + .12 * (u("big") - u("small"));
 var maxChg = () => 1 + sk("roll2"), rollCd = () => 1.8 * (1 - .12 * sk("rollcd")) * (1 - .08 * ps("wind")) * zdRoll();
@@ -22760,7 +24826,7 @@ var CH = {
 	},
 	dragon: {
 		n: "舞龙姑娘",
-		d: "身后拖着龙身，碰到就伤敌。生命 120，稍慢",
+		d: `吃东西龙就长一节，最长 ${DRG.max} 节，能挂武器，翻滚甩尾。生命 120，稍慢`,
 		hp: 120,
 		sp: .95,
 		cost: 300
@@ -22778,6 +24844,21 @@ var CH = {
 		hp: 75,
 		sp: 1,
 		cost: 800
+	},
+	chef: {
+		n: "颠勺厨子",
+		d: `捡够 ${CHEF.need} 样食材就支锅开炒，菜能回血也能打妖怪。生命 78`,
+		hp: 78,
+		sp: 1,
+		cost: 1e3
+	},
+	cub: {
+		n: "守岁小年兽",
+		d: `小妖怪跟着它走，凑够 ${CUB.need} 只吼一声撒出去。怕响。生命 75，稍快`,
+		hp: 75,
+		sp: 1.05,
+		cost: 0,
+		hide: CUB.hint
 	}
 };
 var DF = [
@@ -22978,7 +25059,9 @@ var SRC = {
 	guard: "官兵",
 	ult: "醒狮吼",
 	ram: "翻滚撞击",
-	dragon: "龙身",
+	dragon: "龙身、甩尾和纸龙",
+	chef: "颠勺和出锅的菜",
+	cub: "跟班",
 	couplet: "春联",
 	string: "鞭炮串",
 	papercut: "窗花",
@@ -23487,448 +25570,6 @@ function yrBanner() {
 	g.restore();
 }
 var fuSign = () => fuFlipped() ? -1 : 1;
-
-// src/zodiac-draw.ts
-var zdTexs = {};
-function zdPaper(w, h, z, edge, fn) {
-	const mk = () => {
-		const c = document.createElement("canvas");
-		c.width = Math.ceil((w + 2 * edge + 4) * z);
-		c.height = Math.ceil((h + 2 * edge + 4) * z);
-		return c;
-	}, base = mk(), out = mk(), tint = mk(), old = g;
-	setG(base.getContext("2d"));
-	g.setTransform(z, 0, 0, z, base.width / 2, base.height / 2);
-	fn();
-	setG(old);
-	if (edge) {
-		const x = tint.getContext("2d"), o = out.getContext("2d");
-		x.drawImage(base, 0, 0);
-		x.globalCompositeOperation = "source-in";
-		x.fillStyle = PAPER;
-		x.fillRect(0, 0, base.width, base.height);
-		for (let i = 0; i < 14; i++) o.drawImage(tint, Math.cos(i / 14 * TAU) * edge * z, Math.sin(i / 14 * TAU) * edge * z);
-		o.drawImage(base, 0, 0);
-	}
-	return {
-		c: edge ? out : base,
-		w: w + 2 * edge + 4,
-		h: h + 2 * edge + 4
-	};
-}
-var ZD_FIRE = [
-	"#ff5a4d",
-	"#ffcf4a",
-	"#ff8fb0",
-	"#6fe0c8"
-];
-function artFire(c) {
-	g.lineCap = "round";
-	for (const [n, r0, r1, w, col] of [
-		[
-			26,
-			34,
-			94,
-			3.4,
-			c
-		],
-		[
-			20,
-			22,
-			66,
-			3,
-			"#ffe9a8"
-		],
-		[
-			12,
-			8,
-			38,
-			3,
-			c
-		]
-	]) for (let i = 0; i < n; i++) {
-		const a = i / n * TAU + r1, k = .86 + .14 * hash(i, r1), x = Math.cos(a), y = Math.sin(a);
-		g.strokeStyle = col;
-		g.lineWidth = w;
-		g.beginPath();
-		g.moveTo(x * r0, y * r0);
-		g.lineTo(x * r1 * k, y * r1 * k);
-		g.stroke();
-		circ(x * r1 * k, y * r1 * k, w * 1.05, "#fff6d0");
-	}
-}
-function artGlow(c) {
-	const l = g.createRadialGradient(0, 0, 0, 0, 0, 100);
-	l.addColorStop(0, c);
-	l.addColorStop(1, c.slice(0, 7) + "00");
-	g.fillStyle = l;
-	g.fillRect(-100, -100, 200, 200);
-}
-function artRays() {
-	for (let i = 0; i < 24; i++) {
-		const a = i / 24 * TAU, w = i % 2 ? .05 : .085;
-		g.fillStyle = i % 2 ? "#ffd87388" : "#ffb03c88";
-		g.beginPath();
-		g.moveTo(Math.cos(a - w * .4) * 60, Math.sin(a - w * .4) * 60);
-		g.lineTo(Math.cos(a - w) * 200, Math.sin(a - w) * 200);
-		g.lineTo(Math.cos(a + w) * 200, Math.sin(a + w) * 200);
-		g.lineTo(Math.cos(a + w * .4) * 60, Math.sin(a + w * .4) * 60);
-		g.fill();
-	}
-}
-function artWord(s) {
-	g.save();
-	g.rotate(Math.PI / 4);
-	for (const [r, c] of [[58, GOLD], [53, RED]]) {
-		g.fillStyle = c;
-		g.beginPath();
-		g.roundRect(-r, -r, r * 2, r * 2, 7);
-		g.fill();
-	}
-	g.strokeStyle = "#ffd873";
-	g.lineWidth = 2;
-	g.strokeRect(-46, -46, 92, 92);
-	g.restore();
-	g.font = "400 98px \"Ma Shan Zheng\",KaiTi,STKaiti,serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.lineJoin = "round";
-	g.lineWidth = 9;
-	g.strokeStyle = "#6b0d13";
-	g.strokeText(s, 0, 4);
-	g.fillStyle = "#ffe9a8";
-	g.fillText(s, 0, 4);
-	g.textBaseline = "alphabetic";
-}
-var ZD_ART = {
-	tiger: () => zdPaper(330, 214, 1.6, 4.5, artTiger),
-	paw: () => zdPaper(214, 270, 1.5, 5, artPaw),
-	slash: () => zdPaper(260, 264, 1.4, 0, artSlash),
-	monkey0: () => zdPaper(68, 90, 2, 2.5, () => artMonkey(0)),
-	monkey1: () => zdPaper(68, 90, 2, 2.5, () => artMonkey(1)),
-	rod: () => zdPaper(12, 88, 2, 2, artRod),
-	staff: () => zdPaper(86, 604, 1.3, 5, artStaff),
-	cloud: () => zdPaper(100, 48, 2, 2.5, () => artCloud()),
-	dhead: () => zdPaper(278, 214, 1.6, 4, artDragonHead),
-	dseg: () => zdPaper(84, 104, 1.5, 3, () => artDragonSeg()),
-	dseg2: () => zdPaper(84, 104, 1.5, 3, () => artDragonSeg(true)),
-	dtail: () => zdPaper(210, 96, 1.4, 3, () => artDragonTail()),
-	dleg: () => zdPaper(70, 84, 1.5, 3, artDragonLeg),
-	pearl: () => zdPaper(88, 88, 1.8, 3, artPearl),
-	pig0: () => zdPaper(162, 124, 1.8, 3, () => artPig(0)),
-	pig1: () => zdPaper(162, 124, 1.8, 3, () => artPig(1)),
-	lead0: () => zdPaper(162, 158, 2.4, 3, () => artPig(0, true)),
-	lead1: () => zdPaper(162, 158, 2.4, 3, () => artPig(1, true)),
-	ram0: () => zdPaper(180, 134, 1.9, 3.5, () => artRam(0)),
-	ram1: () => zdPaper(180, 134, 1.9, 3.5, () => artRam(1)),
-	fire0: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[0])),
-	fire1: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[1])),
-	fire2: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[2])),
-	fire3: () => zdPaper(204, 204, 1.2, 0, () => artFire(ZD_FIRE[3])),
-	glow: () => zdPaper(200, 200, .7, 0, () => artGlow("#ffc45cdd")),
-	rays: () => zdPaper(400, 400, 1, 0, artRays),
-	puff: () => zdPaper(100, 48, 1.4, 0, () => artCloud("#fff4dc", "#f6d79a"))
-};
-var ZD_NEED = {
-	tiger: [
-		"tiger",
-		"paw",
-		"slash"
-	],
-	monkey: [
-		"monkey0",
-		"monkey1",
-		"rod",
-		"staff",
-		"cloud",
-		"puff"
-	],
-	dragon: [
-		"dhead",
-		"dseg",
-		"dseg2",
-		"dtail",
-		"dleg",
-		"pearl",
-		"fire0",
-		"fire1",
-		"fire2",
-		"fire3"
-	],
-	pig: [
-		"pig0",
-		"pig1",
-		"lead0",
-		"lead1",
-		"puff"
-	],
-	sheep: [
-		"ram0",
-		"ram1",
-		"rays"
-	]
-};
-var zdTex = (k) => zdTexs[k] ??= ZD_ART[k]();
-var zdMedal = (k) => zdTexs["medal_" + k] ??= zdPaper(556, 556, .8, 6, () => artMedal(k));
-var zdWord = (s) => zdTexs[`w_${s}${fontIn(s)}`] ??= zdPaper(172, 172, 1.7, 3.5, () => artWord(s));
-function zdWarm(k) {
-	for (const n of ZD_NEED[k]) if (!zdTexs[n]) return zdTex(n), false;
-	if (!zdTexs.glow) return zdTex("glow"), false;
-	if (!zdTexs["medal_" + k]) return zdMedal(k), false;
-	for (const s of ZOO[k].s) if (!zdTexs[`w_${s}${fontIn(s)}`]) return zdWord(s), false;
-	return true;
-}
-function zdPut(t, x, y, k = 1, rot = 0, flip = 1, ky = k) {
-	g.save();
-	g.translate(x, y);
-	if (rot) g.rotate(rot);
-	g.scale(k * flip, ky);
-	g.drawImage(t.c, -t.w / 2, -t.h / 2, t.w, t.h);
-	g.restore();
-}
-var zdBack = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
-var zdLite = () => calm || qualNow() >= 1;
-function zdGround() {
-	const k = P.zo?.k;
-	if (k) zdWarm(k);
-	const a = zdAct();
-	if (!a) return;
-	const dl = a.long ? 1.15 : .7, dt = a.t + .15, dim = clamp(dt * 8, 0, 1) * clamp((dl - dt) * 2.6, 0, 1) * (calm ? .3 : .55);
-	if (dim > 0) {
-		g.globalAlpha = dim;
-		g.fillStyle = "#2a0510";
-		const m = Math.hypot(W, H);
-		g.fillRect(P.x - m, P.y - m, m * 2, m * 2);
-		g.globalAlpha = 1;
-	}
-	const l = a.long ? 1.15 : .75, t = a.t + .12;
-	if (t > 0 && t < l) {
-		const q = zdBack(clamp(t / .32, 0, 1)), fit = Math.min(W, H) * .86 / 556;
-		g.globalAlpha = clamp((l - t) * 2.6, 0, 1) * .94;
-		zdPut(zdMedal(a.k), P.x, P.y, fit * q * (1 + .05 * t), calm ? 0 : (1 - q) * -1.6 + (t - .3) * .12);
-		g.globalAlpha = 1;
-	}
-	for (const f of a.fx) {
-		const q = f.t / f.l;
-		if (f.k === "claw") {
-			const r = f.r / 118;
-			g.globalAlpha = clamp((1 - q) * 2.2, 0, 1) * .95;
-			zdPut(zdTex("slash"), f.x, f.y, r, f.f * .35, f.f);
-			g.globalAlpha = 1;
-		}
-	}
-	if (a.k === "sheep" && a.b.length && a.i < 3 && a.i > 0) {
-		const o = clamp(a.t / .35, 0, 1), r = ZD.sheep.ring * o;
-		g.globalAlpha = .85;
-		zdPut(zdTex("glow"), P.x, P.y, r / 74);
-		if (!zdLite()) {
-			g.globalAlpha = .7;
-			zdPut(zdTex("rays"), P.x, P.y, r / 200 * 1.35, T * .35);
-		}
-		g.globalAlpha = 1;
-		arc("#fff3da", 9, P.x, P.y, r, 0, TAU);
-		arc(RED, 5, P.x, P.y, r, 0, TAU);
-		g.setLineDash([2, 22]);
-		g.lineDashOffset = -T * 26;
-		arc(GOLD, 11, P.x, P.y, r, 0, TAU);
-		g.setLineDash([]);
-		g.lineDashOffset = 0;
-	}
-	if (a.k === "tiger") {
-		for (const b of a.b) if (b.q != null) {
-			g.globalAlpha = .4;
-			ell(b.x, b.y + 62, 110, 24, "#0a2f2c");
-			g.globalAlpha = 1;
-		}
-	}
-	if (a.k === "pig") for (const b of a.b) ell(b.x, b.y + 52 * b.z, 52 * b.z, 11 * b.z, "#0f4f4999");
-}
-var zdFxTop = {
-	claw(f, q) {
-		const t = f.t, k = f.r / 104, s = t < .08 ? 1.75 - t / .08 * .75 : 1 + .04 * Math.sin(Math.min(1, (t - .08) / .12) * Math.PI);
-		if (t < .36) {
-			g.globalAlpha = clamp((.36 - t) * 7, 0, 1);
-			zdPut(zdTex("paw"), f.x, f.y, k * s, f.f * .28, f.f);
-		}
-		g.globalAlpha = 1 - q;
-		arc(PAPER, 16 * (1 - q) + 2, f.x, f.y, f.r * (.5 + .75 * Math.sqrt(q)), 0, TAU);
-		arc(GOLD, 8 * (1 - q) + 1, f.x, f.y, f.r * (.5 + .75 * Math.sqrt(q)), 0, TAU);
-		zdChips(f, q, f.last ? 26 : 15, f.r * 1.35);
-	},
-	ring(f, q) {
-		const x = f.on ? P.x : f.x, y = f.on ? P.y : f.y;
-		g.globalAlpha = (1 - q) * (f.soft ? .7 : 1);
-		arc(PAPER, (f.soft ? 8 : 26) * (1 - q) + 2, x, y, f.r * Math.sqrt(q), 0, TAU);
-		arc(f.soft ? "#8fe0a0" : GOLD, (f.soft ? 5 : 14) * (1 - q) + 1, x, y, f.r * Math.sqrt(q), 0, TAU);
-	},
-	sun(f, q) {
-		g.globalAlpha = (1 - q) * .95;
-		zdPut(zdTex("rays"), f.x, f.y, f.r / 200 * (.5 + .8 * Math.sqrt(q)), q * .5);
-		zdChips(f, q, 34, f.r * 1.1);
-	},
-	dust(f, q) {
-		g.globalAlpha = 1 - q;
-		for (let i = 0; i < 10; i++) {
-			const a = i / 10 * TAU + .2, r = f.r * (.5 + 1 * Math.sqrt(q));
-			zdPut(zdTex("puff"), f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * .62, .85 * (1 - q * .4), 0, i % 2 ? 1 : -1);
-		}
-		zdChips(f, q, 26, f.r * 1.9);
-	},
-	puff(f, q) {
-		g.globalAlpha = (1 - q) * .9;
-		zdPut(zdTex("puff"), f.x, f.y - q * 12, f.r / 46 * (.6 + .6 * q));
-	},
-	pow(f, q) {
-		g.globalAlpha = 1 - q * q;
-		const r = f.r * (.5 + .7 * Math.sqrt(q));
-		g.fillStyle = [
-			"#fff6d0",
-			"#ffcf4a",
-			"#ff7a4d"
-		][f.i];
-		g.beginPath();
-		for (let i = 0; i < 16; i++) {
-			const a = i / 16 * TAU + f.i, v = i % 2 ? r * .42 : r;
-			g.lineTo(f.x + Math.cos(a) * v, f.y + Math.sin(a) * v);
-		}
-		g.fill();
-	},
-	fire(f, q) {
-		const o = 1 - Math.exp(-f.t * 9), k = f.r / 100 * (.25 + .75 * o);
-		g.globalCompositeOperation = "lighter";
-		if (f.t < .3) {
-			g.globalAlpha = (1 - f.t / .3) * .7;
-			zdPut(zdTex("glow"), f.x, f.y, f.r / 100 * 1.3);
-		}
-		g.globalCompositeOperation = "source-over";
-		g.globalAlpha = clamp((1 - q) * 1.9, 0, 1);
-		zdPut(zdTex("fire" + f.c), f.x, f.y + 26 * q * q, k, f.g);
-	}
-};
-function zdChips(f, q, n, r) {
-	if (zdLite()) n >>= 1;
-	g.globalAlpha = clamp((1 - q) * 2, 0, 1);
-	for (let i = 0; i < n; i++) {
-		const a = hash(i, f.x) * TAU, v = r * (.35 + .75 * hash(i, 9)) * (1 - (1 - q) ** 3), s = 5 + 6 * hash(i, 4), w = Math.cos(q * 9 + i);
-		g.fillStyle = [
-			RED,
-			GOLD,
-			PAPER
-		][i % 3];
-		g.beginPath();
-		const x = f.x + Math.cos(a) * v, y = f.y + Math.sin(a) * v * .86 + 60 * q * q - 40 * q;
-		g.moveTo(x - s * w, y - s * .6);
-		g.lineTo(x + s * w, y - s * .3);
-		g.lineTo(x + s * w * .8, y + s * .7);
-		g.lineTo(x - s * w, y + s * .4);
-		g.fill();
-	}
-}
-var ZD_BODY = {
-	tiger(a) {
-		for (const b of a.b) {
-			if (b.q == null) continue;
-			const up = Math.sin(b.q * Math.PI), far = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), y = b.y - 78 - up * Math.min(150, 50 + far * .25), rot = b.face * ((b.q - .5) * .75);
-			if (!zdLite() && up > .15) for (let i = 2; i > 0; i--) {
-				g.globalAlpha = .16 * (3 - i);
-				zdPut(zdTex("tiger"), b.x - (b.x1 - b.x0) * .09 * i, y - (b.y1 - b.y0) * .09 * i, 1.08, rot, b.face);
-			}
-			g.globalAlpha = 1;
-			const sq = b.land && !b.out ? 1 - .12 * Math.max(0, 1 - (b.t - ZD.tiger.gap * .62) * 9) : 1;
-			zdPut(zdTex("tiger"), b.x, y, 1.12 * (2 - sq), rot, b.face, 1.12 * sq);
-		}
-	},
-	monkey(a) {
-		const c = ZD.monkey;
-		if (a.sx != null && a.t < 1) {
-			const q = clamp(a.t / .34, 0, 1), s = clamp((a.t - .62) / .3, 0, 1), y = a.sy - 250 - (1 - q * q) * (H + 200), k = 1 - s;
-			if (k > .02) zdPut(zdTex("staff"), a.sx, y + 270 * s, 1.05 * k, a.t > .34 ? Math.sin(a.t * 60) * .02 * Math.max(0, .6 - a.t) : 0);
-		}
-		const end = .62 + c.sec[a.lv];
-		for (const b of a.b) {
-			const out = b.up > 0, flip = b.hop > 0 ? (1 - b.hop / .34) * TAU * b.f : out ? b.up * 9 * b.f : 0, jump = b.hop > 0 ? Math.sin((1 - b.hop / .34) * Math.PI) * 70 : Math.abs(Math.sin(b.t * 11)) * 9, y = b.y - 12 - jump;
-			if (!out) ell(b.x, b.y + 34, 20, 6, "#0f4f4999");
-			else zdPut(zdTex("cloud"), b.x, y + 34, 1.15, 0, b.f);
-			const h = b.hit > 0 ? 1 - b.hit / .22 : 0, ang = b.f * (b.hit > 0 ? -1.5 + 3.3 * h : -.5 + .12 * Math.sin(b.t * 11));
-			if (b.hit > 0) {
-				g.globalAlpha = 1 - h;
-				const c0 = b.f > 0 ? -2.3 : Math.PI + 2.3, c1 = c0 + b.f * 2.9 * (.25 + .75 * h);
-				g.strokeStyle = "#ffe9a8";
-				g.lineWidth = 15 * (1 - h) + 3;
-				g.lineCap = "round";
-				g.beginPath();
-				g.arc(b.x + b.f * 8, y, 60, c0, c1, b.f < 0);
-				g.stroke();
-				g.globalAlpha = 1;
-			}
-			const z = 1.25;
-			zdPut(zdTex(Math.sin(b.t * 11) > 0 ? "monkey0" : "monkey1"), b.x, y, z, flip, b.f);
-			if (!flip) zdPut(zdTex("rod"), b.x + b.f * 20 + Math.sin(ang) * 34, y + 4 - Math.cos(ang) * 34, 1.28, ang);
-		}
-	},
-	dragon(a) {
-		const c = ZD.dragon, n = c.seg[a.lv], f = n > 38 ? 1.12 : 1;
-		for (let w = 0; w < c.n[a.lv]; w++) {
-			const seg = zdTex(w ? "dseg2" : "dseg"), L = zdDragonBody(a, w);
-			for (let j = L.length - 1; j >= 1; j--) {
-				const [x, y0, r] = L[j], q = j / n, k = f * (j < 4 ? .86 + .04 * j : 1.02 - .62 * Math.max(0, q - .25) ** 1.2), y = y0 + Math.sin((a.t - j * .034) * 16) * 5;
-				if (j === n) {
-					zdPut(zdTex("dtail"), x, y, k * 1.25, r);
-					continue;
-				}
-				if (j === 7 || j === Math.round(n * .52)) zdPut(zdTex("dleg"), x - Math.sin(r) * 38 * k, y + Math.cos(r) * 38 * k, k * 1.1, r);
-				zdPut(seg, x, y, k, r);
-			}
-			if (!L.length) continue;
-			const [x, y, r] = L[0], up = Math.cos(r) < 0 ? -1 : 1, [px, py] = zdDragonAt(a, a.t + .2, w);
-			zdPut(zdTex("dhead"), x, y, .98 * f, r + (up < 0 ? Math.PI : 0), up);
-			g.globalCompositeOperation = "lighter";
-			g.globalAlpha = .8;
-			zdPut(zdTex("glow"), px, py, .75);
-			g.globalAlpha = 1;
-			g.globalCompositeOperation = "source-over";
-			zdPut(zdTex("pearl"), px, py, .95, T * 5);
-		}
-	},
-	pig(a) {
-		for (const b of a.b) {
-			const s = Math.sin(b.t * 20 + b.i * 1.7), y = b.y - Math.abs(s) * 15 * b.z;
-			zdPut(zdTex((b.lead ? "lead" : "pig") + (s > 0 ? 0 : 1)), b.x, y, b.z, b.d * s * .07, b.d);
-		}
-	},
-	sheep(a) {
-		const L = [...a.b].sort((p, q) => p.y - q.y);
-		for (const b of L) {
-			const s = Math.sin(b.t * (a.i === 1 ? 8 : 20)), k = .92 + .35 * (b.q || 0), y = b.y - 14 - Math.abs(s) * 8;
-			ell(b.x, b.y + 42, 48 * k, 11, "#0f4f4999");
-			zdPut(zdTex("ram" + (s > 0 ? 0 : 1)), b.x, y, k, a.i >= 2 ? b.f * .16 : 0, b.f);
-		}
-	}
-};
-function zdTop() {
-	const a = zdAct();
-	if (!a) return;
-	g.save();
-	for (const f of a.fx) if (f.k === "puff" || f.k === "dust" || f.k === "ring" || f.k === "sun" || f.k === "claw" || f.k === "fire") zdFxTop[f.k](f, f.t / f.l);
-	g.globalAlpha = 1;
-	if (a.t >= 0) ZD_BODY[a.k](a);
-	for (const f of a.fx) if (f.k === "pow") zdFxTop[f.k](f, f.t / f.l);
-	g.restore();
-}
-function zdScreen() {
-	const a = zdAct();
-	if (!a || a.t < 0) return;
-	const end = a.long ? ZD_TITLE.long : ZD_TITLE.short;
-	if (a.t > end) return;
-	const s = ZOO[a.k].s, n = Math.min(124, (W - 24) / 4.1), k = n / 172, y = H * (W > H ? BS.length ? .33 : .19 : BS.length ? .35 : .2), out = clamp((end - a.t) / .22, 0, 1);
-	for (let i = 0; i < s.length; i++) {
-		const q = clamp((a.t - i * .075) / .17, 0, 1);
-		if (q <= 0) continue;
-		g.globalAlpha = Math.min(1, q * 2) * out;
-		zdPut(zdWord(s[i]), W / 2 + (i - 1.5) * n, y - (1 - out) * 30, k * 1.12 * (calm ? 1 : 2.1 - 1.1 * zdBack(q)), i % 2 ? .04 : -.04);
-	}
-	g.globalAlpha = 1;
-}
 
 // src/finale-draw.ts
 var dumplingAt = (x, y) => {
@@ -24489,17 +26130,14 @@ function draw() {
 			g.globalAlpha = 1;
 		}
 	}
-	for (let i = P.seg.length - 1; i >= 0; i--) {
-		const s = P.seg[i];
-		put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * .055) * sz);
-	}
+	roleGround(sz, pcBusy());
 	const L = E.filter((e) => vis(e, 120));
 	L.push(P, ...AL, ...pcBusy() ? [] : [...rivalList(), ...parList()], ...doorItems());
 	if (P.clone) L.push(P.clone);
 	L.sort((a, c) => a.y - c.y);
 	const hero = (o, al) => {
 		g.globalAlpha = al;
-		put(SP[P.ch][P.walk ? (P.walk * 9 | 0) % 2 : 0], o.x, o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0), sz, P.face, P.dash > 0 ? P.face * (1 - P.dash / .22) * TAU : 0);
+		put(SP[heroKey()][P.walk ? (P.walk * 9 | 0) % 2 : 0], o.x, o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0) + roleHop(), sz, P.face, P.dash > 0 ? P.face * (1 - P.dash / .22) * TAU : 0);
 		g.globalAlpha = 1;
 	};
 	for (const e of L) {
@@ -24567,6 +26205,7 @@ function draw() {
 		if (e.fin && nianPose(e)) continue;
 		const skin = e.fin ? nianSkinOf(e) : skinOf(e), face = P.x < e.x ? -1 : 1;
 		put(face < 0 && skin.l || skin, e.x + scareShake(e), e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0), e.z * sq * (e.scare > 0 ? .92 : 1), face, e.stun > 0 ? .18 : Math.sin(e.t * 7) * .06, e.fl > 0 || e.fuse && Math.sin(e.t * 40) > 0);
+		cubAwe(e);
 		if (e.stun > 0) for (let i = 0; i < 3; i++) {
 			const a = T * 6 + i * 2.1;
 			circ(e.x + Math.cos(a) * e.r * .8, e.y - e.r - 8 + Math.sin(a) * 4, 3.2, "#ffdf5e");
@@ -24642,6 +26281,7 @@ function draw() {
 	pcTop();
 	sealTop();
 	zdTop();
+	roleTop(sz, pcBusy());
 	fuDizzy();
 	for (const q of EB) if (vis(q)) {
 		circ(q.x, q.y, q.r + 3, PAPER);
@@ -24820,7 +26460,7 @@ if (typeof location !== "undefined" && location.protocol === "https:") {
 }
 
 // src/main.ts
-if (!CH[M.ch]) M.ch = "lion";
+if (!CH[M.ch] || CH[M.ch].hide && !M.own[M.ch]) M.ch = "lion";
 resize();
 reset();
 for (const [k, x, y] of [

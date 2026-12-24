@@ -5,7 +5,7 @@ import { clock, pct } from './util';
 import { END_CFG, endGoldOk, endShieldOk } from './endless';
 import { icon } from './sprites';
 import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP, evoName, evoDesc } from './data-gear';
-import { BUFF, SRC, DUR } from './data-world';
+import { BUFF, SRC, DUR, CH } from './data-world';
 import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, pickMul, xpMul, regen } from './stats';
 import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
@@ -16,6 +16,7 @@ import { DOOR, SEAL } from './door';
 import { ZD, ZOO, zdIcon, zdSrc } from './zodiac';
 
 import { YR } from './yuanri';
+import { roleRows } from './roles';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
 function pzProbe(ps = {}, bfs = {}) {
@@ -244,6 +245,16 @@ function pzZodiac() {
     `已强化 ${z.lv}/${ZD.max}`,
   );
 }
+// 有专门玩法的角色：现在到哪一步、每样管什么
+function pzRole() {
+  const L = roleRows();
+  return L.length
+    ? pzSection(
+        CH[P.ch].n,
+        `<div class="pz-cp">${L.map(r => `<div>${pzImg(r.i)}<div class="pz-hd"><b><em>${r.em}</em>${r.b}</b></div><p>${r.t}</p></div>`).join('')}</div>`,
+      )
+    : '';
+}
 // 《元日》：亮过一句以后才露面，没亮的只给一点提示
 function pzYuanri() {
   const n = P.yr.lit.filter(Boolean).length;
@@ -283,6 +294,7 @@ ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
+${pzRole()}
 ${pzZodiac()}
 ${pzCouplet(sum)}
 ${pzYuanri()}

@@ -28,6 +28,8 @@ import { zdGround, zdTop } from './zodiac-draw';
 import { parList, parDraw } from './parade';
 import { lfOn } from './lantern';
 import { lfDraw } from './lantern-draw';
+import { heroKey, roleHop } from './roles';
+import { roleGround, roleTop, cubAwe } from './roles-draw';
 
 export function draw() {
   if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
@@ -158,10 +160,7 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
-  for (let i = P.seg.length - 1; i >= 0; i--) {
-    const s = P.seg[i];
-    put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
-  }
+  roleGround(sz, pcBusy());
   const L: any[] = E.filter(e => vis(e, 120));
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
   if (P.clone) L.push(P.clone);
@@ -169,9 +168,9 @@ export function draw() {
   const hero = (o, al) => {
     g.globalAlpha = al;
     put(
-      SP[P.ch][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
+      SP[heroKey()][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
       o.x,
-      o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0),
+      o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0) + roleHop(),
       sz,
       P.face,
       P.dash > 0 ? P.face * (1 - P.dash / 0.22) * TAU : 0,
@@ -257,6 +256,7 @@ export function draw() {
       e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
       e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
     );
+    cubAwe(e);
     if (e.stun > 0)
       for (let i = 0; i < 3; i++) {
         const a = T * 6 + i * 2.1;
@@ -341,6 +341,7 @@ export function draw() {
   pcTop();
   sealTop();
   zdTop();
+  roleTop(sz, pcBusy());
   fuDizzy();
   for (const q of EB)
     if (vis(q)) {

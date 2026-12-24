@@ -19,6 +19,10 @@ import { ZOO, zdIcon, zdKeys, zdNorm, zdOpen } from './zodiac';
 import { flagBegin, flagEntry, flagLead, flagPage } from './flag';
 import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
+import { roleNew, ROLE_MORE } from './roles';
+
+// 还没解锁的隐藏角色：只给一句提示
+const chHid = (k: string) => CH[k].hide && !M.own[k];
 
 export const dayKey = () => {
   const d = new Date();
@@ -113,6 +117,13 @@ export function dexHtml(all?) {
     ]
       .map(([a, b, c]) => `<div><b>${b}</b><span>${a}：${c}</span></div>`)
       .join('')}</div>
+    <h2>角色</h2><div class="dex a ch">${Object.keys(CH)
+      .map(k =>
+        chHid(k) && !all
+          ? `<div class="no"><img alt="" src="${icon(k)}"><b>？？？</b><span>${CH[k].hide}</span></div>`
+          : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${ROLE_MORE[k] ? `${ROLE_MORE[k]()}。生命 ${CH[k].hp}` : CH[k].d}</span></div>`,
+      )
+      .join('')}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
       .map(k => it(k, ENAME[k], '', all || S[k], how(k)))
       .join('')}</div>
@@ -176,7 +187,7 @@ export function menu(pg = 'main') {
     )
       .map(
         k =>
-          `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
+          `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${chHid(k) ? 'hid' : M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? '？？？' : CH[k].n}</b><small>${M.own[k] || chHid(k) ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
       )
       .join('')}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${zdPick()}`;
@@ -260,6 +271,10 @@ $('menu').onclick = e => {
   if ((d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up))) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)))
     return menu('shop');
   if (d.ch) {
+    if (chHid(d.ch)) {
+      $('menu').querySelector('.cd').textContent = CH[d.ch].hide;
+      return;
+    }
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {
         $('menu').querySelector('.cd').textContent =
@@ -271,7 +286,7 @@ $('menu').onclick = e => {
     }
     M.ch = d.ch;
     P.ch = d.ch;
-    P.seg = d.ch === 'dragon' ? Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 })) : [];
+    roleNew(d.ch);
   }
   if (d.zo !== undefined) M.zo = zdNorm(d.zo);
   if (d.df) M.df = +d.df;

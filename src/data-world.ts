@@ -3,6 +3,7 @@ import { P } from './state';
 import { BOSS_AT } from './util';
 import { heal } from './stats';
 import { edict } from './items';
+import { DRG, CHEF, CUB } from './roles-data';
 
 // 限时效果的总时长（秒）
 export const DUR = {
@@ -140,12 +141,33 @@ export const RID = [
   ['人在草木中（打一字）', '茶', '花', '苗'],
   ['有头没有尾，有角没有嘴，扳动它的角，嘴里直流水', '水龙头', '茶壶', '牛'],
 ];
-// 角色：hp 生命，sp 移速倍率，cost 解锁所需压岁钱
-export const CH = {
+// 角色：hp 生命，sp 移速倍率，cost 解锁所需压岁钱；hide 是隐藏角色，没解锁时只给一句提示
+export const CH: Record<string, { n: string; d: string; hp: number; sp: number; cost: number; hide?: string }> = {
   lion: { n: '舞狮少年', d: '攻守均衡，生命 100', hp: 100, sp: 1, cost: 0 },
-  dragon: { n: '舞龙姑娘', d: '身后拖着龙身，碰到就伤敌。生命 120，稍慢', hp: 120, sp: 0.95, cost: 300 },
+  dragon: {
+    n: '舞龙姑娘',
+    d: `吃东西龙就长一节，最长 ${DRG.max} 节，能挂武器，翻滚甩尾。生命 120，稍慢`,
+    hp: 120,
+    sp: 0.95,
+    cost: 300,
+  },
   stilts: { n: '高跷艺人', d: '普通小年兽和蝙蝠够不着，但子弹更疼。生命 80', hp: 80, sp: 1.05, cost: 500 },
   smith: { n: '打铁花匠', d: '自带铁花，攻击范围 +25%。生命 75', hp: 75, sp: 1, cost: 800 },
+  chef: {
+    n: '颠勺厨子',
+    d: `捡够 ${CHEF.need} 样食材就支锅开炒，菜能回血也能打妖怪。生命 78`,
+    hp: 78,
+    sp: 1,
+    cost: 1000,
+  },
+  cub: {
+    n: '守岁小年兽',
+    d: `小妖怪跟着它走，凑够 ${CUB.need} 只吼一声撒出去。怕响。生命 75，稍快`,
+    hp: 75,
+    sp: 1.05,
+    cost: 0,
+    hide: CUB.hint,
+  },
 };
 // 难度：hp 血量、dmg 伤害、sp 速度、coin 压岁钱倍率
 export const DF = [
@@ -238,7 +260,9 @@ export const SRC = {
   guard: '官兵',
   ult: '醒狮吼',
   ram: '翻滚撞击',
-  dragon: '龙身',
+  dragon: '龙身、甩尾和纸龙',
+  chef: '颠勺和出锅的菜',
+  cub: '跟班',
   couplet: '春联',
   string: '鞭炮串',
   papercut: '窗花',

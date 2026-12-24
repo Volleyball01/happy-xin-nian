@@ -25,6 +25,7 @@ import { festClear } from './door';
 import { zdSrc } from './zodiac';
 import { lfOn, lfSkip, lfStart } from './lantern';
 import { ksOpen } from './keepsake';
+import { cubCount, cubCard } from './cub';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -120,6 +121,7 @@ export function settle(win, bossDeath = false) {
   } else M.best[di] = { t: Math.max(b.t, T), k: Math.max(b.k, P.kills), w: b.w + (win ? 1 : 0) };
   if (P.kills >= 1e4) ach('kill');
   if (win) {
+    cubCount(); // 隐藏角色
     ach('win');
     if (di === 1) ach('hard');
     if (di === 2) {
@@ -207,7 +209,7 @@ export function over(win) {
         ]
       : [];
   const pic = [['看合影', () => ksOpen(win), 1]];
-  const html = briefHtml(win ? 'win' : 'dead') + cardBox();
+  const html = briefHtml(win ? 'win' : 'dead') + (win ? cubCard() : '') + cardBox();
   const boss = BS.find(q => q.fin),
     left = boss && Math.ceil((boss.hp / boss.mhp) * 100);
   if (win)
