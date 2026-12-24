@@ -223,7 +223,10 @@ export function pcStart(long = !M.seen.cutShow) {
   P.lan = [];
   P.vx = P.vy = P.inv = P.dash = P.dbuf = P.shake = 0;
   P.note = P.quip = null;
-  for (const o of GEM) if (Math.hypot(o.x - P.x, o.y - P.y) < PC.R + 40) o.fly = 700;
+  // 门框、福地和倒福先收走，免得盖住红纸
+  P.door.on = P.fu.zone = null;
+  P.fu.flip = 0;
+  for (const o of GEM) if (o.k !== 'fu' && Math.hypot(o.x - P.x, o.y - P.y) < PC.R + 40) o.fly = 700;
   q.show = {
     st: 'lay',
     tt: 0,

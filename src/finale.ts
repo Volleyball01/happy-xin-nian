@@ -35,6 +35,7 @@ import { labResume } from './lab';
 import { happenStop } from './happen';
 import { pcStop } from './papercut';
 import { rivalStop } from './rival';
+import { festClear } from './door';
 
 // 时长（秒）：改节奏只动这里。count 是每个数停多久，一下比一下快
 export const FIN = {
@@ -53,6 +54,7 @@ export function finaleStart(kind: 'win' | 'dawn' = 'win', after?: () => void) {
   happenStop();
   pcStop();
   rivalStop();
+  festClear();
   // 练功房也演，只是不记成绩，演完接着练，年味退回原来的样子
   if (kind === 'win' && P.lab && !after) {
     const { mood, moodOn } = P;

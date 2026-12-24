@@ -11,6 +11,9 @@ import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
+import { DOOR, SEAL } from './door';
+
+import { YR } from './yuanri';
 
 // 只带指定宝物或限时效果时的属性值：面板上的单项数值直接用游戏的算式算出来
 function pzProbe(ps = {}, bfs = {}) {
@@ -186,6 +189,7 @@ function pzNian() {
 <p><b>恐惧 ${Math.floor(b.fear || 0)}%：</b>涨满就撕掉一层纸，撕满 ${FEAR.layers} 层它就逃跑。把血打空也算赢。</p>
 <p><b>怎么涨：</b>碰一下红灯笼 +${FEAR.lamp}、铜锣 +${FEAR.gong}、鞭炮 +${FEAR.crack}，哪个都行，离年兽越近涨得越多，用完 ${FEAR.back} 秒后再冒出来。醒狮吼 +${FEAR.ult}；灯笼、爆竹、铜锣这三样武器打中它也会涨一点。</p>
 <p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
+${cpPair() ? `<p><b>春联也能镇它：</b>院里会多一个空门框，走过去贴上，定住年兽 ${SEAL.sec} 秒，恐惧 +${SEAL.fear}。每撕一层可以再用一次。</p>` : ''}
 </section>`;
 }
 // 春联：三条各是什么、现在的实际数值、还差多少触发
@@ -214,8 +218,22 @@ function pzCouplet(sum) {
           )
         : '') +
       (c.b ? row('cp_' + c.b, '横批', CP_B[c.b].s, '', CP_B[c.b].d()) : '')
-    }${P.dmg.couplet ? pzBar('本局伤害', P.dmg.couplet, sum) : ''}</div>`,
+    }${P.dmg.couplet ? pzBar('本局伤害', P.dmg.couplet, sum) : ''}</div>${
+      cpPair()
+        ? `<p class="pz-none">门框：凑齐时在身边落一道，之后隔 ${DOOR.gap} 秒且又触发 ${DOOR.n} 次，或者隔 ${DOOR.late} 秒且又触发过，就再落一道。立 ${DOOR.sec} 秒，挡住小怪和子弹，精英变慢，你能自由穿过。</p>`
+        : ''
+    }`,
     cpPair() ? `已触发 ${c.n} 次` : '',
+  );
+}
+// 《元日》：亮过一句以后才露面，没亮的只给一点提示
+function pzYuanri() {
+  const n = P.yr.lit.filter(Boolean).length;
+  if (!n) return '';
+  return pzSection(
+    '《元日》',
+    `<div class="pz-yr">${YR.poem.map((t, i) => (P.yr.lit[i] ? `<p class="on">${t}</p>` : `<p>？？？？？？？<small>${YR.hint[i]}</small></p>`)).join('')}</div>`,
+    `${n} / 4 句`,
   );
 }
 export function pauseBoard() {
@@ -247,6 +265,7 @@ ${pzKept()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
 ${pzCouplet(sum)}
+${pzYuanri()}
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection(
   '宝物',

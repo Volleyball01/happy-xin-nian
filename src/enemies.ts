@@ -134,7 +134,7 @@ export function enemies(dt) {
       if (fz || e.root > 0) s = 0;
       if (e.vx != null) {
         if (s) {
-          const ff = P.fast || 1;
+          const ff = (P.fast || 1) * (e.slow > 0 ? 0.5 : 1);
           e.x += e.vx * dt * ff;
           e.y += e.vy * dt * ff;
         } else {

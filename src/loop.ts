@@ -16,6 +16,9 @@ import { endRollInv } from './endless';
 import { quipTick } from './quips';
 import { pcBusy, pcHot, pcStep } from './papercut';
 import { cpAsk, cpEvent, cpStep } from './couplet';
+import { doorStep, festClear } from './door';
+import { fuTurn, fuStep, fuTake } from './fu';
+import { yrStep } from './yuanri';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -46,7 +49,8 @@ export function pickups(dt) {
       } else if (q.k === 'couplet') {
         P.q.push(cpAsk);
         sfx('paper');
-      } else use(q.k);
+      } else if (q.k === 'fu') fuTake(q);
+      else use(q.k);
     }
   }
   setGEM(GEM.filter(q => !q.got));
@@ -64,7 +68,7 @@ export function input() {
     }
   }
   const m = Math.hypot(x, y);
-  return m ? [x / m, y / m] : [0, 0];
+  return m ? fuTurn(x / m, y / m) : [0, 0]; // 倒福时画面倒着，方向按玩家看到的来
 }
 export function dash() {
   if (mode === 'play' && !pcBusy()) {
@@ -168,6 +172,9 @@ export function step(dt, mv = input()) {
   if (mode !== 'play') return;
   nianFight(dt);
   cpStep(dt);
+  doorStep(dt);
+  fuStep(dt);
+  yrStep(dt);
   pickups(dt);
   const pf = Math.pow(0.94, dt * 60);
   for (const p of PT) {

@@ -17,6 +17,7 @@ import { happenStop } from './happen';
 import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { pcInfo } from './papercut-draw';
+import { festClear } from './door';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -112,6 +113,7 @@ export function over(win) {
   happenStop();
   pcStop();
   rivalStop();
+  festClear();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;

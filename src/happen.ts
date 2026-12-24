@@ -24,6 +24,8 @@ import {
 import { MJ, RUNNER } from './happen2-data';
 import { mjStart, mjStep, hbmanStart, hbmanStep, hbmanEnd, side2Tick, side2Stop } from './happen2';
 import { mjGround, mjTop, mjScreen, hbmanGround, hbmanTop } from './happen2-draw';
+import { WF } from './happen3-data';
+import { wfStart, wfStep, wfGround } from './happen3';
 
 // 数值都在这里
 export const HAP = {
@@ -443,6 +445,15 @@ export const HAPS: Record<string, HapDef> = {
     end: s => hbmanEnd(s),
     ground: s => hbmanGround(s),
     top: s => hbmanTop(s),
+  },
+  fuzi: {
+    n: '满院写福',
+    d: `地上铺开一个大福字，${WF.sec} 秒内踩着笔画走、在笔画边打跑妖怪，把 ${WF.strokes.length} 笔都写红。写完清一大片、回血 ${Math.round(WF.heal * 100)}%，还多一次强化`,
+    icon: 'hapFu',
+    span: WF.sec + 4,
+    start: s => wfStart(s),
+    step: (s, dt) => wfStep(s, dt),
+    ground: s => wfGround(s),
   },
 };
 
