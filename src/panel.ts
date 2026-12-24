@@ -28,7 +28,7 @@ export function panel(t, l, { info = [], acts = [], html = '' } = {}) {
   $('opts').innerHTML = opts
     .map(
       (o, i) =>
-        `<button class="opt ${o.evo ? 'evo' : ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
+        `<button class="opt ${o.evo ? 'evo' : ''} ${o.cls || ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
     )
     .join('');
   $('panel').hidden = false;

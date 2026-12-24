@@ -59,6 +59,23 @@ export function sfx(k) {
     tone(150, t, 0.3, 0.05, 'triangle', 42);
     tone(2300, t + 0.08, 0.35, 0.008, 'sine', 900);
   }
+  // 春联：纸声、贴上那一下、凑齐、回血、下雪
+  if (k === 'paper') {
+    tone(2600, t, 0.05, 0.03, 'sawtooth', 1200);
+    tone(3200, t + 0.06, 0.07, 0.025, 'sawtooth', 1500);
+    tone(784, t + 0.1, 0.35, 0.05, 'triangle', 1047);
+  }
+  if (k === 'slap' || k === 'cpjoin') {
+    tone(1400, t, 0.045, 0.14, 'square', 160);
+    tone(170, t, 0.18, 0.26, 'triangle', 55);
+  }
+  if (k === 'cpjoin') {
+    tone(1500, t + 0.16, 0.045, 0.14, 'square', 170);
+    tone(180, t + 0.16, 0.2, 0.26, 'triangle', 55);
+    [67, 72, 74, 79, 84].forEach((n, i) => tone(hz(n), t + 0.34 + i * 0.08, 0.7, 0.1, 'triangle'));
+  }
+  if (k === 'cpheal') [72, 76, 79].forEach((n, i) => tone(hz(n), t + i * 0.06, 0.3, 0.035, 'sine'));
+  if (k === 'cpsnow') [91, 88, 95, 86].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.4, 0.022, 'sine'));
   if (k === 'roar') {
     tone(95, t, 1.3, 0.35, 'sawtooth', 38);
     tone(70, t + 0.1, 1.3, 0.3, 'square', 30);

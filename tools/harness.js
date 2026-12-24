@@ -55,7 +55,7 @@ function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;con
   for(const e of Z.E){const dx=P.x-e.x,dy=P.y-e.y,m=Math.hypot(dx,dy)-e.r;if(m<rad+(e.r>40?120:0)){const w=(1/Math.max(6,m))**1.5*400;x+=dx/(m+e.r)*w;y+=dy/(m+e.r)*w}}
   for(const b of Z.EB){const dx=P.x-b.x,dy=P.y-b.y,m=Math.hypot(dx,dy);if(m<90){x+=dx/m*12;y+=dy/m*12}}
   for(const h of Z.HZ){const dx=P.x-h.x,dy=P.y-h.y,m=Math.hypot(dx,dy)||1;if(m<h.r+25){x+=dx/m*25;y+=dy/m*25}}
-  let g=null,d=1e9;for(const q of Z.GEM){const m=Math.hypot(q.x-P.x,q.y-P.y)-(q.k!=='coin'?200:0);if(m<d){d=m;g=q}}
+  let g=null,d=1e9;for(const q of Z.GEM){const m=Math.hypot(q.x-P.x,q.y-P.y)-(q.k==='couplet'?500:q.k!=='coin'?200:0);if(m<d){d=m;g=q}}
   for(const o of Z.OB){const m=Math.hypot(o.x-P.x,o.y-P.y);if(m<500&&!(o.k==='cai'&&m<60)){g=o;break}}
   if(fear&&P.nian){let q=1e9;for(const o of P.nian.g)if(o.st==='ready'){const m=Math.hypot(o.x-P.x,o.y-P.y);if(m<q){q=m;g=o}}}
   if(g){const m=Math.hypot(g.x-P.x,g.y-P.y)||1;x+=(g.x-P.x)/m*2.6;y+=(g.y-P.y)/m*2.6}
@@ -65,6 +65,7 @@ function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;con
 function choose(G,Z,skill){
   const o=Z.opts,t=G.els.title.textContent;let i=o.findIndex(a=>a.evo);
   if(t==='年货摊'){i=o.findIndex(a=>a.cost<=Z.P.money&&!a.swap);if(i<0){Z.close();return}}
+  if(t==='捡到红纸'&&skill==='good'){i=o.findIndex(a=>/→/.test(a.tag));if(i<0||G.random()<.5){const j=o.findIndex(a=>a.tag==='新横批');if(j>=0)i=j}}
   if(i<0)i=o.findIndex(a=>/搭档/.test(a.hint||'')&&a.tag==='新宝物');
   if(i<0&&skill==='good'){let b=-1;o.forEach((a,j)=>{const l=Z.P.wp[a.k]||0;if(l>b&&a.k in Z.P.wp){b=l;i=j}});if(i<0)i=o.findIndex(a=>a.tag==='新武器')}
   if(i<0)i=G.random()*o.length|0;

@@ -22,6 +22,7 @@ import { setFast } from './speed';
 import { Q } from './quality-ui';
 import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
+import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpTextL, cpTextU } from './couplet';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -42,7 +43,7 @@ const labNum = (v: any, lo: number, hi: number, fb = 0) => {
 };
 
 function labDefaultCfg(): any {
-  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {} };
+  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: cpNorm(null) };
 }
 function labNormCfg(raw: any): any {
   const o: any = labDefaultCfg();
@@ -70,10 +71,11 @@ function labNormCfg(raw: any): any {
     if (v > 0) o.up[k] = v;
   }
   if (o.up.small && o.up.big) delete o.up.big;
+  o.cp = cpNorm(raw.cp);
   return o;
 }
 
-let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {} },
+let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: null },
   labCfgLoaded = false;
 let labOpenFlag = false;
 let labTab = 'when';
@@ -124,6 +126,7 @@ function labSyncCfgFromP() {
     if (v > 0) o.up[k] = v;
   }
   if (o.up.small && o.up.big) delete o.up.big;
+  o.cp = cpNorm(P.cp);
   labCfg = o;
   labSaveCfg();
 }
@@ -330,6 +333,8 @@ export function labStart() {
   P.mhp = Math.max(1, CH[c.ch].hp + 20 * (P.ps.dump || 0) + 15 * (P.up.hp || 0));
   P.hp = P.mhp;
   P.chg = 1 + (P.sk.roll2 || 0);
+  P.cp.noB = false;
+  cpLoad(c.cp);
   labSeek(c.startMin * 60);
   P.lab = 1;
   labSaveCfg();
@@ -367,6 +372,33 @@ function labSteppers(live: boolean) {
     .join('')}</div>`;
 }
 
+// 春联：点一条就换上，再点一次取下；等级在每组后面选
+function labCouplet(c) {
+  const btn = (kind, k, name, on, dis = false) =>
+      `<button type="button" data-lab="cp" data-key="${kind},${k}" class="${on ? 'on' : ''}" ${dis ? 'disabled' : ''}>${name}</button>`,
+    group = (kind, what, tab, text) => {
+      const cur = c[kind],
+        lv = c[kind + 'l'];
+      return `<h2>${what}</h2><div class="lab-btns lab-cp">${Object.keys(tab)
+        .map(k => btn(kind, k, `<img alt="" src="${icon(`cp_${kind}_${k}`)}">${tab[k].s}`, cur === k))
+        .join('')}</div><div class="lab-btns">${Array.from({ length: CPS.max }, (_, i) =>
+        btn(kind + 'l', i + 1, `${i + 1} 级`, cur && lv === i + 1, !cur),
+      ).join('')}</div><p class="labhint">${cur ? text(cur, lv) : '还没选'}</p>`;
+    };
+  return `${group('u', '春联 · 上联', CP_U, (k, v) => cpTextU(k, v, c.b))}${group('l', '春联 · 下联', CP_L, (k, v) => cpTextL(k, v))}<h2>春联 · 横批</h2><div class="lab-btns lab-cp">${Object.keys(
+    CP_B,
+  )
+    .map(k => btn('b', k, `<img alt="" src="${icon('cp_' + k)}">${CP_B[k].s}`, c.b === k, !c.u || !c.l))
+    .join('')}</div><p class="labhint">${c.b ? CP_B[c.b].d() : '上下联都选了才能贴横批'}</p>`;
+}
+const labCpNext = (c, key: string) => {
+  const [kind, k] = key.split(','),
+    n = { ...cpNorm(c) };
+  if (kind === 'ul' || kind === 'll') n[kind] = Number(k);
+  else n[kind] = n[kind] === k ? '' : k;
+  return cpNorm(n);
+};
+
 function labSetupHtml() {
   const c = labCfg;
   return `<div class="lab-cfg"><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
@@ -386,7 +418,7 @@ function labSetupHtml() {
       '',
     )}</div><div class="lab-custom"><input type="number" min="0" max="60" step="1" data-lab="timemin" value="${c.startMin}"> 分钟（0–60）</div>
 <p class="cd">死斗强度从 30 分钟起算，开局越晚妖怪越强，60 分钟基本一碰就倒</p>
-${labSteppers(false)}</div>`;
+${labCouplet(labCfg.cp)}${labSteppers(false)}</div>`;
 }
 
 const labTabs: [string, string][] = [
@@ -394,6 +426,7 @@ const labTabs: [string, string][] = [
   ['give', '拿东西'],
   ['event', '神明和事件'],
   ['boss', '召唤 Boss'],
+  ['couplet', '春联'],
   ['config', '改配置'],
   ['toggle', '开关'],
   ['board', '现状'],
@@ -497,6 +530,8 @@ function labConsHtml() {
       .join(
         '',
       )}</div><p class="labhint">通关前，年兽登场会清掉场上的小怪和其他 Boss。</p><h2>年兽战</h2><div class="lab-btns"><button type="button" data-lab="nian" data-key="gears">机关马上冒出来</button><button type="button" data-lab="nian" data-key="fear">恐惧涨满</button><button type="button" data-lab="nian" data-key="1">撕到第二层</button><button type="button" data-lab="nian" data-key="2">撕到最后一层</button></div><p class="labhint">先召唤年兽，再点这几个才有用。</p>`;
+  } else if (labTab === 'couplet') {
+    h += `<div class="lab-btns"><button type="button" class="on" data-lab="act" data-key="paper">掉一张红纸</button></div>${labCouplet(P.cp)}`;
   } else if (labTab === 'config') {
     h += labSteppers(true);
   } else if (labTab === 'toggle') {
@@ -550,6 +585,7 @@ function labPreset(name: string) {
       if (k === 'big') continue;
       o.up[k] = labUpMax(k);
     }
+    o.cp = { u: 'run', ul: CPS.max, l: 'fire', ll: CPS.max, b: 'twice' };
   } else if (name === 'grad') {
     for (const k of ['thunder', 'gong', 'cracker', 'scissors']) o.wp[k] = 6;
     // 照 30 局自动玩家通关前的平均配置：四件全进化、六件宝物、身手约 12 级、小属性约 8 层，总共约 65 级
@@ -599,6 +635,12 @@ export function labDo(a: string, k?: any, v?: any) {
       labRender();
       return;
     }
+    if (a === 'cp') {
+      labCfg.cp = labCpNext(labCfg.cp, k);
+      labSaveCfg();
+      labRender();
+      return;
+    }
     if (a === 'preset') {
       labPreset(k);
       return;
@@ -643,6 +685,16 @@ export function labDo(a: string, k?: any, v?: any) {
   if (a === 'evo') {
     if (P.wp[k] === 6) labSetEvo(k, v);
     labMsg = `${WP[k].n}：${P.evo[k] ? '已进化' : '未进化'}`;
+    labRender();
+    return;
+  }
+  if (a === 'cp') {
+    cpLoad(labCpNext(P.cp, k));
+    P.cp.slap.u++;
+    P.cp.slap.l++;
+    P.cp.slap.b++;
+    labSyncCfgFromP();
+    labMsg = '春联换好了';
     labRender();
     return;
   }
@@ -769,6 +821,10 @@ export function labDo(a: string, k?: any, v?: any) {
       labOpenFlag = false;
       labMsg = '';
       levelUp();
+      return;
+    } else if (k === 'paper') {
+      cpDrop(P.x + CPS.near * 0.8, P.y);
+      labResume();
       return;
     } else if (k === 'clear') {
       setE([]);

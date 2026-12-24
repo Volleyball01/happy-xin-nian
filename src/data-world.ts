@@ -231,4 +231,12 @@ export const MOVE = {
   boss2: { rush: [3], spiral: [3], stomp: [2.5], ring: [1.5] },
 };
 // 结算里非武器伤害来源的名称
-export const SRC = { chain: '连锁', item: '道具和街坊', guard: '官兵', ult: '醒狮吼', ram: '翻滚撞击', dragon: '龙身' };
+export const SRC = {
+  chain: '连锁',
+  item: '道具和街坊',
+  guard: '官兵',
+  ult: '醒狮吼',
+  ram: '翻滚撞击',
+  dragon: '龙身',
+  couplet: '春联',
+};

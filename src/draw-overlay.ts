@@ -8,6 +8,7 @@ import { calm } from './dom';
 import { nianOverlay } from './nianfight-draw';
 import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
+import { cpEdge, cpPad } from './couplet-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -40,7 +41,7 @@ export function drawOverlay(cx: number, cy: number) {
     const dx = o.x - P.x,
       dy = o.y - P.y;
     if (Math.abs(dx) > W / 2 - 10 || Math.abs(dy) > H / 2 - 10) {
-      const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
+      const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
         x = W / 2 + dx * k,
         y = H / 2 + dy * k,
         a = Math.atan2(dy, dx);
@@ -58,7 +59,10 @@ export function drawOverlay(cx: number, cy: number) {
       );
     }
   }
-  if (!(P.winT > 0)) nianOverlay();
+  if (!(P.winT > 0)) {
+    cpEdge();
+    nianOverlay();
+  }
   finaleScreen();
   if (P.note && !(P.winT > 0)) {
     const n = P.note;
