@@ -1,5 +1,5 @@
 // 开局和主菜单
-import { setMode, P, setOpts, rn, setRn, M } from './state';
+import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
 import { clock } from './util';
 import { icon } from './sprites';
@@ -8,6 +8,7 @@ import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
 import { audio } from './audio';
 import { save, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
+import { quipTrigger } from './quips';
 import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
 import { wOpt, haveW } from './upgrades';
@@ -27,6 +28,7 @@ export function begin(daily) {
   );
   reset(daily);
   if (daily) P.day = s;
+  quipTrigger('start');
   slots();
   if (P.ch === 'smith') {
     P.wp.ironI = 1;
@@ -80,7 +82,11 @@ export function dexHtml(all?) {
             : '吃到或捡到一次就点亮',
     S = M.seen;
   return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH)
-    .map(k => `<div class="${all || M.ach[k] ? '' : 'no'}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`)
+    .map(k => {
+      const on = all || M.ach[k],
+        hid = ACH[k][2];
+      return `<div class="${on ? '' : 'no'}"><b>${hid && !on ? '？？？' : ACH[k][0]}</b><span>${hid && !on ? '隐藏成就' : ACH[k][1]}</span></div>`;
+    })
     .join('')}</div>
     <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map(s => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join('')}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
@@ -112,8 +118,11 @@ export function menu(pg = 'main') {
   setOpts([]);
   let h = '';
   if (pg === 'main') {
-    const c = CH[M.ch];
-    h = `<span class="ver">v${__GAME_VER__}</span><div class="chs">${Object.keys(CH)
+    const c = CH[M.ch],
+      nw = hadSave && M.logVer !== __GAME_VER__;
+    h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${__GAME_VER__}${nw ? '<i class="new">新</i>' : ''}</button><div class="chs">${Object.keys(
+      CH,
+    )
       .map(
         k =>
           `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
@@ -159,12 +168,24 @@ export function menu(pg = 'main') {
     panel('庙会商店', `你有 ${M.money | 0} 压岁钱，每局打完都会攒`, { html: h, acts: [['返回', () => menu()]] });
   }
   if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
+  if (pg === 'log') {
+    if (M.logVer !== __GAME_VER__) {
+      M.logVer = __GAME_VER__;
+      save();
+    }
+    const lg = $('log');
+    panel('更新日志', '', { html: lg ? lg.innerHTML : '', acts: [['返回', () => menu()]] });
+  }
 }
 $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.lab !== undefined) return;
+  if (d.log) {
+    menu('log');
+    return;
+  }
   if (d.ch) {
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {

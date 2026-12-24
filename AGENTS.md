@@ -26,12 +26,13 @@
 - 页面：`index.html`、`style.css`、入口 `main.ts`（引入顺序就是初始化顺序）
 - 共享状态：`state.ts`。会被重新赋值的变量放这里，别的模块用 `setP()` 这类函数赋值；类型在 `types.ts`
 - 基础：`dom.ts`、`util.ts`、`gfx.ts`（画笔；`sprite()` 自动加纸边和受击闪白）
-- 贴纸 `SP`：`sprites.ts` 和 `sprites-*.ts`
+- 贴纸 `SP`：`sprites.ts` 和 `sprites-*.ts`；小怪换皮在 `sprites-skins.ts`，按怪物编号挑
 - 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
 - 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
 - 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 声音与存档：`audio.ts`、`save.ts`
+- 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 
 模块之间允许函数互相引用，但模块顶层执行的代码不能依赖循环引用里的模块。`tools/harness.js` 按名字读取产物里的内部函数，所以构建不压缩、不改名，顶层名字在全部模块里不能重复。
@@ -77,9 +78,11 @@ node tools/sim.js index.html 8 poor 0 lion 0 q
 - 第三位：修问题、改文案、调数值。
 - 只改文档或整理代码，不升版本。
 
+更新日志只在 `CHANGELOG.md` 里写，构建时放进网页，点主菜单的版本号能看。写给玩家看：大白话，不写计划，不剧透隐藏成就。
+
 一轮做完才发版，不用每次提交都打标签：
 
-1. `npm version 2.2.0 --no-git-tag-version`（换成新版本号），再 `npm run check`。主菜单的版本号由构建时读 `package.json` 得到。
+1. 在 `CHANGELOG.md` 最上面写好新版本，再 `npm version 2.2.0 --no-git-tag-version`（换成新版本号），跑 `npm run check`（没写日志会通不过）。主菜单的版本号由构建时读 `package.json` 得到。
 2. 提交、推送，确认线上已更新。
 3. 打带说明的标签并推送：`git tag -a v2.2.0 -m "这一版加了什么"`，`git push origin v2.2.0`。
 

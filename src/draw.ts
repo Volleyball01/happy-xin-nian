@@ -9,6 +9,7 @@ import { FOOD } from './data-world';
 import { bf, size, maxChg, rollCd } from './stats';
 import { ground } from './scenery';
 import { drawOverlay } from './draw-overlay';
+import { quipDraw } from './quips';
 
 export function draw() {
   setG(main);
@@ -263,6 +264,7 @@ export function draw() {
     g.fillRect(-s, -s, s * 2, s * 2);
     g.restore();
   }
+  quipDraw(sz);
   const by = P.y + 38 * sz;
   rect('#06302d', P.x - 23, by, 46, 7, 3);
   rect(P.hp < P.mhp * 0.3 ? '#ff5a4d' : '#7fdc8a', P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);

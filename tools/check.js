@@ -1,5 +1,6 @@
 // 行为检查：node tools/check.js index.html
 // 逐条打印 通过/失败，有失败时退出码为 1。只看行为，不匹配源码字符串。
+const fs=require('fs'),path=require('path');
 const {loader,view,mover,choose}=require('./harness.js');
 const create=loader(process.argv[2]||'index.html');
 
@@ -578,6 +579,107 @@ const tests=[
     const r=G.x(`(()=>{const seen=new Set();let same=true,rare=0,run=0;for(let id=1;id<=6000;id++){const e={k:'${k}',id,el:0},s=skinOf(e);same&&=s===skinOf({...e});seen.add(s);if(s===SKIN_RARE.${k})rare++;if(id>1&&s===skinOf({...e,id:id-1}))run++}return{n:seen.size,all:SKIN.${k}.length+1,same,rare,run}})()`);
     ok(r.same,`${k} 同一个编号换了款`);eq(r.n,r.all,`${k} 实际出现过的款数`);ok(r.rare>60&&r.rare<140,`${k} 6000 只里金款 ${r.rare} 只，应在 100 左右`);
     ok(r.run<1500,`${k} 连号撞款太多`);ok(G.x(`[3,6,11,15].every(el=>{for(let id=1;id<=200;id++)if(skinOf({k:'${k}',id,el})!==SP.${k})return false;return true})`),`${k} 精英应用原版`)}
+}],
+['更新日志：CHANGELOG、静态 #log、旧存档和“新”字提示',()=>{
+  const v=require('../package.json').version,
+    md=fs.readFileSync(path.join(__dirname,'..','CHANGELOG.md'),'utf8'),
+    ev=v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  ok(new RegExp('^## v'+ev+'(?:\\s|$)','m').test(md),`CHANGELOG.md 缺少 v${v} 条目`);
+  const file=process.argv[2]||'index.html',html=fs.readFileSync(file,'utf8'),
+    sec=/<section id="log" hidden>([\s\S]*?)<\/section>/.exec(html);
+  ok(sec,'index.html 缺少静态更新日志 #log');
+  ok(sec[1].includes('v'+v),'#log 里没有当前版本号');
+  ok(!/<script/i.test(sec[1]),'#log 里不能有脚本');
+  ok(html.indexOf('<section id="log"')<html.indexOf('<script>'),'#log 应在游戏脚本之前');
+  const old={money:1234,up:{hp:2},own:{lion:1},ach:{win:1},seen:{nian:1},best:{0:{t:10,k:2,w:1}},day:{d:20250101,s:7},ch:'dragon',df:1,mute:false};
+  const G=create({seed:1,storage:{nian2:JSON.stringify(old)}}),m0=G.x('M');
+  ok(m0.logVer==='','旧存档缺的看日志字段应补空');
+  eq(JSON.stringify([m0.money,m0.up,m0.own,m0.ach,m0.seen,m0.best,m0.day,m0.ch,m0.df,m0.mute]),JSON.stringify([old.money,old.up,old.own,old.ach,old.seen,old.best,old.day,old.ch,old.df,old.mute]),'旧存档原有内容');
+  G.x("$('log').innerHTML='<h2>测试日志</h2>'");
+  G.x('menu()');
+  ok(G.els.menu.innerHTML.includes('<i class="new">新</i>'),'旧存档第一次打开应显示新');
+  G.x("menu('dex')");ok(G.els.menu.innerHTML.includes('？？？')&&G.els.menu.innerHTML.includes('隐藏成就'),'未解锁隐藏成就在图鉴里应隐藏');
+  G.x("M.ach.win2=1;menu('dex')");ok(G.els.menu.innerHTML.includes('年年有今日')&&G.els.menu.innerHTML.includes('连续两局通关'),'解锁后应正常显示');
+  G.x('menu()');
+  G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:{log:'1'}})}});
+  eq(G.els.title.textContent,'更新日志','点版本号应打开更新日志');
+  ok(G.els.menu.innerHTML.includes('测试日志'),'更新日志内容应来自 #log');
+  ok(G.els.acts.children.some(b=>b.textContent==='返回'),'更新日志应有返回');
+  eq(G.x('M.logVer'),v,'看过应记住版本');
+  G.x('menu()');ok(!G.els.menu.innerHTML.includes('<i class="new">新</i>'),'看过不应再提示新');
+  G.x('save()');eq(JSON.parse(G.store.nian2).money,1234,'保存后旧存档内容不丢');eq(JSON.parse(G.store.nian2).logVer,v,'保存后记住版本');
+  const F=create({seed:1});F.x('menu()');ok(!F.els.menu.innerHTML.includes('<i class="new">新</i>'),'全新玩家不提示新');
+  ok(F.els.menu.innerHTML.includes('>v'+v+'<'),'没有新提示时版本按钮文字');
+}],
+['角色台词：四人都够十句、每句不超 12 字，气泡隔 20 秒、计数器轮换并优先残血和 Boss',()=>{
+  const G=quiet(),lines=G.x('QUIP_LINES'),cats=['start','bossKill','low','eat','ult','many','bossIn','win'];
+  for(const ch of['lion','dragon','stilts','smith']){
+    ok(lines[ch]&&lines[ch].length===10,`${ch} 应有 10 句台词`);
+    for(const q of lines[ch])ok(q.s.length<=12&&q.s.length>0,`${ch} 台词超过 12 字：${q.s}`);
+    for(const c of cats)ok(lines[ch].some(q=>q.c.includes(c)),`${ch} 缺少场合 ${c}`);
+  }
+  const first=G.x('P.quip&&P.quip.s');ok(first,'开局应冒一句台词');
+  G.x("T=1;quipTrigger('eat')");eq(G.x('P.quip.s'),first,'20 秒内不应换句');
+  G.x("T=21;quipTick()");eq(G.x('P.quip'),null,'过时的话不该再冒出来');
+  G.x("T=22;quipTrigger('eat')");ok(G.x('P.quip'),'满 20 秒能说下一句');G.x("T=26;quipTrigger('low')");
+  eq(G.x('P.quip.s'),G.x("QUIP_LINES.lion.find(q=>q.c.includes('low')).s"),'残血可以插队');G.x("P.quip=null;T=31;quipTrigger('low')");eq(G.x('P.quip'),null,'残血不会连着念');
+  G.x("T=100;quipTrigger('eat')");const a=G.x('P.quip.s');
+  G.x("T=150;quipTrigger('eat')");const b=G.x('P.quip.s');
+  G.x("T=200;quipTrigger('eat')");const c=G.x('P.quip.s');
+  G.x("T=250;quipTrigger('eat')");const d=G.x('P.quip.s');
+  ok(a!==b&&b!==c&&c!==a,'同一场合应按计数器轮换句子');eq(d,a,'轮完一圈回到第一句');
+  G.render();
+  const L=create({seed:2});L.x('labStart()');ok(L.x('P.quip&&P.quip.s'),'练功房也能说话');
+}],
+['隐藏成就：年年有今日（连续两局通关）',()=>{
+  const G=create({seed:1});
+  const win=()=>{G.x("M.ch='lion';M.df=0;begin(false)");if(G.x('mode')==='pick')G.x('take(0)');G.x('P.won=true;P.wonAt=T;over(true)')};
+  win();ok(!G.x('M.ach.win2'),'一局通关不应解锁');eq(G.x('M.winStreak'),1,'一局后的连胜');
+  G.x("begin(false)");if(G.x('mode')==='pick')G.x('take(0)');G.x('settle(false)');eq(G.x('M.winStreak'),0,'没通关应中断连胜');
+  win();ok(!G.x('M.ach.win2'),'中断后一局不应解锁');win();ok(G.x('M.ach.win2')===1,'连续两局应解锁');
+}],
+['隐藏成就：你管这叫鞭炮？（一次爆炸击退 30 个）',()=>{
+  const boomN=n=>{const G=quiet();G.x(`M.money=0;M.ach={};P.wp={};P.inv=1e9;E=[];for(let i=0;i<${n};i++)add('nian',P.x-80+(i%10)*18,P.y-30+((i/10)|0)*18);grid.clear();for(const e of E){const k=key(e.x,e.y),c=grid.get(k);c?c.push(e):grid.set(k,[e])}boom(P.x,P.y,200,1e12,'item')`);return G};
+  ok(!boomN(29).x('M.ach.boom30'),'29 个不应解锁');ok(boomN(30).x('M.ach.boom30')===1,'30 个应解锁');
+}],
+['隐藏成就：村口恶霸（累计撞飞 1000 个）',()=>{
+  const G=quiet();G.x("M.money=0;M.ach={};M.ramSum=999;P.wp={};P.inv=1e9;P.sk.ram=1;P.chg=1;P.dcd=0;E=[];const e=add('nian',P.x+12,P.y);e.hp=e.mhp=1e9;grid.clear();grid.set(key(e.x,e.y),[e]);dash();step(1/60,[0,0])");
+  eq(G.x('M.ramSum'),1000,'累计撞飞数');eq(G.x('M.ach.ram1000'),1,'第 1000 个应解锁');
+}],
+['隐藏成就：一分钱难倒英雄汉（年货摊差 1 枚铜钱）',()=>{
+  const G=quiet();G.x("M.money=0;M.ach={};P.money=8.9");openPanel(G,'shop',['签筒']);
+  eq(G.x('M.ach.poor1'),1,'8.9 显示成 8，买不起 9 铜钱的签筒应解锁');
+  const H=quiet();H.x("M.money=0;M.ach={};P.money=100");openPanel(H,'shop',['签筒']);ok(!H.x('M.ach.poor1'),'钱够时不应解锁');
+}],
+['隐藏成就：我吃不下了（一局吃 30 份吃的）',()=>{
+  const G=quiet();G.x("M.money=0;M.ach={};P.wp={};for(let i=0;i<29;i++)use('dumpling')");
+  ok(!G.x('M.ach.eat30'),'29 份不应解锁');G.x("use('dumpling')");eq(G.x('P.eat'),30,'一局吃的份数');eq(G.x('M.ach.eat30'),1,'30 份应解锁');
+}],
+['隐藏成就：除了年兽都打得过（年兽在场时倒下且还没通关）',()=>{
+  const G=quiet();G.x("M.money=0;M.ach={};M.bossStreak=0;P.wp={};bossIn('boss');P.inv=0;P.dash=0;P.bf={};P.sh=0;P.rev=0;P.hp=1;ouch(1e9)");
+  eq(G.x('M.ach.bossDie'),1,'倒在年兽手里应解锁');eq(G.x('M.bossStreak'),1,'倒在年兽手里的连续次数');
+  const H=quiet();H.x("M.money=0;M.ach={};P.wp={};P.inv=0;P.dash=0;P.bf={};P.sh=0;P.rev=0;P.hp=1;ouch(1e9)");
+  ok(!H.x('M.ach.bossDie'),'没有年兽时倒下不应解锁');
+}],
+['隐藏成就：来都来了（年兽登场 10 秒内打败它）',()=>{
+  const fast=dt=>{const G=quiet();G.x(`M.money=0;M.ach={};P.wp={};T=600;bossIn('boss');T=${600+dt};hurt(BS[0],1e12,'item')`);return G};
+  eq(fast(9.9).x('M.ach.fastboss'),1,'10 秒内应解锁');ok(!fast(10.1).x('M.ach.fastboss'),'超过 10 秒不应解锁');
+}],
+['隐藏成就：明年一定（连续五局倒在年兽手里）',()=>{
+  const G=create({seed:1}),dieBoss=()=>{
+    G.x("M.ch='lion';M.df=0;begin(false)");if(G.x('mode')==='pick')G.x('take(0)');
+    G.x("P.wp={};E=[];P.spawn=1e9;P.th=99;P.fo=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[];P.inv=0;P.dash=0;P.bf={};P.sh=0;P.rev=0;P.hp=1;bossIn('boss');P.inv=0;P.hp=1;ouch(1e9)");
+  };
+  for(let i=0;i<4;i++){dieBoss();ok(!G.x('M.ach.boss5'),`第 ${i+1} 局不应解锁`)}
+  dieBoss();eq(G.x('M.ach.boss5'),1,'连续五局应解锁');eq(G.x('M.bossStreak'),5,'连续五局的次数');
+  eq(G.x('M.ach.bossDie'),1,'第一局就应解锁倒在年兽手里');
+}],
+['隐藏成就：你该睡觉了（同一天玩满十局）',()=>{
+  const G=create({seed:1}),play=()=>{G.x("M.ch='lion';M.df=0;begin(false)");if(G.x('mode')==='pick')G.x('take(0)');G.x('settle(false)')};
+  for(let i=0;i<9;i++){play();ok(!G.x('M.ach.day10'),`第 ${i+1} 局不应解锁`)}
+  play();eq(G.x('M.ach.day10'),1,'第 10 局应解锁');eq(G.x('M.plays.n'),10,'当天局数');
+  const D=create({seed:1});for(let i=0;i<10;i++){D.x('begin(true)');if(D.x('mode')==='pick')D.x('take(0)');D.x('settle(false)')}
+  ok(!D.x('M.ach.day10'),'每日一局不算隐藏成就次数');
 }],
 ];
 

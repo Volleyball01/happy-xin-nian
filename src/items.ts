@@ -4,13 +4,19 @@ import { TAU } from './util';
 import { RED, GOLD } from './gfx';
 import { FOOD, ITEM, DUR } from './data-world';
 import { sfx } from './audio';
-import { pw, say, near, onScreen, note, heal } from './stats';
+import { pw, say, near, onScreen, note, heal, ach } from './stats';
 import { hurt, die, push, boom, lvD } from './combat';
 import { gods } from './events';
+import { quipTrigger } from './quips';
 
 export function use(k) {
   M.seen[k] = 1;
   const it = FOOD[k] || ITEM[k];
+  if (FOOD[k]) {
+    P.eat = (P.eat || 0) + 1;
+    if (P.eat >= 30) ach('eat30');
+    quipTrigger('eat');
+  }
   if (it) say(it[1], P.x, P.y - 58, '#ffe9a8', 20);
   sfx('level');
   if (k === 'dumpling') heal(30);
@@ -62,6 +68,7 @@ export function edict() {
 }
 export function ult() {
   if (mode !== 'play' || (!P.labUlt && P.ult < 100)) return;
+  quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);
   P.shake = 1;

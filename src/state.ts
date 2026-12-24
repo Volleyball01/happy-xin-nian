@@ -123,7 +123,20 @@ export const M: SaveData = {
   ch: 'lion',
   df: 0,
   mute: false,
+  logVer: '',
+  winStreak: 0,
+  bossStreak: 0,
+  ramSum: 0,
+  plays: { d: 0, n: 0 },
 };
+export let hadSave = false;
 try {
-  Object.assign(M, JSON.parse(localStorage.getItem('nian2')) || {});
+  const raw = localStorage.getItem('nian2'),
+    d = raw ? JSON.parse(raw) : null;
+  if (d && typeof d === 'object') {
+    hadSave = true;
+    Object.assign(M, d);
+  }
 } catch {}
+// 全新玩家不提示“新”，之后存档也直接记住当前版本
+if (!hadSave) M.logVer = __GAME_VER__;

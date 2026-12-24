@@ -15,6 +15,7 @@ import { levelUp } from './upgrades';
 import { slots } from './hud';
 import { menu, dexHtml } from './menu';
 import { pauseBoard } from './pause-board';
+import { quipTrigger } from './quips';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -279,6 +280,7 @@ export function labStart() {
   P.lab = 1;
   labSaveCfg();
   labMsg = '';
+  quipTrigger('start');
   close();
   slots();
 }

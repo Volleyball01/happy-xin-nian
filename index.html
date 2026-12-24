@@ -545,11 +545,50 @@ button:focus-visible {
 }
 .ver {
   position: absolute;
-  top: 18px;
-  right: 24px;
+  top: 6px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
   font-size: 13px;
   opacity: 0.65;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ver:hover {
+  opacity: 1;
+}
+.ver .new {
+  flex: none;
+  padding: 3px 4px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+#menu .log-list {
+  margin: 6px 0 0;
+  padding-left: 1.25em;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#menu .log-list li {
+  margin-bottom: 4px;
 }
 .chs {
   display: grid;
@@ -1399,6 +1438,7 @@ button:focus-visible {
 </div>
 <button id="labbtn" hidden>练功台</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><b>大招</b></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
+<section id="log" hidden><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
 // src/state.ts
@@ -1506,11 +1546,25 @@ var M = {
 	day: {},
 	ch: "lion",
 	df: 0,
-	mute: false
+	mute: false,
+	logVer: "",
+	winStreak: 0,
+	bossStreak: 0,
+	ramSum: 0,
+	plays: {
+		d: 0,
+		n: 0
+	}
 };
+var hadSave = false;
 try {
-	Object.assign(M, JSON.parse(localStorage.getItem("nian2")) || {});
+	const raw = localStorage.getItem("nian2"), d = raw ? JSON.parse(raw) : null;
+	if (d && typeof d === "object") {
+		hadSave = true;
+		Object.assign(M, d);
+	}
 } catch {}
+if (!hadSave) M.logVer = "2.3.0";
 
 // src/dom.ts
 var $ = (i) => document.getElementById(i), cv = $("c"), main = cv.getContext("2d");
@@ -3377,7 +3431,9 @@ function reset(daily) {
 		paid: 0,
 		maxW: 1,
 		lan: [],
-		dbuf: 0
+		dbuf: 0,
+		eat: 0,
+		runDone: 0
 	});
 	P.bag = shuf([
 		"cai",
@@ -3487,6 +3543,281 @@ var ach = (k) => {
 		sfx("evo");
 	}
 };
+var achDay = () => {
+	const d = new Date();
+	return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+};
+function runRecord(win, bossDeath = false) {
+	if (P.lab || P.daily || P.runDone) return;
+	P.runDone = 1;
+	if (win) {
+		M.winStreak = (M.winStreak || 0) + 1;
+		M.bossStreak = 0;
+		if (M.winStreak >= 2) ach("win2");
+	} else {
+		M.winStreak = 0;
+		if (bossDeath) {
+			M.bossStreak = (M.bossStreak || 0) + 1;
+			ach("bossDie");
+			if (M.bossStreak >= 5) ach("boss5");
+		} else M.bossStreak = 0;
+	}
+	const d = achDay();
+	if (!M.plays || typeof M.plays !== "object") M.plays = {
+		d: 0,
+		n: 0
+	};
+	if (M.plays.d !== d) M.plays = {
+		d,
+		n: 0
+	};
+	M.plays.n = (M.plays.n || 0) + 1;
+	if (M.plays.n >= 10) ach("day10");
+}
+function ramHit() {
+	if (P.lab || P.daily) return;
+	M.ramSum = (M.ramSum || 0) + 1;
+	if (M.ramSum >= 1e3) ach("ram1000");
+}
+
+// src/quips.ts
+var QUIP_GAP = 20;
+var QUIP_AGAIN = 45;
+var QUIP_LIFE = 2.1;
+var QUIP_URGENT = [
+	"win",
+	"low",
+	"bossIn",
+	"bossKill"
+];
+var QUIP_LINES = {
+	lion: [
+		{
+			s: "狮子醒了，开工！",
+			c: ["start"]
+		},
+		{
+			s: "大妖怪也怕舞狮！",
+			c: ["bossKill"]
+		},
+		{
+			s: "腿软了，谁扶我一把？",
+			c: ["low"]
+		},
+		{
+			s: "吃饱才有力气耍狮！",
+			c: ["eat"]
+		},
+		{
+			s: "听我一声醒狮吼！",
+			c: ["ult"]
+		},
+		{
+			s: "一院子都扫干净了！",
+			c: ["many"]
+		},
+		{
+			s: "年兽来了，别眨眼！",
+			c: ["bossIn"]
+		},
+		{
+			s: "锣鼓敲响，过年啦！",
+			c: ["win"]
+		},
+		{
+			s: "过年就得热热闹闹！",
+			c: ["any"]
+		},
+		{
+			s: "红红火火，好运来！",
+			c: ["any"]
+		}
+	],
+	dragon: [
+		{
+			s: "龙抬头，开个好年！",
+			c: ["start"]
+		},
+		{
+			s: "龙身一摆，全放倒！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎呀，龙尾着火了！",
+			c: ["low"]
+		},
+		{
+			s: "吃口好的，龙更有劲！",
+			c: ["eat"]
+		},
+		{
+			s: "看我的龙腾四海！",
+			c: ["ult"]
+		},
+		{
+			s: "一条龙扫遍全村！",
+			c: ["many"]
+		},
+		{
+			s: "年兽？龙可不答应！",
+			c: ["bossIn"]
+		},
+		{
+			s: "今年龙头抬得高！",
+			c: ["win"]
+		},
+		{
+			s: "锣鼓一响，喜气洋洋！",
+			c: ["any"]
+		},
+		{
+			s: "甜甜蜜蜜，过好年！",
+			c: ["any"]
+		}
+	],
+	stilts: [
+		{
+			s: "站得高，看得远！",
+			c: ["start"]
+		},
+		{
+			s: "踩高跷也能踩怪兽！",
+			c: ["bossKill"]
+		},
+		{
+			s: "脚下滑，稳住稳住！",
+			c: ["low"]
+		},
+		{
+			s: "吃口年糕，再踩两圈！",
+			c: ["eat"]
+		},
+		{
+			s: "高跷一跺，震天响！",
+			c: ["ult"]
+		},
+		{
+			s: "一脚一个，全踩平！",
+			c: ["many"]
+		},
+		{
+			s: "年兽来了，踩它脑门！",
+			c: ["bossIn"]
+		},
+		{
+			s: "站得高，年过得好！",
+			c: ["win"]
+		},
+		{
+			s: "高高在上，好运连连！",
+			c: ["any"]
+		},
+		{
+			s: "热热闹闹，步步高升！",
+			c: ["any"]
+		}
+	],
+	smith: [
+		{
+			s: "炉火正旺，开工喽！",
+			c: ["start"]
+		},
+		{
+			s: "铁花一泼，怪兽开花！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎呀，火星子烫脚！",
+			c: ["low"]
+		},
+		{
+			s: "吃饱了才抡得动锤！",
+			c: ["eat"]
+		},
+		{
+			s: "铁花满天，给我亮！",
+			c: ["ult"]
+		},
+		{
+			s: "一锤下去，满地开花！",
+			c: ["many"]
+		},
+		{
+			s: "年兽也怕我的炉火！",
+			c: ["bossIn"]
+		},
+		{
+			s: "铁花照亮新一年！",
+			c: ["win"]
+		},
+		{
+			s: "红红火火，越打越旺！",
+			c: ["any"]
+		},
+		{
+			s: "热热闹闹，年味十足！",
+			c: ["any"]
+		}
+	]
+};
+var quipCount = {};
+var quipPool = (cat) => (QUIP_LINES[P.ch] || []).filter((q) => q.c.includes(cat) || q.c.includes("any")).map((q) => q.s);
+function quipSay(cat) {
+	const pool = quipPool(cat);
+	if (!pool.length) return;
+	const key = P.ch + "|" + cat, n = quipCount[key] || 0;
+	quipCount[key] = n + 1;
+	P.quip = {
+		s: pool[n % pool.length],
+		t: T
+	};
+	P.quipAt = T;
+}
+function quipTrigger(cat) {
+	if (!P || !QUIP_LINES[P.ch]) return;
+	const seen = P.quipSeen || (P.quipSeen = {}), now = T - (P.quipAt ?? -1e9), urgent = QUIP_URGENT.includes(cat);
+	if (now < (urgent ? QUIP_LIFE + 1 : QUIP_GAP) || T - (seen[cat] ?? -1e9) < QUIP_AGAIN) return;
+	seen[cat] = T;
+	quipSay(cat);
+}
+function quipTick() {
+	if (P.quip && T - P.quip.t > QUIP_LIFE) P.quip = null;
+}
+function quipDraw(sz = 1) {
+	const q = P.quip;
+	if (!q) return;
+	const life = T - q.t;
+	if (life > QUIP_LIFE) {
+		P.quip = null;
+		return;
+	}
+	const alpha = Math.min(1, life * 8, (QUIP_LIFE - life) * 4);
+	if (alpha <= 0) return;
+	const bx = P.x, base = P.y - 66 * sz, h = 24;
+	g.save();
+	g.globalAlpha = alpha;
+	g.font = "700 13px system-ui,\"Microsoft YaHei\",sans-serif";
+	const mw = g.measureText(q.s).width, w = Math.min(190, (Number.isFinite(mw) ? mw : q.s.length * 13) + 18);
+	g.fillStyle = PAPER;
+	g.strokeStyle = RED;
+	g.lineWidth = 2;
+	g.beginPath();
+	g.roundRect(bx - w / 2, base - h, w, h, 10);
+	g.fill();
+	g.stroke();
+	g.beginPath();
+	g.moveTo(bx - 6, base);
+	g.lineTo(bx, base + 7);
+	g.lineTo(bx + 6, base);
+	g.closePath();
+	g.fillStyle = PAPER;
+	g.fill();
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(q.s, bx, base - h / 2 + 1);
+	g.restore();
+}
 
 // src/pause-board.ts
 function pzProbe(ps = {}, bfs = {}) {
@@ -4061,6 +4392,7 @@ function labStart() {
 	P.lab = 1;
 	labSaveCfg();
 	labMsg = "";
+	quipTrigger("start");
 	close();
 	slots();
 }
@@ -4447,6 +4779,7 @@ function begin(daily) {
 	});
 	reset(daily);
 	if (daily) P.day = s;
+	quipTrigger("start");
 	slots();
 	if (P.ch === "smith") {
 		P.wp.ironI = 1;
@@ -4476,7 +4809,10 @@ function begin(daily) {
 var cost = (k) => 50 * ((M.up[k] || 0) + 1);
 function dexHtml(all) {
 	const it = (k, n, d, ok, tip = "") => `<div class="${ok ? "" : "no"}"><img alt="" src="${icon(k)}"><b>${ok ? n : "？？？"}</b><span>${ok ? d : tip}</span></div>`, how = (k) => k === "boss2" ? "噩梦难度打败年兽后现身" : ENAME[k] ? "遇到一次就点亮" : WP[k] ? "拿到一次就点亮" : "吃到或捡到一次就点亮", S = M.seen;
-	return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => `<div class="${all || M.ach[k] ? "" : "no"}"><b>${ACH[k][0]}</b><span>${ACH[k][1]}</span></div>`).join("")}</div>
+	return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => {
+		const on = all || M.ach[k], hid = ACH[k][2];
+		return `<div class="${on ? "" : "no"}"><b>${hid && !on ? "？？？" : ACH[k][0]}</b><span>${hid && !on ? "隐藏成就" : ACH[k][1]}</span></div>`;
+	}).join("")}</div>
     <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map((s) => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join("")}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME).map((k) => it(k, ENAME[k], "", all || S[k], how(k))).join("")}</div>
     <h2>武器</h2><div class="dex">${Object.keys(WP).map((k) => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, all || S[k], how(k))).join("")}</div>
@@ -4492,8 +4828,8 @@ function menu(pg = "main") {
 	setOpts([]);
 	let h = "";
 	if (pg === "main") {
-		const c = CH[M.ch];
-		h = `<span class="ver">v${"2.2.0"}</span><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		const c = CH[M.ch], nw = hadSave && M.logVer !== "2.3.0";
+		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"2.3.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
@@ -4539,12 +4875,27 @@ function menu(pg = "main") {
 		html: dexHtml(),
 		acts: [["返回", () => menu()]]
 	});
+	if (pg === "log") {
+		if (M.logVer !== "2.3.0") {
+			M.logVer = "2.3.0";
+			save();
+		}
+		const lg = $("log");
+		panel("更新日志", "", {
+			html: lg ? lg.innerHTML : "",
+			acts: [["返回", () => menu()]]
+		});
+	}
 }
 $("menu").onclick = (e) => {
 	const b = e.target.closest("button");
 	if (!b || b.disabled) return;
 	const d = b.dataset;
 	if (d.lab !== undefined) return;
+	if (d.log) {
+		menu("log");
+		return;
+	}
 	if (d.ch) {
 		if (!M.own[d.ch]) {
 			if (M.money < CH[d.ch].cost) {
@@ -4622,7 +4973,7 @@ function pay() {
 	return n;
 }
 var score = () => P.kills + P.lv * 30 + P.cai * 200 + P.bossK * 800 + (P.won ? 3e3 : 0);
-function settle(win) {
+function settle(win, bossDeath = false) {
 	if (P.lab) return 0;
 	const n = pay(), b = M.best[M.df] || {
 		t: 0,
@@ -4651,6 +5002,7 @@ function settle(win) {
 		if (!P.rolls) ach("noroll");
 		if (P.maxW === 1) ach("one");
 	}
+	runRecord(!!win, !!bossDeath);
 	save();
 	return n;
 }
@@ -4658,7 +5010,8 @@ function over(win) {
 	setMode("over");
 	setOpts([]);
 	const lab = !!P.lab;
-	const n = settle(win);
+	const bossDeath = !win && !P.won && BS.some((b) => b.fin);
+	const n = settle(win, bossDeath);
 	const info = [
 		["坚持时间", clock(T)],
 		["击退", P.kills],
@@ -5162,6 +5515,7 @@ function shop() {
 			close,
 			1
 		]] });
+		if (list.some((o) => o.cost === (P.money | 0) + 1)) ach("poor1");
 	};
 	for (const o of list) {
 		const go = o.go;
@@ -5419,13 +5773,15 @@ function bossIn(k, keep) {
 		root: 0,
 		slow: 0,
 		id: nextId(),
-		st: "walk"
+		st: "walk",
+		bt: T
 	};
 	BS.push(b);
 	E.push(b);
 	note(c[0] + "来了！", 34);
 	sfx("roar");
 	P.shake = .8;
+	if (k === "boss" || k === "boss2") quipTrigger("bossIn");
 	return b;
 }
 var ring = (n = 26, r = 300) => {
@@ -5652,6 +6008,19 @@ function drop(k, x, y) {
 }
 function die(e) {
 	P.kills++;
+	if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
+	else {
+		P.qk = 1;
+		P.qMany = 0;
+	}
+	P.qkt = T;
+	if (P.qk >= 25 && !P.qMany) {
+		P.qMany = 1;
+		quipTrigger("many");
+	}
+	if (e.fin && typeof e.bt === "number" && T - e.bt <= 10) ach("fastboss");
+	const finalWin = e.fin && !P.won && !(e.k === "boss" && P.df === DF[2]);
+	if (e.el > 2 || e.boss && !finalWin) quipTrigger("bossKill");
 	P.ult = Math.min(100, P.ult + 100 / (110 + T * 2.4) * ultRate() * (e.el > 2 ? 12 : 1));
 	sfx("kill");
 	spark(e.x, e.y, e.el > 2 || e.boss ? 40 : 5, [
@@ -5698,11 +6067,13 @@ function die(e) {
 					P.won = true;
 					P.wonAt = T;
 				}
+				quipTrigger("win");
 				return;
 			}
 			P.won = true;
 			P.wonAt = T;
 			P.winT = 1.4;
+			quipTrigger("win");
 			return;
 		}
 		GEM.push({
@@ -5787,7 +6158,7 @@ function ouch(d, bullet) {
 			P.hp = 0;
 			over(false);
 		}
-	}
+	} else if (P.hp < P.mhp * .3) quipTrigger("low");
 }
 function push(e, f, stun = 0) {
 	if (e.boss) {
@@ -5814,10 +6185,13 @@ function boom(x, y, r, d, src, big) {
 			"#ff7aa2"
 		])
 	});
+	let killed = 0;
 	near(x, y, r, (e) => {
 		const a = Math.atan2(e.y - y, e.x - x);
 		hurt(e, d, src, Math.cos(a) * 120, Math.sin(a) * 120);
+		if (e.hp <= 0) killed++;
 	});
+	if (killed >= 30) ach("boom30");
 	spark(x, y, big ? 14 : 6, [
 		GOLD,
 		"#fff",
@@ -5844,6 +6218,11 @@ var lvD = () => 1 + T / 110;
 function use(k) {
 	M.seen[k] = 1;
 	const it = FOOD[k] || ITEM[k];
+	if (FOOD[k]) {
+		P.eat = (P.eat || 0) + 1;
+		if (P.eat >= 30) ach("eat30");
+		quipTrigger("eat");
+	}
 	if (it) say(it[1], P.x, P.y - 58, "#ffe9a8", 20);
 	sfx("level");
 	if (k === "dumpling") heal(30);
@@ -5928,6 +6307,7 @@ function edict() {
 }
 function ult() {
 	if (mode !== "play" || !P.labUlt && P.ult < 100) return;
+	quipTrigger("ult");
 	P.ult = P.labUlt ? 100 : 0;
 	P.inv = Math.max(P.inv, 1.6);
 	P.shake = 1;
@@ -6281,7 +6661,52 @@ var ACH = {
 	kill: ["横扫满院", "一局击退 10000 个"],
 	evo: ["神兵齐备", "一局进化 4 件武器"],
 	god: ["诸神庇佑", "7 位神明都请过一次"],
-	dawn: ["守岁到天明", "撑到 30 分钟"]
+	dawn: ["守岁到天明", "撑到 30 分钟"],
+	win2: [
+		"年年有今日",
+		"连续两局通关",
+		1
+	],
+	boom30: [
+		"你管这叫鞭炮？",
+		"一次爆炸击退 30 个",
+		1
+	],
+	ram1000: [
+		"村口恶霸",
+		"累计撞飞 1000 个",
+		1
+	],
+	poor1: [
+		"一分钱难倒英雄汉",
+		"在年货摊差 1 枚铜钱买不起",
+		1
+	],
+	eat30: [
+		"我吃不下了",
+		"一局吃 30 份吃的",
+		1
+	],
+	bossDie: [
+		"除了年兽都打得过",
+		"倒在年兽手里",
+		1
+	],
+	fastboss: [
+		"来都来了",
+		"年兽登场 10 秒内打败它",
+		1
+	],
+	boss5: [
+		"明年一定",
+		"连续五局倒在年兽手里",
+		1
+	],
+	day10: [
+		"你该睡觉了",
+		"同一天玩满十局",
+		1
+	]
 };
 var TYPE = {
 	nian: [
@@ -7081,6 +7506,7 @@ function step(dt, mv = input()) {
 		}
 	}
 	setT(T + dt);
+	quipTick();
 	for (const k of [
 		"inv",
 		"dash",
@@ -7119,6 +7545,7 @@ function step(dt, mv = input()) {
 		if (sk("ram")) near(P.x, P.y, 30 * size(), (e) => {
 			if (P.rh.has(e.id)) return;
 			P.rh.add(e.id);
+			if (!e.boss) ramHit();
 			hurt(e, 45 * sk("ram") * lvD() * size(), "ram", 0, 0, 1);
 			if (e.hp > 0) push(e, 850, sk("ramst") ? 1.5 : 0);
 			P.shake = Math.max(P.shake, .12);
@@ -7518,6 +7945,7 @@ function draw() {
 		g.fillRect(-s, -s, s * 2, s * 2);
 		g.restore();
 	}
+	quipDraw(sz);
 	const by = P.y + 38 * sz;
 	rect("#06302d", P.x - 23, by, 46, 7, 3);
 	rect(P.hp < P.mhp * .3 ? "#ff5a4d" : "#7fdc8a", P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);

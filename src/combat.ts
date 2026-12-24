@@ -5,7 +5,8 @@ import { RED, GOLD, PAPER } from './gfx';
 import { FOOD, ITEM, DF } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
-import { u, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note, ultRate } from './stats';
+import { u, sk, bf, pw, luck, crit, armor, say, spark, near, onScreen, note, ultRate, ach } from './stats';
+import { quipTrigger } from './quips';
 import { bossIn } from './spawn';
 import { over } from './results';
 import { endGoldOk, endShieldOk } from './endless';
@@ -78,6 +79,19 @@ export function drop(k, x, y) {
 }
 export function die(e) {
   P.kills++;
+  if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
+  else {
+    P.qk = 1;
+    P.qMany = 0;
+  }
+  P.qkt = T;
+  if (P.qk >= 25 && !P.qMany) {
+    P.qMany = 1;
+    quipTrigger('many');
+  }
+  if (e.fin && typeof e.bt === 'number' && T - e.bt <= 10) ach('fastboss');
+  const finalWin = e.fin && !P.won && !(e.k === 'boss' && P.df === DF[2]);
+  if (e.el > 2 || (e.boss && !finalWin)) quipTrigger('bossKill');
   P.ult = Math.min(100, P.ult + (100 / (110 + T * 2.4)) * ultRate() * (e.el > 2 ? 12 : 1));
   sfx('kill');
   spark(e.x, e.y, e.el > 2 || e.boss ? 40 : 5, [RED, GOLD, PAPER], e.boss ? 420 : 150);
@@ -112,11 +126,13 @@ export function die(e) {
           P.won = true;
           P.wonAt = T;
         }
+        quipTrigger('win');
         return;
       }
       P.won = true;
       P.wonAt = T;
       P.winT = 1.4;
+      quipTrigger('win');
       return;
     }
     GEM.push({ k: 'packet', x: e.x, y: e.y });
@@ -180,7 +196,7 @@ export function ouch(d, bullet?) {
       P.hp = 0;
       over(false);
     }
-  }
+  } else if (P.hp < P.mhp * 0.3) quipTrigger('low');
 }
 export function push(e, f, stun = 0) {
   if (e.boss) {
@@ -194,10 +210,13 @@ export function push(e, f, stun = 0) {
 }
 export function boom(x, y, r, d, src, big?) {
   FX.push({ k: 'boom', x, y, r, t: 0, l: 0.38, c: pick([RED, GOLD, '#2fb5a0', '#ff7aa2']) });
+  let killed = 0;
   near(x, y, r, e => {
     const a = Math.atan2(e.y - y, e.x - x);
     hurt(e, d, src, Math.cos(a) * 120, Math.sin(a) * 120);
+    if (e.hp <= 0) killed++;
   });
+  if (killed >= 30) ach('boom30');
   spark(x, y, big ? 14 : 6, [GOLD, '#fff', RED], 240);
   sfx('boom');
 }

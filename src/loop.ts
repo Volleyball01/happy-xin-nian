@@ -2,7 +2,7 @@
 import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
 import { GOLD } from './gfx';
 import { sfx } from './audio';
-import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen } from './stats';
+import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen, ramHit } from './stats';
 import { director } from './spawn';
 import { hurt, push, lvD } from './combat';
 import { use } from './items';
@@ -12,6 +12,7 @@ import { enemies } from './enemies';
 import { levelUp } from './upgrades';
 import { over } from './results';
 import { endRollInv } from './endless';
+import { quipTick } from './quips';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -85,6 +86,7 @@ export function step(dt, mv = input()) {
     }
   }
   setT(T + dt);
+  quipTick();
   for (const k of ['inv', 'dash', 'shake']) P[k] = Math.max(0, P[k] - dt);
   for (const k in P.bf) P.bf[k] = Math.max(0, P.bf[k] - dt);
   if (P.chg < maxChg()) {
@@ -111,6 +113,7 @@ export function step(dt, mv = input()) {
       near(P.x, P.y, 30 * size(), e => {
         if (P.rh.has(e.id)) return;
         P.rh.add(e.id);
+        if (!e.boss) ramHit();
         hurt(e, 45 * sk('ram') * lvD() * size(), 'ram', 0, 0, 1);
         if (e.hp > 0) push(e, 850, sk('ramst') ? 1.5 : 0);
         P.shake = Math.max(P.shake, 0.12);

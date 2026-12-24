@@ -124,6 +124,8 @@ export function reset(daily?) {
     maxW: 1,
     lan: [],
     dbuf: 0,
+    eat: 0,
+    runDone: 0,
   });
   P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
     shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),
@@ -213,3 +215,34 @@ export const ach = k => {
     sfx('evo');
   }
 };
+const achDay = () => {
+  const d = new Date();
+  return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+};
+// 一局正常结算时记一次：连胜、连续倒年兽手里、当天局数。每日局和练功房不算。
+export function runRecord(win: boolean, bossDeath = false) {
+  if (P.lab || P.daily || P.runDone) return;
+  P.runDone = 1;
+  if (win) {
+    M.winStreak = (M.winStreak || 0) + 1;
+    M.bossStreak = 0;
+    if (M.winStreak >= 2) ach('win2');
+  } else {
+    M.winStreak = 0;
+    if (bossDeath) {
+      M.bossStreak = (M.bossStreak || 0) + 1;
+      ach('bossDie');
+      if (M.bossStreak >= 5) ach('boss5');
+    } else M.bossStreak = 0;
+  }
+  const d = achDay();
+  if (!M.plays || typeof M.plays !== 'object') M.plays = { d: 0, n: 0 };
+  if (M.plays.d !== d) M.plays = { d, n: 0 };
+  M.plays.n = (M.plays.n || 0) + 1;
+  if (M.plays.n >= 10) ach('day10');
+}
+export function ramHit() {
+  if (P.lab || P.daily) return;
+  M.ramSum = (M.ramSum || 0) + 1;
+  if (M.ramSum >= 1000) ach('ram1000');
+}

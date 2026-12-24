@@ -111,6 +111,7 @@ export function shop() {
   const show = () => {
     list = list.filter(o => !o.mo || fixW(o));
     ask('年货摊', `你有 ${P.money | 0} 铜钱`, list, { acts: [['走了', close, 1]] });
+    if (list.some(o => o.cost === (P.money | 0) + 1)) ach('poor1');
   };
   for (const o of list) {
     const go = o.go;

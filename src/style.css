@@ -536,11 +536,50 @@ button:focus-visible {
 }
 .ver {
   position: absolute;
-  top: 18px;
-  right: 24px;
+  top: 6px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
   font-size: 13px;
   opacity: 0.65;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ver:hover {
+  opacity: 1;
+}
+.ver .new {
+  flex: none;
+  padding: 3px 4px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+#menu .log-list {
+  margin: 6px 0 0;
+  padding-left: 1.25em;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#menu .log-list li {
+  margin-bottom: 4px;
 }
 .chs {
   display: grid;

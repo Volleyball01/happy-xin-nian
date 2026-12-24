@@ -6,6 +6,7 @@ import { TYPE, THREAT, FORT, DUR } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
 import { spark, note, heal, ach } from './stats';
+import { quipTrigger } from './quips';
 import { shop, gamble, riddle } from './events';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
@@ -109,12 +110,14 @@ export function bossIn(k, keep?) {
       slow: 0,
       id: nextId(),
       st: 'walk',
+      bt: T,
     };
   BS.push(b);
   E.push(b);
   note(c[0] + '来了！', 34);
   sfx('roar');
   P.shake = 0.8;
+  if (k === 'boss' || k === 'boss2') quipTrigger('bossIn');
   return b;
 }
 export const ring = (n = 26, r = 300) => {

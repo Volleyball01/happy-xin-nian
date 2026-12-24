@@ -180,4 +180,9 @@ export interface SaveData {
   ch: string;
   df: number;
   mute: boolean;
+  logVer: string;
+  winStreak: number;
+  bossStreak: number;
+  ramSum: number;
+  plays: { d: number; n: number };
 }

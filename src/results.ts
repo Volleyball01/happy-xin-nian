@@ -5,7 +5,7 @@ import { BOSS_AT, clock } from './util';
 import { WP } from './data-gear';
 import { SRC } from './data-world';
 import { save } from './save';
-import { reset, ach, guard } from './stats';
+import { reset, ach, guard, runRecord } from './stats';
 import { pauseBoard } from './pause-board';
 import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
@@ -63,7 +63,7 @@ export function pay() {
   return n;
 }
 export const score = () => P.kills + P.lv * 30 + P.cai * 200 + P.bossK * 800 + (P.won ? 3000 : 0);
-export function settle(win) {
+export function settle(win, bossDeath = false) {
   if (P.lab) return 0;
   const n = pay(),
     b = M.best[M.df] || { t: 0, k: 0, w: 0 },
@@ -85,6 +85,7 @@ export function settle(win) {
     if (!P.rolls) ach('noroll');
     if (P.maxW === 1) ach('one');
   }
+  runRecord(!!win, !!bossDeath);
   save();
   return n;
 }
@@ -92,7 +93,8 @@ export function over(win) {
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;
-  const n = settle(win);
+  const bossDeath = !win && !P.won && BS.some(b => b.fin);
+  const n = settle(win, bossDeath);
   const info = [
     ['坚持时间', clock(T)],
     ['击退', P.kills],
