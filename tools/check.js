@@ -1923,6 +1923,14 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
     for(let j=0;j<4;j++){steps(G,.5);G.render()}ok(G.x('[P.x,P.y,P.hp].every(Number.isFinite)'),k);G.x("if(mode!=='play'){labOpenFlag=false;close()}");ok(G.x('tourNext()'),k+' 能接下一段')}
   eq(G.x('P.tour'),L[0],'转一圈回到头');eq(G.x('labCfg.wp.gong'),3,'自己的配置还在');eq(G.x('Object.keys(labCfg.wp).length'),1,'没混进体验装备');G.x('labToMenu()');eq(G.store.nian2,raw,'存档没动');
 }],
+['快速体验打年兽：捡年兽掉的铜钱不会狂升级，铜钱也正常；暂停时画面不抖',()=>{
+  const G=create({seed:2});G.x("labSetup();tourGo('nian')");const lv=G.x('P.lv');
+  for(let i=0;i<3;i++){G.x('nianFear(FEAR.max)');for(let j=0;j<16;j++){G.x("for(const q of GEM)q.x=P.x,q.y=P.y;if(!(P.winT>0))P.pend++");steps(G,.25);ok(G.x("mode==='play'"),'没弹面板')}}
+  ok(G.x('P.money')>0,'捡到了铜钱');eq(G.x('P.lv'),lv,'等级不动');ok(G.x('P.money')<5000,'铜钱正常：'+G.x('P.money'));
+  const H=quiet();H.x("P.shake=1;globalThis.__tr=[];const t=g.translate;g.translate=(...a)=>{__tr.push(a.join());return t?.apply(g,a)}");
+  const shot=()=>{H.x('__tr.length=0');H.render();return H.x('__tr.join(";")')};
+  H.x("setMode('pause')");eq(shot(),shot(),'暂停时两帧一样');
+}],
 ];
 
 let failed=0;

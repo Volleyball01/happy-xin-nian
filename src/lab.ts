@@ -498,7 +498,7 @@ export function tourGo(k: string) {
   labCfg = mine;
   labSaveCfg();
   P.labGod = true;
-  P.need = 1e9; // 不弹升级
+  P.noLv = true; // 不涨经验、不弹升级。别去改 P.need，年兽掉的铜钱按它折算
   P.tour = s.k;
   if (s.self) {
     labOpenFlag = true; // 这两段走练功台的入口，演完会自己收起
@@ -1019,6 +1019,7 @@ export function labDo(a: string, k?: any, v?: any) {
       return;
     } else if (k === 'lv1' || k === 'lv10') {
       const n = k === 'lv1' ? 1 : 10;
+      P.noLv = false;
       P.lv += n;
       P.need = need(P.lv);
       P.pend = (P.pend || 0) + n;

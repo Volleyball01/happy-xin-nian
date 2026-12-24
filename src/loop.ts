@@ -57,7 +57,7 @@ export function pickups(dt) {
     if (m < 22) {
       q.got = true;
       if (q.k === 'coin') {
-        P.xp += q.v * xm;
+        if (!P.noLv) P.xp += q.v * xm;
         P.money += (q.v * 0.055 + (q.m || 0)) * (1 + 0.1 * (P.mu.coin || 0)) * zdMoney();
         if (!q.cp) cpEvent('coin');
         sfx('coin');
@@ -116,6 +116,7 @@ export function step(dt, mv = input()) {
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
   if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
+  if (P.noLv) P.pend = 0;
   if ((P.q.length || P.pend > 0) && !pcHot() && !zdHot()) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();

@@ -18914,7 +18914,7 @@ function tourGo(k) {
 	labCfg = mine;
 	labSaveCfg();
 	P.labGod = true;
-	P.need = 1e9;
+	P.noLv = true;
 	P.tour = s.k;
 	if (s.self) {
 		labOpenFlag = true;
@@ -19420,6 +19420,7 @@ function labDo(a, k, v) {
 			return;
 		} else if (k === "lv1" || k === "lv10") {
 			const n = k === "lv1" ? 1 : 10;
+			P.noLv = false;
 			P.lv += n;
 			P.need = need(P.lv);
 			P.pend = (P.pend || 0) + n;
@@ -19713,7 +19714,7 @@ function pickups(dt) {
 		if (m < 22) {
 			q.got = true;
 			if (q.k === "coin") {
-				P.xp += q.v * xm;
+				if (!P.noLv) P.xp += q.v * xm;
 				P.money += (q.v * .055 + (q.m || 0)) * (1 + .1 * (P.mu.coin || 0)) * zdMoney();
 				if (!q.cp) cpEvent("coin");
 				sfx("coin");
@@ -19769,6 +19770,7 @@ function step(dt, mv = input()) {
 	if (P.winT > 0) return finaleStep(dt, mv);
 	finaleAfter(dt);
 	if (pcBusy()) return pcStep(dt, mv);
+	if (P.noLv) P.pend = 0;
 	if ((P.q.length || P.pend > 0) && !pcHot() && !zdHot()) {
 		if (P.pend > 0) levelUp();
 		else P.q.shift()();
@@ -28555,7 +28557,7 @@ function draw() {
 	g.setTransform(S, 0, 0, S, 0, 0);
 	if (lfOn()) return lfDraw();
 	let cx = pcView().x - W / 2, cy = pcView().y - H / 2;
-	if (P.shake && !calm) {
+	if (P.shake && !calm && mode === "play") {
 		cx += R(-6, 6) * P.shake * 2;
 		cy += R(-6, 6) * P.shake * 2;
 	}

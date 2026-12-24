@@ -1,5 +1,5 @@
 // 每帧绘制
-import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T } from './state';
+import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T, mode } from './state';
 import { leftDraw } from './leftover';
 import { main, calm } from './dom';
 import { R, clamp, TAU } from './util';
@@ -38,7 +38,8 @@ export function draw() {
   if (lfOn()) return lfDraw(); // 元宵大巡游是单独的一条街
   let cx = pcView().x - W / 2,
     cy = pcView().y - H / 2;
-  if (P.shake && !calm) {
+  // 震屏只在游戏走的时候有；暂停、选升级时它不会衰减，要停住
+  if (P.shake && !calm && mode === 'play') {
     cx += R(-6, 6) * P.shake * 2;
     cy += R(-6, 6) * P.shake * 2;
   }
