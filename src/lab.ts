@@ -3,7 +3,7 @@ import { mode, setMode, P, E, setE, BS, setBS, setEB, setHZ, T, setT, setOpts, r
 import { $ } from './dom';
 import { clamp, clock, BOSS_AT } from './util';
 import { icon } from './sprites';
-import { WP, PS, SK, UP } from './data-gear';
+import { WP, PS, SK, UP, evoName } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, THREAT, FORT } from './data-world';
 import { reset, maxChg, need } from './stats';
 import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
@@ -34,6 +34,7 @@ export const labBosses: [string, string][] = [
 ];
 
 const labUpMax = (k: string) => (UP[k].m >= 99 ? 20 : UP[k].m);
+const labEvo = (k: string, v: any) => (Number(v) === 2 && WP[k].ev2 ? 2 : 1);
 const labCopy = (x: any) => JSON.parse(JSON.stringify(x));
 const labInt = (v: any, lo: number, hi: number, fb = 0) => {
   const n = Number(v);
@@ -57,7 +58,7 @@ function labNormCfg(raw: any): any {
     const v = labInt(raw.wp && raw.wp[k], 0, 6, 0);
     if (v > 0) {
       o.wp[k] = v;
-      if (v === 6 && raw.evo && raw.evo[k]) o.evo[k] = 1;
+      if (v === 6 && raw.evo && raw.evo[k]) o.evo[k] = labEvo(k, raw.evo[k]);
     }
   }
   for (const k in PS) {
@@ -112,7 +113,7 @@ function labSyncCfgFromP() {
     const v = labInt(P.wp && P.wp[k], 0, 6, 0);
     if (v > 0) {
       o.wp[k] = v;
-      if (v === 6 && P.evo && P.evo[k]) o.evo[k] = 1;
+      if (v === 6 && P.evo && P.evo[k]) o.evo[k] = labEvo(k, P.evo[k]);
     }
   }
   for (const k in PS) {
@@ -154,7 +155,7 @@ export function labSetWp(k: string, v: any) {
 }
 export function labSetEvo(k: string, on: any) {
   if (!WP[k] || !P || P.wp[k] !== 6) return;
-  if (on) P.evo[k] = 1;
+  if (Number(on)) P.evo[k] = labEvo(k, on);
   else delete P.evo[k];
   labSyncCfgFromP();
 }
@@ -320,7 +321,7 @@ export function labStart() {
   P.wp = {};
   for (const k in WP) if (c.wp[k] > 0) P.wp[k] = c.wp[k];
   P.evo = {};
-  for (const k in P.wp) if (P.wp[k] === 6 && c.evo[k]) P.evo[k] = 1;
+  for (const k in P.wp) if (P.wp[k] === 6 && c.evo[k]) P.evo[k] = c.evo[k];
   P.ps = {};
   for (const k in PS) if (c.ps[k] > 0) P.ps[k] = c.ps[k];
   P.sk = {};
@@ -356,8 +357,11 @@ function labStepper(kind: string, k: string, live: boolean) {
   const name = kind === 'wp' ? WP[k].n : kind === 'ps' ? PS[k].n : kind === 'sk' ? SK[k].n : UP[k].n;
   let evo = '';
   if (kind === 'wp') {
-    const on = live ? !!P.evo[k] : !!labCfg.evo[k];
-    evo = `<label class="lab-evo"><input type="checkbox" data-lab="evo" data-key="${k}" ${on ? 'checked' : ''} ${val === 6 ? '' : 'disabled'}>已进化</label>`;
+    const on = (live ? P.evo[k] : labCfg.evo[k]) || 0;
+    const off = val === 6 ? '' : 'disabled';
+    evo = WP[k].ev2
+      ? `<label class="lab-evo"><select data-lab="evo" data-key="${k}" aria-label="${name}的进化" ${off}>${[0, 1, 2].map(e => `<option value="${e}" ${e === on ? 'selected' : ''}>${e ? evoName(k, e) : '未进化'}</option>`).join('')}</select></label>`
+      : `<label class="lab-evo"><input type="checkbox" data-lab="evo" data-key="${k}" ${on ? 'checked' : ''} ${off}>已进化</label>`;
   }
   return `<div class="lab-it"><img alt="" src="${icon(k)}"><span class="lab-nm">${name}</span><div class="lab-st"><button type="button" data-lab="${kind}" data-key="${k}" data-dir="-1" ${val <= 0 ? 'disabled' : ''} aria-label="减">−</button><b>${val}</b><button type="button" data-lab="${kind}" data-key="${k}" data-dir="1" ${val >= max ? 'disabled' : ''} aria-label="加">+</button></div>${evo}</div>`;
 }
@@ -653,7 +657,7 @@ export function labDo(a: string, k?: any, v?: any) {
     }
     if (a === 'evo') {
       if (WP[k] && labCfg.wp[k] === 6) {
-        if (v) labCfg.evo[k] = 1;
+        if (Number(v)) labCfg.evo[k] = labEvo(k, v);
         else delete labCfg.evo[k];
         labSaveCfg();
         labRender();
@@ -690,7 +694,7 @@ export function labDo(a: string, k?: any, v?: any) {
   }
   if (a === 'evo') {
     if (P.wp[k] === 6) labSetEvo(k, v);
-    labMsg = `${WP[k].n}：${P.evo[k] ? '已进化' : '未进化'}`;
+    labMsg = `${WP[k].n}：${P.evo[k] ? evoName(k, P.evo[k]) : '未进化'}`;
     labRender();
     return;
   }
@@ -884,7 +888,7 @@ function labMenuChange(e: any) {
   const t = e && e.target;
   if (!t || !t.dataset || t.dataset.lab === undefined) return;
   const d = t.dataset;
-  if (d.lab === 'evo') labDo('evo', d.key, !!t.checked);
+  if (d.lab === 'evo') labDo('evo', d.key, t.type === 'checkbox' ? !!t.checked : Number(t.value));
   else if (d.lab === 'timemin') labDo('timemin', t.value);
   else if (d.lab === 'whenmin') labDo('whenmin', '', t.value);
 }

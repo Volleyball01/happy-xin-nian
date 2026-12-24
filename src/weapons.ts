@@ -1,7 +1,8 @@
 // 武器（O 是发射者：主角或分身）
-import { P, E, B, FX, ZN, T } from './state';
+import { P, E, B, BS, FX, ZN, T } from './state';
 import { R, pick, TAU } from './util';
-import { WP } from './data-gear';
+import { WP, SKEWER, MONKEY, LANTERN } from './data-gear';
+import { skewerFire, monkeyFire, fuseStep, netAdd, synLantern, synGong } from './weapons2';
 import { sfx } from './audio';
 import { u, area, cdr, near, nearest, onScreen } from './stats';
 import { hurt } from './combat';
@@ -13,21 +14,24 @@ export function weapons(dt, O) {
       w = WP[k],
       ev = P.evo[k],
       D = (d => d * O.m)(1);
+    if (k === 'cracker' && ev === 2) fuseStep(dt, O);
     if (k === 'lantern') {
+      const pos = [];
       const rings = ev
           ? [
               [6 + mu, 100, 1],
               [6 + mu, 165, -1],
             ]
           : [[w.num[L] + mu, w.r[L], 1]],
-        d = (ev ? 62 : w.dmg[L]) * D;
+        d = (ev ? LANTERN.evoDmg : w.dmg[L]) * D;
       for (const [n, r, s] of rings)
         for (let i = 0; i < n; i++) {
           const a = T * 2.5 * s + (i / n) * TAU,
             x = O.x + Math.cos(a) * r * area(),
             y = O.y + Math.sin(a) * r * area();
           P.lan.push([x, y]);
-          near(x, y, 17, e => {
+          pos.push([x, y]);
+          near(x, y, LANTERN.hitR, e => {
             if (T - e.lh > 0.32 * cdr()) {
               e.lh = T;
               const q = Math.atan2(e.y - O.y, e.x - O.x);
@@ -35,6 +39,7 @@ export function weapons(dt, O) {
             }
           });
         }
+      synLantern(dt, O, pos, d);
       continue;
     }
     O.cd[k] = (O.cd[k] ?? 0.4) - dt;
@@ -46,11 +51,12 @@ export function weapons(dt, O) {
         O.cd[k] = 0.1;
         continue;
       }
-      const n = (ev ? 2 : w.num[L]) + mu,
+      const full = ev === 1,
+        n = (full ? 2 : w.num[L]) + mu,
         a = Math.atan2(e.y - O.y, e.x - O.x);
-      cd = ev ? 0.13 : 0.85;
+      cd = full ? 0.13 : 0.85;
       for (let i = 0; i < n; i++) {
-        const q = a + (ev ? R(-0.16, 0.16) : (i - (n - 1) / 2) * 0.16);
+        const q = a + (full ? R(-0.16, 0.16) : (i - (n - 1) / 2) * 0.16);
         B.push({
           k,
           x: O.x,
@@ -58,8 +64,8 @@ export function weapons(dt, O) {
           vx: Math.cos(q) * 460,
           vy: Math.sin(q) * 460,
           r: 9,
-          d: (ev ? 30 : w.dmg[L]) * D,
-          pc: ev ? 4 : w.pc[L],
+          d: (full ? 30 : w.dmg[L]) * D,
+          pc: full ? 4 : w.pc[L],
           t: 0,
           l: 1.2,
           rot: q + Math.PI / 2,
@@ -81,6 +87,7 @@ export function weapons(dt, O) {
           d: (ev ? 46 : w.dmg[L]) * D,
           hit: new Set(),
         });
+      synGong(O, (ev ? 46 : w.dmg[L]) * D);
     }
     if (k === 'thunder') {
       cd = 1.55;
@@ -90,12 +97,15 @@ export function weapons(dt, O) {
         O.cd[k] = 0.2;
         continue;
       }
+      const pts = [];
       for (let i = 0; i < n; i++) {
         const e = pick(c),
           r = (ev ? 62 : 34) * area();
+        pts.push([e.x, e.y]);
         FX.push({ k: 'zap', x: e.x, y: e.y, r, t: 0, l: 0.28, s: Array.from({ length: 7 }, () => R(-14, 14)) });
         near(e.x, e.y, r, o => hurt(o, (ev ? 60 : w.dmg[L]) * D, k));
       }
+      netAdd(pts, (ev ? 60 : w.dmg[L]) * D);
       sfx('zap');
     }
     if (k === 'scissors') {
@@ -124,7 +134,22 @@ export function weapons(dt, O) {
         });
       }
     }
-    if (k === 'firework') {
+    if (k === 'skewer') {
+      cd = ev ? SKEWER.cd : SKEWER.cd0;
+      if (!nearest(O.x, O.y) && !BS.length) {
+        O.cd[k] = 0.15;
+        continue;
+      }
+      skewerFire(O, L, ev);
+    }
+    if (k === 'firework' && ev === 2) {
+      cd = MONKEY.cd;
+      if (!monkeyFire(O)) {
+        O.cd[k] = 0.2;
+        continue;
+      }
+    }
+    if (k === 'firework' && ev !== 2) {
       cd = 2.3;
       const c = E.filter(onScreen),
         n = (ev ? 4 : w.num[L]) + mu;

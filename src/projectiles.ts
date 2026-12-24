@@ -4,12 +4,15 @@ import { R, clamp, TAU } from './util';
 import { GOLD } from './gfx';
 import { GUARD } from './data-world';
 import { sfx } from './audio';
+import { GONG_PUSH } from './data-gear';
+import { w2Bullet } from './weapons2';
 import { syn, bf, area, size, spark, near } from './stats';
 import { hurt, ouch, push, boom, zap, lvD } from './combat';
 
 export function bullets(dt) {
   for (const b of B) {
     b.t += dt;
+    if (w2Bullet(b, dt)) continue;
     if (b.k === 'firework') {
       const q = clamp(b.t / b.l, 0, 1),
         ox = b.x,
@@ -22,7 +25,7 @@ export function bullets(dt) {
         boom(b.tx, b.ty, b.br, b.d, 'firework', !b.small);
         if (!b.small && syn(1) && ZN.length < 60)
           ZN.push({ k: 'fire', x: b.tx, y: b.ty, r: b.br * 0.75, t: 0, l: 3, d: b.d * 0.22, src: 'firework', tk: 0 });
-        if (b.ev)
+        if (b.ev === 1)
           for (let i = 0; i < 5; i++) {
             const a = (i / 5) * TAU + R(0, 1);
             B.push({
@@ -118,7 +121,7 @@ export function bullets(dt) {
         if (f.hit.has(e.id)) return;
         f.hit.add(e.id);
         const a = Math.atan2(e.y - f.o.y, e.x - f.o.x);
-        hurt(e, f.d, 'gong', Math.cos(a) * 260, Math.sin(a) * 260);
+        hurt(e, f.d, 'gong', Math.cos(a) * GONG_PUSH, Math.sin(a) * GONG_PUSH);
         if (e.hp > 0 && syn(0) && Math.random() < 0.28) zap(e, f.d * 1.6, 'thunder');
       });
     }

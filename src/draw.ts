@@ -16,6 +16,7 @@ import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
 import { cpWorld, cpPaper } from './couplet-draw';
 import { happenGround, happenTop } from './happen-draw';
+import { w2Ground, w2Top } from './weapons2-draw';
 
 export function draw() {
   setG(main);
@@ -111,6 +112,7 @@ export function draw() {
       }
     }
   leftDraw();
+  w2Ground();
   for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
   const sz = size();
   ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, '#0f4f49aa');
@@ -229,7 +231,9 @@ export function draw() {
     g.globalAlpha = 1;
     put(SP.lantern, x, y);
   }
-  for (const q of B) if (q.t >= 0 && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+  w2Top();
+  for (const q of B)
+    if (q.t >= 0 && q.k !== 'skewer' && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
   // 官兵的刀光画在妖怪上面，才看得见
   for (const a of AL)
     if (a.k === 'guard' && a.hit > 0) {

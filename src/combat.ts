@@ -14,6 +14,7 @@ import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
 import { cpEvent, cpLoot, cpOwn } from './couplet';
 import { phoneSave } from './happen';
+import { fcHit, fcBoom } from './weapons2';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -27,6 +28,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (cr) d *= 2;
   if (e.scare > 0) d *= MOOD.scareHurt;
   if (e.fin) fearHit(e, src);
+  if (e.fc) fcHit(e, src);
   e.fl = 0.09;
   P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
   e.hp -= d;
@@ -237,6 +239,7 @@ export function boom(x, y, r, d, src, big?) {
     if (e.hp <= 0) killed++;
   });
   if (killed >= 30) ach('boom30');
+  fcBoom(x, y, r);
   spark(x, y, big ? 14 : 6, [GOLD, '#fff', RED], 240);
   sfx('boom');
 }

@@ -442,8 +442,8 @@ const tests=[
 
   const G=create({seed:7});
   G.x("labSetup();labDo('preset','max');labStart()");
-  eq(G.x('Object.keys(P.wp).length'),8,'满配应有 8 件武器');
-  eq(G.x('Object.keys(P.evo).length'),8,'满配武器全进化');
+  eq(G.x('Object.keys(P.wp).length'),9,'满配应有 9 件武器');
+  eq(G.x('Object.keys(P.evo).length'),9,'满配武器全进化');
   eq(G.x('Object.keys(P.ps).length'),9,'满配应有 9 种宝物');
   eq(G.x('Object.keys(P.sk).length'),G.x('Object.keys(SK).length'),'身手全满');
   ok(G.x("Object.keys(PS).every(k=>P.ps[k]===5)"),'宝物应满级');
@@ -1184,10 +1184,10 @@ const tests=[
   const G=quiet();G.x("P.wp={};happenForce('train');const s=P.hap.cur;s.late=true;s.y=P.y");let prev=8,jumps=0;
   for(let i=0;i<30*20&&G.x('P.hap.cur&&!P.hap.cur.go');i++){G.x('step(0.05,[0,0])');const l=G.x('P.hap.cur?P.hap.cur.left:0');if(l>prev+1)jumps++;prev=l}
   eq(jumps,1,'晚点跳回一次');
-  G.x("const put=(k,x,dy,o)=>{const e=add(k,P.x+x,P.hap.cur.y+dy,o);e.sp=0;e.dmg=0;return e};globalThis.__a=put('nian',300,0);globalThis.__b=put('stone',-300,20,{el:6,z:2});globalThis.__c=put('nian',200,300);bossIn('xi');BS[0].x=P.x+350;BS[0].y=P.hap.cur.y;BS[0].sp=0;BS[0].cd=1e9;P.inv=0;P.hp=P.mhp;globalThis.__h=BS[0].hp;P.hap.cur.y=P.y");
+  G.x("const put=(k,x,dy,o)=>{const e=add(k,P.x+x,P.hap.cur.y+dy,o);e.sp=0;e.dmg=0;return e};globalThis.__a=put('nian',300,0);globalThis.__b=put('stone',-300,20,{el:6,z:2});globalThis.__q=put('nian',200,300);bossIn('xi');BS[0].x=P.x+350;BS[0].y=P.hap.cur.y;BS[0].sp=0;BS[0].cd=1e9;P.inv=0;P.hp=P.mhp;globalThis.__h=BS[0].hp;P.hap.cur.y=P.y");
   const k0=G.x('P.kills');for(let i=0;i<200&&G.x('P.hap.cur');i++)G.x('step(0.02,[0,0])');
   eq(G.x('P.hap.cur'),null,'应开走');ok(G.x('__a.hp<=0'),'小怪带走');eq(G.x('P.kills')-k0,1,'记一次击退');
-  ok(G.x('__b.hp>0&&__b.hp<__b.mhp*(1-TRAIN.elite*.9)'),'精英重伤');ok(G.x('__c.hp===__c.mhp'),'轨道外不受影响');eq(G.x('BS[0].hp'),G.x('__h'),'Boss 不受影响');
+  ok(G.x('__b.hp>0&&__b.hp<__b.mhp*(1-TRAIN.elite*.9)'),'精英重伤');ok(G.x('__q.hp===__q.mhp'),'轨道外不受影响');eq(G.x('BS[0].hp'),G.x('__h'),'Boss 不受影响');
 eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 }],
 ['绿皮火车把站在轨道上的玩家挤出去',()=>{
@@ -1373,6 +1373,77 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['拜年帖：铁花匠带财神帖开局，财神送的强化不丢',()=>{
   const G=create({seed:5});G.x("M.ch='smith';M.chs={...(M.chs||{}),smith:1};begin(false)");const a=G.x('P.ch'),p=G.x('P.pend');G.x("begin(false,{w:'gong',g:'caishen'})");
   eq(a,'smith','角色');ok(G.x('P.pend')>p,'应比不带帖多一次强化');eq(G.x('P.wp.ironI'),1,'自带铁花');eq(G.x('P.wp.gong'),1,'帖里的武器');
+}],
+['糖葫芦串：默认能拿，小怪串起来拖着走、到头甩爆；精英串不起来但受伤，Boss 只受伤；说明和数值一致',()=>{
+  const G=quiet();eq(G.x('haveW("skewer")'),true,'默认可拿');eq(G.x('WP.skewer.pair'),'rope','搭档红绳');
+  G.x("P.wp={skewer:1};P.cd={skewer:0};P.dx=1;P.dy=0;globalThis.__n=add('nian',P.x+100,P.y);__n.hp=__n.mhp=1e6;globalThis.__e=add('stone',P.x+130,P.y,{el:6,z:2});bossIn('xi');BS[0].x=P.x+170;BS[0].y=P.y;BS[0].cd=1e9;__n.sp=__e.sp=BS[0].sp=0;__n.dmg=__e.dmg=BS[0].dmg=0");
+  const x0=G.x('__n.x');steps(G,.45);ok(G.x('__n.skw>T-0.1'),'小怪应串在签子上');ok(G.x('__n.x')>x0+20,'被拖着走');G.render();
+  ok(!G.x('__e.skw'),'精英串不起来');ok(G.x('__e.hp<__e.mhp'),'精英受伤');ok(!G.x('BS[0].skw'),'Boss 串不起来');ok(G.x('BS[0].hp<BS[0].mhp'),'Boss 受伤');
+  G.x('P.cd.skewer=1e9');steps(G,1);ok(!G.x('B.length'),'签子收场');ok(!(G.x('__n.skw')>0),'松开');ok(G.x('__n.mhp-__n.hp')>G.x('WP.skewer.dmg[0]'),'甩爆伤害');
+  for(let i=1;i<6;i++){const u=G.x(`WP.skewer.up[${i-1}]`),n=G.x(`WP.skewer.num[${i}]-WP.skewer.num[${i-1}]`),c=G.x(`WP.skewer.cap[${i}]-WP.skewer.cap[${i-1}]`);
+    ok(n?u.includes(`多 ${n} 根签子`):!u.includes('根签子'),'签子 '+u);ok(c?u.includes(`多串 ${c} 只`):!u.includes('多串'),'只数 '+u)}
+  ok(G.x('WP.skewer.ed').includes(`${G.x('SKEWER.n')} 根`)&&G.x('WP.skewer.ed').includes(`${G.x('SKEWER.cap')} 只`),'进化说明');
+  // 签子凭空没了（清场、年兽登场），小怪不会一直僵着
+  const H=quiet();H.x("P.wp={skewer:1};P.cd={skewer:0};globalThis.__n=add('nian',P.x+80,P.y);__n.hp=__n.mhp=1e6");steps(H,.3);ok(H.x('__n.skw>0'),'串上');H.x('B=[];P.wp={};P.inv=1e9');const a=H.x('__n.x');steps(H,.5);ok(H.x('__n.x')<a,'继续走过来');
+}],
+['两种进化：满级有搭档时两张卡一起给、选了就定下；面板、结算、简报、图鉴、练功房都认得第二种',()=>{
+  for(const k of ['cracker','firework'])for(const e of [1,2]){const G=quiet();G.x(`P.wp={${k}:6};P.ps={[WP.${k}.pair]:1};setOpts(roll())`);
+    const os=G.x(`opts.filter(o=>o.evo)`);eq(os.map(o=>o.evo).join(),'1,2','两张进化卡');eq(os.map(o=>o.n).join(),G.x(`[WP.${k}.ev,WP.${k}.ev2].join()`),'名字');
+    G.x(`opts.find(o=>o.evo===${e}).go()`);eq(G.x(`P.evo.${k}`),e,'选定');G.x('setOpts(roll())');eq(G.x('opts.filter(o=>o.evo).length'),0,'不再给');
+    const n=G.x(`evoName('${k}',${e})`),other=G.x(`evoName('${k}',${3-e})`);G.x(`P.dmg={${k}:100}`);
+    const board=G.x('pauseBoard()');ok(board.includes(`<b>${n}</b>`)&&board.includes(G.x(`evoDesc('${k}',${e})`)),'暂停面板 '+n);
+    eq(G.x('dmgs()').at(-1)[0],n,'结算');G.x('T=300;P.kills=0;P.wp={'+k+':6}');let hit=false;for(let i=0;i<40&&!hit;i++){G.x('P.lv='+(i+1));const t=G.x("briefItems('dead')").map(o=>o.t).join();ok(!t.includes(other),'简报写错 '+t);hit=t.includes(n)}ok(hit,'简报 '+n)}
+  const G=quiet();G.x("P.wp={cracker:6,firework:6};P.ps={clock:1,bowl:1};setOpts(roll())");eq(G.x('opts.filter(o=>o.evo).length'),2,'两组放不下时整组给，不拆开');
+  G.x("P.wp={skewer:6,cracker:6};P.ps={clock:1,rope:1};setOpts(roll())");eq(G.x('opts.filter(o=>o.evo).length'),3,'一组加一张');
+  ok(G.x('dexHtml(true)').includes('或一挂鞭')&&G.x('dexHtml(true)').includes('或窜天猴'),'图鉴');
+  const L=create({seed:1});L.x("labSetup();labDo('wp','cracker',6);labDo('evo','cracker',2)");ok(L.els.menu.innerHTML.includes('<select')&&L.els.menu.innerHTML.includes('一挂鞭'),'练功房能选');L.x('labStart()');eq(L.x('P.evo.cracker'),2,'开练带上');
+  L.x("labOpen('config');labDo('evo','cracker',1)");eq(L.x('P.evo.cracker'),1,'局内换');L.x("labDo('evo','cracker',0)");eq(L.x('P.evo.cracker'),undefined,'取消');L.x("labDo('evo','cracker',2)");
+  const L2=create({seed:2,storage:L.store});L2.x('labSetup()');eq(L2.x('labCfg.evo.cracker'),2,'记住');
+}],
+['一挂鞭：爆竹照常发射，走过的路铺引线，几秒后从起点一路炸到脚下',()=>{
+  const G=quiet();G.x("P.wp={cracker:6};P.evo={cracker:2};P.labGod=true;globalThis.__a=add('stone',P.x+30,P.y+60);__a.sp=0;__a.hp=__a.mhp=1e7");
+  const walk=(sec)=>{for(let i=0;i<sec*60;i++)G.x('P.cd.cracker=1e9;step(1/60,[1,0])')};
+  const d0=G.x('FUSE.delay');walk(d0*.8);ok(G.x('P.fuse.p.length>5&&!P.fuse.lit'),'先铺线');eq(G.x('__a.hp'),1e7,'还没炸');G.render();
+  walk(d0*.5);ok(G.x('__a.hp<1e7'),'从起点炸起');let done=false;for(let i=0;i<60*8&&!done;i++){G.x('step(1/60,[0,0])');done=G.x('!P.fuse.p.length&&!P.fuse.lit')}ok(done,'炸到脚下收场');
+  ok(G.x('P.dmg.cracker>0'),'算爆竹的伤害');G.x("P.cd={cracker:0};E=[];add('nian',P.x+200,P.y)");G.x('step(1/60,[0,0])');eq(G.x("B.filter(b=>b.k==='cracker').length"),G.x('WP.cracker.num[5]'),'爆竹照常发射');
+}],
+['窜天猴：先往上窜，再俯冲追最近的精英或 Boss，没有就追血最多的妖怪',()=>{
+  const G=quiet();G.x("P.wp={firework:6};P.evo={firework:2};globalThis.__w=add('nian',P.x+60,P.y);globalThis.__h=add('stone',P.x-200,P.y);__w.sp=__h.sp=0");
+  eq(G.x('monkeyTarget(P.x,P.y)===__h'),true,'血最多');G.x("globalThis.__e=add('nian',P.x+200,P.y+100,{el:6});__e.sp=0");eq(G.x('monkeyTarget(P.x,P.y)===__e'),true,'精英优先');
+  G.x("bossIn('xi');BS[0].x=P.x;BS[0].y=P.y-150;BS[0].cd=1e9;BS[0].sp=0");eq(G.x('monkeyTarget(P.x,P.y)===BS[0]'),true,'更近的 Boss');
+  G.x('P.cd={firework:0};weapons(1/60,P)');eq(G.x("B.filter(b=>b.k==='monkey').length"),G.x('MONKEY.n'),'只数');eq(G.x("B.filter(b=>b.k==='firework').length"),0,'不再放普通烟花');
+  const y0=G.x('B[0].y');for(let i=0;i<9;i++)G.x('bullets(1/60)');ok(G.x('B[0].y')<y0-30,'先上天');G.render();
+  const hp=G.x('BS[0].hp');for(let i=0;i<120;i++)G.x('grid.clear();bullets(1/60)');ok(G.x('BS[0].hp')<hp,'扎到 Boss');eq(G.x("B.filter(b=>b.k==='monkey').length"),0,'收场');
+}],
+['鞭炮串：爆炸或火系碰到才点着，一串接一串，只伤妖怪；数量有上限，开局和年兽战不挂',()=>{
+  const G=quiet();G.x("P.wp={};P.labNoSpawn=true;fcList().push({x:P.x+40,y:P.y,a:0,lit:0},{x:P.x+110,y:P.y,a:0,lit:0},{x:P.x+600,y:P.y,a:0,lit:0});globalThis.__n=add('nian',P.x+120,P.y);__n.sp=0;__n.hp=__n.mhp=1e6");
+  const hp=G.x('P.hp');steps(G,.3);eq(G.x('P.fcs.filter(s=>s.lit).length'),0,'不碰不响');G.render();G.x("boom(P.x+20,P.y,30,1,'item')");eq(G.x('P.fcs.filter(s=>s.lit).length'),1,'爆炸点着');
+  steps(G,2);eq(G.x('P.fcs.length'),1,'接着炸，远的没事');ok(G.x('__n.hp<__n.mhp'),'伤妖怪');eq(G.x('P.hp'),hp,'不伤人');ok(G.x('P.dmg.string>0'),'单独记账');
+  G.x("globalThis.__q=add('nian',P.x+900,P.y);__q.hp=__q.mhp=1e6;__q.fc=1;hurt(__q,1,'gong')");eq(G.x('__q.fc'),1,'铜锣点不着');G.x("hurt(__q,1,'ironI')");eq(G.x('__q.fc'),0,'铁花点着');ok(G.x('P.fcs.some(s=>s.lit)'),'串掉下来响');
+  const H=quiet({seed:3});H.x("P.wp={};P.labGod=true;P.spawn=0.1;for(let i=0;i<20;i++)add('nian',P.x+100+i*9,P.y)");H.x('T=FCS.first-20');steps(H,5);eq(H.x('(P.fcs||[]).length'),0,'开局不挂');
+  H.x('P.spawn=1e9;T=FCS.first+1;E.forEach(e=>{e.sp=0;e.hp=1e9})');let m=0,c=0;for(let i=0;i<40;i++){steps(H,2.5,1/20);H.x('E.forEach(e=>e.sp=0)');m=Math.max(m,H.x('(P.fcs||[]).filter(s=>!s.lit).length'));c=Math.max(c,H.x('E.filter(e=>e.fc).length'))}
+  ok(m>0&&m<=H.x('FCS.max'),'地上上限 '+m);ok(c>0&&c<=H.x('FCS.carriers'),'身上上限 '+c);H.render();
+  const N=quiet();N.x("P.labGod=true;T=200;bossIn('boss');P.fcAt=0");steps(N,.3);eq(N.x('(P.fcs||[]).length'),0,'年兽战不挂');
+}],
+['雷符电网：有连锁身手才结网，路过受伤，等级越高越久越疼',()=>{
+  const run=L=>{const G=quiet();G.x(`P.wp={};P.sk={chain:${L}};globalThis.__n=add('nian',P.x+100,P.y);__n.sp=__n.dmg=0;__n.hp=__n.mhp=1e6;netAdd([[P.x+100,P.y-80],[P.x+100,P.y+80]],100)`);if(!L)return G.x('(P.nets||[]).length');const l=G.x('P.nets[0].l'),d=G.x('P.nets[0].d');G.render();steps(G,2);ok(G.x('__n.hp<__n.mhp'),'路过受伤');eq(G.x('P.nets.length'),0,'短暂');return[l,d]};
+  eq(run(0),0,'没连锁不结网');const a=run(1),b=run(3);ok(b[0]>a[0]&&b[1]>a[1],'随连锁等级变强');
+  const G=quiet();G.x("P.wp={thunder:6};P.sk={chain:1};for(let i=0;i<9;i++){const e=add('stone',P.x+80*Math.cos(i),P.y+80*Math.sin(i));e.hp=1e7}grid.clear();for(let i=0;i<8;i++){P.cd={thunder:0};weapons(1/60,P)}");ok(G.x('P.nets.length>0&&P.nets.length<=NET.max'),'雷劈出网，有上限');ok(G.x("SK.chain.d(0)").includes('电网'),'说明');
+}],
+['连携：每件武器至少两种；新的六对都有看得见的效果',()=>{
+  const G=quiet();for(const k of G.x('Object.keys(WP)'))ok(G.x(`SY.filter(s=>s[0]==='${k}'||s[1]==='${k}').length`)>=2,k+' 的连携不足两种');
+  const set=(a,b)=>{const H=quiet();H.x(`P.wp={${a}:3,${b}:3};P.cd={${a}:0,${b}:1e9};globalThis.__s=add('stone',P.x+90,P.y);__s.sp=0;__s.hp=__s.mhp=1e7;grid.clear()`);return H};
+  let H=set('lantern','ironI');H.x('weapons(0.02,P)');ok(H.x("B.some(b=>b.k==='iron')"),'火树铁花');
+  H=set('lantern','censer');H.x("ZN.push({k:'smoke',x:P.x+70,y:P.y,r:60,t:0,l:3,d:5,src:'censer',tk:1})");H.x('weapons(0.02,P)');eq(H.x('ZN[0].k'),'fire','暖香');
+  H=set('lantern','cracker');H.x('weapons(0.02,P)');ok(H.x("B.some(b=>b.k==='cracker')"),'点灯放炮');
+  H=set('gong','ironI');H.x('weapons(0.02,P)');ok(H.x("B.filter(b=>b.k==='iron').length>=10"),'金声铁花');
+  for(const [b,test] of [['cracker',"B.filter(b=>b.k==='cracker').length>=6"],['firework',"FX.filter(f=>f.k==='boom').length>=2"]]){const C=set('skewer',b);C.x('weapons(0.02,P)');for(let i=0;i<70&&C.x("B.some(b=>b.k==='skewer')");i++)C.x('grid.clear();bullets(1/60)');ok(C.x(test),'糖葫芦串配 '+b)}
+  eq(G.x('SY.length'),11,'连携数');for(const [n,i] of Object.entries(G.x('SYN2')))ok(G.x(`SY[${i}]`),'下标 '+n);
+}],
+['旧存档没有新武器也正常；拜年帖旧口令含义不变；图鉴、商店、换兵器里有糖葫芦串',()=>{
+  const G=create({seed:1,storage:{nian2:JSON.stringify({money:999,wp:{ironI:1},seen:{gong:1},best:{0:{t:700,k:9,w:1}}})}});G.x("menu('dex');menu('shop')");eq(G.x('M.money'),999,'进度在');
+  eq(G.x('CARD_W.slice(0,8).join()'),'cracker,lantern,gong,thunder,scissors,firework,ironI,censer','旧顺序');eq(G.x("cardParse(cardCode('gong','mazu')).w"),'gong','旧口令');eq(G.x('CARD_W[8]'),'skewer','加在末尾');
+  ok(G.x('dexHtml(true)').includes('糖葫芦串'),'图鉴');G.x('begin(false,{w:"skewer",g:""})');G.x('take(0)');eq(G.x('P.wp.skewer'),1,'帖里带上');
 }],
 ];
 

@@ -2,7 +2,7 @@
 import { mode, setMode, P, BS, T, setOpts, M } from './state';
 import { $ } from './dom';
 import { BOSS_AT, clock, pct } from './util';
-import { WP } from './data-gear';
+import { WP, evoName } from './data-gear';
 import { SRC } from './data-world';
 import { save } from './save';
 import { reset, ach, guard, runRecord } from './stats';
@@ -27,7 +27,7 @@ export const dmgs = () => {
     ...Object.keys(P.dmg)
       .sort((a, b) => P.dmg[b] - P.dmg[a])
       .map(k => [
-        WP[k] ? (P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
+        WP[k] ? (P.evo[k] ? evoName(k, P.evo[k]) : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : '')) : SRC[k] || k,
         `${Math.round(P.dmg[k]).toLocaleString()} 伤害，占 ${pct(P.dmg[k] / sum)}`,
       ]),
   ];

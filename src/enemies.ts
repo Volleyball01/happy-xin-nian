@@ -95,6 +95,7 @@ export function enemies(dt) {
     if (e.hp <= 0) continue;
     e.t += dt;
     e.fl -= dt;
+    if (e.skw > T - 0.1) continue; // 串在糖葫芦签上，动不了也咬不到人
     const px = P.x - e.x,
       py = P.y - e.y,
       m = Math.hypot(px, py) || 1;

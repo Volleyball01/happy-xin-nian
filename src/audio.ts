@@ -48,6 +48,8 @@ export function sfx(k) {
   if (k === 'dash') tone(300, t, 0.2, 0.08, 'triangle', 900);
   if (k === 'level') [60, 64, 67, 72, 76].forEach((n, i) => tone(hz(n + 7), t + i * 0.06, 0.35, 0.1, 'triangle'));
   if (k === 'evo') [60, 67, 72, 76, 79, 84].forEach((n, i) => tone(hz(n), t + i * 0.08, 0.6, 0.12, 'triangle'));
+  if (k === 'swish') tone(330, t, 0.16, 0.045, 'triangle', 760);
+  if (k === 'whistle') tone(900, t, 0.45, 0.035, 'sine', 2600);
   if (k === 'shield') tone(880, t, 0.3, 0.12, 'triangle', 1500);
   // 点灯、满格和烟花都很轻，不盖过打斗
   if (k === 'lamp') {

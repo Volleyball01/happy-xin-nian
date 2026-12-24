@@ -115,7 +115,15 @@ export function dexHtml(all?) {
       .map(k => it(k, ENAME[k], '', all || S[k], how(k)))
       .join('')}</div>
     <h2>武器</h2><div class="dex">${Object.keys(WP)
-      .map(k => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}`, all || S[k], how(k)))
+      .map(k =>
+        it(
+          k,
+          WP[k].n,
+          `配${PS[WP[k].pair].n}进化成${WP[k].ev}${WP[k].ev2 ? `或${WP[k].ev2}` : ''}`,
+          all || S[k],
+          how(k),
+        ),
+      )
       .join('')}</div>
     <h2>神明</h2><div class="dex">${Object.keys(GOD)
       .map(k => it(k, GOD[k].n, GOD[k].d, all || M.god[k], '请神明时选它一次'))

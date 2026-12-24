@@ -9,6 +9,11 @@ export const WP = {
     pair: 'clock',
     ev: '满堂红',
     ed: '爆竹连成一串，几乎不停火',
+    k2: 'fuse', // 第二种进化的图标
+    ev2: '一挂鞭',
+    get ed2() {
+      return `爆竹照常发射；跑过的路铺成引线，${FUSE.delay} 秒后从起点一路炸到脚下`;
+    },
     num: [1, 2, 2, 3, 3, 4],
     dmg: [13, 13, 18, 18, 24, 30],
     pc: [1, 1, 1, 2, 2, 3],
@@ -21,7 +26,7 @@ export const WP = {
     ev: '万家灯火',
     ed: '内外两圈共 12 盏灯笼',
     num: [2, 3, 3, 4, 4, 5],
-    dmg: [9, 9, 13, 13, 18, 22],
+    dmg: [10, 10, 15, 15, 21, 26],
     r: [70, 70, 82, 82, 94, 100],
     up: ['多 1 盏灯笼', '伤害和范围提升', '多 1 盏灯笼', '伤害和范围提升', '多 1 盏灯笼，伤害和范围提升'],
   },
@@ -62,6 +67,11 @@ export const WP = {
     pair: 'bowl',
     ev: '火树银花',
     ed: '每发炸开后再散成 5 朵小烟花',
+    k2: 'monkey',
+    ev2: '窜天猴',
+    get ed2() {
+      return `一次 ${MONKEY.n} 只先窜上天，再俯冲追最近的精英或 Boss，没有就追血最多的妖怪`;
+    },
     num: [1, 1, 2, 2, 3, 3],
     dmg: [28, 40, 40, 58, 58, 80],
     r: [62, 70, 70, 80, 80, 92],
@@ -89,7 +99,72 @@ export const WP = {
     up: ['范围扩大', '伤害提升', '范围扩大', '伤害提升', '伤害和范围提升'],
     cost: 200,
   },
+  // 只能加在末尾：拜年帖按顺序认武器
+  skewer: {
+    n: '糖葫芦串',
+    d: '竹签飞出去把小怪串成一串拖着走，到头一起甩爆',
+    pair: 'rope',
+    ev: '串串红',
+    get ed() {
+      return `一次 ${SKEWER.n} 根长签，每根最多串 ${SKEWER.cap} 只，甩爆更大更狠`;
+    },
+    num: [1, 1, 2, 2, 2, 3],
+    cap: [2, 4, 4, 6, 6, 8],
+    dmg: [18, 18, 27, 27, 38, 48],
+    r: [58, 58, 66, 66, 74, 82],
+    up: [
+      '多串 2 只',
+      '多 1 根签子，伤害和范围提升',
+      '多串 2 只',
+      '伤害和范围提升',
+      '多 1 根签子、多串 2 只，伤害和范围提升',
+    ],
+  },
 };
+// 糖葫芦串：n/cap/dmg/r 是进化后的值；cd 冷却、sp 飞行速度、life 飞多久、len 签子最长、burst 甩爆相对伤害
+export const SKEWER = {
+  n: 5,
+  cap: 16,
+  dmg: 85,
+  r: 100,
+  cd: 1.35,
+  cd0: 1.9,
+  sp: 400,
+  life: 0.7,
+  evoLife: 0.85,
+  fan: 0.62,
+  hitR: 17,
+  gap: 22,
+  len: 180,
+  fling: 250,
+  burst: 1,
+};
+// 一挂鞭：delay 几秒后点着、gap 引线每段长、rate 每秒烧几段、endR/endD 脚下最后一响的倍数
+export const FUSE = { delay: 2, gap: 24, rate: 22, max: 80, dmg: 130, r: 66, endR: 1.9, endD: 2 };
+export const MONKEY = { n: 4, dmg: 180, r: 82, cd: 1.5, up: 330, rise: 0.32, sp: 820, life: 2.4 };
+// 雷符电网：按“连锁”身手 1 到 3 级。dmg 是雷符单下伤害的倍数
+export const NET = { dmg: [0.2, 0.3, 0.4], life: [0.8, 1.1, 1.4], tick: 0.35, w: 10, span: 420, max: 3 };
+// 鞭炮串：只伤妖怪。first 第几秒开始挂、max 地上最多几串、carriers 身上挂串的小怪最多几只、boss 对 Boss 打几折
+export const FCS = {
+  first: 45,
+  every: 16,
+  max: 5,
+  carrierEvery: 9,
+  carriers: 3,
+  pops: 5,
+  delay: 0.15,
+  gap: 0.09,
+  r: 48,
+  link: 80,
+  dmg: 12,
+  boss: 0.25,
+};
+// 进化过的武器叫什么、说明是什么。e 是 P.evo[k]：1 第一种，2 第二种
+export const evoName = (k: string, e: any) => (e === 2 ? WP[k].ev2 : WP[k].ev);
+export const evoDesc = (k: string, e: any) => (e === 2 ? WP[k].ed2 : WP[k].ed);
+// 万家灯火单下伤害、灯笼打中多大一圈、铜锣把小怪震开的力度
+export const LANTERN = { evoDmg: 90, hitR: 18 },
+  GONG_PUSH = 190;
 // 武器格、宝物格和各自的满级
 export const WP_SLOTS = 4,
   PS_SLOTS = 6,
@@ -117,7 +192,7 @@ export const SK = {
   rollcd: { n: '轻身', m: 3, d: () => '翻滚冷却 -12%，无敌多 0.06 秒' },
   ram: { n: '撞飞', m: 3, d: L => (L ? '翻滚撞击伤害提升' : '翻滚能撞飞敌人并造成伤害') },
   ramst: { n: '撞晕', m: 1, req: 'ram', d: () => '被撞飞的敌人晕眩 1.5 秒' },
-  chain: { n: '连锁', m: 3, d: pc3([8, 14, 20], '命中时 #% 概率电到旁边的敌人') },
+  chain: { n: '连锁', m: 3, d: pc3([8, 14, 20], '命中时 #% 概率电到旁边的敌人；雷符落点连成电网') },
   root: { n: '定身符', m: 3, d: pc3([4, 7, 10], '命中时 #% 概率定住敌人 1.2 秒') },
   daze: { n: '当头棒喝', m: 3, d: pc3([3, 5, 8], '命中时 #% 概率打晕敌人 1 秒') },
 };
@@ -128,7 +203,7 @@ export const UP = {
   spd: { n: '脚力', m: 8, d: '移动速度 +3%' },
   crit: { n: '手气', m: 15, d: '暴击率 +4%（暴击伤害为两倍）' },
   leech: { n: '吸血', m: 5, d: '击退敌人时 4% 概率回 1 点血' },
-  multi: { n: '多一发', m: 2, d: '爆竹、灯笼、雷符、剪刀、烟花各多 1 发' },
+  multi: { n: '多一发', m: 2, d: '爆竹、灯笼、雷符、剪刀、烟花、糖葫芦串各多 1 发' },
   kb: { n: '推力', m: 5, d: '击退力度 +20%，精英怪站稳更短、击退上限更高' },
   luck: { n: '好运', m: 5, d: '补给和道具出现得更勤' },
   arm: { n: '铁布衫', m: 8, d: '受到的伤害 -4%' },
@@ -142,4 +217,12 @@ export const SY = [
   ['scissors', 'cracker', '天女散花', '剪刀沿途撒下小爆竹'],
   ['ironI', 'censer', '烽火连天', '铁花会引爆毒烟'],
   ['thunder', 'scissors', '雷剪', '剪刀剪到的敌人会遭雷劈'],
+  ['lantern', 'ironI', '火树铁花', '灯笼一路往外溅铁花'],
+  ['lantern', 'censer', '暖香', '灯笼扫过毒烟，烟变成火'],
+  ['cracker', 'lantern', '点灯放炮', '灯笼朝外放爆竹'],
+  ['ironI', 'gong', '金声铁花', '铜锣一响，四周迸铁花'],
+  ['skewer', 'cracker', '糖里藏炮', '糖葫芦串甩开时蹦出一圈爆竹'],
+  ['skewer', 'firework', '甜上云霄', '糖葫芦串甩开处炸一朵烟花'],
 ];
+// 上面第二批在 SY 里的下标
+export const SYN2 = { lanIron: 5, lanSmoke: 6, lanBang: 7, gongIron: 8, candyBang: 9, candyFire: 10 };

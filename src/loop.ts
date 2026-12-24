@@ -10,6 +10,7 @@ import { weapons } from './weapons';
 import { bullets, allies } from './projectiles';
 import { enemies } from './enemies';
 import { nianFight } from './nianfight';
+import { w2Step } from './weapons2';
 import { levelUp } from './upgrades';
 import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
@@ -167,6 +168,7 @@ export function step(dt, mv = input()) {
   if (mode !== 'play') return;
   nianFight(dt);
   cpStep(dt);
+  w2Step(dt);
   pickups(dt);
   leftStep(dt);
   const pf = Math.pow(0.94, dt * 60);

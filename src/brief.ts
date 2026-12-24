@@ -2,7 +2,7 @@
 // 只读状态，不用随机数（句式按本局数字轮换），不影响玩法。
 import { P, T, BS, M } from './state';
 import { clock, hash } from './util';
-import { WP } from './data-gear';
+import { WP, evoName } from './data-gear';
 import { CH, GOD, ENAME } from './data-world';
 import { CPS, CP_B, CP_L, CP_U } from './couplet';
 
@@ -152,7 +152,7 @@ function briefFacts(): [string, number, string[]][] {
   if (P.cai >= 1) add('cai', P.cai >= 3 ? 6 : 4, `采青 ${P.cai} 次，生菜遭殃`, `醒狮采青 ${P.cai} 回，好彩头到手`);
   const evo = Object.keys(P.evo || {});
   if (evo.length) {
-    const e = WP[evo[0]].ev;
+    const e = evoName(evo[0], P.evo[evo[0]]);
     add('evo', 3, `兵器升了档：「${e}」登场`, `铁匠认证：「${e}」打出来了`);
   }
   if (P.moodOn) add('mood', 3, '年味拉满，全院灯笼亮堂堂', '院里灯火通明，隔壁村都看见了');

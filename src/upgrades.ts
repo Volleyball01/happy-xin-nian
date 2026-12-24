@@ -1,7 +1,7 @@
 // 升级选项
 import { P, opts, setOpts, rn, M } from './state';
 import { touch } from './dom';
-import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
+import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP, evoName, evoDesc } from './data-gear';
 import { sfx } from './audio';
 import { u, ps, sk, note, ach, heal } from './stats';
 import { ask } from './panel';
@@ -93,24 +93,29 @@ export const uOpt = k => ({
   },
 });
 export const haveW = k => !WP[k].cost || M.wp[k] || P.daily || P.lab || (P.ch === 'smith' && k === 'ironI');
+export const evoOpt = (k: string, e: number) => ({
+  k: e === 2 ? WP[k].k2 : k,
+  evo: e,
+  n: evoName(k, e),
+  tag: WP[k].ev2 ? '进化二选一' : '武器进化',
+  d: evoDesc(k, e),
+  dur: '整局',
+  hint: `由「${WP[k].n}」进化`,
+  go() {
+    P.evo[k] = e;
+    sfx('evo');
+    note(evoName(k, e) + '！', 32);
+    if (Object.keys(P.evo).length >= 4) ach('evo');
+  },
+});
 export function roll() {
-  const evo = Object.keys(P.wp)
-    .filter(k => P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair])
-    .map(k => ({
-      k,
-      evo: 1,
-      n: WP[k].ev,
-      tag: '武器进化',
-      d: WP[k].ed,
-      dur: '整局',
-      hint: `由「${WP[k].n}」进化`,
-      go() {
-        P.evo[k] = 1;
-        sfx('evo');
-        note(WP[k].ev + '！', 32);
-        if (Object.keys(P.evo).length >= 4) ach('evo');
-      },
-    }));
+  // 有两种进化的武器两张卡一起给，选了就定下；放不下整组就下次再给
+  const evo = [];
+  for (const k of Object.keys(P.wp)) {
+    if (!(P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair])) continue;
+    const group = (WP[k].ev2 ? [1, 2] : [1]).map(e => evoOpt(k, e));
+    if (evo.length + group.length <= 3) evo.push(...group);
+  }
   const wn = Object.keys(P.wp).length,
     pn = Object.keys(P.ps).length,
     pool = [];
@@ -133,7 +138,7 @@ export function roll() {
     for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([0.75, () => kOpt(k)]);
   if (P.lv > 8 || few())
     for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([0.22, () => uOpt(k)]);
-  const out = evo.slice(0, 3);
+  const out = evo.slice();
   while (out.length < 3 && pool.length) {
     let s = rn.up() * pool.reduce((a, b) => a + b[0], 0),
       i = 0;

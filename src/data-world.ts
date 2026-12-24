@@ -239,4 +239,5 @@ export const SRC = {
   ram: '翻滚撞击',
   dragon: '龙身',
   couplet: '春联',
+  string: '鞭炮串',
 };

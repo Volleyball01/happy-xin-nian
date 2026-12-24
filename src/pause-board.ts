@@ -3,7 +3,7 @@ import { P, setP, T, AL } from './state';
 import { clock, pct } from './util';
 import { END_CFG, endGoldOk, endShieldOk } from './endless';
 import { icon } from './sprites';
-import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP } from './data-gear';
+import { WP, PS, SK, UP, SY, WP_SLOTS, PS_SLOTS, WP_MAX, PS_MAX, DUMP_HP, evoName, evoDesc } from './data-gear';
 import { BUFF, SRC, DUR } from './data-world';
 import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, pickMul, xpMul, regen } from './stats';
 import { MOOD } from './night';
@@ -116,13 +116,14 @@ function pzWeapon(k, sum) {
     lack = WP_MAX - L;
   let text,
     ok = false;
-  if (ev) text = w.ed;
+  const to = `「${w.ev}」${w.ev2 ? `或「${w.ev2}」` : ''}`;
+  if (ev) text = evoDesc(k, ev);
   else if (P.ps[w.pair]) {
     ok = !lack;
-    text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成「${w.ev}」`;
+    text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成${to}`;
   } else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
   else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : '');
-  return `<div class="pz-w${ev ? ' evo' : ''}">${pzImg(k)}<div class="pz-hd"><b>${ev ? w.ev : w.n}</b>${ev ? '<b>已进化</b>' : pzPips(L, WP_MAX)}</div><p${ok ? ' class="ok"' : ''}>${text}</p>${pzBar('本局伤害', P.dmg[k] || 0, sum)}</div>`;
+  return `<div class="pz-w${ev ? ' evo' : ''}">${pzImg(k)}<div class="pz-hd"><b>${ev ? evoName(k, ev) : w.n}</b>${ev ? '<b>已进化</b>' : pzPips(L, WP_MAX)}</div><p${ok ? ' class="ok"' : ''}>${text}</p>${pzBar('本局伤害', P.dmg[k] || 0, sum)}</div>`;
 }
 // 宝物到当前等级的累计效果，一条一行
 function pzTreasureText(k) {
