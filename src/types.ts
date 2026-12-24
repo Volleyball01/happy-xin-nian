@@ -194,4 +194,6 @@ export interface SaveData {
   flag?: string;
   /** 上一局剩下的菜：种类和做好的日子（本机日期的天数） */
   left?: { f: { k: string; d: number }[] };
+  /** 最近剪的几张窗花：份数和路线，不是图片，见 papercut-gen.ts 的 cutPack。旧存档没有 */
+  cuts?: string[];
 }

@@ -127,4 +127,6 @@ export const texOf = (w, h, z, fn) => {
   setG(old);
   return { c, w, h };
 };
+// 网页字体按用到的字分批下载：贴图要等字到了重画一次，缓存的键里带上它
+export const fontIn = (s: string) => (document.fonts?.check('20px "Ma Shan Zheng"', s) === false ? 0 : 1);
 export const stamp = (c, t, x, y, k = 1) => c.drawImage(t.c, x - (t.w * k) / 2, y - (t.h * k) / 2, t.w * k, t.h * k);

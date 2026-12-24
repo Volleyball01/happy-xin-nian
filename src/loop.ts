@@ -14,8 +14,12 @@ import { levelUp } from './upgrades';
 import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
+import { pcBusy, pcHot, pcStep } from './papercut';
 import { cpAsk, cpEvent, cpStep } from './couplet';
 import { leftStep } from './leftover';
+import { doorStep, festClear } from './door';
+import { fuTurn, fuStep, fuTake } from './fu';
+import { yrStep } from './yuanri';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -46,7 +50,8 @@ export function pickups(dt) {
       } else if (q.k === 'couplet') {
         P.q.push(cpAsk);
         sfx('paper');
-      } else use(q.k);
+      } else if (q.k === 'fu') fuTake(q);
+      else use(q.k);
     }
   }
   setGEM(GEM.filter(q => !q.got));
@@ -64,10 +69,10 @@ export function input() {
     }
   }
   const m = Math.hypot(x, y);
-  return m ? [x / m, y / m] : [0, 0];
+  return m ? fuTurn(x / m, y / m) : [0, 0]; // 倒福时画面倒着，方向按玩家看到的来
 }
 export function dash() {
-  if (mode === 'play') {
+  if (mode === 'play' && !pcBusy()) {
     if (P.dash > 0) {
       if (P.chg > 0) P.dbuf = 1;
       return;
@@ -89,7 +94,8 @@ export function step(dt, mv = input()) {
   // 打赢年兽：整个主循环交给跨年演出
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
-  if (P.q.length || P.pend > 0) {
+  if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
+  if (P.q.length || (P.pend > 0 && !pcHot())) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;
@@ -167,6 +173,9 @@ export function step(dt, mv = input()) {
   if (mode !== 'play') return;
   nianFight(dt);
   cpStep(dt);
+  doorStep(dt);
+  fuStep(dt);
+  yrStep(dt);
   pickups(dt);
   leftStep(dt);
   const pf = Math.pow(0.94, dt * 60);

@@ -11,6 +11,8 @@ import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
 import { happenTick } from './happen';
 import { cardHp } from './card';
+import { rivalTick, rivalBeat } from './rival';
+import { pcTick, pcStart } from './papercut';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -197,6 +199,8 @@ export function director(dt) {
   if (mode !== 'play' || P.winT > 0) return;
   if (!P.labNoSpawn) spawnTick(dt);
   happenTick(dt);
+  pcTick(dt);
+  rivalTick(dt);
   if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
   for (const o of OB) {
     o.t += dt;
@@ -204,7 +208,7 @@ export function director(dt) {
     if (o.k === 'cai') {
       o.on = m < 95;
       if (o.on) {
-        o.p += dt;
+        if (!o.tug) o.p += dt; // 隔壁村的狮子在场时，进度由 rival.ts 拉锯
         if (o.p >= 8) {
           o.done = 1;
           P.cai++;
@@ -215,12 +219,13 @@ export function director(dt) {
           moodAdd(MOOD.cai);
           sfx('evo');
           spark(o.x, o.y - 60, 40, [RED, GOLD, '#8cc95f'], 380);
+          rivalBeat(o);
           if (P.cai >= 3) ach('cai');
         }
       }
     } else if (m < 62) {
       o.done = 1;
-      P.q.push({ market: shop, gamble: gamble, riddle: riddle }[o.k]);
+      P.q.push({ market: shop, gamble: gamble, riddle: riddle, papercut: () => pcStart() }[o.k]);
     }
   }
   setOB(OB.filter(o => !o.done && o.t < o.l));

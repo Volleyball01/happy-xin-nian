@@ -7,6 +7,7 @@ import { scareDraw } from './lights';
 import { FEAR, FEAR_TXT, crackPt, nianBosses, type Gear, type NianEv, type NianFight } from './nianfight';
 import { NIAN_SP, nianLook, nianScrap, tearEdge } from './sprites-nian';
 import { cpPad } from './couplet-draw';
+import { SP } from './sprites';
 
 // ---------- 提前画好的贴图 ----------
 const lampBig = (on: boolean) =>
@@ -295,24 +296,29 @@ function gearDraw(N: NianFight, o: Gear) {
   if (o.k === 'gong') gongDraw(o, pop);
   if (o.k === 'crack') crackDraw(o, pop, beat);
   if (ready) {
-    const y = o.y - (o.k === 'crack' ? 34 : 88) - (calm ? 0 : 3 * Math.sin(nfClock * 3 + o.x));
-    g.globalAlpha = clamp(o.t * 4 - 0.6, 0, 1);
-    rect(PAPER, o.x - 29, y - 17, 58, 30, 8);
-    rect(RED, o.x - 26, y - 14, 52, 24, 6);
-    g.fillStyle = '#ffe9a8';
-    g.font = '800 19px system-ui,"Microsoft YaHei",sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(FEAR_TXT[o.k], o.x, y - 1);
-    g.textBaseline = 'alphabetic';
-    if (N.tip) {
-      // 头一回：箭头指着机关
-      const b = calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4));
-      poly(PAPER, o.x - 21, y - 47 - b, o.x + 21, y - 47 - b, o.x, y - 19 - b);
-      poly(GOLD, o.x - 15, y - 44 - b, o.x + 15, y - 44 - b, o.x, y - 24 - b);
-    }
-    g.globalAlpha = 1;
+    nfLabel(o.x, o.y - (o.k === 'crack' ? 34 : 88), FEAR_TXT[o.k], o.t, N.tip);
   }
+}
+// 机关头上的红牌子；空门框也用它
+export function nfLabel(x: number, top: number, s: string, t: number, tip: boolean) {
+  const y = top - (calm ? 0 : 3 * Math.sin(nfClock * 3 + x)),
+    w = s.length * 19 + 14;
+  g.globalAlpha = clamp(t * 4 - 0.6, 0, 1);
+  rect(PAPER, x - w / 2 - 3, y - 17, w + 6, 30, 8);
+  rect(RED, x - w / 2, y - 14, w, 24, 6);
+  g.fillStyle = '#ffe9a8';
+  g.font = '800 19px system-ui,"Microsoft YaHei",sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(s, x, y - 1);
+  g.textBaseline = 'alphabetic';
+  if (tip) {
+    // 头一回：箭头指着机关
+    const b = calm ? 0 : 9 * Math.abs(Math.sin(nfClock * 4.4));
+    poly(PAPER, x - 21, y - 47 - b, x + 21, y - 47 - b, x, y - 19 - b);
+    poly(GOLD, x - 15, y - 44 - b, x + 15, y - 44 - b, x, y - 24 - b);
+  }
+  g.globalAlpha = 1;
 }
 function lampDraw(o: Gear, pop: number) {
   const lit = o.st === 'fire',
@@ -692,6 +698,9 @@ function tipArrow(N: NianFight) {
     }
   }
   if (!o || d < 90) return;
+  nfArrow(o);
+}
+export function nfArrow(o: { x: number; y: number }) {
   g.save();
   g.translate(P.x, P.y);
   g.rotate(Math.atan2(o.y - P.y, o.x - P.x));
@@ -702,13 +711,14 @@ function tipArrow(N: NianFight) {
 }
 
 // ---------- 屏幕层：机关在屏幕外时的指示、新手提示 ----------
-export function nianOverlay() {
+export function nianOverlay(sign = 1) {
   const N: NianFight = P.nian;
   if (!N) return;
-  for (const o of N.g) {
-    if (o.st !== 'ready') continue;
-    const dx = o.x - P.x,
-      dy = o.y - P.y;
+  const seal = P.door?.seal;
+  for (const o of seal?.st === 'ready' ? [...N.g, { ...seal, k: 'seal' }] : N.g) {
+    if (o.k !== 'seal' && o.st !== 'ready') continue;
+    const dx = (o.x - P.x) * sign,
+      dy = (o.y - P.y) * sign;
     if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
     const k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)),
       x = W / 2 + dx * k,
@@ -720,7 +730,7 @@ export function nianOverlay() {
     g.rotate(Math.atan2(dy, dx));
     poly(GOLD, 27, -10, 41, 0, 27, 10);
     g.restore();
-    put(NF_ICON[o.k], x, y, 0.7);
+    put(o.k === 'seal' ? SP.couplet : NF_ICON[o.k], x, y, 0.7);
   }
   if (!N.tip || mode !== 'play' || !N.g.some(o => o.st === 'ready')) return;
   const s = FEAR_TXT.tip,

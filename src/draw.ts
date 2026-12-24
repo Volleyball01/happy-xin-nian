@@ -16,15 +16,33 @@ import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
 import { cpWorld, cpPaper } from './couplet-draw';
 import { happenGround, happenTop } from './happen-draw';
+import { pcView, pcBusy, pcFull } from './papercut';
+import { rivalList } from './rival';
+import { rivalDraw, rivalGround, rivalTop } from './rival-draw';
+import { pcGround, pcTop, pcFullDraw } from './papercut-draw';
+import { doorGround, doorItems, doorDraw, sealDraw, sealTop } from './door-draw';
+import { fuPaper, fuGround, fuDizzy } from './fu-draw';
+import { fuAngle } from './fu';
 
 export function draw() {
+  if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
   setG(main);
   g.setTransform(S, 0, 0, S, 0, 0);
-  let cx = P.x - W / 2,
-    cy = P.y - H / 2;
+  let cx = pcView().x - W / 2,
+    cy = pcView().y - H / 2;
   if (P.shake && !calm) {
     cx += R(-6, 6) * P.shake * 2;
     cy += R(-6, 6) * P.shake * 2;
+  }
+  // 倒福：整个场面绕屏幕中心转过去，界面文字另画，不跟着倒
+  const spin = fuAngle();
+  if (spin) {
+    g.fillStyle = '#1b776f';
+    g.fillRect(0, 0, W, H);
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.rotate(spin);
+    g.translate(-W / 2, -H / 2);
   }
   ground(cx, cy);
   if (P.wx?.k === 'snow') {
@@ -69,11 +87,15 @@ export function draw() {
       g.globalAlpha = 0.3 + 0.15 * Math.sin(T * 4);
       circ(o.x, o.y, 62, '#ffe9a8');
       g.globalAlpha = 1;
-      put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle' }[o.k]], o.x, o.y);
+      put(SP[{ market: 'stall', gamble: 'stove', riddle: 'riddle', papercut: 'papercut' }[o.k]], o.x, o.y);
     }
   }
   nianGround();
-  happenGround();
+  rivalGround();
+  if (!pcBusy()) happenGround();
+  pcGround();
+  fuGround();
+  doorGround();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -93,7 +115,7 @@ export function draw() {
       rect('#e23b1a', 0, -48, 520, 96, 10);
       g.restore();
     }
-  if (bf('cake')) {
+  if (bf('cake') && !pcBusy()) {
     g.globalAlpha = 0.16;
     circ(P.x, P.y, 230, '#fffaf0');
     g.globalAlpha = 1;
@@ -102,6 +124,7 @@ export function draw() {
     if (vis(q)) {
       if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y);
       else if (q.k === 'couplet') cpPaper(q);
+      else if (q.k === 'fu') fuPaper(q);
       else {
         const y = q.y + Math.sin(T * 4) * 3;
         g.globalAlpha = 0.4;
@@ -132,7 +155,7 @@ export function draw() {
     put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
   }
   const L: any[] = E.filter(e => vis(e, 120));
-  L.push(P, ...AL);
+  L.push(P, ...AL, ...(pcBusy() ? [] : rivalList()), ...doorItems());
   if (P.clone) L.push(P.clone);
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
@@ -148,6 +171,14 @@ export function draw() {
     g.globalAlpha = 1;
   };
   for (const e of L) {
+    if (e.gate) {
+      doorDraw(e.gate);
+      continue;
+    }
+    if (e.seal) {
+      sealDraw(e.seal);
+      continue;
+    }
     if (e === P) {
       if (bf('gold')) {
         g.globalAlpha = 0.45;
@@ -169,6 +200,10 @@ export function draw() {
     }
     if (e === P.clone) {
       hero(e, 0.6);
+      continue;
+    }
+    if (e.k === 'rival') {
+      rivalDraw(e);
       continue;
     }
     if (e.k === 'guard' || e.k === 'villager') {
@@ -287,7 +322,11 @@ export function draw() {
   }
   cpWorld();
   nianTop();
-  happenTop();
+  rivalTop();
+  if (!pcBusy()) happenTop();
+  pcTop();
+  sealTop();
+  fuDizzy();
   for (const q of EB)
     if (vis(q)) {
       circ(q.x, q.y, q.r + 3, PAPER);
@@ -302,6 +341,11 @@ export function draw() {
     g.rotate(p.a + p.t * 8);
     g.fillRect(-s, -s, s * 2, s * 2);
     g.restore();
+  }
+  if (spin) g.restore();
+  if (spin) {
+    // restore 把整套变换退回到转之前，补上镜头平移
+    g.setTransform(S, 0, 0, S, -cx * S, -cy * S);
   }
   quipDraw(sz);
   // 跨年演出时收起血条和翻滚条
@@ -318,14 +362,21 @@ export function draw() {
   }
   g.textAlign = 'center';
   g.lineJoin = 'round';
+  // 飘字跟着转到新位置，但字是正的
+  const cos = Math.cos(spin),
+    sin = Math.sin(spin),
+    mx = cx + W / 2,
+    my = cy + H / 2;
   for (const t of TX) {
+    const tx = spin ? mx + (t.x - mx) * cos - (t.y - my) * sin : t.x,
+      ty = spin ? my + (t.x - mx) * sin + (t.y - my) * cos : t.y;
     g.globalAlpha = clamp((0.6 - t.t) * 5, 0, 1);
     g.font = `800 ${t.z}px system-ui,"Microsoft YaHei",sans-serif`;
     g.lineWidth = 3.5;
     g.strokeStyle = '#3a1416';
-    g.strokeText(t.s, t.x, t.y);
+    g.strokeText(t.s, tx, ty);
     g.fillStyle = t.c;
-    g.fillText(t.s, t.x, t.y);
+    g.fillText(t.s, tx, ty);
   }
   g.globalAlpha = 1;
   g.translate(cx, cy);

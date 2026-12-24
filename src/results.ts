@@ -18,6 +18,10 @@ import { flagSettle, flagRow } from './flag';
 import { leftPack } from './leftover';
 import { briefHtml } from './brief';
 import { cardBox, cardNote } from './card';
+import { pcStop } from './papercut';
+import { rivalStop } from './rival';
+import { pcInfo } from './papercut-draw';
+import { festClear } from './door';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -113,6 +117,9 @@ export function settle(win, bossDeath = false) {
 }
 export function over(win) {
   happenStop();
+  pcStop();
+  rivalStop();
+  festClear();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;
@@ -128,6 +135,7 @@ export function over(win) {
     ...flagRow(),
     ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),
+    ...pcInfo(),
     ...dmgs(),
   ];
   if (lab) {

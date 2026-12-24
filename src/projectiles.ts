@@ -3,6 +3,8 @@ import { P, E, B, setB, EB, setEB, HZ, setHZ, FX, setFX, ZN, setZN, AL, setAL, T
 import { R, clamp, TAU } from './util';
 import { GOLD } from './gfx';
 import { GUARD } from './data-world';
+import { doorStops } from './door';
+import { fuStops } from './fu';
 import { sfx } from './audio';
 import { syn, bf, area, size, spark, near } from './stats';
 import { hurt, ouch, push, boom, zap, lvD } from './combat';
@@ -128,6 +130,7 @@ export function bullets(dt) {
     sc = B.filter(b => b.k === 'scissors'),
     pr = 11 * size();
   for (const b of EB) {
+    if (b.t >= 90) continue; // 已经被挡掉，等着清理
     b.t += dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -143,7 +146,9 @@ export function bullets(dt) {
     if (
       gs.some(f => (f.o.x - b.x) ** 2 + (f.o.y - b.y) ** 2 < f.now ** 2) ||
       sc.some(s => (s.x - b.x) ** 2 + (s.y - b.y) ** 2 < (s.r + 8) ** 2) ||
-      P.lan.some(l => (l[0] - b.x) ** 2 + (l[1] - b.y) ** 2 < 400)
+      P.lan.some(l => (l[0] - b.x) ** 2 + (l[1] - b.y) ** 2 < 400) ||
+      doorStops(b) ||
+      fuStops(b)
     ) {
       b.t = 99;
       spark(b.x, b.y, 3, ['#ffd75e'], 90);

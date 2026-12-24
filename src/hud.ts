@@ -11,6 +11,7 @@ import { END_TXT } from './endless';
 import { moodHint } from './night';
 import { fearHud } from './nianfight-draw';
 import { cpHud } from './couplet-draw';
+import { pcBusy } from './papercut';
 
 let moodS = '';
 // 年味条：只有变了才动页面
@@ -42,7 +43,7 @@ export function hud() {
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
   $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';
-  document.body.classList.toggle('finale', P.winT > 0); // 演出时收起翻滚和大招按钮
+  document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
   $('dash').className = P.chg ? '' : 'cd';
   $('ult').className = P.ult >= 100 ? 'full' : '';
   $('ultf').style.height = P.ult + '%';

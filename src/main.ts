@@ -25,18 +25,30 @@ import './projectiles';
 import './enemies';
 import './nianfight';
 import './couplet';
+import './door';
+import './fu';
+import './yuanri';
 import './finale';
 import './happen';
 import './happen-draw';
+import './papercut-gen';
+import './papercut';
+import './papercut-draw';
+import './rival';
+import './rival-draw';
 import './happen2-data';
 import './happen2';
 import './happen2-draw';
+import './happen3-data';
+import './happen3';
 import './loop';
 import './garden';
 import './scenery';
 import './lights';
 import './nianfight-draw';
 import './couplet-draw';
+import './door-draw';
+import './fu-draw';
 import './finale-draw';
 import './draw-overlay';
 import './draw';
@@ -63,6 +75,7 @@ import { add } from './spawn';
 import { step } from './loop';
 import { draw } from './draw';
 import { hud } from './hud';
+import { pcBusy } from './papercut';
 import { menu } from './menu';
 import { qualFrame } from './quality';
 import { Q, qualNow } from './quality-ui';
@@ -97,7 +110,7 @@ function frame(now) {
     resize();
   }
   // 倍速就是一帧多走几步，每步大小不变，玩法和 1 倍一样；弹出面板就停，跨年演出按原速放
-  for (let i = P.winT > 0 ? 1 : fast; i > 0 && mode === 'play'; i--) {
+  for (let i = P.winT > 0 || pcBusy() ? 1 : fast; i > 0 && mode === 'play'; i--) {
     const show = P.winT > 0;
     step(dt);
     if (!show && P.winT > 0) break; // 刚进演出，这一帧不再多走
