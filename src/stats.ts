@@ -24,6 +24,7 @@ import {
   setZN,
   setAL,
   setOB,
+  T,
   setT,
   rn,
   grid,
@@ -129,6 +130,12 @@ export function reset(daily?) {
   );
   if (ch === 'dragon') P.seg = Array.from({ length: 8 }, (_, i) => ({ x: -24 * i - 24, y: 0 }));
 }
+// 从暂停或面板回来时的 0.6 秒保护；6 秒内只给一次，反复暂停刷不出无敌
+export const guard = () => {
+  if (T < (P.safeT || 0)) return;
+  P.inv = Math.max(P.inv, 0.6);
+  P.safeT = T + 6;
+};
 export const need = l => Math.round(3 + l * 1.9 + l * l * 0.13);
 export const u = k => P.up[k] || 0,
   ps = k => P.ps[k] || 0,

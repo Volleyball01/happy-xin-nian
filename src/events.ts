@@ -8,6 +8,7 @@ import { note, ach } from './stats';
 import { ring } from './spawn';
 import { close, ask } from './panel';
 import { haveW } from './upgrades';
+import { endShieldOk } from './endless';
 
 export function gods() {
   const o = shuf(
@@ -100,7 +101,12 @@ export function shop() {
     },
     { k: 'crowd', n: '换兵器', cost: c(10), d: '拿一件武器换另一件，等级不变', dur: '整局', swap: 1 },
   ];
-  const keep = shuf(goods, rn.up).slice(0, 4).concat([]);
+  const keep = shuf(
+    goods.filter(o => o.k !== 'shield' || endShieldOk()),
+    rn.up,
+  )
+    .slice(0, 4)
+    .concat([]);
   let list = keep;
   const show = () => {
     list = list.filter(o => !o.mo || fixW(o));

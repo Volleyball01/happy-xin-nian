@@ -155,10 +155,9 @@ export function fortune(k) {
   OB.push(o);
   note({ cai: '采青！站进圈里撑 8 秒', market: '年货摊开张了', gamble: '灶王爷摆了赌局', riddle: '有人挂出了灯谜' }[k]);
 }
-export function director(dt) {
-  if (P.labNoSpawn) return;
-  endlessTick(dt, bossIn);
-  if (mode !== 'play') return;
+const ENDLESS_THREAT = ['swarm', 'ring', 'elite', 'elite', 'xi', 'king'];
+// 出怪和定时事件
+function spawnTick(dt) {
   P.spawn -= dt;
   const fin = BS.some(b => b.fin),
     cai = OB.some(o => o.k === 'cai' && o.on);
@@ -168,18 +167,22 @@ export function director(dt) {
     const n = (1 + T / 95 + Math.max(0, T - 300) / 55) | 0;
     for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
   }
-  let ev = THREAT[P.th];
-  if (!ev && P.won)
-    ev = [P.wonAt + (P.th - THREAT.length + 1) * 32, pick(['swarm', 'ring', 'elite', 'elite', 'xi', 'king'])];
-  if (ev && T >= ev[0]) {
+  const ev = THREAT[P.th],
+    at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
+  if (T >= at) {
     P.th++;
-    threat(ev[1]);
+    threat(ev ? ev[1] : ENDLESS_THREAT[(rn.en() * ENDLESS_THREAT.length) | 0]);
   }
   const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
   if (T >= f) {
     fortune(P.bag[P.fo % P.bag.length]);
     P.fo++;
   }
+}
+export function director(dt) {
+  endlessTick(dt, bossIn);
+  if (mode !== 'play') return;
+  if (!P.labNoSpawn) spawnTick(dt);
   if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
   for (const o of OB) {
     o.t += dt;

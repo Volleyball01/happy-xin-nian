@@ -5,7 +5,7 @@ import { clamp, clock, BOSS_AT } from './util';
 import { icon } from './sprites';
 import { WP, PS, SK, UP } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, THREAT, FORT } from './data-world';
-import { reset, maxChg } from './stats';
+import { reset, maxChg, need } from './stats';
 import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
 import { audio } from './audio';
 import { panel, close } from './panel';
@@ -601,7 +601,10 @@ export function labDo(a: string, k?: any, v?: any) {
       P.ult = 100;
       labMsg = '大招已充满';
     } else if (k === 'lv1' || k === 'lv10') {
-      P.pend = (P.pend || 0) + (k === 'lv1' ? 1 : 10);
+      const n = k === 'lv1' ? 1 : 10;
+      P.lv += n;
+      P.need = need(P.lv);
+      P.pend = (P.pend || 0) + n;
       labOpenFlag = false;
       labMsg = '';
       levelUp();

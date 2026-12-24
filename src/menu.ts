@@ -26,9 +26,11 @@ export function begin(daily) {
     daily ? { ev: mul(s), en: mul(s + 7), up: mul(s + 99) } : { ev: Math.random, en: Math.random, up: Math.random },
   );
   reset(daily);
+  if (daily) P.day = s;
   slots();
   if (P.ch === 'smith') {
     P.wp.ironI = 1;
+    M.seen.ironI = 1;
     P.pend = 1;
     slots();
     close();

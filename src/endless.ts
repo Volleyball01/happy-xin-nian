@@ -1,6 +1,6 @@
 // 无尽模式：10 分钟通关后继续守岁，15/20/25 分钟年兽返场，30 分钟天亮，
 // 之后可以选「继续死斗」，也可以「见好就收」。数值和文案都集中在文件顶部。
-import { P, E, setE, BS, setBS, setEB, setHZ, setB, setZN, setAL, T, M, setMode, setOpts } from './state';
+import { P, E, setE, BS, setBS, setEB, setHZ, setB, setZN, setAL, T, M, setMode, setOpts, grid } from './state';
 import { $ } from './dom';
 import { clock } from './util';
 import { DF, ENAME } from './data-world';
@@ -109,6 +109,7 @@ function endClear() {
   setZN([]);
   setAL([]);
   P.wx = null;
+  grid.clear();
 }
 
 export function endDawn() {
@@ -184,7 +185,7 @@ export function endPauseAct(): any[] {
 
 // 每帧推进无尽阶段；spawnBoss 由 spawn.ts 传入，避免模块循环依赖。
 export function endlessTick(dt: number, spawnBoss: (k: string, keep?: boolean) => any) {
-  if (!P.won) return;
+  if (!P.won || P.winT > 0) return; // 先弹通关结算，再谈天亮
   const s = endState();
   if (P.dm) {
     // 到点后护盾和金身直接消失，画面上不再显示成有效
@@ -210,6 +211,7 @@ export function endlessTick(dt: number, spawnBoss: (k: string, keep?: boolean) =
     endDawn();
     return;
   }
+  if (P.labNoSpawn) return;
   const wt = P.wonAt ?? 0;
   if (!P.dm) {
     for (let i = 0; i < END_CFG.returnTimes.length; i++) {

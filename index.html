@@ -3002,10 +3002,17 @@ var setLabSnap = (v) => {
 	labSnap = v;
 };
 var hasLabSnap = () => labSnap !== null;
+var diskSave = () => {
+	try {
+		return JSON.parse(localStorage.getItem("nian2")) || {};
+	} catch {
+		return {};
+	}
+};
 var restoreLabSnap = () => {
 	if (labSnap === null) return;
 	for (const k of Object.keys(M)) delete M[k];
-	Object.assign(M, JSON.parse(JSON.stringify(labSnap)));
+	Object.assign(M, JSON.parse(JSON.stringify(labSnap)), diskSave());
 	labSnap = null;
 };
 var save = () => {
@@ -3018,7 +3025,11 @@ var saveMute = () => {
 	if (labSnap === null) return save();
 	labSnap.mute = M.mute;
 	try {
-		localStorage.setItem("nian2", JSON.stringify(labSnap));
+		localStorage.setItem("nian2", JSON.stringify({
+			...labSnap,
+			...diskSave(),
+			mute: M.mute
+		}));
 	} catch {}
 };
 var mul = (a) => () => {
@@ -3147,6 +3158,11 @@ function reset(daily) {
 		y: 0
 	}));
 }
+var guard = () => {
+	if (T < (P.safeT || 0)) return;
+	P.inv = Math.max(P.inv, .6);
+	P.safeT = T + 6;
+};
 var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
 var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * P.rage;
@@ -4104,7 +4120,10 @@ function labDo(a, k, v) {
 			P.ult = 100;
 			labMsg = "大招已充满";
 		} else if (k === "lv1" || k === "lv10") {
-			P.pend = (P.pend || 0) + (k === "lv1" ? 1 : 10);
+			const n = k === "lv1" ? 1 : 10;
+			P.lv += n;
+			P.need = need(P.lv);
+			P.pend = (P.pend || 0) + n;
 			labOpenFlag = false;
 			labMsg = "";
 			levelUp();
@@ -4185,9 +4204,11 @@ function begin(daily) {
 		up: Math.random
 	});
 	reset(daily);
+	if (daily) P.day = s;
 	slots();
 	if (P.ch === "smith") {
 		P.wp.ironI = 1;
+		M.seen.ironI = 1;
 		P.pend = 1;
 		slots();
 		close();
@@ -4318,6 +4339,7 @@ $("opts").onclick = (e) => {
 // src/results.ts
 var dmgs = () => Object.keys(P.dmg).sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => [WP[k] ? P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : "") : SRC[k] || k, Math.round(P.dmg[k]).toLocaleString() + " 伤害"]);
 function pause() {
+	if (P.winT > 0) return;
 	if (mode === "play") {
 		if (P.lab) {
 			labOpen();
@@ -4347,7 +4369,7 @@ function pause() {
 		}
 		setMode("play");
 		$("panel").hidden = true;
-		P.inv = Math.max(P.inv, .6);
+		guard();
 	}
 }
 function pay() {
@@ -4366,8 +4388,9 @@ function settle(win) {
 		w: 0
 	}, di = M.df;
 	if (P.daily) {
-		if (M.day.d !== dayKey() || score() > M.day.s) M.day = {
-			d: dayKey(),
+		const d = P.day || dayKey(), old = M.day.d || 0;
+		if (d > old || d === old && score() > M.day.s) M.day = {
+			d,
 			s: score()
 		};
 	} else M.best[di] = {
@@ -4416,7 +4439,7 @@ function over(win) {
 	const cp = P.daily ? [[
 		"复制战绩",
 		(e) => {
-			const t = `《年兽来了》每日一局 ${dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
+			const t = `《年兽来了》每日一局 ${P.day || dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
 			navigator.clipboard?.writeText(t).then(() => {
 				e.target.textContent = "已复制";
 			}).catch(() => {
@@ -4581,6 +4604,7 @@ function endClear() {
 	setZN([]);
 	setAL([]);
 	P.wx = null;
+	grid.clear();
 }
 function endDawn() {
 	const n = settle(false);
@@ -4649,7 +4673,7 @@ function endPauseAct() {
 	]];
 }
 function endlessTick(dt, spawnBoss) {
-	if (!P.won) return;
+	if (!P.won || P.winT > 0) return;
 	const s = endState();
 	if (P.dm) {
 		if (P.sh && !endShieldOk()) {
@@ -4673,6 +4697,7 @@ function endlessTick(dt, spawnBoss) {
 		endDawn();
 		return;
 	}
+	if (P.labNoSpawn) return;
 	const wt = P.wonAt ?? 0;
 	if (!P.dm) {
 		for (let i = 0; i < END_CFG.returnTimes.length; i++) {
@@ -4719,13 +4744,14 @@ function endlessTick(dt, spawnBoss) {
 var bfS = "";
 function hud() {
 	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
-	$("lv").textContent = P.lv + " 级";
+	const kept = (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : ""), slim = innerWidth <= 620;
+	$("lv").textContent = P.lv + " 级" + (slim ? kept : "");
 	$("time").textContent = clock(T) + (P.dm ? " " + END_TXT.dmTag : "");
 	$("time").className = P.dm ? "dm" : "";
 	$("kills").textContent = P.kills + " 击退";
 	$("cash").textContent = (P.money | 0) + " 铜钱";
 	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
-	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : "");
+	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (slim ? "" : kept);
 	$("vig").className = mode !== "menu" && P.hp < P.mhp * .3 ? "low" : "";
 	$("dash").className = P.chg ? "" : "cd";
 	$("ult").className = P.ult >= 100 ? "full" : "";
@@ -4787,7 +4813,8 @@ var close = () => {
 	setMode("play");
 	setOpts([]);
 	$("panel").hidden = true;
-	P.inv = Math.max(P.inv, .6);
+	if (P.dm) guard();
+	else P.inv = Math.max(P.inv, .6);
 	slots();
 };
 function take(i) {
@@ -4892,7 +4919,7 @@ function shop() {
 			swap: 1
 		}
 	];
-	const keep = shuf(goods, rn.up).slice(0, 4).concat([]);
+	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4).concat([]);
 	let list = keep;
 	const show = () => {
 		list = list.filter((o) => !o.mo || fixW(o));
@@ -5227,10 +5254,15 @@ function fortune(k) {
 		riddle: "有人挂出了灯谜"
 	}[k]);
 }
-function director(dt) {
-	if (P.labNoSpawn) return;
-	endlessTick(dt, bossIn);
-	if (mode !== "play") return;
+var ENDLESS_THREAT = [
+	"swarm",
+	"ring",
+	"elite",
+	"elite",
+	"xi",
+	"king"
+];
+function spawnTick(dt) {
 	P.spawn -= dt;
 	const fin = BS.some((b) => b.fin), cai = OB.some((o) => o.k === "cai" && o.on);
 	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
@@ -5239,24 +5271,21 @@ function director(dt) {
 		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
 		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
 	}
-	let ev = THREAT[P.th];
-	if (!ev && P.won) ev = [P.wonAt + (P.th - THREAT.length + 1) * 32, pick([
-		"swarm",
-		"ring",
-		"elite",
-		"elite",
-		"xi",
-		"king"
-	])];
-	if (ev && T >= ev[0]) {
+	const ev = THREAT[P.th], at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
+	if (T >= at) {
 		P.th++;
-		threat(ev[1]);
+		threat(ev ? ev[1] : ENDLESS_THREAT[rn.en() * ENDLESS_THREAT.length | 0]);
 	}
 	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
 	if (T >= f) {
 		fortune(P.bag[P.fo % P.bag.length]);
 		P.fo++;
 	}
+}
+function director(dt) {
+	endlessTick(dt, bossIn);
+	if (mode !== "play") return;
+	if (!P.labNoSpawn) spawnTick(dt);
 	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
 	for (const o of OB) {
 		o.t += dt;
@@ -5398,6 +5427,10 @@ function die(e) {
 				});
 				P.money += 40;
 				note("过关啦，接着练！");
+				if (T >= BOSS_AT) {
+					P.won = true;
+					P.wonAt = T;
+				}
 				return;
 			}
 			P.won = true;

@@ -6,10 +6,18 @@ export const setLabSnap = (v: any) => {
   labSnap = v;
 };
 export const hasLabSnap = () => labSnap !== null;
+// 磁盘上的正式存档：另一个标签页可能刚写过，以它为准
+const diskSave = () => {
+  try {
+    return JSON.parse(localStorage.getItem('nian2')) || {};
+  } catch {
+    return {};
+  }
+};
 export const restoreLabSnap = () => {
   if (labSnap === null) return;
   for (const k of Object.keys(M)) delete (M as any)[k];
-  Object.assign(M, JSON.parse(JSON.stringify(labSnap)));
+  Object.assign(M, JSON.parse(JSON.stringify(labSnap)), diskSave());
   labSnap = null;
 };
 export const save = () => {
@@ -22,7 +30,7 @@ export const saveMute = () => {
   if (labSnap === null) return save();
   labSnap.mute = M.mute;
   try {
-    localStorage.setItem('nian2', JSON.stringify(labSnap));
+    localStorage.setItem('nian2', JSON.stringify({ ...labSnap, ...diskSave(), mute: M.mute }));
   } catch {}
 };
 export const mul = a => () => {

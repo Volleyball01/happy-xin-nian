@@ -3,6 +3,7 @@ import { setMode, P, opts, setOpts, setJoy } from './state';
 import { $ } from './dom';
 import { icon } from './sprites';
 import { slots } from './hud';
+import { guard } from './stats';
 import { END_TXT } from './endless';
 
 export let opened = 0,
@@ -41,7 +42,8 @@ export const close = () => {
   setMode('play');
   setOpts([]);
   $('panel').hidden = true;
-  P.inv = Math.max(P.inv, 0.6);
+  if (P.dm) guard();
+  else P.inv = Math.max(P.inv, 0.6);
   slots();
 };
 export function take(i) {

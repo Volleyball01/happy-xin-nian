@@ -1,6 +1,6 @@
 // 战斗：伤害、击退、掉落
 import { mode, P, setEB, setHZ, FX, GEM, BS, setBS, T } from './state';
-import { R, pick } from './util';
+import { R, pick, BOSS_AT } from './util';
 import { RED, GOLD, PAPER } from './gfx';
 import { FOOD, ITEM, DF } from './data-world';
 import { sfx } from './audio';
@@ -89,6 +89,10 @@ export function die(e) {
         GEM.push({ k: 'packet', x: e.x, y: e.y });
         P.money += 40;
         note('过关啦，接着练！');
+        if (T >= BOSS_AT) {
+          P.won = true;
+          P.wonAt = T;
+        }
         return;
       }
       P.won = true;

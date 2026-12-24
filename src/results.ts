@@ -5,7 +5,7 @@ import { BOSS_AT, clock } from './util';
 import { WP } from './data-gear';
 import { SRC } from './data-world';
 import { save } from './save';
-import { reset, ach } from './stats';
+import { reset, ach, guard } from './stats';
 import { pauseBoard } from './pause-board';
 import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
@@ -20,6 +20,7 @@ export const dmgs = () =>
       Math.round(P.dmg[k]).toLocaleString() + ' 伤害',
     ]);
 export function pause() {
+  if (P.winT > 0) return; // 刚打败年兽，马上就弹结算
   if (mode === 'play') {
     if (P.lab) {
       labOpen();
@@ -49,7 +50,7 @@ export function pause() {
     }
     setMode('play');
     $('panel').hidden = true;
-    P.inv = Math.max(P.inv, 0.6);
+    guard();
   }
 }
 export function pay() {
@@ -68,7 +69,10 @@ export function settle(win) {
     b = M.best[M.df] || { t: 0, k: 0, w: 0 },
     di = M.df;
   if (P.daily) {
-    if (M.day.d !== dayKey() || score() > M.day.s) M.day = { d: dayKey(), s: score() };
+    // 按开局那天记；跨过零点的旧局不覆盖新一天的成绩
+    const d = P.day || dayKey(),
+      old = M.day.d || 0;
+    if (d > old || (d === old && score() > M.day.s)) M.day = { d, s: score() };
   } else M.best[di] = { t: Math.max(b.t, T), k: Math.max(b.k, P.kills), w: b.w + (win ? 1 : 0) };
   if (P.kills >= 1e4) ach('kill');
   if (win) {
@@ -116,7 +120,7 @@ export function over(win) {
         [
           '复制战绩',
           e => {
-            const t = `《年兽来了》每日一局 ${dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
+            const t = `《年兽来了》每日一局 ${P.day || dayKey()}：${score()} 分，撑了 ${clock(T)}，击退 ${P.kills}`;
             navigator.clipboard
               ?.writeText(t)
               .then(() => {

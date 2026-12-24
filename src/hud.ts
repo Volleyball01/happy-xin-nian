@@ -12,14 +12,16 @@ import { END_TXT } from './endless';
 export let bfS = '';
 export function hud() {
   $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
-  $('lv').textContent = P.lv + ' 级';
+  // 手机血条窄，护盾和复活放到等级后面
+  const kept = (P.sh ? `　盾 ${P.sh}` : '') + (P.rev ? `　复活 ${P.rev}` : ''),
+    slim = innerWidth <= 620;
+  $('lv').textContent = P.lv + ' 级' + (slim ? kept : '');
   $('time').textContent = clock(T) + (P.dm ? ' ' + END_TXT.dmTag : '');
   $('time').className = P.dm ? 'dm' : '';
   $('kills').textContent = P.kills + ' 击退';
   $('cash').textContent = (P.money | 0) + ' 铜钱';
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
-  $('hpt').textContent =
-    Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (P.sh ? `　盾 ${P.sh}` : '') + (P.rev ? `　复活 ${P.rev}` : '');
+  $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
   $('vig').className = mode !== 'menu' && P.hp < P.mhp * 0.3 ? 'low' : '';
   $('dash').className = P.chg ? '' : 'cd';
   $('ult').className = P.ult >= 100 ? 'full' : '';

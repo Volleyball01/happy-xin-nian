@@ -480,6 +480,25 @@ const tests=[
   ok(G.els.menu.innerHTML.includes('年兽真身')&&!G.els.menu.innerHTML.includes('？？？'),'全图鉴应全部显示');
   G.click('返回');eq(G.els.title.textContent,'练功房','返回练功房');eq(JSON.stringify(G.x('M')),m,'M 不变');
 }],
+['审查修复：胜利瞬间不能暂停，反复暂停刷不出无敌',()=>{
+  let G=quiet();G.x("bossIn('boss');hurt(BS[0],1e12,'item');pause()");eq(G.x('mode'),'play','胜利结算前不能暂停退出');
+  for(let i=0;i<150&&G.x('mode')!=='over';i++)G.x('step(1/60,[0,0])');eq(G.x('M.best[0].w'),1,'通关照常记录');
+  G=quiet();G.x("P.won=true;P.wonAt=1799.5;P.winT=1;P.inv=1e9;T=1799.9");steps(G,.3);eq(G.x('mode'),'play','首胜结算没弹之前不能先天亮');
+  G=quiet();G.x('pause();pause()');ok(G.x('P.inv')>=.6,'第一次恢复有保护');G.x('T+=.5;P.inv=0;pause();pause()');eq(G.x('P.inv'),0,'马上再暂停不再给保护');
+}],
+['审查修复：练功房停止出怪时事件和天亮照常，10 分钟打赢能进无尽，升级真的涨等级',()=>{
+  const lab=min=>{const G=create({seed:6});G.x(`labSetup();labDo('preset','clear');labDo('time','${min}');labStart();P.inv=1e9;P.pend=0;P.q=[]`);return G};
+  let G=lab(0);G.x("P.labNoSpawn=true;fortune('snow')");steps(G,1);ok(G.x('P.wx.t')<31.5,'天气应继续倒数');
+  G=lab(29.99);G.x('P.labNoSpawn=true');steps(G,1);eq(G.els.title.textContent,'天亮了','停止出怪也应天亮');
+  G=lab(10);steps(G,.2);G.x("P.inv=1e9;hurt(BS.find(b=>b.fin),1e12,'item')");ok(G.x('P.won'),'到点打赢后进入无尽');eq(G.x('mode'),'play','不弹结算');
+  G=lab(0);G.x("labOpen();labDo('act','lv10')");eq(G.x('P.lv'),11,'升 10 级');eq(G.x('P.need'),G.x('need(11)'),'升级所需经验');
+}],
+['审查修复：每日局按开局日期记分，练功房不覆盖别的标签页的存档',()=>{
+  let G=create({seed:7});G.x("begin(true);M.day={d:20990101,s:5};P.kills=99;settle(false)");eq(G.x('M.day.d'),20990101,'旧局不覆盖新一天');
+  G.x("M.day={};P.day=20200101;settle(false)");eq(G.x('M.day.d'),20200101,'按开局日期记');
+  G=create({seed:7,storage:{nian2:JSON.stringify({money:100})}});G.x('labSetup();labStart()');G.store.nian2=JSON.stringify({money:150});
+  G.x('M.mute=true;saveMute()');eq(JSON.parse(G.store.nian2).money,150,'切静音不覆盖');G.x('labToMenu()');eq(G.x('M.money'),150,'退出时用最新存档');
+}],
 ];
 
 let failed=0;
