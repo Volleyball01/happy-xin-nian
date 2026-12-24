@@ -4438,6 +4438,9 @@ var saveOne = (k) => {
 		}));
 	} catch {}
 };
+var savePart = (k) => {
+	if (!P?.lab) saveOne(k);
+};
 var saveMute = () => saveOne("mute");
 var saveQual = () => saveOne("qual");
 var mul = (a) => () => {
@@ -8925,6 +8928,7 @@ var THIEF = {
 	cap: 15,
 	back: 2
 };
+var runner = (e) => e.k === "hbman" || e.k === "thief";
 var SCRATCH = [
 	{
 		n: "稳稳当当",
@@ -9593,6 +9597,7 @@ var wfDone = (s) => s.ink.filter((v) => v >= 1).length;
 function wfInk(s, i, v) {
 	s.ink[i] = Math.min(1, s.ink[i] + v);
 	if (s.ink[i] < 1) return;
+	if (wfDone(s) >= WF.strokes.length) return wfAll(s);
 	const n = wfDone(s);
 	if (ac) tone([
 		523,
@@ -9621,6 +9626,7 @@ function wfKill(e) {
 	if (i >= 0) wfInk(s, i, WF.kill);
 }
 function wfAll(s) {
+	if (s.full) return;
 	s.full = T;
 	for (const e of [...E]) {
 		if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
@@ -9652,7 +9658,7 @@ function wfStep(s, dt) {
 	const i = wfNear(s, P.x, P.y + 14, WF.foot);
 	if (i >= 0) wfInk(s, i, WF.walk * dt);
 	const n = wfDone(s);
-	if (n >= WF.strokes.length) {
+	if (s.full || n >= WF.strokes.length) {
 		wfAll(s);
 		return false;
 	}
@@ -9880,7 +9886,7 @@ function rainOpen(s, q) {
 		return;
 	}
 	if (q.k === "empty") {
-		say(RAIN_EMPTY[s.r() * RAIN_EMPTY.length | 0], q.x, q.y - 26, "#ffd9a0", 17);
+		say(RAIN_EMPTY[(q.a * 997 | 0) % RAIN_EMPTY.length], q.x, q.y - 26, "#ffd9a0", 17);
 		hapSfx("empty");
 		return;
 	}
@@ -10157,7 +10163,7 @@ function hapMark(k) {
 	const h = hapSave();
 	h.left = hapLeft().filter((q) => q !== k);
 	h.met[k] = 1;
-	save();
+	savePart("hap");
 }
 var hapBetween = (r, [a, b]) => a + r() * (b - a);
 function hapState() {
@@ -11718,7 +11724,7 @@ function step(dt, mv = input()) {
 	if (P.winT > 0) return finaleStep(dt, mv);
 	finaleAfter(dt);
 	if (pcBusy()) return pcStep(dt, mv);
-	if (P.q.length || P.pend > 0 && !pcHot()) {
+	if ((P.q.length || P.pend > 0) && !pcHot()) {
 		if (P.pend > 0) levelUp();
 		else P.q.shift()();
 		return;
@@ -12623,6 +12629,16 @@ var pcGo = (s, st) => {
 	s.st = st;
 	s.tt = 0;
 };
+function pcAsk(long) {
+	P.q = P.q.filter((f) => !f.pc);
+	P.q.push(Object.assign(() => {
+		if (!BS.length && !P.dm && !(P.winT > 0) && !P.pc?.show) return pcStart(long);
+		const q = pcState();
+		setOB(OB.filter((o) => o.k !== "papercut"));
+		if (P.won) q.later = T + 3;
+		else q.at = T + 3;
+	}, { pc: 1 }));
+}
 function pcStart(long = !M.seen.cutShow) {
 	const q = pcState(), tm = long ? PC_TIME.long : PC_TIME.short, N = pcFolds();
 	M.seen.cutShow = 1;
@@ -12863,7 +12879,7 @@ function pcCompute(s) {
 	P.pc.list.push(s.route);
 	if (P.lab) return;
 	M.cuts = [...cutSaved(), s.route].slice(-PC.keep);
-	save();
+	savePart("cuts");
 }
 function pcCrowd(s, dt) {
 	const rim = PC.R + 26, [gx, gy] = pcGranny();
@@ -12918,6 +12934,7 @@ function pcOver(s, e) {
 	return cutNear(s.art, dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)) < e.r * .5 / PC.big;
 }
 function pcHit(s, e, tab) {
+	if (runner(e)) return hurt(e, 1, "papercut", 0, 0, 1);
 	hurt(e, e.mhp * (e.boss ? tab.boss : e.el > 2 ? tab.elite : tab.small) / pw(), "papercut", 0, 0, 1);
 	if (e.hp > 0) return;
 	pcSfx("cut");
@@ -12990,7 +13007,7 @@ function pcTick(dt) {
 	pcRing(s, far, .8, 50);
 	pcRing(s, far * .9, 1.05, 22, "#ff6a55");
 	for (const e of [...E]) if (e.hp > 0 && (Math.hypot(e.x - s.x, e.y - s.y) < PC.big || Math.abs(e.x - P.x) < W / 2 + 40 && Math.abs(e.y - P.y) < H / 2 + 40)) {
-		if (e.boss || e.el > 2) pcHit(s, e, PC.last);
+		if (e.boss || e.el > 2 || runner(e)) pcHit(s, e, PC.last);
 		else {
 			P.dmg.papercut = (P.dmg.papercut || 0) + e.hp;
 			e.hp = 0;
@@ -13021,7 +13038,7 @@ function pcForce(long) {
 	if (P.winT > 0 || BS.length) return false;
 	pcStop();
 	pcState();
-	P.q.push(() => pcStart(long));
+	pcAsk(long);
 	return true;
 }
 function cutDone(pts, N) {
@@ -13493,6 +13510,8 @@ function labJump(t, dm) {
 	happenStop();
 	pcStop();
 	rivalStop();
+	P.q = [];
+	grid.clear();
 	setE([]);
 	setBS([]);
 	setEB([]);
@@ -16351,13 +16370,13 @@ function director(dt) {
 					if (P.cai >= 3) ach("cai");
 				}
 			}
-		} else if (m < 62) {
+		} else if (m < 62 && !o.gone) {
 			o.done = 1;
-			P.q.push({
+			if (o.k === "papercut") pcAsk();
+			else P.q.push({
 				market: shop,
 				gamble,
-				riddle,
-				papercut: () => pcStart()
+				riddle
 			}[o.k]);
 		}
 	}
@@ -16459,6 +16478,10 @@ function drop(k, x, y) {
 	});
 }
 function die(e) {
+	if (runner(e)) {
+		e.hp = e.mhp - 1;
+		return;
+	}
 	P.kills++;
 	moodKill(e);
 	wfKill(e);

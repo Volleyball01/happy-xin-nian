@@ -5,7 +5,8 @@
 import { W, H, P, E, BS, OB, GEM, T, rn, M, setEB, setHZ, setB, setZN, setFX, setOB, setPT, setTX, TX } from './state';
 import { TAU, clamp, BOSS_AT } from './util';
 import { ac, master, tone, hz } from './audio';
-import { mul, save } from './save';
+import { mul, savePart } from './save';
+import { runner } from './happen2-data';
 import { note, say, pw } from './stats';
 import { THREAT } from './data-world';
 import { die, hurt } from './combat';
@@ -206,6 +207,22 @@ const pcGo = (s: PcShow, st: PcShow['st']) => {
   s.st = st;
   s.tt = 0;
 };
+// 排队等开剪：轮到时要是 Boss 已经到场，就改天再剪。同时只排一个
+export function pcAsk(long?: boolean) {
+  P.q = P.q.filter(f => !f.pc);
+  P.q.push(
+    Object.assign(
+      () => {
+        if (!BS.length && !P.dm && !(P.winT > 0) && !P.pc?.show) return pcStart(long);
+        const q = pcState();
+        setOB(OB.filter(o => o.k !== 'papercut'));
+        if (P.won) q.later = T + 3;
+        else q.at = T + 3;
+      },
+      { pc: 1 },
+    ),
+  );
+}
 export function pcStart(long = !M.seen.cutShow) {
   const q = pcState(),
     tm = long ? PC_TIME.long : PC_TIME.short,
@@ -438,7 +455,7 @@ function pcCompute(s: PcShow) {
   P.pc.list.push(s.route);
   if (P.lab) return;
   M.cuts = [...cutSaved(), s.route].slice(-PC.keep);
-  save();
+  savePart('cuts');
 }
 // 剪的时候妖怪围在纸边看热闹，走得很慢
 function pcCrowd(s: PcShow, dt: number) {
@@ -511,6 +528,7 @@ export function pcOver(s: PcShow, e) {
   );
 }
 function pcHit(s: PcShow, e, tab: { small: number; elite: number; boss: number }) {
+  if (runner(e)) return hurt(e, 1, 'papercut', 0, 0, 1); // 长腿红包和小毛贼只数打中几下
   hurt(e, (e.mhp * (e.boss ? tab.boss : e.el > 2 ? tab.elite : tab.small)) / pw(), 'papercut', 0, 0, 1);
   if (e.hp > 0) return;
   pcSfx('cut');
@@ -586,7 +604,7 @@ export function pcTick(dt: number) {
       (Math.hypot(e.x - s.x, e.y - s.y) < PC.big ||
         (Math.abs(e.x - P.x) < W / 2 + 40 && Math.abs(e.y - P.y) < H / 2 + 40))
     ) {
-      if (e.boss || e.el > 2) pcHit(s, e, PC.last);
+      if (e.boss || e.el > 2 || runner(e)) pcHit(s, e, PC.last);
       else {
         P.dmg.papercut = (P.dmg.papercut || 0) + e.hp;
         e.hp = 0;
@@ -614,7 +632,7 @@ export function pcForce(long: boolean) {
   if (P.winT > 0 || BS.length) return false;
   pcStop();
   pcState();
-  P.q.push(() => pcStart(long));
+  pcAsk(long);
   return true;
 }
 // 只给测试和绘制用：把一条路线直接变成剪好的几何

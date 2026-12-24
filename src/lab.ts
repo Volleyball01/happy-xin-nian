@@ -5,6 +5,7 @@ import {
   P,
   E,
   setE,
+  grid,
   GEM,
   setGEM,
   BS,
@@ -219,6 +220,8 @@ function labJump(t: number, dm?: any) {
   happenStop();
   pcStop();
   rivalStop();
+  P.q = []; // 旧场景排着队的开剪、刮奖、电话都不算了
+  grid.clear();
   setE([]);
   setBS([]);
   setEB([]);

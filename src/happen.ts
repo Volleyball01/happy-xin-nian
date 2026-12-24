@@ -5,7 +5,7 @@ import { TAU, clamp, BOSS_AT } from './util';
 import { RED, GOLD } from './gfx';
 import { THREAT } from './data-world';
 import { ac, tone } from './audio';
-import { save, mul, shuf } from './save';
+import { savePart, mul, shuf } from './save';
 import { note, say, spark, size, pw } from './stats';
 import { die, hurt, push, boom, lvD } from './combat';
 import { ask } from './panel';
@@ -187,7 +187,8 @@ function rainOpen(s, q) {
     return;
   }
   if (q.k === 'empty') {
-    say(RAIN_EMPTY[(s.r() * RAIN_EMPTY.length) | 0], q.x, q.y - 26, '#ffd9a0', 17);
+    // 文案按落点挑，不动本局序列：捡不捡都不影响后面掉什么
+    say(RAIN_EMPTY[((q.a * 997) | 0) % RAIN_EMPTY.length], q.x, q.y - 26, '#ffd9a0', 17);
     hapSfx('empty');
     return;
   }
@@ -486,7 +487,7 @@ export function hapMark(k: string) {
   const h = hapSave();
   h.left = hapLeft().filter(q => q !== k);
   h.met[k] = 1;
-  save();
+  savePart('hap');
 }
 const hapBetween = (r: () => number, [a, b]: number[]) => a + r() * (b - a);
 export function hapState(): any {

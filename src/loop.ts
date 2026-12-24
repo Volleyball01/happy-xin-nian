@@ -94,7 +94,7 @@ export function step(dt, mv = input()) {
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
   if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
-  if (P.q.length || (P.pend > 0 && !pcHot())) {
+  if ((P.q.length || P.pend > 0) && !pcHot()) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;
