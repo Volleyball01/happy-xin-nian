@@ -8,6 +8,7 @@ import './sprites-boss';
 import './sprites-hero';
 import './sprites-items';
 import './sprites-weapons';
+import './sprites-skins';
 import './data-gear';
 import './data-world';
 import './audio';

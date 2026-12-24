@@ -4,6 +4,7 @@ import { main, calm } from './dom';
 import { R, clamp, TAU } from './util';
 import { g, setG, GOLD, PAPER, circ, ell, rect, line, arc, put } from './gfx';
 import { SP } from './sprites';
+import { skinOf } from './sprites-skins';
 import { FOOD } from './data-world';
 import { bf, size, maxChg, rollCd } from './stats';
 import { ground } from './scenery';
@@ -179,12 +180,14 @@ export function draw() {
         }
       }
     }
+    const skin = skinOf(e),
+      face = P.x < e.x ? -1 : 1;
     put(
-      SP[e.k],
+      (face < 0 && skin.l) || skin,
       e.x,
       e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
       e.z * sq,
-      P.x < e.x ? -1 : 1,
+      face,
       e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
       e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
     );

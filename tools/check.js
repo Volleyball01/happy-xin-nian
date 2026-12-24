@@ -571,6 +571,14 @@ const tests=[
   ok(G.x('Math.hypot(E[1].x-P.x,E[1].y-P.y)')>n0+0.1,'普通灯笼鬼靠近时仍应后退');
   eq(G.x('EB.length'),8,'两只灯笼鬼应照常射击（精英 7 发、普通 1 发）');
 }],
+['小怪换皮：款数够，同一个编号每次同一款，金款约六十分之一，精英用原版',()=>{
+  const G=create({seed:1});
+  for(const [k,n] of[['nian',7],['bat',6]]){
+    ok(G.x(`new Set(SKIN.${k}).size`)>=n,`${k} 的造型少于 ${n} 款`);
+    const r=G.x(`(()=>{const seen=new Set();let same=true,rare=0,run=0;for(let id=1;id<=6000;id++){const e={k:'${k}',id,el:0},s=skinOf(e);same&&=s===skinOf({...e});seen.add(s);if(s===SKIN_RARE.${k})rare++;if(id>1&&s===skinOf({...e,id:id-1}))run++}return{n:seen.size,all:SKIN.${k}.length+1,same,rare,run}})()`);
+    ok(r.same,`${k} 同一个编号换了款`);eq(r.n,r.all,`${k} 实际出现过的款数`);ok(r.rare>60&&r.rare<140,`${k} 6000 只里金款 ${r.rare} 只，应在 100 左右`);
+    ok(r.run<1500,`${k} 连号撞款太多`);ok(G.x(`[3,6,11,15].every(el=>{for(let id=1;id<=200;id++)if(skinOf({k:'${k}',id,el})!==SP.${k})return false;return true})`),`${k} 精英应用原版`)}
+}],
 ];
 
 let failed=0;
