@@ -168,11 +168,21 @@ export function draw() {
       g.globalAlpha = 0.4;
       circ(e.x, e.y, e.r + 13, GOLD);
       g.globalAlpha = 1;
+      if (e.stand > 0) {
+        const fy = e.y + e.r * 0.78,
+          rr = e.r + 9;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * TAU + (e.id % 7) * 0.08,
+            c = Math.cos(a),
+            s2 = Math.sin(a);
+          line(GOLD, 3, e.x + c * rr, fy + s2 * rr * 0.38, e.x + c * (rr + 8), fy + s2 * (rr + 8) * 0.38);
+        }
+      }
     }
     put(
       SP[e.k],
       e.x,
-      e.y + by,
+      e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
       e.z * sq,
       P.x < e.x ? -1 : 1,
       e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,

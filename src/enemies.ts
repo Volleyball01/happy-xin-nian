@@ -4,9 +4,9 @@ import { R, TAU } from './util';
 import { MOVE } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
-import { bf, size, key } from './stats';
+import { u, bf, size, key } from './stats';
 import { add, edge } from './spawn';
-import { ouch } from './combat';
+import { ouch, KB_BUILD, KB_GAP, KB_STAND_T } from './combat';
 import { endDmDmg } from './endless';
 
 export function shoot(x, y, a, v, d, r = 7) {
@@ -105,6 +105,24 @@ export function enemies(dt) {
     e.stun -= dt;
     e.root -= dt;
     e.slow -= dt;
+    if (!e.boss && e.el > 2) {
+      if (e.stand > 0) {
+        e.stand -= dt;
+        e.wkx = e.wky = 0;
+        if (e.stand <= 0) {
+          e.stand = 0;
+          e.kbc = 0;
+        }
+      } else if (T - e.kbh <= KB_GAP) {
+        e.kbc += dt;
+        if (e.kbc >= KB_BUILD) {
+          e.stand = KB_STAND_T[Math.min(5, Math.max(0, u('kb') | 0))];
+          e.kbc = 0;
+          e.kbh = -1e9;
+          e.wkx = e.wky = 0;
+        }
+      } else e.kbc = 0;
+    }
     if (e.boss) {
       if (!fz) bossAI(e, dt, dx, dy, m);
     } else {
@@ -123,7 +141,7 @@ export function enemies(dt) {
       } else {
         if (e.k === 'ghost' && !fz && !mist) {
           e.cd -= dt;
-          if (m < 230) s = m < 170 ? -s * 0.7 : 0;
+          if (m < 230) s = e.el > 2 ? 0 : m < 170 ? -s * 0.7 : 0;
           if (e.cd <= 0 && m < 420) {
             e.cd = 3;
             const a = Math.atan2(dy, dx),
@@ -145,12 +163,14 @@ export function enemies(dt) {
           }
         }
         if (e.k === 'bat' && s) e.x += Math.sin(e.t * 5) * 22 * dt;
-        e.x += ((dx / m) * s + e.kx) * dt;
-        e.y += ((dy / m) * s + e.ky) * dt;
+        e.x += ((dx / m) * s + e.kx + e.wkx) * dt;
+        e.y += ((dy / m) * s + e.ky + e.wky) * dt;
       }
       const f = Math.exp(-7 * dt);
       e.kx *= f;
       e.ky *= f;
+      e.wkx *= f;
+      e.wky *= f;
       const c = grid.get(key(e.x, e.y));
       if (c)
         for (let i = 0, n = 0; i < c.length && n < 5; i++) {

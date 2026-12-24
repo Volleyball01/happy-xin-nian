@@ -10,6 +10,11 @@ import { bossIn } from './spawn';
 import { over } from './results';
 import { endGoldOk, endShieldOk } from './endless';
 
+// 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
+export const KB_BUILD = 0.5,
+  KB_GAP = 0.35,
+  KB_STAND_T = [2, 1.65, 1.3, 0.95, 0.6, 0.15],
+  KB_CAP = [140, 175, 220, 280, 360, 460];
 export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) return;
   d *= pw() * R(0.9, 1.1);
@@ -20,8 +25,22 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   e.hp -= d;
   if (!e.boss) {
     const k = (e.el > 2 || e.k === 'stone' ? 0.25 : 1) * (1 + 0.2 * u('kb'));
-    e.kx += kx * k;
-    e.ky += ky * k;
+    if (e.el > 2) {
+      if ((kx || ky) && !(e.stand > 0)) {
+        e.wkx += kx * k;
+        e.wky += ky * k;
+        const cap = KB_CAP[Math.min(5, Math.max(0, u('kb') | 0))],
+          wm = Math.hypot(e.wkx, e.wky);
+        if (wm > cap) {
+          e.wkx *= cap / wm;
+          e.wky *= cap / wm;
+        }
+        e.kbh = T;
+      }
+    } else {
+      e.kx += kx * k;
+      e.ky += ky * k;
+    }
   }
   if (onScreen(e))
     say(

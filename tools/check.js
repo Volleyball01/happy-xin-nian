@@ -510,6 +510,67 @@ const tests=[
   G=create({seed:7,storage:{nian2:JSON.stringify({money:100})}});G.x('labSetup();labStart()');G.store.nian2=JSON.stringify({money:150});
   G.x('M.mute=true;saveMute()');eq(JSON.parse(G.store.nian2).money,150,'切静音不覆盖');G.x('labToMenu()');eq(G.x('M.money'),150,'退出时用最新存档');
 }],
+['精英怪持续被武器击退会站稳，站稳时清掉武器击退并朝玩家走',()=>{
+  const G=quiet();G.x("P.wp={};P.inv=1e9;P.x=0;P.y=0;E=[];add('nian',200,0,{el:6,z:2});E[0].hp=E[0].mhp=1e12;grid.clear()");
+  const e=G.x('E[0]');
+  for(let i=0;i<20;i++){G.x("hurt(E[0],0,'test',80,0)");G.x('step(1/60,[0,0])')}
+  eq(G.x('E[0].stand>0'),false,'还没推满 0.5 秒不应站稳');
+  for(let i=0;i<20;i++){G.x("hurt(E[0],0,'test',80,0)");G.x('step(1/60,[0,0])')}
+  ok(G.x('E[0].stand>0'),'持续推约 0.5 秒应进入站稳');
+  eq(G.x('E[0].wkx===0&&E[0].wky===0'),true,'站稳时应清掉残留武器击退速度');
+  ok(Math.abs(G.x('E[0].kx'))<1e-6,'武器击退不应混进 push 的 kx');
+  const x0=G.x('E[0].x');
+  for(let i=0;i<10;i++){G.x("hurt(E[0],0,'test',80,0)");G.x('step(1/60,[0,0])')}
+  eq(G.x('E[0].wkx===0&&E[0].wky===0'),true,'站稳期间武器击退应为 0');
+  ok(G.x('E[0].x')<x0-1,'站稳时应朝玩家走回来');
+}],
+['推力 5 级比 0 级站稳时间明显更短',()=>{
+  const span=lv=>{
+    const G=quiet();G.x(`P.wp={};P.inv=1e9;P.x=0;P.y=0;P.up.kb=${lv};E=[];add('nian',300,0,{el:6,z:2});E[0].hp=E[0].mhp=1e12;grid.clear()`);
+    let on=false,t=0;
+    for(let i=0;i<300;i++){
+      G.x("hurt(E[0],0,'test',80,0)");G.x('step(1/60,[0,0])');
+      if(G.x('E[0].stand>0')){on=true;t+=1/60}
+      else if(on)break;
+    }
+    ok(on,`推力 ${lv} 级没有进入站稳`);
+    return t;
+  };
+  const a=span(0),b=span(5);
+  ok(a>1,`推力 0 级站稳应约 2 秒，实际 ${a.toFixed(2)}`);
+  ok(b<0.25,`推力 5 级站稳应 0.2 秒以内，实际 ${b.toFixed(2)}`);
+  ok(b<a*0.25,`推力 5 级（${b.toFixed(2)} 秒）应明显短于 0 级（${a.toFixed(2)} 秒）`);
+}],
+['站稳期间 push() 仍然有效，也不计入韧性',()=>{
+  const G=quiet();G.x("P.wp={};P.inv=1e9;P.x=0;P.y=0;E=[];add('stone',200,0,{el:15,z:2});E[0].hp=E[0].mhp=1e12;E[0].stand=1;E[0].wkx=90;grid.clear()");
+  const x0=G.x('E[0].x');
+  G.x("push(E[0],600,0)");
+  ok(G.x('E[0].kx')>500,'push 应照常加击退速度');
+  eq(G.x('E[0].kbc'),0,'push 不应计入韧性累计');
+  G.x('step(1/60,[0,0])');
+  ok(G.x('E[0].x')>x0+2,`站稳期间 push 应仍把精英推走（实际移动 ${(G.x('E[0].x')-x0).toFixed(2)}）`);
+  ok(G.x('E[0].stand>0'),'push 不应打断站稳');
+  eq(G.x('E[0].wkx===0&&E[0].wky===0'),true,'站稳仍会清掉武器击退');
+}],
+['普通小怪击退不变，也不会进入站稳',()=>{
+  for(const lv of[0,5]){
+    const G=quiet();G.x(`P.wp={};P.inv=1e9;P.x=0;P.y=0;P.up.kb=${lv};E=[];add('nian',200,0);E[0].hp=E[0].mhp=1e12;grid.clear()`);
+    G.x("hurt(E[0],0,'test',100,0)");
+    eq(G.x('E[0].kx'),100*(1+0.2*lv),`推力 ${lv} 级普通小怪的击退速度`);
+    eq(G.x('E[0].ky'),0,'普通小怪 ky');
+    for(let i=0;i<60;i++){G.x("hurt(E[0],0,'test',80,0)");G.x('step(1/60,[0,0])')}
+    eq(G.x('E[0].stand'),0,'普通小怪不应站稳');
+    eq(G.x('E[0].kbc'),0,'普通小怪不应累计韧性');
+  }
+}],
+['灯笼鬼精英靠近后停下照常射击，不再后退；普通灯笼鬼仍会后退',()=>{
+  const G=quiet();G.x("P.wp={};P.inv=1e9;P.x=0;P.y=0;E=[];add('ghost',150,0,{el:6,z:2});add('ghost',-150,0,{el:0});E.forEach(e=>{e.hp=e.mhp=1e12;e.cd=0});EB=[];grid.clear()");
+  const d0=G.x('Math.hypot(E[0].x-P.x,E[0].y-P.y)'),n0=G.x('Math.hypot(E[1].x-P.x,E[1].y-P.y)');
+  G.x('step(1/60,[0,0])');
+  ok(G.x('Math.hypot(E[0].x-P.x,E[0].y-P.y)')<=d0+0.01,'精英灯笼鬼靠近时不应后退');
+  ok(G.x('Math.hypot(E[1].x-P.x,E[1].y-P.y)')>n0+0.1,'普通灯笼鬼靠近时仍应后退');
+  eq(G.x('EB.length'),8,'两只灯笼鬼应照常射击（精英 7 发、普通 1 发）');
+}],
 ];
 
 let failed=0;
