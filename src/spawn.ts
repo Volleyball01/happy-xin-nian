@@ -9,6 +9,7 @@ import { spark, note, heal, ach } from './stats';
 import { quipTrigger } from './quips';
 import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
+import { happenTick } from './happen';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -194,6 +195,7 @@ export function director(dt) {
   endlessTick(dt, bossIn);
   if (mode !== 'play' || P.winT > 0) return;
   if (!P.labNoSpawn) spawnTick(dt);
+  happenTick(dt);
   if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
   for (const o of OB) {
     o.t += dt;

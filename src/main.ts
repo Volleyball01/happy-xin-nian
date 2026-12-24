@@ -26,6 +26,8 @@ import './enemies';
 import './nianfight';
 import './couplet';
 import './finale';
+import './happen';
+import './happen-draw';
 import './loop';
 import './garden';
 import './scenery';

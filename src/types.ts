@@ -188,4 +188,6 @@ export interface SaveData {
   bossStreak: number;
   ramSum: number;
   plays: { d: number; n: number };
+  /** 随机事件池进度：见过的和本轮剩下的。旧存档没有 */
+  hap?: { met: Level; left: string[] };
 }

@@ -1,0 +1,592 @@
+// 随机事件池和第一批事件（红包雨、绿皮火车、没打完的电话），以及灯谜连胜。这里只有逻辑和数值，绘制在 happen-draw.ts。
+// 加新事件：在 HAPS 里加一项。随机全部从 rn.ev 派生的本局序列里取，每日一局人人相同；纯装饰不动它。
+import { W, H, P, E, BS, T, rn, M } from './state';
+import { TAU, clamp, BOSS_AT } from './util';
+import { RED, GOLD } from './gfx';
+import { THREAT } from './data-world';
+import { ac, tone } from './audio';
+import { save, mul, shuf } from './save';
+import { note, say, spark, size, pw } from './stats';
+import { die, hurt, push, boom, lvD } from './combat';
+import { ask } from './panel';
+import { icon } from './sprites';
+import { skinOf } from './sprites-skins';
+import {
+  rainGround,
+  rainTop,
+  trainGround,
+  trainTop,
+  trainScreen,
+  phoneGround,
+  phoneScreen,
+  TRAIN_ART,
+} from './happen-draw';
+
+// 数值都在这里
+export const HAP = {
+  from: 95, // 开局这么多秒后才会有
+  to: 555, // 9:15 以后不再开新的
+  per: [2, 3], // 一局抽几个
+  room: 50, // 相邻两个时间段末尾留的空
+  afterWin: [60, 100], // 通关接着守岁后，过多久来第一个
+  every: [170, 230], // 之后每隔多久一个
+  card: 5.5, // 回电卡片停几秒
+};
+export const RAIN = {
+  sec: 12, // 下几秒
+  gap: 0.36, // 隔多久掉一个
+  warn: 0.9, // 影子先出现几秒
+  lie: 6, // 落地后躺几秒
+  coin: 2, // 每个给几铜钱
+  empty: 0.14, // 空包比例
+  cracker: 0.14, // 鞭炮包比例
+  fuse: 0.8,
+  boomR: 105,
+  boomD: 45, // 随时间成长
+  thieves: 3, // 同时最多几只来抢
+  see: 230, // 小年兽多远能看见红包
+  run: 140, // 抢红包时额外的速度
+};
+export const TRAIN = {
+  warn: 8, // 进站倒数
+  late: 0.4, // 晚点几率
+  lateAt: 3, // 数到几的时候跳回去
+  lateTo: 6,
+  half: 46, // 轨道半宽
+  clear: 30, // 人被挤到轨道边线外多远
+  speed: 1300,
+  cars: 7, // 车厢节数（不算车头），车身尺寸见 happen-draw.ts
+  elite: 0.45, // 精英掉多少比例的最大血量
+};
+export const PHONE = {
+  sec: 30, // 响多久没人接就挂了
+  touch: 56,
+  dist: [200, 280],
+  heal: 0.25, // 回电时回多少比例的血
+  inv: 2,
+  pushR: 260,
+  push: 900,
+};
+// 灯谜连胜：第几连胜给 [铜钱, 多选几次强化]，超过表长按最后一档
+export const STREAK: [number, number][] = [
+  [20, 1],
+  [30, 1],
+  [45, 2],
+];
+export const RAIN_EMPTY = ['空的！心意到了', '里面是张“恭喜发财”', '只有一张超市小票', '忘装钱了', '抖三下还是空的'];
+export const TRAIN_LATE = [
+  '前方年货太多，列车晚点',
+  '司机下车贴了个福字',
+  '车上饺子还没下完',
+  '临时停车，让一让舞龙队',
+];
+// 电话：a 接起时说的，r 能回的话，b 回电时接上的后半句
+export const CALLS = [
+  {
+    a: '妈：没什么大事。锅里给你留了饺子，猜猜什么馅的——',
+    r: ['韭菜鸡蛋！', '只要别是硬币馅'],
+    b: '——是三鲜的！多放了两个虾仁。快起来吃，凉了妈再给你热。',
+  },
+  {
+    a: '爸：那个……遥控器你上回放哪儿了？算了不急。跟你说个事——',
+    r: ['沙发缝里找找', '爸，您直说吧'],
+    b: '——给你买了挂最响的鞭炮。别告诉你妈多少钱。',
+  },
+  {
+    a: '奶奶：穿秋裤了没有？没穿吧，我就知道。奶奶跟你说——',
+    r: ['穿了穿了', '穿了两条呢！'],
+    b: '——秋裤给你缝了个兜，里头塞着压岁钱。洗之前记得掏！',
+  },
+  {
+    a: '爷爷：春联贴好啦，就是分不清哪边是上联。我念给你听——',
+    r: ['您念，我听着', '贴反了也喜庆'],
+    b: '——“平安二字值千金”！爷爷不图别的，就图你平安。站稳喽！',
+  },
+  {
+    a: '姥姥：鱼炖上了，猫一直盯着我。我先说正事啊——',
+    r: ['先把锅盖盖上', '给猫也来一口'],
+    b: '——猫轰走了。鱼肚子那块给你留着，年年有余，少一口都不行！',
+  },
+  {
+    a: '表弟：我把福字倒着贴了，大人还夸我！还有件事——',
+    r: ['干得漂亮', '你是不是闯祸了'],
+    b: '——我的摔炮分你一半。就一半啊，不能再多了！',
+  },
+  {
+    a: '老舅：过年好！猜我给你带了啥？提示一下，圆的——',
+    r: ['汤圆？', '大冬天的西瓜？'],
+    b: '——是个大橘子！大吉大利。接好了，别掉地上！',
+  },
+  {
+    a: '姑姑：我学会发红包啦！一不小心发到广场舞群里了，你听我说——',
+    r: ['抢回来没有？', '下回发给我'],
+    b: '——下回单发给你！这回先送一句：红红火火，摔一跤也爬得起来！',
+  },
+];
+
+export type HapDef = {
+  n: string;
+  d: string;
+  icon: string;
+  span: number; // 大约占多少秒：这段时间里有 Boss 要来就先不开
+  ok?: () => boolean; // 现在能不能抽到
+  start: (s: any) => void;
+  step: (s: any, dt: number) => boolean; // 返回 true 就收场
+  end?: (s: any) => void;
+  ground?: (s: any) => void; // 画在地上
+  top?: (s: any) => void; // 画在角色上面
+  screen?: (s: any, cx: number, cy: number) => void; // 屏幕层
+};
+
+// ---------- 声音 ----------
+export function hapSfx(k: string) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (k === 'land') tone(720, t, 0.1, 0.05, 'triangle', 300);
+  if (k === 'get') {
+    tone(1047, t, 0.09, 0.06, 'triangle');
+    tone(1568, t + 0.07, 0.14, 0.05, 'triangle');
+  }
+  if (k === 'empty') tone(330, t, 0.22, 0.07, 'triangle', 165);
+  // 老座机：两串急促的铃
+  if (k === 'ring')
+    for (const d of [0, 0.42])
+      for (let i = 0; i < 7; i++) tone(i % 2 ? 1320 : 1760, t + d + i * 0.04, 0.05, 0.035, 'square');
+  if (k === 'tick') tone(660, t, 0.08, 0.05, 'sine', 620);
+  // 汽笛：两个低音叠在一起，长长地拉一声
+  if (k === 'horn')
+    for (const [f, v] of [
+      [277, 0.09],
+      [349, 0.08],
+      [554, 0.03],
+    ]) {
+      tone(f * 0.96, t, 0.18, v, 'sawtooth', f);
+      tone(f, t + 0.16, 1.3, v, 'sawtooth', f * 0.985);
+    }
+  if (k === 'rumble') for (let i = 0; i < 10; i++) tone(i % 2 ? 90 : 70, t + i * 0.13, 0.11, 0.14, 'square', 45);
+}
+
+// ---------- 红包雨 ----------
+function rainDrop(s, x: number, y: number, kind: string, fall: number) {
+  s.drops.push({ x, y, k: kind, t: -fall, fall, a: (x * 7 + y * 3) % TAU });
+}
+function rainStart(s) {
+  Object.assign(s, { drops: [], thieves: [], next: 0, grab: 1.5 });
+  note('天上掉红包啦！', 34);
+  hapSfx('get');
+}
+function rainOpen(s, q) {
+  q.gone = true;
+  if (q.k === 'cracker') {
+    boom(q.x, q.y, RAIN.boomR, RAIN.boomD * lvD(), 'item', true);
+    return;
+  }
+  if (q.k === 'empty') {
+    say(RAIN_EMPTY[(s.r() * RAIN_EMPTY.length) | 0], q.x, q.y - 26, '#ffd9a0', 17);
+    hapSfx('empty');
+    return;
+  }
+  P.money += RAIN.coin;
+  say('铜钱 +' + RAIN.coin, q.x, q.y - 26, '#ffe08a', 17);
+  spark(q.x, q.y, 7, [GOLD, RED], 120);
+  hapSfx('get');
+}
+function rainStep(s, dt: number) {
+  if (s.t < RAIN.sec) {
+    s.next -= dt;
+    while (s.next <= 0) {
+      s.next += RAIN.gap;
+      const c = s.r(),
+        kind = c < RAIN.cracker ? 'cracker' : c < RAIN.cracker + RAIN.empty ? 'empty' : 'coin';
+      rainDrop(
+        s,
+        P.x + (s.r() - 0.5) * clamp(W - 90, 280, 640),
+        P.y + (s.r() - 0.5) * clamp(H - 260, 300, 540),
+        kind,
+        RAIN.warn,
+      );
+    }
+  }
+  for (const q of s.drops) {
+    const was = q.t;
+    q.t += dt;
+    if (q.t < 0) continue;
+    if (was < 0) hapSfx('land');
+    if (Math.hypot(q.x - P.x, q.y - P.y) < 24 + 12 * size()) rainOpen(s, q);
+    else if (q.k === 'cracker' && q.t >= RAIN.fuse) rainOpen(s, q);
+    else if (q.t >= RAIN.lie) q.gone = true;
+  }
+  s.drops = s.drops.filter(q => !q.gone);
+  // 小年兽来抢：挑一个落地的红包，冲过去叼走
+  s.grab -= dt;
+  if (s.grab <= 0 && s.thieves.length < RAIN.thieves) {
+    s.grab = 1.1;
+    let best = null,
+      d = RAIN.see;
+    for (const q of s.drops)
+      if (q.t >= 0 && q.k !== 'cracker' && !s.thieves.some(a => a.q === q))
+        for (const e of E) {
+          if (e.k !== 'nian' || e.boss || e.el > 2 || e.hp <= 0 || s.thieves.some(a => a.e === e)) continue;
+          const m = Math.hypot(e.x - q.x, e.y - q.y);
+          if (m < d) {
+            d = m;
+            best = { e, q, has: false };
+          }
+        }
+    if (best) s.thieves.push(best);
+  }
+  s.thieves = s.thieves.filter(a => {
+    const e = a.e;
+    if (e.hp <= 0) {
+      if (a.has) {
+        rainDrop(s, e.x, e.y, a.q.k, 0.25);
+        say('掉出来了！', e.x, e.y - 30, '#ffe08a', 16);
+      }
+      return false;
+    }
+    if (a.has) return true;
+    if (a.q.gone || !s.drops.includes(a.q)) return false;
+    const dx = a.q.x - e.x,
+      dy = a.q.y - e.y,
+      m = Math.hypot(dx, dy) || 1;
+    if (m < 18) {
+      a.has = true;
+      s.drops = s.drops.filter(q => q !== a.q);
+      say('抢到啦！', e.x, e.y - 30, '#ff9d94', 16);
+    } else if (!(e.stun > 0 || e.root > 0)) {
+      e.x += (dx / m) * RAIN.run * dt;
+      e.y += (dy / m) * RAIN.run * dt;
+    }
+    return true;
+  });
+  return s.t >= RAIN.sec && ((!s.drops.length && !s.thieves.some(a => a.has)) || s.t >= RAIN.sec + 10);
+}
+
+// ---------- 绿皮火车 ----------
+function trainStart(s) {
+  Object.assign(s, {
+    y: P.y + (s.r() - 0.5) * 150,
+    dir: s.r() < 0.5 ? 1 : -1,
+    late: s.r() < TRAIN.late,
+    why: TRAIN_LATE[(s.r() * TRAIN_LATE.length) | 0],
+    left: TRAIN.warn,
+    x0: P.x,
+    jumped: false,
+    horn: false,
+    go: false,
+    head: 0,
+    hit: new Set(),
+    riders: [],
+  });
+  note('绿皮火车要进站了', 30);
+  hapSfx('tick');
+}
+export const trainLen = () => TRAIN_ART.loco + TRAIN.cars * TRAIN_ART.car;
+function trainStep(s, dt: number) {
+  if (!s.go) {
+    const was = Math.ceil(s.left);
+    s.left -= dt;
+    if (s.late && !s.jumped && s.left <= TRAIN.lateAt) {
+      s.jumped = true;
+      s.left = TRAIN.lateTo;
+      note(s.why, 26);
+      hapSfx('empty');
+    } else if (Math.ceil(s.left) < was && s.left > 1) hapSfx('tick');
+    if (!s.horn && s.left <= 1.3) {
+      s.horn = true;
+      hapSfx('horn');
+    }
+    if (s.left <= 0) {
+      s.go = true;
+      s.head = P.x - s.dir * (W / 2 + 60);
+      hapSfx('rumble');
+    }
+    return false;
+  }
+  s.head += s.dir * TRAIN.speed * dt;
+  P.shake = Math.max(P.shake, 0.12);
+  // 车身从车头往后占 trainLen 长
+  const back = (x: number) => (s.head - x) * s.dir,
+    under = (x: number, pad: number) => back(x) > -pad && back(x) < trainLen() + pad;
+  for (const e of [...E]) {
+    if (e.hp <= 0 || e.boss || s.hit.has(e.id) || Math.abs(e.y - s.y) > TRAIN.half + e.r || !under(e.x, e.r)) continue;
+    s.hit.add(e.id);
+    spark(e.x, e.y, 5, [GOLD, '#fff'], 260);
+    if (e.el > 2) {
+      hurt(e, (e.mhp * TRAIN.elite) / pw(), 'item', 0, 0, 1);
+      if (e.hp > 0) e.y = s.y + (e.y >= s.y ? 1 : -1) * (TRAIN.half + e.r + 4);
+    } else {
+      if (s.riders.length < 14)
+        s.riders.push({ sp: skinOf(e), at: 14 + ((s.riders.length * 97) % (trainLen() - 120)) });
+      e.hp = 0;
+      die(e);
+    }
+  }
+  // 玩家只是被轻轻挤到轨道外，不掉血
+  if (under(P.x, 240)) {
+    const side = P.y >= s.y ? 1 : -1,
+      need = TRAIN.half + TRAIN.clear - Math.abs(P.y - s.y);
+    if (need > 0) P.y += side * Math.min(need, 520 * dt);
+  }
+  return back(P.x) > trainLen() + W / 2 + 80;
+}
+
+// ---------- 没打完的电话 ----------
+function phoneStart(s) {
+  const a = s.r() * TAU,
+    d = PHONE.dist[0] + s.r() * (PHONE.dist[1] - PHONE.dist[0]);
+  Object.assign(s, {
+    x: P.x + Math.cos(a) * Math.min(d, Math.max(160, W / 2 - 60)),
+    y: P.y + Math.sin(a) * d,
+    call: (s.r() * CALLS.length) | 0,
+    ring: 0,
+  });
+  note('哪儿来的电话铃？', 30);
+}
+function phoneAsk(i: number) {
+  const c = CALLS[i];
+  ask(
+    '没打完的电话',
+    c.a,
+    c.r.map(t => ({
+      k: 'phone',
+      n: t,
+      go() {
+        P.hap.call = i;
+        note('先忙吧，回头再打', 28);
+      },
+    })),
+  );
+}
+function phoneStep(s, dt: number) {
+  s.ring -= dt;
+  if (s.ring <= 0) {
+    s.ring = 1.7;
+    hapSfx('ring');
+  }
+  if (s.t > 0.6 && Math.hypot(s.x - P.x, s.y - P.y) < PHONE.touch) {
+    const i = s.call;
+    P.q.push(() => phoneAsk(i));
+    return true;
+  }
+  return s.t >= PHONE.sec;
+}
+// 血量第一次要归零时由 ouch() 调用：铃声再响，挡掉这一下
+export function phoneSave() {
+  const h = P.hap;
+  if (!h || h.call == null || h.used || P.dm) return false;
+  h.used = true;
+  P.hp = Math.max(1, P.mhp * PHONE.heal);
+  P.inv = Math.max(P.inv, PHONE.inv);
+  for (const e of E) if (!e.boss && Math.hypot(e.x - P.x, e.y - P.y) < PHONE.pushR) push(e, PHONE.push, 1.2);
+  h.card = { t: 0, i: h.call };
+  spark(P.x, P.y, 24, [GOLD, RED, '#fff'], 300);
+  hapSfx('ring');
+  return true;
+}
+
+// ---------- 事件表 ----------
+export const HAPS: Record<string, HapDef> = {
+  rain: {
+    n: '红包雨',
+    d: `天上掉 ${RAIN.sec} 秒红包。多半是铜钱，也有空的；冒烟的是鞭炮，只炸妖怪。小年兽会来抢，打倒就掉出来`,
+    icon: 'hongbao',
+    span: RAIN.sec + 6,
+    start: rainStart,
+    step: rainStep,
+    ground: s => rainGround(s),
+    top: s => rainTop(s),
+  },
+  train: {
+    n: '绿皮火车',
+    d: 'K1230 次横穿院子：带走小怪，重伤精英，只把你挤到一边。偶尔晚点',
+    icon: 'hapTrain',
+    span: TRAIN.warn + 6,
+    start: trainStart,
+    step: trainStep,
+    ground: s => trainGround(s),
+    top: s => trainTop(s),
+    screen: (s, cx, cy) => trainScreen(s, cx, cy),
+  },
+  phone: {
+    n: '没打完的电话',
+    d: '路边的红座机响了，是家里打来的。走过去接一下吧',
+    icon: 'phone',
+    span: PHONE.sec,
+    ok: () => !P.dm && P.hap?.call == null,
+    start: phoneStart,
+    step: phoneStep,
+    ground: s => phoneGround(s),
+    screen: (s, cx, cy) => phoneScreen(s, cx, cy),
+  },
+};
+
+// ---------- 抽取和排期 ----------
+// 存档字段 M.hap：met 见过的，left 这一轮还没轮到的。旧存档没有这个字段
+function hapSave(): { met: Record<string, number>; left: string[] } {
+  const h: any = M.hap && typeof M.hap === 'object' ? M.hap : (M.hap = {} as any);
+  if (!h.met || typeof h.met !== 'object') h.met = {};
+  if (!Array.isArray(h.left)) h.left = [];
+  return h;
+}
+function hapLeft(): string[] {
+  const h = hapSave(),
+    left = h.left.filter(k => k in HAPS);
+  for (const k in HAPS) if (!h.met[k] && !left.includes(k)) left.push(k);
+  return left.length ? left : Object.keys(HAPS);
+}
+// 没见过的优先，其次这一轮还没轮到的；同一局尽量不重样
+export function hapPick(had: Record<string, number>, r: () => number): string | null {
+  const all = Object.keys(HAPS).filter(k => HAPS[k].ok?.() ?? true),
+    met = hapSave().met;
+  let c = hapLeft().filter(k => all.includes(k) && !had[k]);
+  if (!c.length) c = all.filter(k => !had[k]);
+  if (!c.length) c = all;
+  const fresh = c.filter(k => !met[k]);
+  if (fresh.length) c = fresh;
+  return c.length ? c[(r() * c.length) | 0] : null;
+}
+export function hapMark(k: string) {
+  const h = hapSave();
+  h.left = hapLeft().filter(q => q !== k);
+  h.met[k] = 1;
+  save();
+}
+const hapBetween = (r: () => number, [a, b]: number[]) => a + r() * (b - a);
+export function hapState(): any {
+  if (P.hap) return P.hap;
+  const r = mul((rn.ev() * 4294967296) | 0),
+    n = HAP.per[0] + ((r() * (HAP.per[1] - HAP.per[0] + 1)) | 0),
+    seg = (HAP.to - HAP.from) / n;
+  return (P.hap = {
+    r,
+    plan: Array.from({ length: n }, (_, i) => HAP.from + seg * i + r() * Math.max(0, seg - HAP.room)).filter(
+      at => at >= T,
+    ),
+    order: P.daily ? shuf(Object.keys(HAPS), r) : null, // 每日一局的顺序按日期固定，不看个人进度
+    nth: 0,
+    had: {},
+    cur: null,
+    later: 0,
+    last: T,
+    call: null,
+    used: false,
+    card: null,
+    streak: 0,
+  });
+}
+export function happenStart(k: string) {
+  const h = hapState(),
+    s: any = { k, t: 0, r: mul((h.r() * 4294967296) | 0) };
+  h.cur = s;
+  h.had[k] = 1;
+  HAPS[k].start(s);
+}
+// 收场：年兽登场、跨年演出、死亡、练功房跳时间都走这里。重开和退出练功房会整个换掉 P
+export function happenStop() {
+  const h = P?.hap;
+  if (!h) return;
+  if (h.cur) HAPS[h.cur.k].end?.(h.cur);
+  h.cur = null;
+  h.card = null;
+}
+// 练功房直接触发
+export function happenForce(k: string) {
+  if (!HAPS[k] || P.winT > 0 || BS.some(b => b.fin)) return false;
+  happenStop();
+  const h = hapState();
+  if (k === 'phone') {
+    h.call = null;
+    h.used = false;
+  }
+  happenStart(k);
+  return true;
+}
+const bossSoon = (span: number) =>
+  THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'boss') && t >= T && t < T + span);
+function hapAuto(h) {
+  const later = P.won && T > BOSS_AT;
+  if (later) {
+    h.plan.length = 0;
+    if (!h.later) h.later = T + hapBetween(h.r, HAP.afterWin);
+  } else if (T > HAP.to) h.plan.length = 0;
+  const due = later ? T >= h.later : h.plan.length && T >= h.plan[0];
+  if (!due || h.cur || BS.length) return;
+  let k: string;
+  if (h.order) {
+    const ok = h.order.filter(q => HAPS[q].ok?.() ?? true);
+    k = ok.find(q => !h.had[q]) ?? ok[h.nth % ok.length];
+  } else k = hapPick(h.had, h.r);
+  if (!k || (!later && bossSoon(HAPS[k].span))) return;
+  h.nth++;
+  if (later) h.later = T + hapBetween(h.r, HAP.every);
+  else h.plan.shift();
+  if (!h.order) hapMark(k);
+  happenStart(k);
+}
+// 每帧由 director() 调用
+export function happenTick(dt: number) {
+  const h = hapState();
+  // 时间跳过了一大截（练功房、测试），错过的不补
+  if (Math.abs(T - h.last) > 2) {
+    h.plan = h.plan.filter(at => at >= T);
+    h.later = 0;
+  }
+  h.last = T;
+  if (h.card && (h.card.t += dt) > HAP.card) h.card = null;
+  if (BS.some(b => b.fin)) {
+    const card = h.card;
+    happenStop();
+    h.card = card; // 回电卡片照放完
+    return;
+  }
+  const s = h.cur;
+  if (s) {
+    s.t += dt;
+    if (HAPS[s.k].step(s, dt)) {
+      HAPS[s.k].end?.(s);
+      h.cur = null;
+    }
+  }
+  if (!P.lab && !P.labNoSpawn) hapAuto(h);
+}
+
+// ---------- 灯谜连胜 ----------
+export const streakPrize = (n: number) => STREAK[Math.min(n, STREAK.length) - 1];
+const streakTxt = ([money, pend]: [number, number]) => `${money} 铜钱、多选 ${pend} 次强化`;
+export function riddleWin() {
+  const h = hapState(),
+    [money, pend] = streakPrize(++h.streak);
+  P.money += money;
+  P.pend += pend;
+  note((h.streak > 1 ? `${h.streak} 连胜！` : '猜对了！') + '得' + streakTxt([money, pend]));
+}
+export function riddleLose() {
+  hapState().streak = 0;
+}
+// 灯谜面板上的小灯笼
+export function riddleBar(on: string, off: string) {
+  const n = hapState().streak,
+    lamps = STREAK.map((_, i) => `<img alt="" src="${i < n ? on : off}">`).join('');
+  return `<div class="streak"><div>${lamps}</div><p>${n ? `已经连对 ${n} 次，` : ''}猜对这题是第 ${n + 1} 连胜：${streakTxt(streakPrize(n + 1))}</p><small>${STREAK.map(
+    (p, i) => `${i + 1}${i === STREAK.length - 1 ? ' 连胜起' : ' 连胜'}：${streakTxt(p)}`,
+  ).join('；')}</small></div>`;
+}
+
+// ---------- 图鉴和练功房 ----------
+export function happenDex(all?: any) {
+  const met = M.hap?.met || {};
+  return `<h2>年俗见闻</h2><div class="dex">${Object.entries(HAPS)
+    .map(([k, v]) => {
+      const on = all || met[k];
+      return `<div class="${on ? '' : 'no'}"><img alt="" src="${icon(v.icon)}"><b>${on ? v.n : '？？？'}</b><span>${on ? v.d : '还没碰上'}</span></div>`;
+    })
+    .join('')}</div>`;
+}
+export const happenButtons = () =>
+  Object.entries(HAPS)
+    .map(
+      ([k, v]) =>
+        `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`,
+    )
+    .join('');

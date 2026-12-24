@@ -23,6 +23,7 @@ import { Q } from './quality-ui';
 import { finaleStart } from './finale';
 import { FEAR, nianFear, nianGears, nianLayerTo } from './nianfight';
 import { CPS, CP_B, CP_L, CP_U, cpDrop, cpLoad, cpNorm, cpTextL, cpTextU } from './couplet';
+import { happenStop, happenForce, happenButtons, HAPS } from './happen';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -191,6 +192,7 @@ export function labSetUp(k: string, v: any) {
 // 跳到某一刻接着玩：清掉场上的妖怪和旧阶段的状态。dm 为真时直接进死斗
 let labWhenMin: any = null;
 function labJump(t: number, dm?: any) {
+  happenStop();
   setE([]);
   setBS([]);
   setEB([]);
@@ -253,6 +255,7 @@ export function labSeek(toT: any) {
 
 export function labExit() {
   labOpenFlag = false;
+  happenStop();
   if (hasLabSnap()) {
     // 倍速和自动降过的画质不带进正式对局
     setFast(1);
@@ -521,7 +524,9 @@ function labConsHtml() {
       )
       .join('')}</div><h2>事件</h2><div class="lab-btns">${labEvents
       .map(([k, n]) => `<button type="button" data-lab="event" data-key="${k}">${n}</button>`)
-      .join('')}</div><h2>妖怪</h2><div class="lab-btns">${labThreats
+      .join(
+        '',
+      )}</div><h2>年俗见闻</h2><div class="lab-btns">${happenButtons()}</div><h2>妖怪</h2><div class="lab-btns">${labThreats
       .map(([k, n]) => `<button type="button" data-lab="threat" data-key="${k}">${n}</button>`)
       .join('')}</div>`;
   } else if (labTab === 'boss') {
@@ -766,6 +771,11 @@ export function labDo(a: string, k?: any, v?: any) {
       fortune(k);
       labMsg = `触发：${labEvents.find(q => q[0] === k)[1]}`;
     }
+    labRender();
+    return;
+  }
+  if (a === 'happen') {
+    if (HAPS[k]) labMsg = happenForce(k) ? `触发：${HAPS[k].n}，点“继续”看` : '年兽在场，先打完它';
     labRender();
     return;
   }

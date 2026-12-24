@@ -13,6 +13,7 @@ import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 import { endPauseAct, END_TXT } from './endless';
 import { finaleSkip, finaleStart } from './finale';
 import { cpNames } from './couplet';
+import { happenStop } from './happen';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -105,6 +106,7 @@ export function settle(win, bossDeath = false) {
   return n;
 }
 export function over(win) {
+  happenStop();
   setMode('over');
   setOpts([]);
   const lab = !!P.lab;

@@ -10,6 +10,8 @@ import { close, ask } from './panel';
 import { haveW } from './upgrades';
 import { endShieldOk } from './endless';
 import { moodAdd, MOOD } from './night';
+import { riddleWin, riddleLose, riddleBar } from './happen';
+import { SP } from './sprites';
 
 export function gods() {
   const o = shuf(
@@ -241,16 +243,16 @@ export function riddle() {
         if (i === 1) {
           M.rid++;
           if (M.rid >= 10) ach('rid');
-          P.pend++;
-          P.money += 20;
-          note('猜对了！多选一次强化，得 20 铜钱');
+          riddleWin();
           moodAdd(MOOD.riddle);
           sfx('evo');
         } else {
+          riddleLose();
           note(`错啦，是「${r[1]}」！妖怪来了`);
           ring(22);
         }
       },
     })),
+    { html: riddleBar(SP.hlOn.url, SP.hlOff.url) },
   );
 }
