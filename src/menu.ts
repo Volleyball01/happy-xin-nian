@@ -6,7 +6,7 @@ import { icon } from './sprites';
 import { WP, PS, SK, UP, SY } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
 import { audio } from './audio';
-import { save, syncSave, saveFlag, mul, shuf, hasLabSnap } from './save';
+import { save, savePart, syncSave, saveFlag, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
 import { quipTrigger } from './quips';
 import { slots } from './hud';
@@ -230,7 +230,7 @@ export function menu(pg = 'main') {
   if (pg === 'log') {
     if (M.logVer !== __GAME_VER__) {
       M.logVer = __GAME_VER__;
-      save();
+      savePart('logVer');
     }
     const lg = $('log');
     panel('更新日志', '', { html: lg ? lg.innerHTML : '', acts: [['返回', () => menu()]] });
@@ -257,7 +257,8 @@ $('menu').onclick = e => {
   }
   syncSave();
   // 另一个标签页刚花过钱或已经买了：按最新的重画
-  if ((d.up && M.money < cost(d.up)) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost))) return menu('shop');
+  if ((d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up))) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)))
+    return menu('shop');
   if (d.ch) {
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {

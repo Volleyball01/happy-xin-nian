@@ -6,6 +6,7 @@ import { clamp, hash } from './util';
 import { ac, tone, hz, sfx } from './audio';
 import { savePart } from './save';
 import { panel } from './panel';
+import { zdStop } from './zodiac';
 
 export const LANTERN = {
   sec: 23, // 巡游多少秒
@@ -44,6 +45,7 @@ function lfColumn(): [string, number][] {
   return list;
 }
 export function lfStart(after: () => void) {
+  zdStop();
   setMode('play');
   setOpts([]);
   $('panel').hidden = true;
