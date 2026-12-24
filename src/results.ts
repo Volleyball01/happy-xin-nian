@@ -11,6 +11,7 @@ import { panel } from './panel';
 import { dayKey, begin, menu } from './menu';
 import { labOpen, labResume, labReconfig, labToMenu, labIsOpen } from './lab';
 import { endPauseAct, END_TXT } from './endless';
+import { finaleSkip } from './finale';
 
 export const dmgs = () =>
   Object.keys(P.dmg)
@@ -20,9 +21,8 @@ export const dmgs = () =>
       Math.round(P.dmg[k]).toLocaleString() + ' 伤害',
     ]);
 export function pause() {
-  if (P.winT > 0) return; // 刚打败年兽，马上就弹结算
   if (mode === 'play') {
-    if (P.lab) {
+    if (P.lab && !(P.winT > 0)) {
       labOpen();
       return;
     }
@@ -30,18 +30,25 @@ export function pause() {
     setOpts([]);
     panel('歇一会儿', '', {
       html: pauseBoard(),
-      acts: [
-        ['继续', pause],
-        [
-          '重新开始',
-          () => {
-            settle(false);
-            begin(P.daily);
-          },
-          1,
-        ],
-        ...endPauseAct(),
-      ],
+      // 跨年演出中已经赢了，只给继续和直接看结算，免得按成没通关
+      acts:
+        P.winT > 0
+          ? [
+              ['继续', pause],
+              ['直接看结算', () => finaleSkip(true), 1],
+            ]
+          : [
+              ['继续', pause],
+              [
+                '重新开始',
+                () => {
+                  settle(false);
+                  begin(P.daily);
+                },
+                1,
+              ],
+              ...endPauseAct(),
+            ],
     });
   } else if (mode === 'pause') {
     if (P.lab && labIsOpen()) {
@@ -94,7 +101,9 @@ export function over(win) {
   setOpts([]);
   const lab = !!P.lab;
   const bossDeath = !win && !P.won && BS.some(b => b.fin);
-  const n = settle(win, bossDeath);
+  // 跨年演出开头已经结算过
+  const n = P.winPay ?? settle(win, bossDeath);
+  P.winPay = undefined;
   const info = [
     ['坚持时间', clock(T)],
     ['击退', P.kills],
@@ -139,15 +148,15 @@ export function over(win) {
   const boss = BS.find(q => q.fin),
     left = boss && Math.ceil((boss.hp / boss.mhp) * 100);
   if (win)
-    panel('过年好', '年兽被赶跑了，全村放鞭炮庆祝。', {
+    panel('过年好', '年兽被赶跑了，全村放鞭炮、端饺子庆祝。', {
       info,
       acts: [
         [
-          '继续无尽模式',
+          '接着守岁',
           () => {
             setMode('play');
             $('panel').hidden = true;
-            P.inv = 2;
+            P.inv = 2.5;
           },
         ],
         [

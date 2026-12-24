@@ -1375,6 +1375,16 @@ button:focus-visible {
     line-height: 1.9;
   }
 }
+#vig.sun {
+  background: radial-gradient(ellipse at center, #0000 60%, #ff8a3c40);
+}
+body.finale #dash,
+body.finale #ult {
+  visibility: hidden;
+}
+#panel.hold #acts {
+  pointer-events: none;
+}
 #panel.dawn {
   background: linear-gradient(#ffd98acc, #fff0cc99);
 }

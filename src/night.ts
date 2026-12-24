@@ -79,7 +79,8 @@ export const SKY: [number, number[], number, number][] = [
   [600, [0.28, 0.4, 0.78], 1, 0],
 ];
 const SKY_DAWN: [number[], number, number] = [[1, 0.95, 0.86], 0, 0.35];
-export function skyAt(t: number, dawn = false): { amb: number[]; night: number; dusk: number } {
+// sun 是日出进度 0-1（跨年和天亮演出时用），0 就是按时间走
+export function skyAt(t: number, dawn = false, sun = 0): { amb: number[]; night: number; dusk: number } {
   if (dawn) return { amb: SKY_DAWN[0], night: SKY_DAWN[1], dusk: SKY_DAWN[2] };
   let i = 0;
   while (i < SKY.length - 2 && t >= SKY[i + 1][0]) i++;
@@ -87,5 +88,12 @@ export function skyAt(t: number, dawn = false): { amb: number[]; night: number; 
     b = SKY[i + 1],
     q = clamp((t - a[0]) / (b[0] - a[0]), 0, 1),
     mix = (x, y) => x + (y - x) * q;
-  return { amb: a[1].map((v, k) => mix(v, b[1][k])), night: mix(a[2], b[2]), dusk: mix(a[3], b[3]) };
+  const sky = { amb: a[1].map((v, k) => mix(v, b[1][k])), night: mix(a[2], b[2]), dusk: mix(a[3], b[3]) };
+  if (!(sun > 0)) return sky;
+  const up = (x, y) => x + (y - x) * Math.min(1, sun);
+  return {
+    amb: sky.amb.map((v, k) => up(v, SKY_DAWN[0][k])),
+    night: up(sky.night, SKY_DAWN[1]),
+    dusk: up(sky.dusk, SKY_DAWN[2]),
+  };
 }

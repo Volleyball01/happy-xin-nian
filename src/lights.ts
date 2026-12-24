@@ -269,10 +269,10 @@ export function nightGround(cx: number, cy: number) {
   const born = P.moodN > lampSeen;
   if (born) {
     lampSeen = P.moodN;
-    lightsFest(P.moodN > 1 ? 4.5 : 7);
+    if (!(P.winT > 0)) lightsFest(P.moodN > 1 ? 4.5 : 7); // 跨年时烟花按倒数来放
   }
   if (lampMap.size > 400) lampMap.clear();
-  const sky = skyAt(T, !!P.dawn),
+  const sky = skyAt(T, !!P.dawn, P.sun),
     ck = lampClock,
     heat = clamp(P.mood / 100, 0, 1),
     fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
@@ -509,7 +509,7 @@ function fwList(t: number, len: number): Burst[] {
   }
   return a;
 }
-function fwDraw(L: Burst[]) {
+export function fwDraw(L: Burst[]) {
   g.save();
   g.globalCompositeOperation = 'lighter';
   g.lineCap = 'round';

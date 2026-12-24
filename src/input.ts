@@ -9,6 +9,7 @@ import { ult } from './items';
 import { K, dash } from './loop';
 import { take } from './panel';
 import { pause } from './results';
+import { finaleSkip } from './finale';
 
 // 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
 let fsByUs = false,
@@ -43,7 +44,7 @@ addEventListener('keydown', e => {
   if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault();
   K[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'Space') dash();
+  if (e.code === 'Space' && !finaleSkip()) dash();
   if (e.code === 'KeyQ' || e.code === 'KeyE') ult();
   if (e.code === 'KeyT' && labToggleKey()) return;
   if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
@@ -61,7 +62,10 @@ addEventListener('blur', () => {
   for (const k in K) K[k] = false;
   setJoy(null);
 });
+// 点一下（不是拖着走）跳过跨年演出
+let tap: { id: number; x: number; y: number; at: number } | null = null;
 cv.addEventListener('pointerdown', e => {
+  tap = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() };
   if (mode === 'play' && !joy) {
     setJoy({ id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
     try {
@@ -69,7 +73,16 @@ cv.addEventListener('pointerdown', e => {
     } catch {}
   }
 });
+cv.addEventListener('pointerup', e => {
+  if (
+    tap?.id === e.pointerId &&
+    performance.now() - tap.at < 350 &&
+    Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14
+  )
+    finaleSkip();
+});
 cv.addEventListener('pointermove', e => {
+  if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= 14) tap = null; // 拖出去过就不算点
   if (joy && joy.id === e.pointerId) {
     joy.dx = e.clientX - joy.x;
     joy.dy = e.clientY - joy.y;

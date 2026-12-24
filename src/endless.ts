@@ -1,12 +1,13 @@
 // 无尽模式：10 分钟通关后继续守岁，15/20/25 分钟年兽返场，30 分钟天亮，
 // 之后可以选「继续死斗」，也可以「见好就收」。数值和文案都集中在文件顶部。
-import { P, E, setE, BS, setBS, setEB, setHZ, setB, setZN, setAL, T, M, setMode, setOpts, grid } from './state';
+import { P, E, T, M, setMode, setOpts } from './state';
 import { $ } from './dom';
 import { clock } from './util';
 import { DF, ENAME } from './data-world';
 import { note, ach, reset } from './stats';
 import { panel } from './panel';
 import { settle, dmgs, score } from './results';
+import { finaleStart } from './finale';
 import { begin, menu } from './menu';
 
 // 数值表：改平衡只动这里。
@@ -103,31 +104,22 @@ function endInfo(n: number) {
     ...dmgs(),
   ];
 }
-function endClear() {
-  setE([]);
-  setBS([]);
-  setEB([]);
-  setHZ([]);
-  setB([]);
-  setZN([]);
-  setAL([]);
-  P.wx = null;
-  grid.clear();
-}
-
 export function endDawn() {
   const n = settle(false);
   ach('dawn');
-  endClear();
-  P.dawn = true;
-  setMode('over');
-  setOpts([]);
-  panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
-    info: endInfo(n),
-    acts: [
-      [END_TXT.dawnContinue, endEnterDm],
-      [END_TXT.giveUp, endDawnLeave, 1],
-    ],
+  // 先结算记账，再演日出和拜年，演完弹面板
+  const info = endInfo(n);
+  finaleStart('dawn', () => {
+    P.dawn = true;
+    setMode('over');
+    setOpts([]);
+    panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
+      info,
+      acts: [
+        [END_TXT.dawnContinue, endEnterDm],
+        [END_TXT.giveUp, endDawnLeave, 1],
+      ],
+    });
   });
 }
 function endDawnLeave() {

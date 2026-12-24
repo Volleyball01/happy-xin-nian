@@ -10,7 +10,7 @@ import { weapons } from './weapons';
 import { bullets, allies } from './projectiles';
 import { enemies } from './enemies';
 import { levelUp } from './upgrades';
-import { over } from './results';
+import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
 
@@ -78,12 +78,13 @@ export function dash() {
 }
 export function step(dt, mv = input()) {
   if (P.labSlow) dt *= 0.5;
+  // 打赢年兽：整个主循环交给跨年演出
+  if (P.winT > 0) return finaleStep(dt, mv);
+  finaleAfter(dt);
   if (P.q.length || P.pend > 0) {
-    if (!P.winT) {
-      if (P.pend > 0) levelUp();
-      else P.q.shift()();
-      return;
-    }
+    if (P.pend > 0) levelUp();
+    else P.q.shift()();
+    return;
   }
   setT(T + dt);
   quipTick();
@@ -140,7 +141,7 @@ export function step(dt, mv = input()) {
   }
   P.hp = Math.min(P.mhp, P.hp + regen() * dt);
   director(dt);
-  if (mode !== 'play') return;
+  if (mode !== 'play' || P.winT > 0) return;
   grid.clear();
   for (const e of E)
     if (!e.boss) {
@@ -172,8 +173,5 @@ export function step(dt, mv = input()) {
   }
   setTX(TX.filter(t => t.t < 0.6));
   if (P.note && (P.note.t += dt) > 2.6) P.note = null;
-  if (P.winT && (P.winT -= dt) <= 0) {
-    P.winT = 0;
-    over(true);
-  }
+  if (P.winT > 0) finaleStart();
 }

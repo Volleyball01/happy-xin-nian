@@ -6,13 +6,14 @@ import { SP } from './sprites';
 import { SNOW } from './scenery';
 import { calm } from './dom';
 import { skyAt } from './night';
+import { finaleScreen } from './finale-draw';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
     const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * 0.55);
     l.addColorStop(0, '#160a3000');
     // 深夜本来就暗，少压一点
-    l.addColorStop(1, `rgba(22,10,48,${0.78 - 0.4 * skyAt(T, !!P.dawn).night})`);
+    l.addColorStop(1, `rgba(22,10,48,${0.78 - 0.4 * skyAt(T, !!P.dawn, P.sun).night})`);
     g.fillStyle = l;
     g.fillRect(0, 0, W, H);
   }
@@ -34,7 +35,7 @@ export function drawOverlay(cx: number, cy: number) {
     g.fillStyle = l;
     g.fillRect(0, 0, W, H);
   }
-  for (const o of [...OB, ...BS]) {
+  for (const o of P.winT > 0 || P.show ? [] : [...OB, ...BS]) {
     const dx = o.x - P.x,
       dy = o.y - P.y;
     if (Math.abs(dx) > W / 2 - 10 || Math.abs(dy) > H / 2 - 10) {
@@ -56,7 +57,8 @@ export function drawOverlay(cx: number, cy: number) {
       );
     }
   }
-  if (P.note) {
+  finaleScreen();
+  if (P.note && !(P.winT > 0)) {
     const n = P.note;
     g.globalAlpha = clamp(Math.min(n.t * 5, (2.6 - n.t) * 3), 0, 1);
     const fs = Math.min(n.z * 1.5, W / (n.s.length + 1));

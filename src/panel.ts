@@ -11,7 +11,7 @@ export let opened = 0,
   after = null;
 export function panel(t, l, { info = [], acts = [], html = '' } = {}) {
   pid++;
-  $('panel').classList.toggle('dawn', t === END_TXT.dawnTitle);
+  $('panel').classList.toggle('dawn', t === END_TXT.dawnTitle || !!P.show?.done);
   $('title').textContent = t;
   $('lead').textContent = l;
   $('lead').hidden = !l;

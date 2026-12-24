@@ -1384,6 +1384,16 @@ button:focus-visible {
     line-height: 1.9;
   }
 }
+#vig.sun {
+  background: radial-gradient(ellipse at center, #0000 60%, #ff8a3c40);
+}
+body.finale #dash,
+body.finale #ult {
+  visibility: hidden;
+}
+#panel.hold #acts {
+  pointer-events: none;
+}
 #panel.dawn {
   background: linear-gradient(#ffd98acc, #fff0cc99);
 }
@@ -4082,7 +4092,7 @@ var SKY_DAWN = [
 	0,
 	.35
 ];
-function skyAt(t, dawn = false) {
+function skyAt(t, dawn = false, sun = 0) {
 	if (dawn) return {
 		amb: SKY_DAWN[0],
 		night: SKY_DAWN[1],
@@ -4091,10 +4101,17 @@ function skyAt(t, dawn = false) {
 	let i = 0;
 	while (i < SKY.length - 2 && t >= SKY[i + 1][0]) i++;
 	const a = SKY[i], b = SKY[i + 1], q = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), mix = (x, y) => x + (y - x) * q;
-	return {
+	const sky = {
 		amb: a[1].map((v, k) => mix(v, b[1][k])),
 		night: mix(a[2], b[2]),
 		dusk: mix(a[3], b[3])
+	};
+	if (!(sun > 0)) return sky;
+	const up = (x, y) => x + (y - x) * Math.min(1, sun);
+	return {
+		amb: sky.amb.map((v, k) => up(v, SKY_DAWN[0][k])),
+		night: up(sky.night, SKY_DAWN[1]),
+		dusk: up(sky.dusk, SKY_DAWN[2])
 	};
 }
 
@@ -5208,12 +5225,818 @@ $("opts").onclick = (e) => {
 	if (b) take(+b.dataset.i);
 };
 
+// src/lights.ts
+var glowOf = (stops) => texOf(128, 128, 1, () => {
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
+	for (const [p, c] of stops) l.addColorStop(p, c);
+	g.fillStyle = l;
+	g.fillRect(-64, -64, 128, 128);
+});
+var fade = (rgb, a) => glowOf(a.map((v, i) => [i / (a.length - 1), `rgba(${rgb},${v})`]));
+var GL = {
+	warm: fade("255,152,88", [
+		1,
+		.95,
+		.82,
+		.6,
+		.38,
+		.19,
+		.06,
+		0
+	]),
+	soft: fade("214,226,255", [
+		.85,
+		.8,
+		.66,
+		.46,
+		.27,
+		.12,
+		.03,
+		0
+	]),
+	disc: fade("255,150,92", [
+		1,
+		1,
+		1,
+		1,
+		.98,
+		.9,
+		.55,
+		0
+	]),
+	discHot: fade("196,62,16", [
+		1,
+		.82,
+		.68,
+		.6,
+		.62,
+		.9,
+		.6,
+		0
+	]),
+	dark: fade("0,0,0", [
+		1,
+		1,
+		1,
+		1,
+		.98,
+		.8,
+		.3,
+		0
+	]),
+	amber: glowOf([
+		[0, "rgba(222,104,24,1)"],
+		[.16, "rgba(210,88,20,.82)"],
+		[.36, "rgba(196,60,18,.5)"],
+		[.6, "rgba(180,38,20,.22)"],
+		[.82, "rgba(170,30,24,.06)"],
+		[1, "rgba(170,30,24,0)"]
+	]),
+	red: glowOf([
+		[0, "rgba(222,82,24,1)"],
+		[.16, "rgba(210,64,20,.82)"],
+		[.36, "rgba(196,40,20,.52)"],
+		[.6, "rgba(180,26,24,.24)"],
+		[.82, "rgba(170,22,28,.07)"],
+		[1, "rgba(170,22,28,0)"]
+	]),
+	sun: fade("255,86,38", [
+		1,
+		.9,
+		.74,
+		.54,
+		.34,
+		.18,
+		.06,
+		0
+	]),
+	core: fade("255,196,96", [
+		.95,
+		.6,
+		.3,
+		.15,
+		.07,
+		.03,
+		.01,
+		0
+	])
+};
+var FWC = [
+	"255,92,70",
+	"255,200,84",
+	"120,226,190",
+	"255,140,190"
+];
+var fwGlow = FWC.map((c) => fade(c, [
+	.5,
+	.42,
+	.32,
+	.22,
+	.13,
+	.06,
+	.02,
+	0
+]));
+var lampBody = {
+	pole: (on) => () => {
+		const r = on ? "#f0402c" : "#6b4542", r2 = on ? "#ff8a3c" : "#7d5550", y = on ? "#ffd873" : "#857552";
+		line(y, 1.6, 17, -66, 17, -61);
+		ell(17, -48, 14, 13, r);
+		ell(17, -48, 8.5, 13, r2);
+		if (on) ell(17, -47, 5, 9, "#ffe9a0");
+		else line("#6b4542", 1.2, 17, -60, 17, -36);
+		rect(y, 10.5, -62, 13, 3.5, 1);
+		rect(y, 10.5, -37, 13, 3.5, 1);
+		for (const x of [
+			14,
+			17,
+			20
+		]) line(on ? "#ff6a45" : "#6b4542", 1.5, x, -33, x, -25);
+	},
+	box: (on) => () => {
+		const f = on ? "#a32a1c" : "#54403a", p = on ? "#ffc65a" : "#716b62";
+		poly(f, -17, -34, 17, -34, 12, -41, -12, -41);
+		rect(p, -14, -34, 28, 30, 1);
+		if (on) ell(0, -19, 9, 11, "#fff0b4");
+		for (const x of [-14, 14]) line(f, 3, x, -34, x, -4);
+		line(f, 1.8, -5, -34, -5, -4);
+		line(f, 1.8, 5, -34, 5, -4);
+		line(f, 1.8, -14, -26, 14, -26);
+		line(f, 1.8, -14, -12, 14, -12);
+		rect(f, -17, -5, 34, 5, 1);
+	},
+	lotus: (on) => () => {
+		for (const [x, y, k] of [
+			[
+				-15,
+				-4,
+				.85
+			],
+			[
+				14,
+				-7,
+				.8
+			],
+			[
+				1,
+				6,
+				1
+			]
+		]) {
+			const a = on ? "#e2566c" : "#71606a", b = on ? "#ffa08a" : "#8a7a80";
+			for (const d of [-1, 1]) {
+				ell(x + d * 8 * k, y - 3 * k, 6.5 * k, 3.6 * k, a, d * -.55);
+				ell(x + d * 4 * k, y - 5 * k, 6 * k, 3.6 * k, b, d * -1.05);
+			}
+			ell(x, y - 4 * k, 3.4 * k, 6.4 * k, b);
+			if (on) {
+				ell(x, y - 8 * k, 2.6 * k, 5 * k, "#ffd873");
+				ell(x, y - 7 * k, 1.3 * k, 3 * k, "#fff8dc");
+			}
+		}
+	},
+	mini: (on) => () => {
+		line(on ? "#ffd873" : "#8a7a5a", 1.2, 0, 0, 0, 4);
+		ell(0, 10, 6.5, 6, on ? "#f2452e" : "#6b4542");
+		ell(0, 10, 3.4, 6, on ? "#ffc060" : "#7d5550");
+		line(on ? "#ffd873" : "#8a7a5a", 1.6, -3, 16, 3, 16);
+		line(on ? "#ff6a45" : "#6b4542", 1.2, 0, 16, 0, 21);
+	}
+};
+var lampTex = Object.fromEntries(Object.entries(lampBody).map(([k, f]) => [k, [texOf(80, 150, 2, f(false)), texOf(80, 150, 2, f(true))]]));
+var POLE = texOf(80, 150, 2, () => {
+	ell(3, 1, 20, 6, "#0e423d");
+	line("#5a3324", 5, 0, 0, 0, -70);
+	line("#5a3324", 3.6, 0, -69, 17, -66);
+	line("#7a4a33", 1.6, -1, -2, -1, -68);
+	rect("#6a6f6a", -9, -4, 18, 6, 2);
+});
+var STR_N = 7, STR_W = 236, strAt = (i) => {
+	const q = (i + .5) / STR_N, x = (q - .5) * STR_W;
+	return [x, -58 + 26 * (1 - (2 * q - 1) ** 2)];
+};
+var STRING = texOf(280, 150, 2, () => {
+	for (const d of [-1, 1]) {
+		ell(d * STR_W / 2 + 3, 1, 14, 5, "#0e423d");
+		line("#5a3324", 4.5, d * STR_W / 2, 0, d * STR_W / 2, -62);
+		rect("#6a6f6a", d * STR_W / 2 - 7, -4, 14, 5, 2);
+	}
+	g.strokeStyle = "#4a2c22";
+	g.lineWidth = 2;
+	g.beginPath();
+	for (let i = -.5; i <= STR_N - .5; i += .25) {
+		const [x, y] = strAt(i);
+		g.lineTo(x, y);
+	}
+	g.stroke();
+});
+var eachMini = (fn) => () => {
+	for (let i = 0; i < STR_N; i++) fn(...strAt(i));
+};
+var STR_OFF = texOf(280, 150, 2, () => {
+	stamp(g, STRING, 0, 0);
+	eachMini((x, y) => stamp(g, lampTex.mini[0], x, y))();
+}), STR_ON = texOf(280, 150, 2, eachMini((x, y) => stamp(g, lampTex.mini[1], x, y))), STR_HALO = texOf(320, 150, 1, () => {
+	g.globalCompositeOperation = "lighter";
+	g.globalAlpha = .5;
+	eachMini((x, y) => stamp(g, GL.core, x, y + 10, .42))();
+});
+var WINDOW = texOf(200, 150, 1, () => {
+	g.transform(1, 0, -.5, .72, 0, 0);
+	const l = g.createLinearGradient(0, -90, 0, 90);
+	l.addColorStop(0, "rgba(255,176,72,.95)");
+	l.addColorStop(1, "rgba(255,120,40,.35)");
+	g.fillStyle = l;
+	g.fillRect(-52, -86, 104, 172);
+	g.globalCompositeOperation = "destination-out";
+	for (const x of [
+		-26,
+		0,
+		26
+	]) line("#000", 5, x, -86, x, 86);
+	for (const y of [-52, 52]) line("#000", 5, -52, y, 52, y);
+	circ(0, 0, 33, "#000");
+	g.globalCompositeOperation = "source-over";
+	arc("rgba(255,170,70,.9)", 3, 0, 0, 27, 0, TAU);
+	for (let i = 0; i < 8; i++) {
+		const a = i / 8 * TAU;
+		ell(Math.cos(a) * 15, Math.sin(a) * 15, 9, 4, "rgba(255,170,70,.9)", a);
+	}
+	circ(0, 0, 4, "rgba(255,170,70,.9)");
+});
+var LAMP_Y = {
+	pole: -48,
+	box: -19,
+	lotus: -4
+}, LAMP_C = 186, WIN_C = 460;
+var lampMap = new Map();
+var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, festAt = -1e9, festLen = 0;
+var lampTh = (i, j) => {
+	const v = i * .7548776662 + j * .569840291;
+	return 4 + 90 * (v - Math.floor(v));
+};
+function lampAt(i, j) {
+	const key = (i + 5e4) * 1e5 + j + 5e4;
+	let o = lampMap.get(key);
+	if (!o) {
+		const h = hash(i * 3 + 1, j * 5 + 2);
+		o = {
+			k: h < .46 ? "pole" : h < .68 ? "box" : h < .83 ? "string" : "lotus",
+			x: (i + .22 + .56 * hash(j + 7, i)) * LAMP_C,
+			y: (j + .3 + .56 * hash(i, j + 13)) * LAMP_C,
+			th: lampTh(i, j),
+			s: h * 40,
+			q: 0,
+			at: -1e9,
+			on: false
+		};
+		if (P.mood >= o.th) {
+			o.on = true;
+			o.q = 1;
+		}
+		lampMap.set(key, o);
+	}
+	return o;
+}
+function lightsFest(sec = 6) {
+	festAt = lampClock;
+	festLen = sec;
+}
+var LR = 6;
+var litC = document.createElement("canvas"), hotC = document.createElement("canvas"), litG = litC.getContext("2d"), hotG = hotC.getContext("2d");
+var winL = [];
+var hotNow = 0;
+var ROAR_LIGHT = 5;
+var rgbOf = (a) => `rgb(${a.map((v) => Math.round(clamp(v, 0, 1) * 255)).join()})`;
+function shine(x, y, r, a, t = GL.warm, h = GL.amber, ha = a) {
+	if (a <= .01 || x < -r || y < -r || x > W + r || y > H + r) return;
+	const k = r * 2 / 128;
+	litG.globalAlpha = Math.min(1, a);
+	stamp(litG, t, x, y, k);
+	if (h && ha > .01) {
+		hotG.globalAlpha = Math.min(1, ha);
+		stamp(hotG, h, x, y, k);
+	}
+}
+function nightGround(cx, cy) {
+	const now = performance.now(), dt = clamp((now - lampLast) / 1e3, 0, .05);
+	lampLast = now;
+	if (mode !== "pause" && mode !== "pick") lampClock += dt;
+	if (lampRun !== P) {
+		lampRun = P;
+		lampSeen = P.moodN;
+		hotNow = 0;
+		festAt = -1e9;
+		lampMap.clear();
+	}
+	const born = P.moodN > lampSeen;
+	if (born) {
+		lampSeen = P.moodN;
+		if (!(P.winT > 0)) lightsFest(P.moodN > 1 ? 4.5 : 7);
+	}
+	if (lampMap.size > 400) lampMap.clear();
+	const sky = skyAt(T, !!P.dawn, P.sun), ck = lampClock, heat = clamp(P.mood / 100, 0, 1), fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
+	hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
+	const nw = Math.ceil(W / LR) + 1, nh = Math.ceil(H / LR) + 1;
+	if (litC.width !== nw || litC.height !== nh) {
+		litC.width = hotC.width = nw;
+		litC.height = hotC.height = nh;
+	}
+	const L = [];
+	for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++) for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
+		const o = lampAt(i, j), want = P.mood >= o.th;
+		if (want !== o.on) {
+			o.on = want;
+			o.at = ck + (born || !want ? Math.hypot(o.x - P.x, o.y - P.y) / (want ? 700 : 1400) : 0);
+			if (want && !born) sfx("lamp");
+		}
+		const age = ck - o.at;
+		if (o.on && age > 0) o.q = calm ? Math.min(1, age * 1.5) : age < .16 ? age / .16 * 1.5 : 1 + .5 * Math.exp(-(age - .16) * 6);
+		else if (!o.on && age > 0) o.q = Math.max(0, o.q - dt * 2.2);
+		L.push(o);
+	}
+	L.sort((a, b) => a.y - b.y);
+	for (const o of L) {
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
+		else {
+			if (o.k === "pole") stamp(g, POLE, x, y);
+			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
+			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
+		}
+	}
+	const n = sky.night, up = .1 * heat + .1 * hotNow;
+	litG.setTransform(1, 0, 0, 1, 0, 0);
+	hotG.setTransform(1, 0, 0, 1, 0, 0);
+	litG.globalAlpha = hotG.globalAlpha = 1;
+	litG.fillStyle = rgbOf([
+		sky.amb[0] + 2 * up * n,
+		sky.amb[1] - .25 * up * n,
+		sky.amb[2] - .5 * up * n
+	]);
+	litG.fillRect(0, 0, nw, nh);
+	const warm = hotNow * n;
+	hotG.fillStyle = rgbOf([
+		.05 * sky.dusk + .25 * warm,
+		.015 * sky.dusk + .03 * warm,
+		.045 * warm
+	]);
+	hotG.fillRect(0, 0, nw, nh);
+	litG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
+	hotG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
+	if (sky.dusk > .01) {
+		litG.globalAlpha = sky.dusk * .75;
+		stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+		hotG.globalAlpha = sky.dusk * .8;
+		stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
+	}
+	if (n > .01) {
+		litG.globalAlpha = n * .3;
+		stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
+	}
+	shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
+	const day = .35 + .65 * n, big = 1 + .22 * hotNow;
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy, br = calm ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
+		if (o.k === "string") for (const d of [
+			-78,
+			0,
+			78
+		]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
+		else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
+		else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
+		else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
+	}
+	for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
+		const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
+		if (q <= 0) continue;
+		const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
+		winL.push([
+			x,
+			y,
+			q
+		]);
+		shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
+	}
+	let cap = 26;
+	for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
+	if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
+	for (const f of FX) {
+		if (cap <= 0) break;
+		if (f.k !== "boom" && f.k !== "zap") continue;
+		cap--;
+		const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
+		shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
+	}
+	const gl = P.glow;
+	if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
+		const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
+		shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
+	}
+	const burst = fest > 0 ? fwList(ck - festAt, festLen) : [];
+	for (const b of burst) {
+		const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
+		if (b.t > 0 && q > 0) {
+			hotG.globalAlpha = q * (.4 + .6 * n);
+			stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
+		}
+	}
+	for (const h of HZ) {
+		if (h.t < 0) continue;
+		const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
+		litG.globalAlpha = .45 * n;
+		hotG.globalAlpha = .9;
+		stamp(litG, GL.dark, x, y, k);
+		stamp(hotG, GL.dark, x, y, k);
+	}
+	g.imageSmoothingEnabled = true;
+	if (n > 0 || sky.dusk > 0 || P.dawn) {
+		g.globalCompositeOperation = "multiply";
+		g.drawImage(litC, 0, 0, nw * LR, nh * LR);
+	}
+	g.globalCompositeOperation = "lighter";
+	g.drawImage(hotC, 0, 0, nw * LR, nh * LR);
+	for (const [x, y, q] of winL) {
+		g.globalAlpha = .42 * q;
+		stamp(g, WINDOW, x, y);
+	}
+	winL.length = 0;
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy;
+		if (o.k !== "string") {
+			g.globalAlpha = Math.min(1, .5 * o.q);
+			stamp(g, GL.core, x + (o.k === "pole" ? 17 : 0), y + LAMP_Y[o.k], .95 * Math.max(1, o.q));
+		} else if (!o.on || ck - o.at > 1) {
+			g.globalAlpha = Math.min(1, o.q);
+			stamp(g, STR_HALO, x, y);
+		}
+	}
+	g.globalCompositeOperation = "source-over";
+	for (const o of L) {
+		if (o.q <= 0) continue;
+		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
+		g.globalAlpha = Math.min(1, o.q);
+		if (o.k === "string") {
+			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
+			else for (let k = 0; k < STR_N; k++) {
+				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
+				if (kq <= 0) continue;
+				g.globalAlpha = kq;
+				stamp(g, lampTex.mini[1], x + sx, y + sy);
+			}
+			continue;
+		}
+		stamp(g, lampTex[o.k][1], x, y);
+		if (!calm && o.on && age > 0 && age < .9) {
+			const p = age / .9, lx = x + (o.k === "pole" ? 17 : 0), ly = y + LAMP_Y[o.k];
+			g.globalAlpha = (1 - p) * .9;
+			for (let k = 0; k < 6; k++) {
+				const d = k / 6 * TAU + o.s;
+				circ(lx + Math.cos(d) * 34 * Math.sqrt(p), ly + Math.sin(d) * 24 * Math.sqrt(p) - 26 * p, 2.2 * (1 - p) + .4, "#ffe08a");
+			}
+		}
+	}
+	g.globalAlpha = 1;
+	g.globalCompositeOperation = "source-over";
+	if (burst.length) fwDraw(burst);
+}
+var popped = -1;
+function fwList(t, len) {
+	const a = [], gap = calm ? .9 : .34;
+	if (t < .1) popped = -1;
+	for (let i = 0; i * gap < len - 1.8; i++) {
+		const at = .45 + i * gap + .2 * hash(i, 3), q = t - at;
+		if (q < -.45 || q > 1.9) continue;
+		if (q > 0 && i > popped) {
+			popped = i;
+			sfx("pop");
+		}
+		a.push({
+			x: W * ((i % 2 ? .54 : .06) + .4 * hash(i + festAt, 11)),
+			y: H * (.1 + .62 * hash(i, 23 + festAt)),
+			t: q,
+			c: i % 4,
+			r: 120 + 80 * hash(i, 41),
+			w: i % 3,
+			s: i
+		});
+	}
+	return a;
+}
+function fwDraw(L) {
+	g.save();
+	g.globalCompositeOperation = "lighter";
+	g.lineCap = "round";
+	for (const b of L) {
+		const col = `rgb(${FWC[b.c]})`;
+		if (b.t < 0) {
+			const q = 1 + b.t / .45, y = b.y + 230 * (1 - q) ** 2;
+			g.globalAlpha = .7 * q;
+			line("#ffd98a", 2.6, b.x, y + 34, b.x, y);
+			continue;
+		}
+		const q = b.t / 1.9, out = 1 - Math.exp(-b.t * 3.6), tail = 1 - Math.exp(-Math.max(0, b.t - .3) * 2.6), al = Math.min(1, (1 - q) * 1.7);
+		for (const [n, k, wd] of b.w === 1 ? [
+			[
+				36,
+				1,
+				2
+			],
+			[
+				22,
+				.8,
+				1.8
+			],
+			[
+				14,
+				.42,
+				1.8
+			]
+		] : [
+			[
+				30,
+				1,
+				2
+			],
+			[
+				22,
+				.66,
+				1.8
+			],
+			[
+				12,
+				.34,
+				1.8
+			]
+		]) {
+			const drop = (b.w === 1 ? 62 : 26) * b.t * b.t;
+			g.beginPath();
+			for (let i = 0; i < n; i++) {
+				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), c = Math.cos(a) * v, s = Math.sin(a) * v;
+				g.moveTo(b.x + c * tail, b.y + s * tail + drop * .7);
+				g.lineTo(b.x + c * out, b.y + s * out + drop);
+			}
+			g.strokeStyle = b.w === 2 && k < 1 ? "#ffd35e" : col;
+			g.globalAlpha = .3 * al;
+			g.lineWidth = wd * 3.4;
+			g.stroke();
+			g.globalAlpha = .72 * al;
+			g.lineWidth = wd;
+			g.stroke();
+			g.beginPath();
+			for (let i = 0; i < n; i++) {
+				if (b.t > .7 && hash(i, b.s + Math.floor(b.t * 9)) < .45) continue;
+				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), x = b.x + Math.cos(a) * v * out, y = b.y + Math.sin(a) * v * out + drop;
+				g.moveTo(x, y);
+				g.lineTo(x + .1, y);
+			}
+			g.globalAlpha = al;
+			g.strokeStyle = "#ffe9b8";
+			g.lineWidth = wd * 2;
+			g.stroke();
+		}
+		if (b.t < .5) {
+			g.globalAlpha = (1 - b.t / .5) * .4;
+			stamp(g, GL.core, b.x, b.y, 1.3);
+		}
+	}
+	g.restore();
+}
+var scareShake = (e) => e.scare > 0 && !calm ? Math.sin(T * 46) * 2.6 : 0;
+function scareDraw(e) {
+	if (!(e.scare > 0)) return;
+	for (let i = 0; i < 4; i++) {
+		const q = (T * 1.3 + i * .25) % 1, d = i % 2 ? 1 : -1, x = e.x + d * (e.r * .55 + 34 * q + i * 4), y = e.y - e.r * .75 - 26 * Math.sin(q * Math.PI) + 14 * q;
+		g.globalAlpha = 1 - q * q;
+		ell(x, y, 5.6, 8.4, "#fff", d * -.5);
+		ell(x, y + .6, 3.8, 6.4, "#6cc4ee", d * -.5);
+	}
+	g.globalAlpha = Math.min(1, e.scare * 2);
+	const y = e.y - e.r - 46 + (calm ? 0 : Math.sin(T * 9) * 2);
+	circ(e.x, y, 19, "#fff3da");
+	poly("#fff3da", e.x - 7, y + 14, e.x + 7, y + 14, e.x, y + 27);
+	arc(RED, 2, e.x, y, 16, 0, TAU);
+	g.fillStyle = RED;
+	g.font = "400 23px \"Ma Shan Zheng\",KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("怕", e.x, y + 1);
+	g.textBaseline = "alphabetic";
+	g.globalAlpha = 1;
+}
+
+// src/finale.ts
+var FIN = {
+	long: {
+		slow: 1,
+		count: Array.from({ length: 10 }, (_, i) => .72 - .048 * i),
+		hello: 2,
+		dawn: 4
+	},
+	short: {
+		slow: .7,
+		count: [
+			.62,
+			.56,
+			.5,
+			.45,
+			.4
+		],
+		hello: 1.6,
+		dawn: 3
+	},
+	dawn30: 3.2,
+	skipAfter: .8,
+	fade: 2.5
+};
+var finaleOn = () => !!(P.show && !P.show.done);
+function finaleStart(kind = "win", after) {
+	if (finaleOn()) return;
+	if (kind === "win" && P.lab) {
+		P.winT = 0;
+		return;
+	}
+	const short = Object.values(M.best || {}).some((b) => b?.w > 0), c = short ? FIN.short : FIN.long, marks = [];
+	let hello = 0, dawn = 0, end = FIN.dawn30, slow = .5;
+	if (kind === "win") {
+		slow = c.slow;
+		let t = slow;
+		for (const d of c.count) {
+			marks.push(t);
+			t += d;
+		}
+		hello = t;
+		dawn = t + c.hello;
+		end = dawn + c.dawn;
+	}
+	const near = (o) => Math.abs(o.x - P.x) < W / 2 + 40 && Math.abs(o.y - P.y) < H / 2 + 40;
+	const runners = [...E, ...BS.filter((b) => !E.includes(b))].filter(near).slice(0, 140).map((e) => ({
+		e,
+		x: e.x,
+		y: e.y,
+		a: Math.atan2(e.y - P.y, e.x - P.x),
+		pop: e.hp <= 0 || !e.boss && hash(e.id, 1) < .55
+	}));
+	setE([]);
+	setBS([]);
+	setEB([]);
+	setHZ([]);
+	setB([]);
+	setZN([]);
+	setAL([]);
+	setFX([]);
+	grid.clear();
+	Object.assign(P, {
+		wx: null,
+		glow: null,
+		quip: null,
+		note: null,
+		dbuf: 0,
+		dash: 0,
+		inv: 0,
+		shake: .35,
+		sun: 0
+	});
+	if (kind === "win") {
+		P.winPay = settle(true);
+		moodAdd(100);
+		P.note = null;
+	}
+	P.show = {
+		kind,
+		short,
+		t: 0,
+		slow,
+		marks,
+		hello,
+		dawn,
+		end,
+		runners,
+		cue: 0,
+		done: false,
+		bye: 0,
+		after
+	};
+	P.winT = end;
+}
+var chord = (ns, gap, len, v) => {
+	if (ac) ns.forEach((n, i) => tone(hz(n), ac.currentTime + i * gap, len, v, "triangle"));
+};
+function cues(s) {
+	const n = s.marks.length;
+	if (s.cue < n && s.t >= s.marks[s.cue]) {
+		const i = s.cue++;
+		if (ac) {
+			tone(hz(64 + i + (10 - n)), ac.currentTime, .28, .16, "triangle");
+			tone(110, ac.currentTime, .3, .22, "sine", 52);
+		}
+		sfx("pop");
+		P.shake = Math.max(P.shake, .08);
+	} else if (s.cue === n && s.kind === "win" && s.t >= s.hello) {
+		s.cue++;
+		chord([
+			60,
+			64,
+			67,
+			72,
+			76,
+			79,
+			84
+		], .08, 1.1, .11);
+		sfx("gong");
+		lightsFest(s.dawn - s.t + 2);
+		P.shake = .3;
+	} else if (s.cue === n + (s.kind === "win" ? 1 : 0) && s.t >= s.dawn) {
+		s.cue++;
+		chord([
+			67,
+			71,
+			74,
+			79,
+			83
+		], .16, 1.4, .06);
+	}
+}
+function finaleStep(dt, mv) {
+	if (!(P.winT > 0)) return;
+	finaleStart();
+	const s = P.show;
+	if (!finaleOn()) return;
+	s.t += dt;
+	P.winT = Math.max(.001, s.end - s.t);
+	P.shake = Math.max(0, P.shake - dt);
+	cues(s);
+	const v = speed(), f = 1 - Math.exp(-22 * dt);
+	P.vx += (mv[0] * v - P.vx) * f;
+	P.vy += (mv[1] * v - P.vy) * f;
+	P.x += P.vx * dt;
+	P.y += P.vy * dt;
+	if (mv[0] || mv[1]) {
+		if (Math.abs(mv[0]) > .1) P.face = Math.sign(mv[0]);
+		P.walk += dt;
+	} else P.walk = 0;
+	let q = P;
+	for (const g of P.seg) {
+		const dx = g.x - q.x, dy = g.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m > 23) {
+			g.x = q.x + dx / m * 23;
+			g.y = q.y + dy / m * 23;
+		}
+		q = g;
+	}
+	const slowK = s.t < s.slow ? .3 : 1;
+	for (const p of PT) {
+		p.t += dt * slowK;
+		p.x += p.vx * dt * slowK;
+		p.y += p.vy * dt * slowK;
+	}
+	setPT(PT.filter((p) => p.t < p.l));
+	for (const t of TX) {
+		t.t += dt * slowK;
+		t.y -= 34 * dt * slowK;
+	}
+	setTX(TX.filter((t) => t.t < .6));
+	setFX(FX.filter((f) => (f.t += dt) < f.l));
+	const k = Math.max(0, Math.min(1, (s.t - s.dawn) / (s.kind === "win" ? Math.min(2.8, s.end - s.dawn) : 2.4)));
+	P.sun = k * k * (3 - 2 * k);
+	if (s.t >= s.end) finaleEnd();
+}
+function finaleEnd() {
+	const s = P.show;
+	if (!finaleOn()) return;
+	s.done = true;
+	s.t = s.end;
+	P.sun = 1;
+	P.winT = 0;
+	P.shake = 0;
+	P.note = null;
+	setPT([]);
+	setTX([]);
+	$("panel").classList.add("hold");
+	setTimeout(() => $("panel").classList.remove("hold"), 450);
+	if (s.kind === "win") over(true);
+	else s.after();
+}
+function finaleSkip(force = false) {
+	if (!(P.winT > 0) || !force && mode !== "play") return false;
+	finaleStart();
+	if (finaleOn() && (force || P.show.t >= FIN.skipAfter)) finaleEnd();
+	return true;
+}
+function finaleAfter(dt) {
+	if (!P.show?.done) return;
+	P.show.bye += dt;
+	P.sun = Math.max(0, 1 - P.show.bye / FIN.fade);
+	if (P.show.bye >= FIN.fade) P.show = null;
+}
+
 // src/results.ts
 var dmgs = () => Object.keys(P.dmg).sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => [WP[k] ? P.evo[k] ? WP[k].ev : WP[k].n + (P.wp[k] ? ` ${P.wp[k]} 级` : "") : SRC[k] || k, Math.round(P.dmg[k]).toLocaleString() + " 伤害"]);
 function pause() {
-	if (P.winT > 0) return;
 	if (mode === "play") {
-		if (P.lab) {
+		if (P.lab && !(P.winT > 0)) {
 			labOpen();
 			return;
 		}
@@ -5221,7 +6044,11 @@ function pause() {
 		setOpts([]);
 		panel("歇一会儿", "", {
 			html: pauseBoard(),
-			acts: [
+			acts: P.winT > 0 ? [["继续", pause], [
+				"直接看结算",
+				() => finaleSkip(true),
+				1
+			]] : [
 				["继续", pause],
 				[
 					"重新开始",
@@ -5290,7 +6117,8 @@ function over(win) {
 	setOpts([]);
 	const lab = !!P.lab;
 	const bossDeath = !win && !P.won && BS.some((b) => b.fin);
-	const n = settle(win, bossDeath);
+	const n = P.winPay ?? settle(win, bossDeath);
+	P.winPay = undefined;
 	const info = [
 		["坚持时间", clock(T)],
 		["击退", P.kills],
@@ -5323,13 +6151,13 @@ function over(win) {
 		1
 	]] : [];
 	const boss = BS.find((q) => q.fin), left = boss && Math.ceil(boss.hp / boss.mhp * 100);
-	if (win) panel("过年好", "年兽被赶跑了，全村放鞭炮庆祝。", {
+	if (win) panel("过年好", "年兽被赶跑了，全村放鞭炮、端饺子庆祝。", {
 		info,
 		acts: [
-			["继续无尽模式", () => {
+			["接着守岁", () => {
 				setMode("play");
 				$("panel").hidden = true;
-				P.inv = 2;
+				P.inv = 2.5;
 			}],
 			[
 				"回主菜单",
@@ -5472,31 +6300,22 @@ function endInfo(n) {
 		...dmgs()
 	];
 }
-function endClear() {
-	setE([]);
-	setBS([]);
-	setEB([]);
-	setHZ([]);
-	setB([]);
-	setZN([]);
-	setAL([]);
-	P.wx = null;
-	grid.clear();
-}
 function endDawn() {
 	const n = settle(false);
 	ach("dawn");
-	endClear();
-	P.dawn = true;
-	setMode("over");
-	setOpts([]);
-	panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
-		info: endInfo(n),
-		acts: [[END_TXT.dawnContinue, endEnterDm], [
-			END_TXT.giveUp,
-			endDawnLeave,
-			1
-		]]
+	const info = endInfo(n);
+	finaleStart("dawn", () => {
+		P.dawn = true;
+		setMode("over");
+		setOpts([]);
+		panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
+			info,
+			acts: [[END_TXT.dawnContinue, endEnterDm], [
+				END_TXT.giveUp,
+				endDawnLeave,
+				1
+			]]
+		});
 	});
 }
 function endDawnLeave() {
@@ -5630,7 +6449,8 @@ function hud() {
 	moodHud();
 	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
 	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (slim ? "" : kept);
-	$("vig").className = mode !== "menu" && P.hp < P.mhp * .3 ? "low" : "";
+	$("vig").className = P.sun > .5 ? "sun" : mode !== "menu" && !(P.winT > 0) && P.hp < P.mhp * .3 ? "low" : "";
+	document.body.classList.toggle("finale", P.winT > 0);
 	$("dash").className = P.chg ? "" : "cd";
 	$("ult").className = P.ult >= 100 ? "full" : "";
 	$("ultf").style.height = P.ult + "%";
@@ -5665,7 +6485,7 @@ function slots() {
 var opened = 0, pid = 0, after = null;
 function panel(t, l, { info = [], acts = [], html = "" } = {}) {
 	pid++;
-	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle);
+	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle || !!P.show?.done);
 	$("title").textContent = t;
 	$("lead").textContent = l;
 	$("lead").hidden = !l;
@@ -6172,7 +6992,7 @@ function spawnTick(dt) {
 }
 function director(dt) {
 	endlessTick(dt, bossIn);
-	if (mode !== "play") return;
+	if (mode !== "play" || P.winT > 0) return;
 	if (!P.labNoSpawn) spawnTick(dt);
 	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
 	for (const o of OB) {
@@ -6603,7 +7423,7 @@ function edict() {
 	});
 }
 function ult() {
-	if (mode !== "play" || !P.labUlt && P.ult < 100) return;
+	if (mode !== "play" || P.winT > 0 || !P.labUlt && P.ult < 100) return;
 	quipTrigger("ult");
 	P.ult = P.labUlt ? 100 : 0;
 	P.inv = Math.max(P.inv, 1.6);
@@ -7801,12 +8621,12 @@ function dash() {
 }
 function step(dt, mv = input()) {
 	if (P.labSlow) dt *= .5;
+	if (P.winT > 0) return finaleStep(dt, mv);
+	finaleAfter(dt);
 	if (P.q.length || P.pend > 0) {
-		if (!P.winT) {
-			if (P.pend > 0) levelUp();
-			else P.q.shift()();
-			return;
-		}
+		if (P.pend > 0) levelUp();
+		else P.q.shift()();
+		return;
 	}
 	setT(T + dt);
 	quipTick();
@@ -7873,7 +8693,7 @@ function step(dt, mv = input()) {
 	}
 	P.hp = Math.min(P.mhp, P.hp + regen() * dt);
 	director(dt);
-	if (mode !== "play") return;
+	if (mode !== "play" || P.winT > 0) return;
 	grid.clear();
 	for (const e of E) if (!e.boss) {
 		const k = key(e.x, e.y), c = grid.get(k);
@@ -7903,10 +8723,7 @@ function step(dt, mv = input()) {
 	}
 	setTX(TX.filter((t) => t.t < .6));
 	if (P.note && (P.note.t += dt) > 2.6) P.note = null;
-	if (P.winT && (P.winT -= dt) <= 0) {
-		P.winT = 0;
-		over(true);
-	}
+	if (P.winT > 0) finaleStart();
 }
 
 // src/scenery.ts
@@ -7975,606 +8792,346 @@ var SNOW = Array.from({ length: 70 }, () => [
 	R(0, 6)
 ]);
 
-// src/lights.ts
-var glowOf = (stops) => texOf(128, 128, 1, () => {
-	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
-	for (const [p, c] of stops) l.addColorStop(p, c);
-	g.fillStyle = l;
-	g.fillRect(-64, -64, 128, 128);
-});
-var fade = (rgb, a) => glowOf(a.map((v, i) => [i / (a.length - 1), `rgba(${rgb},${v})`]));
-var GL = {
-	warm: fade("255,152,88", [
-		1,
-		.95,
-		.82,
-		.6,
-		.38,
-		.19,
-		.06,
-		0
-	]),
-	soft: fade("214,226,255", [
-		.85,
-		.8,
-		.66,
-		.46,
-		.27,
-		.12,
-		.03,
-		0
-	]),
-	disc: fade("255,150,92", [
-		1,
-		1,
-		1,
-		1,
-		.98,
-		.9,
-		.55,
-		0
-	]),
-	discHot: fade("196,62,16", [
-		1,
-		.82,
-		.68,
-		.6,
-		.62,
-		.9,
-		.6,
-		0
-	]),
-	dark: fade("0,0,0", [
-		1,
-		1,
-		1,
-		1,
-		.98,
-		.8,
-		.3,
-		0
-	]),
-	amber: glowOf([
-		[0, "rgba(222,104,24,1)"],
-		[.16, "rgba(210,88,20,.82)"],
-		[.36, "rgba(196,60,18,.5)"],
-		[.6, "rgba(180,38,20,.22)"],
-		[.82, "rgba(170,30,24,.06)"],
-		[1, "rgba(170,30,24,0)"]
-	]),
-	red: glowOf([
-		[0, "rgba(222,82,24,1)"],
-		[.16, "rgba(210,64,20,.82)"],
-		[.36, "rgba(196,40,20,.52)"],
-		[.6, "rgba(180,26,24,.24)"],
-		[.82, "rgba(170,22,28,.07)"],
-		[1, "rgba(170,22,28,0)"]
-	]),
-	sun: fade("255,86,38", [
-		1,
-		.9,
-		.74,
-		.54,
-		.34,
-		.18,
-		.06,
-		0
-	]),
-	core: fade("255,196,96", [
-		.95,
-		.6,
-		.3,
-		.15,
-		.07,
-		.03,
-		.01,
-		0
-	])
-};
-var FWC = [
-	"255,92,70",
-	"255,200,84",
-	"120,226,190",
-	"255,140,190"
-];
-var fwGlow = FWC.map((c) => fade(c, [
-	.5,
-	.42,
-	.32,
-	.22,
-	.13,
-	.06,
-	.02,
-	0
-]));
-var lampBody = {
-	pole: (on) => () => {
-		const r = on ? "#f0402c" : "#6b4542", r2 = on ? "#ff8a3c" : "#7d5550", y = on ? "#ffd873" : "#857552";
-		line(y, 1.6, 17, -66, 17, -61);
-		ell(17, -48, 14, 13, r);
-		ell(17, -48, 8.5, 13, r2);
-		if (on) ell(17, -47, 5, 9, "#ffe9a0");
-		else line("#6b4542", 1.2, 17, -60, 17, -36);
-		rect(y, 10.5, -62, 13, 3.5, 1);
-		rect(y, 10.5, -37, 13, 3.5, 1);
-		for (const x of [
-			14,
-			17,
-			20
-		]) line(on ? "#ff6a45" : "#6b4542", 1.5, x, -33, x, -25);
-	},
-	box: (on) => () => {
-		const f = on ? "#a32a1c" : "#54403a", p = on ? "#ffc65a" : "#716b62";
-		poly(f, -17, -34, 17, -34, 12, -41, -12, -41);
-		rect(p, -14, -34, 28, 30, 1);
-		if (on) ell(0, -19, 9, 11, "#fff0b4");
-		for (const x of [-14, 14]) line(f, 3, x, -34, x, -4);
-		line(f, 1.8, -5, -34, -5, -4);
-		line(f, 1.8, 5, -34, 5, -4);
-		line(f, 1.8, -14, -26, 14, -26);
-		line(f, 1.8, -14, -12, 14, -12);
-		rect(f, -17, -5, 34, 5, 1);
-	},
-	lotus: (on) => () => {
-		for (const [x, y, k] of [
-			[
-				-15,
-				-4,
-				.85
-			],
-			[
-				14,
-				-7,
-				.8
-			],
-			[
-				1,
-				6,
-				1
-			]
-		]) {
-			const a = on ? "#e2566c" : "#71606a", b = on ? "#ffa08a" : "#8a7a80";
-			for (const d of [-1, 1]) {
-				ell(x + d * 8 * k, y - 3 * k, 6.5 * k, 3.6 * k, a, d * -.55);
-				ell(x + d * 4 * k, y - 5 * k, 6 * k, 3.6 * k, b, d * -1.05);
-			}
-			ell(x, y - 4 * k, 3.4 * k, 6.4 * k, b);
-			if (on) {
-				ell(x, y - 8 * k, 2.6 * k, 5 * k, "#ffd873");
-				ell(x, y - 7 * k, 1.3 * k, 3 * k, "#fff8dc");
-			}
-		}
-	},
-	mini: (on) => () => {
-		line(on ? "#ffd873" : "#8a7a5a", 1.2, 0, 0, 0, 4);
-		ell(0, 10, 6.5, 6, on ? "#f2452e" : "#6b4542");
-		ell(0, 10, 3.4, 6, on ? "#ffc060" : "#7d5550");
-		line(on ? "#ffd873" : "#8a7a5a", 1.6, -3, 16, 3, 16);
-		line(on ? "#ff6a45" : "#6b4542", 1.2, 0, 16, 0, 21);
-	}
-};
-var lampTex = Object.fromEntries(Object.entries(lampBody).map(([k, f]) => [k, [texOf(80, 150, 2, f(false)), texOf(80, 150, 2, f(true))]]));
-var POLE = texOf(80, 150, 2, () => {
-	ell(3, 1, 20, 6, "#0e423d");
-	line("#5a3324", 5, 0, 0, 0, -70);
-	line("#5a3324", 3.6, 0, -69, 17, -66);
-	line("#7a4a33", 1.6, -1, -2, -1, -68);
-	rect("#6a6f6a", -9, -4, 18, 6, 2);
-});
-var STR_N = 7, STR_W = 236, strAt = (i) => {
-	const q = (i + .5) / STR_N, x = (q - .5) * STR_W;
-	return [x, -58 + 26 * (1 - (2 * q - 1) ** 2)];
-};
-var STRING = texOf(280, 150, 2, () => {
-	for (const d of [-1, 1]) {
-		ell(d * STR_W / 2 + 3, 1, 14, 5, "#0e423d");
-		line("#5a3324", 4.5, d * STR_W / 2, 0, d * STR_W / 2, -62);
-		rect("#6a6f6a", d * STR_W / 2 - 7, -4, 14, 5, 2);
-	}
-	g.strokeStyle = "#4a2c22";
-	g.lineWidth = 2;
+// src/finale-draw.ts
+var dumplingAt = (x, y) => {
+	g.fillStyle = "#fff1d0";
 	g.beginPath();
-	for (let i = -.5; i <= STR_N - .5; i += .25) {
-		const [x, y] = strAt(i);
-		g.lineTo(x, y);
-	}
-	g.stroke();
-});
-var eachMini = (fn) => () => {
-	for (let i = 0; i < STR_N; i++) fn(...strAt(i));
+	g.moveTo(x - 6.5, y + 2);
+	g.quadraticCurveTo(x, y - 9, x + 6.5, y + 2);
+	g.quadraticCurveTo(x, y + 6, x - 6.5, y + 2);
+	g.fill();
+	line("#c9a66a", 1, x - 3, y - 2, x - 2, y + 1);
+	line("#c9a66a", 1, x + 3, y - 2, x + 2, y + 1);
 };
-var STR_OFF = texOf(280, 150, 2, () => {
-	stamp(g, STRING, 0, 0);
-	eachMini((x, y) => stamp(g, lampTex.mini[0], x, y))();
-}), STR_ON = texOf(280, 150, 2, eachMini((x, y) => stamp(g, lampTex.mini[1], x, y))), STR_HALO = texOf(320, 150, 1, () => {
-	g.globalCompositeOperation = "lighter";
-	g.globalAlpha = .5;
-	eachMini((x, y) => stamp(g, GL.core, x, y + 10, .42))();
+var FOLK = [
+	[
+		"#c9252d",
+		"bun",
+		"#e8e4dc"
+	],
+	[
+		"#2f6ea8",
+		"grandpa",
+		"#e8e4dc"
+	],
+	[
+		"#2f9e8f",
+		"bun",
+		"#3a241c"
+	],
+	[
+		"#e8762c",
+		"cap",
+		"#3a241c"
+	],
+	[
+		"#e2566c",
+		"kid",
+		"#3a241c"
+	],
+	[
+		"#7d4ea3",
+		"cap",
+		"#5a3a2a"
+	]
+];
+var folkArt = ([coat, hair, hc], step) => sprite(60, 70, () => {
+	rect("#27323a", -10, 17 - step, 8, 13, 3);
+	rect("#27323a", 2, 17 + step, 8, 13, 3);
+	poly(coat, -12, -2, 12, -2, 17, 22, -17, 22);
+	line(GOLD, 2, 0, -1, 0, 21);
+	circ(0, -13, 12, "#f7cfa8");
+	g.fillStyle = hc;
+	g.beginPath();
+	g.arc(0, -15, 12.6, Math.PI, 0);
+	g.fill();
+	if (hair === "bun") circ(0, -29, 6, hc);
+	if (hair === "kid") for (const d of [-1, 1]) {
+		circ(d * 11, -25, 5.5, hc);
+		circ(d * 11, -20, 2.4, RED);
+	}
+	if (hair === "grandpa") {
+		rect(INK, -10, -30, 20, 6, 3);
+		circ(0, -31, 2.6, RED);
+		poly("#f4f0e8", -8, -8, 8, -8, 0, 6);
+	}
+	if (hair === "cap") {
+		rect(RED, -12, -27, 24, 6, 3);
+		circ(0, -29, 3, GOLD);
+	}
+	for (const x of [-4.5, 4.5]) arc(INK, 1.7, x, -13, 2.4, Math.PI * 1.1, Math.PI * 1.9);
+	circ(-8, -8, 2.4, "#f09a86");
+	circ(8, -8, 2.4, "#f09a86");
+	g.fillStyle = "#a8322a";
+	g.beginPath();
+	g.arc(0, -8.5, 3.6, 0, Math.PI);
+	g.fill();
+	ell(0, 11, 20, 6.5, "#3d7fc4");
+	ell(0, 9.5, 18, 5.2, "#fff");
+	for (const [x, y] of [
+		[-9, 7],
+		[9, 7],
+		[0, 8],
+		[-4.5, 2],
+		[4.5, 2]
+	]) dumplingAt(x, y);
+	circ(-19, 10, 3.4, "#f7cfa8");
+	circ(19, 10, 3.4, "#f7cfa8");
 });
-var WINDOW = texOf(200, 150, 1, () => {
-	g.transform(1, 0, -.5, .72, 0, 0);
-	const l = g.createLinearGradient(0, -90, 0, 90);
-	l.addColorStop(0, "rgba(255,176,72,.95)");
-	l.addColorStop(1, "rgba(255,120,40,.35)");
-	g.fillStyle = l;
-	g.fillRect(-52, -86, 104, 172);
-	g.globalCompositeOperation = "destination-out";
-	for (const x of [
-		-26,
-		0,
-		26
-	]) line("#000", 5, x, -86, x, 86);
-	for (const y of [-52, 52]) line("#000", 5, -52, y, 52, y);
-	circ(0, 0, 33, "#000");
-	g.globalCompositeOperation = "source-over";
-	arc("rgba(255,170,70,.9)", 3, 0, 0, 27, 0, TAU);
-	for (let i = 0; i < 8; i++) {
-		const a = i / 8 * TAU;
-		ell(Math.cos(a) * 15, Math.sin(a) * 15, 9, 4, "rgba(255,170,70,.9)", a);
-	}
-	circ(0, 0, 4, "rgba(255,170,70,.9)");
-});
-var LAMP_Y = {
-	pole: -48,
-	box: -19,
-	lotus: -4
-}, LAMP_C = 186, WIN_C = 460;
-var lampMap = new Map();
-var lampRun = null, lampClock = 0, lampLast = 0, lampSeen = 0, festAt = -1e9, festLen = 0;
-var lampTh = (i, j) => {
-	const v = i * .7548776662 + j * .569840291;
-	return 4 + 90 * (v - Math.floor(v));
-};
-function lampAt(i, j) {
-	const key = (i + 5e4) * 1e5 + j + 5e4;
-	let o = lampMap.get(key);
-	if (!o) {
-		const h = hash(i * 3 + 1, j * 5 + 2);
-		o = {
-			k: h < .46 ? "pole" : h < .68 ? "box" : h < .83 ? "string" : "lotus",
-			x: (i + .22 + .56 * hash(j + 7, i)) * LAMP_C,
-			y: (j + .3 + .56 * hash(i, j + 13)) * LAMP_C,
-			th: lampTh(i, j),
-			s: h * 40,
-			q: 0,
-			at: -1e9,
-			on: false
-		};
-		if (P.mood >= o.th) {
-			o.on = true;
-			o.q = 1;
-		}
-		lampMap.set(key, o);
-	}
-	return o;
-}
-function lightsFest(sec = 6) {
-	festAt = lampClock;
-	festLen = sec;
-}
-var LR = 6;
-var litC = document.createElement("canvas"), hotC = document.createElement("canvas"), litG = litC.getContext("2d"), hotG = hotC.getContext("2d");
-var winL = [];
-var hotNow = 0;
-var ROAR_LIGHT = 5;
-var rgbOf = (a) => `rgb(${a.map((v) => Math.round(clamp(v, 0, 1) * 255)).join()})`;
-function shine(x, y, r, a, t = GL.warm, h = GL.amber, ha = a) {
-	if (a <= .01 || x < -r || y < -r || x > W + r || y > H + r) return;
-	const k = r * 2 / 128;
-	litG.globalAlpha = Math.min(1, a);
-	stamp(litG, t, x, y, k);
-	if (h && ha > .01) {
-		hotG.globalAlpha = Math.min(1, ha);
-		stamp(hotG, h, x, y, k);
-	}
-}
-function nightGround(cx, cy) {
-	const now = performance.now(), dt = clamp((now - lampLast) / 1e3, 0, .05);
-	lampLast = now;
-	if (mode !== "pause" && mode !== "pick") lampClock += dt;
-	if (lampRun !== P) {
-		lampRun = P;
-		lampSeen = P.moodN;
-		hotNow = 0;
-		festAt = -1e9;
-		lampMap.clear();
-	}
-	const born = P.moodN > lampSeen;
-	if (born) {
-		lampSeen = P.moodN;
-		lightsFest(P.moodN > 1 ? 4.5 : 7);
-	}
-	if (lampMap.size > 400) lampMap.clear();
-	const sky = skyAt(T, !!P.dawn), ck = lampClock, heat = clamp(P.mood / 100, 0, 1), fest = ck - festAt < festLen ? Math.min(1, (ck - festAt) * 1.6, festLen - (ck - festAt)) : 0;
-	hotNow += ((P.moodOn ? 1 : 0) - hotNow) * Math.min(1, dt * 2.2);
-	const nw = Math.ceil(W / LR) + 1, nh = Math.ceil(H / LR) + 1;
-	if (litC.width !== nw || litC.height !== nh) {
-		litC.width = hotC.width = nw;
-		litC.height = hotC.height = nh;
-	}
-	const L = [];
-	for (let i = Math.floor((cx - 190) / LAMP_C); i <= (cx + W + 190) / LAMP_C; i++) for (let j = Math.floor((cy - 150) / LAMP_C); j <= (cy + H + 190) / LAMP_C; j++) {
-		const o = lampAt(i, j), want = P.mood >= o.th;
-		if (want !== o.on) {
-			o.on = want;
-			o.at = ck + (born || !want ? Math.hypot(o.x - P.x, o.y - P.y) / (want ? 700 : 1400) : 0);
-			if (want && !born) sfx("lamp");
-		}
-		const age = ck - o.at;
-		if (o.on && age > 0) o.q = calm ? Math.min(1, age * 1.5) : age < .16 ? age / .16 * 1.5 : 1 + .5 * Math.exp(-(age - .16) * 6);
-		else if (!o.on && age > 0) o.q = Math.max(0, o.q - dt * 2.2);
-		L.push(o);
-	}
-	L.sort((a, b) => a.y - b.y);
-	for (const o of L) {
-		const x = o.x - cx, y = o.y - cy;
-		if (o.k === "string") stamp(g, o.q < 1 || ck - o.at < 1 ? STR_OFF : STRING, x, y);
-		else {
-			if (o.k === "pole") stamp(g, POLE, x, y);
-			else ell(x + 2, y, o.k === "box" ? 21 : 27, o.k === "box" ? 7 : 10, "#0e423d");
-			if (o.q < 1) stamp(g, lampTex[o.k][0], x, y);
-		}
-	}
-	const n = sky.night, up = .1 * heat + .1 * hotNow;
-	litG.setTransform(1, 0, 0, 1, 0, 0);
-	hotG.setTransform(1, 0, 0, 1, 0, 0);
-	litG.globalAlpha = hotG.globalAlpha = 1;
-	litG.fillStyle = rgbOf([
-		sky.amb[0] + 2 * up * n,
-		sky.amb[1] - .25 * up * n,
-		sky.amb[2] - .5 * up * n
-	]);
-	litG.fillRect(0, 0, nw, nh);
-	const warm = hotNow * n;
-	hotG.fillStyle = rgbOf([
-		.05 * sky.dusk + .25 * warm,
-		.015 * sky.dusk + .03 * warm,
-		.045 * warm
-	]);
-	hotG.fillRect(0, 0, nw, nh);
-	litG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-	hotG.setTransform(1 / LR, 0, 0, 1 / LR, 0, 0);
-	if (sky.dusk > .01) {
-		litG.globalAlpha = sky.dusk * .75;
-		stamp(litG, GL.warm, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-		hotG.globalAlpha = sky.dusk * .8;
-		stamp(hotG, GL.sun, W * .04, -H * .08, Math.hypot(W, H) * 1.9 / 128);
-	}
-	if (n > .01) {
-		litG.globalAlpha = n * .3;
-		stamp(litG, GL.soft, W * .92, -H * .02, Math.max(W, H) * 1.7 / 128);
-	}
-	shine(P.x - cx, P.y - cy, 165, .75 * n, GL.soft, null);
-	const day = .35 + .65 * n, big = 1 + .22 * hotNow;
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy, br = calm ? 1 : 1 + .045 * Math.sin(ck * 2.1 + o.s) + .03 * Math.sin(ck * 5.3 + o.s * 3), a = o.q * day;
-		if (o.k === "string") for (const d of [
-			-78,
-			0,
-			78
-		]) shine(x + d, y - 14, 128 * br * big, .8 * a, GL.warm, GL.amber, .62 * a);
-		else if (o.k === "pole") shine(x + 12, y - 20, 185 * br * big, .95 * a, GL.warm, GL.red, .85 * a);
-		else if (o.k === "box") shine(x, y - 10, 165 * br * big, .95 * a, GL.warm, GL.amber, .9 * a);
-		else shine(x, y - 4, 130 * br * big, .85 * a, GL.warm, GL.red, .7 * a);
-	}
-	for (let i = Math.floor((cx - 130) / WIN_C); i <= (cx + W + 130) / WIN_C; i++) for (let j = Math.floor((cy - 130) / WIN_C); j <= (cy + H + 130) / WIN_C; j++) {
-		const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
-		if (q <= 0) continue;
-		const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
-		winL.push([
-			x,
-			y,
-			q
-		]);
-		shine(x, y, 130, .5 * q, GL.warm, GL.amber, .3 * q);
-	}
-	let cap = 26;
-	for (const z of ZN) if (z.k === "fire" && cap-- > 0) shine(z.x - cx, z.y - cy, z.r * 1.9, .7 * n, GL.warm, GL.red);
-	if (n > .01) for (const o of OB) shine(o.x - cx, o.y - cy, 150, .7 * n, GL.warm, GL.amber, .4 * n);
-	for (const f of FX) {
-		if (cap <= 0) break;
-		if (f.k !== "boom" && f.k !== "zap") continue;
-		cap--;
-		const q = clamp(1 - f.t / f.l, 0, 1) * (calm ? .35 : .8) * n;
-		shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
-	}
-	const gl = P.glow;
-	if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
-		const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
-		shine(gl.x - cx, gl.y - cy, r, a * (.25 + .75 * n), GL.disc, GL.discHot, a);
-	}
-	const burst = fest > 0 ? fwList(ck - festAt, festLen) : [];
-	for (const b of burst) {
-		const q = clamp(1 - b.t / 1.1, 0, 1) * (calm ? .25 : .55);
-		if (b.t > 0 && q > 0) {
-			hotG.globalAlpha = q * (.4 + .6 * n);
-			stamp(hotG, fwGlow[b.c], b.x, b.y, 5.4);
-		}
-	}
-	for (const h of HZ) {
-		if (h.t < 0) continue;
-		const x = h.x - cx, y = h.y - cy, k = h.r * 2.7 / 128;
-		litG.globalAlpha = .45 * n;
-		hotG.globalAlpha = .9;
-		stamp(litG, GL.dark, x, y, k);
-		stamp(hotG, GL.dark, x, y, k);
-	}
-	g.imageSmoothingEnabled = true;
-	if (n > 0 || sky.dusk > 0 || P.dawn) {
-		g.globalCompositeOperation = "multiply";
-		g.drawImage(litC, 0, 0, nw * LR, nh * LR);
-	}
-	g.globalCompositeOperation = "lighter";
-	g.drawImage(hotC, 0, 0, nw * LR, nh * LR);
-	for (const [x, y, q] of winL) {
-		g.globalAlpha = .42 * q;
-		stamp(g, WINDOW, x, y);
-	}
-	winL.length = 0;
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy;
-		if (o.k !== "string") {
-			g.globalAlpha = Math.min(1, .5 * o.q);
-			stamp(g, GL.core, x + (o.k === "pole" ? 17 : 0), y + LAMP_Y[o.k], .95 * Math.max(1, o.q));
-		} else if (!o.on || ck - o.at > 1) {
-			g.globalAlpha = Math.min(1, o.q);
-			stamp(g, STR_HALO, x, y);
-		}
-	}
-	g.globalCompositeOperation = "source-over";
-	for (const o of L) {
-		if (o.q <= 0) continue;
-		const x = o.x - cx, y = o.y - cy, age = ck - o.at;
-		g.globalAlpha = Math.min(1, o.q);
-		if (o.k === "string") {
-			if (!o.on || age > 1) stamp(g, STR_ON, x, y);
-			else for (let k = 0; k < STR_N; k++) {
-				const [sx, sy] = strAt(k), kq = clamp((age - k * .07) * 6, 0, 1);
-				if (kq <= 0) continue;
-				g.globalAlpha = kq;
-				stamp(g, lampTex.mini[1], x + sx, y + sy);
-			}
-			continue;
-		}
-		stamp(g, lampTex[o.k][1], x, y);
-		if (!calm && o.on && age > 0 && age < .9) {
-			const p = age / .9, lx = x + (o.k === "pole" ? 17 : 0), ly = y + LAMP_Y[o.k];
-			g.globalAlpha = (1 - p) * .9;
-			for (let k = 0; k < 6; k++) {
-				const d = k / 6 * TAU + o.s;
-				circ(lx + Math.cos(d) * 34 * Math.sqrt(p), ly + Math.sin(d) * 24 * Math.sqrt(p) - 26 * p, 2.2 * (1 - p) + .4, "#ffe08a");
-			}
-		}
-	}
+var folk = FOLK.map((f) => [folkArt(f, 2), folkArt(f, -2)]);
+var FOLK_SAY = [
+	"过年好！",
+	"快趁热吃！",
+	"恭喜发财！",
+	"身体健康！",
+	"饺子来喽！",
+	"年年有余！"
+];
+var SPOT = [
+	[-90, -60],
+	[94, -56],
+	[-144, 24],
+	[146, 28],
+	[-76, 108],
+	[80, 110]
+];
+function bubble(s, x, y, a) {
+	const z = Math.max(16, 13 * W / innerWidth), h = z + 10;
+	g.globalAlpha = a;
+	g.font = `700 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	const m = g.measureText(s).width, w = (Number.isFinite(m) ? m : s.length * z) + 16;
+	rect(RED, x - w / 2 - 2, y - h - 2, w + 4, h + 4, 13);
+	rect(PAPER, x - w / 2, y - h, w, h, 11);
+	poly(PAPER, x - 6, y - 1, x + 6, y - 1, x, y + 8);
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y - h / 2 + 1);
+	g.textBaseline = "alphabetic";
 	g.globalAlpha = 1;
-	g.globalCompositeOperation = "source-over";
-	if (burst.length) fwDraw(burst);
 }
-var popped = -1;
-function fwList(t, len) {
-	const a = [], gap = calm ? .9 : .34;
-	if (t < .1) popped = -1;
-	for (let i = 0; i * gap < len - 1.8; i++) {
-		const at = .45 + i * gap + .2 * hash(i, 3), q = t - at;
-		if (q < -.45 || q > 1.9) continue;
-		if (q > 0 && i > popped) {
-			popped = i;
-			sfx("pop");
+function villagers(s) {
+	const t = s.t - s.dawn;
+	if (t < 0) return;
+	const len = s.end - s.dawn, run = Math.min(1.4, len * .4), fade = 1 - clamp(s.bye / 1.2, 0, 1);
+	if (!fade) return;
+	const say = [];
+	SPOT.map((p, i) => [p, i]).sort((a, b) => a[0][1] - b[0][1]).forEach(([[dx, dy], i]) => {
+		const q = clamp((t - i * .07) / run, 0, 1), out = 1 - (1 - q) ** 3, side = dx < 0 ? -1 : 1, x = P.x + dx + side * (W / 2 + 60 - Math.abs(dx)) * (1 - out), y = P.y + dy, moving = q < 1, hop = calm ? 0 : moving ? -Math.abs(Math.sin(t * 13 + i)) * 7 : -Math.abs(Math.sin(t * 4 + i * 1.7)) * 3;
+		g.globalAlpha = fade;
+		ell(x, y + 42, 26, 8, "#0f4f4966");
+		put(folk[i][moving ? (t * 9 + i | 0) % 2 : 0], x, y + hop, 1.32, side < 0 ? 1 : -1);
+		g.globalAlpha = .6 * fade;
+		for (const d of [
+			-9,
+			2,
+			12
+		]) {
+			const u = (t * .9 + hash(i, d)) % 1, sx = x + d + Math.sin(u * 7 + d) * 3, sy = y + hop - 2 - u * 24;
+			g.globalAlpha = .65 * (1 - u) * fade;
+			line("#fff", 2.6, sx, sy, sx + Math.sin(u * 9) * 3, sy - 7);
 		}
-		a.push({
-			x: W * ((i % 2 ? .54 : .06) + .4 * hash(i + festAt, 11)),
-			y: H * (.1 + .62 * hash(i, 23 + festAt)),
-			t: q,
-			c: i % 4,
-			r: 120 + 80 * hash(i, 41),
-			w: i % 3,
-			s: i
-		});
-	}
-	return a;
+		g.globalAlpha = 1;
+		const age = t - run - i * (len - run > 2 ? .28 : .12);
+		if (age > -.3 && !s.done) say.push([
+			FOLK_SAY[i],
+			x,
+			y - 50 + hop,
+			clamp((age + .3) * 5, 0, 1)
+		]);
+	});
+	for (const b of say) bubble(...b);
 }
-function fwDraw(L) {
-	g.save();
-	g.globalCompositeOperation = "lighter";
-	g.lineCap = "round";
-	for (const b of L) {
-		const col = `rgb(${FWC[b.c]})`;
-		if (b.t < 0) {
-			const q = 1 + b.t / .45, y = b.y + 230 * (1 - q) ** 2;
-			g.globalAlpha = .7 * q;
-			line("#ffd98a", 2.6, b.x, y + 34, b.x, y);
+var PAPERS = [
+	RED,
+	GOLD,
+	"#2fb5a0",
+	"#ff7aa2",
+	PAPER,
+	"#ff8a3c"
+];
+function scrap(x, y, i, t) {
+	const w = 4 + 6 * Math.abs(Math.cos(t * 7 + i));
+	g.fillStyle = PAPERS[i % PAPERS.length];
+	g.fillRect(x - w / 2, y - 3.5, w, 7);
+}
+function runners(s) {
+	if (s.done) return;
+	const t = s.t < s.slow ? s.t * .2 + .4 * s.t * s.t / s.slow : s.t - s.slow * .4;
+	for (const r of s.runners) {
+		const e = r.e, skin = skinOf(e), big = r.pop && e.boss, popAt = big ? .75 : .2 + hash(e.id, 2) * .9;
+		if (r.pop && t >= popAt) {
+			const a = t - popAt;
+			const life = big ? 2.4 : 1.3;
+			if (a > life) continue;
+			const out = (1 - Math.exp(-a * 4)) / 2;
+			g.globalAlpha = clamp((life - a) * 2, 0, 1);
+			if (big && a < .5) arc(GOLD, 14 * (1 - a * 2) + 1, r.x, r.y, 40 + 420 * a, 0, TAU);
+			for (let i = 0; i < (big ? 90 : 9); i++) {
+				const q = hash(e.id + i, 5) * TAU, v = (50 + 110 * hash(i, e.id)) * (big ? 2.6 : 1);
+				scrap(r.x + Math.cos(q) * v * out, r.y + Math.sin(q) * v * out - 50 * a + 90 * a * a, i + e.id, a);
+			}
+			g.globalAlpha = 1;
 			continue;
 		}
-		const q = b.t / 1.9, out = 1 - Math.exp(-b.t * 3.6), tail = 1 - Math.exp(-Math.max(0, b.t - .3) * 2.6), al = Math.min(1, (1 - q) * 1.7);
-		for (const [n, k, wd] of b.w === 1 ? [
-			[
-				36,
-				1,
-				2
-			],
-			[
-				22,
-				.8,
-				1.8
-			],
-			[
-				14,
-				.42,
-				1.8
-			]
-		] : [
-			[
-				30,
-				1,
-				2
-			],
-			[
-				22,
-				.66,
-				1.8
-			],
-			[
-				12,
-				.34,
-				1.8
-			]
-		]) {
-			const drop = (b.w === 1 ? 62 : 26) * b.t * b.t;
-			g.beginPath();
-			for (let i = 0; i < n; i++) {
-				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), c = Math.cos(a) * v, s = Math.sin(a) * v;
-				g.moveTo(b.x + c * tail, b.y + s * tail + drop * .7);
-				g.lineTo(b.x + c * out, b.y + s * out + drop);
-			}
-			g.strokeStyle = b.w === 2 && k < 1 ? "#ffd35e" : col;
-			g.globalAlpha = .3 * al;
-			g.lineWidth = wd * 3.4;
-			g.stroke();
-			g.globalAlpha = .72 * al;
-			g.lineWidth = wd;
-			g.stroke();
-			g.beginPath();
-			for (let i = 0; i < n; i++) {
-				if (b.t > .7 && hash(i, b.s + Math.floor(b.t * 9)) < .45) continue;
-				const a = i / n * TAU + b.s, v = b.r * k * (.8 + .26 * hash(i + k * 9, b.s)), x = b.x + Math.cos(a) * v * out, y = b.y + Math.sin(a) * v * out + drop;
-				g.moveTo(x, y);
-				g.lineTo(x + .1, y);
-			}
-			g.globalAlpha = al;
-			g.strokeStyle = "#ffe9b8";
-			g.lineWidth = wd * 2;
-			g.stroke();
+		const go = r.pop ? 0 : Math.max(0, t - .2 - hash(e.id, 3) * .25), d = go * (e.boss ? 260 : 190) + go * go * 190, x = r.x + Math.cos(r.a) * d + (go ? 0 : Math.sin(t * 50 + e.id) * (big ? 7 : 2)), y = r.y + Math.sin(r.a) * d - (go ? Math.abs(Math.sin(go * 13 + e.id)) * 9 : 0), face = go ? Math.cos(r.a) < 0 ? -1 : 1 : P.x < x ? -1 : 1;
+		if (Math.abs(x - P.x) > W / 2 + 60 || Math.abs(y - P.y) > H / 2 + 60) continue;
+		put(face < 0 && skin.l || skin, x, y, e.z || 1, face, go ? .18 * face : big ? t * t * .5 : 0);
+		if (t < .7) {
+			const u = y - e.r - 14;
+			line("#fff", 6, x, u - 8, x, u);
+			circ(x, u + 8, 3, "#fff");
+			line(RED, 3, x, u - 8, x, u);
+			circ(x, u + 8, 1.8, RED);
 		}
-		if (b.t < .5) {
-			g.globalAlpha = (1 - b.t / .5) * .4;
-			stamp(g, GL.core, b.x, b.y, 1.3);
-		}
+	}
+}
+function finaleWorld() {
+	const s = P.show;
+	if (!s) return;
+	runners(s);
+	villagers(s);
+}
+var CN = [
+	"一",
+	"二",
+	"三",
+	"四",
+	"五",
+	"六",
+	"七",
+	"八",
+	"九",
+	"十"
+];
+var brush = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,serif`;
+var signs = new Map();
+function sign(s, x, y, z, fill = "#fff3da", k = 1) {
+	z = Math.round(z);
+	const key = s + fill + z;
+	let t = signs.get(key);
+	if (!t) {
+		if (signs.size > 60) signs.clear();
+		t = texOf(Math.ceil(z * (s.length + .6)), Math.ceil(z * 1.5), Math.min(S, 2.5), () => {
+			g.font = brush(z);
+			g.textAlign = "center";
+			g.textBaseline = "middle";
+			g.lineJoin = "round";
+			for (const [w, c] of [
+				[.2, "#5c0d12"],
+				[.13, GOLD],
+				[.07, RED]
+			]) {
+				g.lineWidth = z * w;
+				g.strokeStyle = c;
+				g.strokeText(s, 0, 0);
+			}
+			g.fillStyle = fill;
+			g.fillText(s, 0, 0);
+		});
+		if (!document.fonts || document.fonts.check(brush(z), s)) signs.set(key, t);
+	}
+	stamp(g, t, x, y, k);
+}
+function sunshine(a, t) {
+	if (a <= .01) return;
+	const x = W * .06, y = -H * .04, R = Math.hypot(W, H);
+	g.save();
+	g.fillStyle = `rgba(255,150,76,${.22 * a})`;
+	g.fillRect(0, 0, W, H);
+	g.globalCompositeOperation = "lighter";
+	const l = g.createRadialGradient(x, y, 0, x, y, R * .8);
+	l.addColorStop(0, `rgba(255,190,90,${.5 * a})`);
+	l.addColorStop(.25, `rgba(255,150,60,${.2 * a})`);
+	l.addColorStop(1, "rgba(255,120,60,0)");
+	g.fillStyle = l;
+	g.fillRect(0, 0, W, H);
+	g.fillStyle = `rgba(255,205,120,${.075 * a})`;
+	for (let i = 0; i < 6; i++) {
+		const q = .1 + i * .27 + (calm ? 0 : Math.sin(t * .35 + i) * .04);
+		g.beginPath();
+		g.moveTo(x, y);
+		g.lineTo(x + Math.cos(q) * R, y + Math.sin(q) * R);
+		g.lineTo(x + Math.cos(q + .09) * R, y + Math.sin(q + .09) * R);
+		g.fill();
 	}
 	g.restore();
 }
-var scareShake = (e) => e.scare > 0 && !calm ? Math.sin(T * 46) * 2.6 : 0;
-function scareDraw(e) {
-	if (!(e.scare > 0)) return;
-	for (let i = 0; i < 4; i++) {
-		const q = (T * 1.3 + i * .25) % 1, d = i % 2 ? 1 : -1, x = e.x + d * (e.r * .55 + 34 * q + i * 4), y = e.y - e.r * .75 - 26 * Math.sin(q * Math.PI) + 14 * q;
-		g.globalAlpha = 1 - q * q;
-		ell(x, y, 5.6, 8.4, "#fff", d * -.5);
-		ell(x, y + .6, 3.8, 6.4, "#6cc4ee", d * -.5);
+function fireworks(s) {
+	const list = [], n = s.marks.length, add = (at, x, y, i, r) => {
+		const t = s.t - at;
+		if (t > -.25 && t < 1.9) list.push({
+			x,
+			y,
+			t: t < 0 ? t * 1.8 : t,
+			c: i % 4,
+			r,
+			w: i % 3,
+			s: i
+		});
+	}, base = Math.min(W, H);
+	for (let i = 0; i < n; i++) add(s.marks[i], W * (i % 2 ? .8 : .2) + W * .1 * (hash(i, 7) - .5), H * (.2 + .2 * hash(i, 9)), i, base * .25);
+	if (s.kind === "win") {
+		const gap = calm ? .55 : .2;
+		for (let i = 0; s.hello + i * gap < s.dawn; i++) add(s.hello + i * gap, W * (.12 + .76 * (i * .618 % 1)), H * (.12 + .55 * hash(i, 31)), i + 1, base * (.2 + .14 * hash(i, 33)));
 	}
-	g.globalAlpha = Math.min(1, e.scare * 2);
-	const y = e.y - e.r - 46 + (calm ? 0 : Math.sin(T * 9) * 2);
-	circ(e.x, y, 19, "#fff3da");
-	poly("#fff3da", e.x - 7, y + 14, e.x + 7, y + 14, e.x, y + 27);
-	arc(RED, 2, e.x, y, 16, 0, TAU);
-	g.fillStyle = RED;
-	g.font = "400 23px \"Ma Shan Zheng\",KaiTi,serif";
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText("怕", e.x, y + 1);
-	g.textBaseline = "alphabetic";
-	g.globalAlpha = 1;
+	if (list.length) fwDraw(list);
+}
+function finaleScreen() {
+	const s = P.show;
+	if (!s || s.done && P.sun <= .01) return;
+	sunshine(P.sun || 0, s.t);
+	if (s.done) return;
+	const k = W / innerWidth;
+	fireworks(s);
+	if (s.kind === "win" && s.t >= s.hello) {
+		const t = s.t - s.hello;
+		for (let i = 0; i < (calm ? 40 : 130); i++) {
+			const y = t * (170 + 150 * hash(i, 2)) - hash(i, 4) * H * .7;
+			if (y < -10) continue;
+			scrap((hash(i, 6) * W + Math.sin(t * 2 + i) * 24 + W) % W | 0, y % (H + 40), i, t);
+		}
+	}
+	const big = Math.min(W * .4, H * .25);
+	let i = s.marks.length - 1;
+	while (i >= 0 && s.t < s.marks[i]) i--;
+	if (s.kind === "win" && i >= 0 && s.t < s.hello) {
+		const age = s.t - s.marks[i], num = s.marks.length - i, pop = calm ? 1 : 1 + .7 * Math.exp(-age * 16), x = W / 2, y = H * .31;
+		g.globalAlpha = clamp(1 - age / .45, 0, 1) * .8;
+		arc(GOLD, 7, x, y, big * (.55 + age * .9), 0, TAU);
+		g.globalAlpha = Math.min(1, age * 14 + .3);
+		sign(CN[num - 1], x, y, big, num <= 3 ? "#ffe36e" : "#fff3da", pop);
+		g.globalAlpha = 1;
+		sign("新年倒数", x, y - big * .72, big * .2);
+	}
+	if (s.kind === "win" && s.t >= s.hello) {
+		const age = s.t - s.hello, up = clamp((s.t - s.dawn) / .7, 0, 1), e = up * up * (3 - 2 * up), z = Math.min(W / 4.6, H * .2), sm = 1 - .45 * e, y = H * (.3 - .14 * e), s4 = "新年好！";
+		for (let j = 0; j < 4; j++) {
+			const a = age - j * .11;
+			if (a < 0) continue;
+			const pop = calm ? 1 : 1 + .9 * Math.exp(-a * 11) - .12 * Math.sin(a * 14) * Math.exp(-a * 4), wob = calm ? 0 : Math.sin(age * 5 - j * 1.1) * z * .04;
+			sign(s4[j], W / 2 + (j - 1.5) * z * sm * .98, y + wob * sm, z, j === 3 ? "#ffe36e" : "#fff3da", sm * pop);
+		}
+	}
+	const d = s.t - s.dawn;
+	if (d > .6) {
+		g.globalAlpha = clamp((d - .6) * 2, 0, 1);
+		const win = s.kind === "win", str = win ? "大年初一，天亮啦" : "天亮了", z = Math.min(W / (str.length + 1), H * (win ? .065 : .14));
+		sign(str, W / 2, H * (win ? .27 : H > W ? .21 : .17), z, "#ffe9a8");
+		g.globalAlpha = 1;
+	}
+	if (s.t >= FIN.skipAfter) {
+		const str = touch ? "点一下跳过" : "点一下或按空格跳过";
+		g.font = `600 ${13 * k}px system-ui,"Microsoft YaHei",sans-serif`;
+		g.textAlign = "center";
+		g.globalAlpha = .85;
+		g.lineWidth = 3 * k;
+		g.strokeStyle = "#3a1416";
+		g.strokeText(str, W / 2, H - 14 * k);
+		g.fillStyle = "#fff";
+		g.fillText(str, W / 2, H - 14 * k);
+		g.globalAlpha = 1;
+	}
 }
 
 // src/draw-overlay.ts
@@ -8582,7 +9139,7 @@ function drawOverlay(cx, cy) {
 	if (P.wx?.k === "mid") {
 		const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * .55);
 		l.addColorStop(0, "#160a3000");
-		l.addColorStop(1, `rgba(22,10,48,${.78 - .4 * skyAt(T, !!P.dawn).night})`);
+		l.addColorStop(1, `rgba(22,10,48,${.78 - .4 * skyAt(T, !!P.dawn, P.sun).night})`);
 		g.fillStyle = l;
 		g.fillRect(0, 0, W, H);
 	}
@@ -8603,7 +9160,7 @@ function drawOverlay(cx, cy) {
 		g.fillStyle = l;
 		g.fillRect(0, 0, W, H);
 	}
-	for (const o of [...OB, ...BS]) {
+	for (const o of P.winT > 0 || P.show ? [] : [...OB, ...BS]) {
 		const dx = o.x - P.x, dy = o.y - P.y;
 		if (Math.abs(dx) > W / 2 - 10 || Math.abs(dy) > H / 2 - 10) {
 			const k = Math.min((W / 2 - 46) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k, a = Math.atan2(dy, dx);
@@ -8621,7 +9178,8 @@ function drawOverlay(cx, cy) {
 			}[o.k]], x, y, o.boss ? .24 : .38);
 		}
 	}
-	if (P.note) {
+	finaleScreen();
+	if (P.note && !(P.winT > 0)) {
 		const n = P.note;
 		g.globalAlpha = clamp(Math.min(n.t * 5, (2.6 - n.t) * 3), 0, 1);
 		const fs = Math.min(n.z * 1.5, W / (n.s.length + 1));
@@ -8815,6 +9373,7 @@ function draw() {
 			rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
 		}
 	}
+	finaleWorld();
 	for (const [x, y] of P.lan) {
 		g.globalAlpha = .25;
 		circ(x, y, 23, "#ffb35c");
@@ -8878,13 +9437,15 @@ function draw() {
 		g.restore();
 	}
 	quipDraw(sz);
-	const by = P.y + 38 * sz;
-	rect("#06302d", P.x - 23, by, 46, 7, 3);
-	rect(P.hp < P.mhp * .3 ? "#ff5a4d" : "#7fdc8a", P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
-	const mc = maxChg(), cw = 44 / mc;
-	for (let i = 0; i < mc; i++) {
-		const q = i < P.chg ? 1 : i === P.chg ? 1 - P.dcd / rollCd() : 0;
-		if (q > 0) rect(q === 1 ? GOLD : "#a8873a", P.x - 22 + i * cw, by + 9, (cw - 2) * q, 3, 1);
+	if (!(P.winT > 0)) {
+		const by = P.y + 38 * sz;
+		rect("#06302d", P.x - 23, by, 46, 7, 3);
+		rect(P.hp < P.mhp * .3 ? "#ff5a4d" : "#7fdc8a", P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
+		const mc = maxChg(), cw = 44 / mc;
+		for (let i = 0; i < mc; i++) {
+			const q = i < P.chg ? 1 : i === P.chg ? 1 - P.dcd / rollCd() : 0;
+			if (q > 0) rect(q === 1 ? GOLD : "#a8873a", P.x - 22 + i * cw, by + 9, (cw - 2) * q, 3, 1);
+		}
 	}
 	g.textAlign = "center";
 	g.lineJoin = "round";
@@ -8932,7 +9493,7 @@ addEventListener("keydown", (e) => {
 	if (/^(Arrow|Space)/.test(e.code) && mode === "play") e.preventDefault();
 	K[e.code] = true;
 	if (e.repeat) return;
-	if (e.code === "Space") dash();
+	if (e.code === "Space" && !finaleSkip()) dash();
 	if (e.code === "KeyQ" || e.code === "KeyE") ult();
 	if (e.code === "KeyT" && labToggleKey()) return;
 	if (e.code === "KeyF" && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
@@ -8949,7 +9510,14 @@ addEventListener("blur", () => {
 	for (const k in K) K[k] = false;
 	setJoy(null);
 });
+var tap = null;
 cv.addEventListener("pointerdown", (e) => {
+	tap = {
+		id: e.pointerId,
+		x: e.clientX,
+		y: e.clientY,
+		at: performance.now()
+	};
 	if (mode === "play" && !joy) {
 		setJoy({
 			id: e.pointerId,
@@ -8963,7 +9531,11 @@ cv.addEventListener("pointerdown", (e) => {
 		} catch {}
 	}
 });
+cv.addEventListener("pointerup", (e) => {
+	if (tap?.id === e.pointerId && performance.now() - tap.at < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14) finaleSkip();
+});
 cv.addEventListener("pointermove", (e) => {
+	if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= 14) tap = null;
 	if (joy && joy.id === e.pointerId) {
 		joy.dx = e.clientX - joy.x;
 		joy.dy = e.clientY - joy.y;

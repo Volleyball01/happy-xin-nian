@@ -191,7 +191,7 @@ function spawnTick(dt) {
 }
 export function director(dt) {
   endlessTick(dt, bossIn);
-  if (mode !== 'play') return;
+  if (mode !== 'play' || P.winT > 0) return;
   if (!P.labNoSpawn) spawnTick(dt);
   if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
   for (const o of OB) {

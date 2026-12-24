@@ -38,7 +38,8 @@ export function hud() {
   moodHud();
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
-  $('vig').className = mode !== 'menu' && P.hp < P.mhp * 0.3 ? 'low' : '';
+  $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';
+  document.body.classList.toggle('finale', P.winT > 0); // 演出时收起翻滚和大招按钮
   $('dash').className = P.chg ? '' : 'cd';
   $('ult').className = P.ult >= 100 ? 'full' : '';
   $('ultf').style.height = P.ult + '%';

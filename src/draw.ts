@@ -10,6 +10,7 @@ import { bf, size, maxChg, rollCd } from './stats';
 import { ground } from './scenery';
 import { nightGround, scareDraw, scareShake } from './lights';
 import { drawOverlay } from './draw-overlay';
+import { finaleWorld } from './finale-draw';
 import { quipDraw } from './quips';
 
 export function draw() {
@@ -206,6 +207,7 @@ export function draw() {
       rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
     }
   }
+  finaleWorld();
   for (const [x, y] of P.lan) {
     g.globalAlpha = 0.25;
     circ(x, y, 23, '#ffb35c');
@@ -273,14 +275,17 @@ export function draw() {
     g.restore();
   }
   quipDraw(sz);
-  const by = P.y + 38 * sz;
-  rect('#06302d', P.x - 23, by, 46, 7, 3);
-  rect(P.hp < P.mhp * 0.3 ? '#ff5a4d' : '#7fdc8a', P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
-  const mc = maxChg(),
-    cw = 44 / mc;
-  for (let i = 0; i < mc; i++) {
-    const q = i < P.chg ? 1 : i === P.chg ? 1 - P.dcd / rollCd() : 0;
-    if (q > 0) rect(q === 1 ? GOLD : '#a8873a', P.x - 22 + i * cw, by + 9, (cw - 2) * q, 3, 1);
+  // 跨年演出时收起血条和翻滚条
+  if (!(P.winT > 0)) {
+    const by = P.y + 38 * sz;
+    rect('#06302d', P.x - 23, by, 46, 7, 3);
+    rect(P.hp < P.mhp * 0.3 ? '#ff5a4d' : '#7fdc8a', P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
+    const mc = maxChg(),
+      cw = 44 / mc;
+    for (let i = 0; i < mc; i++) {
+      const q = i < P.chg ? 1 : i === P.chg ? 1 - P.dcd / rollCd() : 0;
+      if (q > 0) rect(q === 1 ? GOLD : '#a8873a', P.x - 22 + i * cw, by + 9, (cw - 2) * q, 3, 1);
+    }
   }
   g.textAlign = 'center';
   g.lineJoin = 'round';

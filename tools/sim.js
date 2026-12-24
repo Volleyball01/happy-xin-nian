@@ -5,7 +5,7 @@
 //   fresh    全新存档，商店武器未解锁（默认已解锁铁花和香炉）
 //   seed=数字 固定随机种子：第 r 局用 种子+r（r 从 0 起）。同一版代码同一种子输出完全相同
 //            （行尾的耗时 ms 除外），并附状态摘要 hash，可用来对比改动前后玩法是否一致
-//   endless  通关后点「继续无尽模式」接着打，30 分钟后点「继续死斗」，直到倒下（最多 60 分钟）
+//   endless  通关后点「接着守岁」接着打，30 分钟后点「继续死斗」，直到倒下（最多 60 分钟）
 const {loader,view,mover,choose}=require('./harness.js');
 const flags=new Set(),pos=[];let seed;
 for(const a of process.argv.slice(2)){
@@ -34,7 +34,7 @@ for(let r=0;r<runs;r++){
     if(Z.mode==='over'){
       if(endless){
         const t=G.els.title.textContent;
-        if(t.includes('过年好')&&G.els.acts.children.some(b=>String(b.textContent).includes('继续无尽'))){G.click('继续无尽');continue}
+        if(t.includes('过年好')&&G.els.acts.children.some(b=>String(b.textContent).includes('接着守岁'))){G.click('接着守岁');continue}
         if(t.includes('天亮了')){dawned=true;G.click('继续死斗');continue}
       }
       break;

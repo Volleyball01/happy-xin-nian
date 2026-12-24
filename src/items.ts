@@ -67,7 +67,7 @@ export function edict() {
     });
 }
 export function ult() {
-  if (mode !== 'play' || (!P.labUlt && P.ult < 100)) return;
+  if (mode !== 'play' || P.winT > 0 || (!P.labUlt && P.ult < 100)) return;
   quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);
