@@ -580,11 +580,19 @@ const tests=[
 }],
 ['小怪换皮：款数够，同一个编号每次同一款，金款约六十分之一，精英用原版',()=>{
   const G=create({seed:1});
-  for(const [k,n] of[['nian',7],['bat',6]]){
+  for(const[k,n] of[['nian',7],['bat',6],['ghost',6],['stone',6],['bomber',6]]){
     ok(G.x(`new Set(SKIN.${k}).size`)>=n,`${k} 的造型少于 ${n} 款`);
     const r=G.x(`(()=>{const seen=new Set();let same=true,rare=0,run=0;for(let id=1;id<=6000;id++){const e={k:'${k}',id,el:0},s=skinOf(e);same&&=s===skinOf({...e});seen.add(s);if(s===SKIN_RARE.${k})rare++;if(id>1&&s===skinOf({...e,id:id-1}))run++}return{n:seen.size,all:SKIN.${k}.length+1,same,rare,run}})()`);
     ok(r.same,`${k} 同一个编号换了款`);eq(r.n,r.all,`${k} 实际出现过的款数`);ok(r.rare>60&&r.rare<140,`${k} 6000 只里金款 ${r.rare} 只，应在 100 左右`);
     ok(r.run<1500,`${k} 连号撞款太多`);ok(G.x(`[3,6,11,15].every(el=>{for(let id=1;id<=200;id++)if(skinOf({k:'${k}',id,el})!==SP.${k})return false;return true})`),`${k} 精英应用原版`)}
+}],
+['小怪换皮：普通小怪全部有皮，每款都能画；红包怪和小毛贼没有，画面里同一只怪每帧同一张',()=>{
+  const G=create({seed:1});
+  eq(G.x("Object.keys(TYPE).filter(k=>!SKIN[k]||!SKIN_RARE[k]).join()"),'','TYPE 里没做换皮的小怪');
+  ok(G.x("!SKIN.hbman&&!SKIN.thief"),'红包怪和小毛贼不换皮');
+  ok(G.x("Object.keys(SKIN).every(k=>[...SKIN[k],SKIN_RARE[k]].every(s=>s&&s.n&&s.f&&(!s.l||s.l.w===s.w)))"),'每款都要画好');
+  ok(G.x("['ghost','stone','bomber'].every(k=>[...SKIN[k],SKIN_RARE[k]].every(s=>s.w===SP[k].w&&s.h===SP[k].h))"),'新换皮的贴纸尺寸应和原版一致');
+  ok(G.x("Object.keys(TYPE).every(k=>{for(let id=1;id<=300;id++){const e={k,id,el:0},a=skinOf(e);Object.assign(e,{hp:1,x:9,t:5,fl:1,fuse:.3});if(skinOf(e)!==a)return false}return true})"),'血量、位置、引信变化不应换款');
 }],
 ['更新日志：CHANGELOG、静态 #log、旧存档和“新”字提示',()=>{
   const v=require('../package.json').version,
