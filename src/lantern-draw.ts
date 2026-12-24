@@ -1,5 +1,7 @@
 // 元宵大巡游的画面：夜空、翘檐小楼和彩门、挂灯、路灯、队伍。街景先画成贴图，一段一段接起来；每帧只贴图。
 // 这局剪的窗花贴在彩门和楼上的大灯笼上。画面里的随机全用 hash。
+import { heroKey } from './roles';
+import { lfRoleTail } from './roles-draw';
 import { W, H, S, P } from './state';
 import { calm, touch } from './dom';
 import { clamp, hash, TAU } from './util';
@@ -261,7 +263,8 @@ function lfHero(s) {
       true,
       behind,
     );
-    if (behind) put(SP[P.ch][s.walk ? ((s.walk * 9) | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
+    if (behind) lfRoleTail(s);
+    if (behind) put(SP[heroKey()][s.walk ? ((s.walk * 9) | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
   }
 }
 function lfMember(k: string, x: number, y: number, t: number, i: number) {

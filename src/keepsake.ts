@@ -12,6 +12,7 @@ import { cardMine, cardCode, cardWhat } from './card';
 import { dayKey } from './menu';
 import { score } from './results';
 import { lfCuts, lfBow } from './lantern-draw';
+import { ksRole, ksHeroSp } from './roles-draw';
 
 export const KS = {
   w: 1080,
@@ -226,7 +227,9 @@ function ksHero(d: KsData) {
     arc(RED, 4, x, y, 50, 0, TAU);
     ksPut(SP[k], x, y, 80);
   });
-  ksPut(SP[P.ch]?.[0], 540, 750, 310);
+  ksRole(ksPut, false);
+  ksPut(ksHeroSp(), 540, 750, 310);
+  ksRole(ksPut, true);
   if (P.rv?.friend) ksPut(SP.rival?.[0], 792, 858, 164, -1);
 }
 function ksFront(d: KsData) {

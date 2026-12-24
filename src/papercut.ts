@@ -15,6 +15,7 @@ import { skinOf } from './sprites-skins';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
 import { zdStop } from './zodiac';
+import { dragonFollow } from './dragon';
 import { cutBuild, cutPack, cutUnpack, cutNear, cutName, PC_BAND, type CutArt, type CutPt } from './papercut-gen';
 
 // 数值都在这里
@@ -373,7 +374,7 @@ export function pcStep(dt: number, mv: number[]) {
       if (Math.abs(P.vx) > 12) P.face = Math.sign(P.vx);
       P.walk += dt;
     } else P.walk = 0;
-    pcDrag();
+    dragonFollow();
     if ((s.snip -= dt * Math.min(1, s.v / 120)) <= 0) {
       s.snip = 0.17;
       pcSfx('snip');
@@ -479,20 +480,6 @@ function pcCrowd(s: PcShow, dt: number) {
       e.x += (mx / m) * 160 * dt;
       e.y += (my / m) * 160 * dt;
     }
-  }
-}
-// 舞龙姑娘的龙身跟着走
-function pcDrag() {
-  let q: any = P;
-  for (const o of P.seg) {
-    const dx = o.x - q.x,
-      dy = o.y - q.y,
-      m = Math.hypot(dx, dy) || 1;
-    if (m > 23) {
-      o.x = q.x + (dx / m) * 23;
-      o.y = q.y + (dy / m) * 23;
-    }
-    q = o;
   }
 }
 function pcImpact(s: PcShow, i: number, last: boolean) {

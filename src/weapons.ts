@@ -10,11 +10,12 @@ import { hurt } from './combat';
 export function weapons(dt, O) {
   const mu = u('multi');
   for (const k in P.wp) {
+    if (O.only && O.only !== k) continue; // 挂在龙身上的，一节只发一样
     const L = P.wp[k] - 1,
       w = WP[k],
       ev = P.evo[k],
       D = (d => d * O.m)(1);
-    if (k === 'cracker' && ev === 2) fuseStep(dt, O);
+    if (k === 'cracker' && ev === 2 && !O.only) fuseStep(dt, O);
     if (k === 'lantern') {
       const pos = [];
       const rings = ev

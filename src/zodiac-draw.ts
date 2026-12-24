@@ -24,10 +24,10 @@ import {
   artTiger,
 } from './sprites-zodiac';
 
-type ZdTex = { c: any; w: number; h: number };
+export type ZdTex = { c: any; w: number; h: number };
 const zdTexs: Record<string, ZdTex> = {};
 // 画一张带纸边的贴图。和 sprite() 一个画法，但不做闪白版，也不转成图片地址
-function zdPaper(w: number, h: number, z: number, edge: number, fn: () => void): ZdTex {
+export function zdPaper(w: number, h: number, z: number, edge: number, fn: () => void): ZdTex {
   const mk = () => {
       const c = document.createElement('canvas');
       c.width = Math.ceil((w + 2 * edge + 4) * z);
@@ -173,7 +173,7 @@ export function zdWarm(k: ZdKey) {
   for (const s of ZOO[k].s) if (!zdTexs[`w_${s}${fontIn(s)}`]) return (zdWord(s), false);
   return true;
 }
-function zdPut(t: ZdTex, x: number, y: number, k = 1, rot = 0, flip = 1, ky = k) {
+export function zdPut(t: ZdTex, x: number, y: number, k = 1, rot = 0, flip = 1, ky = k) {
   g.save();
   g.translate(x, y);
   if (rot) g.rotate(rot);

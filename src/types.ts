@@ -193,6 +193,8 @@ export interface SaveData {
   plays: { d: number; n: number };
   /** 随机事件池进度：见过的和本轮剩下的。旧存档没有 */
   hap?: { met: Level; left: string[] };
+  /** 累计把年兽吓跑几次，隐藏角色用。旧存档没有 */
+  away?: number;
   /** 选着的 flag，空串是不立 */
   flag?: string;
   /** 上一局剩下的菜：种类和做好的日子（本机日期的天数） */

@@ -1745,6 +1745,67 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const G=quiet();G.x("P.cp.u='kill';P.cp.ul=1;P.cp.l='fire';P.cp.ll=2;P.cp.b='twice';cpAsk()");const h=G.els.menu.innerHTML;for(const t of G.x('[cpTextU(),cpTextL(),CP_B.twice.d()]'))ok(h.includes(t),'应写着：'+t);
   const D=quiet();D.x("P.wp={};P.cp.u='kill';P.cp.ul=1;P.cp.l='heal';P.cp.ll=1;doorDrop()");steps(D,.4);ok(D.x('P.note.s').includes('你能穿过去'),'说明门');ok(D.x('M.seen.doorTip'),'只说一次');
 }],
+['舞龙接龙：开局 8 节不变，吃一样接一节、到顶为止；武器按节挂上去，只发自己那一份，伤害打折',()=>{
+  const G=quiet({ch:'dragon'});G.x('P.wp={};P.eat=0;P.drg.ate=0');eq(G.x('P.seg.length'),8,'开局节数');
+  G.x("use('candy')");steps(G,.1);eq(G.x('P.seg.length'),9,'吃一样接一节');G.x('P.eat+=99');steps(G,.1);eq(G.x('P.seg.length'),G.x('DRG.max'),'有上限');ok(!G.x('P.drg.gold'),'没有进化武器不化龙');
+  const H=quiet({ch:'dragon'});H.x('P.wp={thunder:3,cracker:3,gong:3,ironI:3,lantern:3}');eq(H.x('dragonHung().join()'),'cracker,gong','8 节挂两样，雷符不挂');H.x('roleLabDo()');eq(H.x('dragonHung().length'),4,'长满挂四样');
+  H.x("P.wp={cracker:3};P.cd={cracker:9};B=[];const e=add('stone',P.x+120,P.y);e.sp=0;P.drg.arm={}");steps(H,.7);const m=H.x("B.filter(b=>b.k==='cracker').map(b=>b.d)");ok(m.length>0,'龙身会发爆竹');ok(m.every(d=>Math.abs(d-18*H.x('DRG.arm.m'))<1e-9),'打折：'+m);
+  G.x("P.wp={lantern:3}");steps(G,.1);ok(G.x('P.lan.length')>=5,'挂着的灯笼也能烧子弹');G.render();
+}],
+['舞龙接龙：翻滚甩尾扫开一圈、一次只打一下，留下纸龙到点消失；长满加进化武器化金龙，收场后龙还在、场上收干净',()=>{
+  const G=quiet({ch:'dragon'});G.x("P.wp={};P.inv=99;P.dx=1;P.dy=0;for(const s of P.seg)s.x=P.x-900;const e=add('stone',P.x+90,P.y+70);e.hp=e.mhp=1e9;e.sp=0;dash()");steps(G,.2);const d=G.x('1e9-E[0].hp');ok(d>0,'甩到了');ok(G.x('P.drg.paper.length')===1&&G.x('P.drg.paper[0].p.length')>=4,'留下纸龙');G.render();
+  steps(G,G.x('DRG.paper.sec')+.2);eq(G.x('P.drg.paper.length'),0,'纸龙到点消失');ok(!G.x('P.drg.whip'),'甩完了');ok(G.x('P.seg.every((s,i)=>Math.hypot(s.x-(i?P.seg[i-1]:P).x,s.y-(i?P.seg[i-1]:P).y)<24)'),'龙身接回来');
+  G.x("P.wp={cracker:6};P.evo={cracker:1};roleLabDo()");steps(G,.1);eq(G.x('P.drg.gold'),1,'化龙');eq(G.x('heroKey()'),'dragon2','换金龙装');G.x('dash()');steps(G,.5);G.render();
+  G.x('dash();step(1/60,[0,0]);festClear()');ok(!G.x('P.drg.whip')&&!G.x('P.drg.paper.length'),'收干净');eq(G.x('P.seg.length+P.drg.gold'),25,'长度和金龙留着');steps(G,.1);
+  G.x('labExit();reset();');eq(G.x('P.seg.length'),8,'重开是短龙');
+}],
+['厨子：打跑妖怪掉食材，捡够五样自动开锅，多的那样定菜；四道菜都有用；同种子掉的一样',()=>{
+  const G=quiet({ch:'chef'});G.x("P.wp={};const e=add('nian',P.x+30,P.y);e.hp=0;die(e)");eq(G.x('P.chef.list.length'),1,'掉食材');steps(G,.6);eq(G.x('P.chef.got.length'),1,'自动飞过来');
+  eq(G.x("chefDish(['meat','fish','fish','chili','dough'])"),'fish','多的定菜');eq(G.x("chefDish(['meat','meat','fish','fish','chili'])"),'fish','一样多听后捡的');
+  const cook=k=>{G.x(`E=[];P.hp=50;P.sh=0;P.chef.hot=0;P.money=0;P.ladleOff=1;chefLab('${k}');const o=add('stone',P.x+80,P.y);o.hp=o.mhp=1e9;o.sp=0;o.dmg=0`);const n=G.x('P.chef.n');steps(G,.1);ok(G.x('P.chef.wok'),'支锅');eq(G.x('P.chef.got.length'),0,'食材下锅');G.render();steps(G,G.x('CHEF.wok.sec'));eq(G.x('P.chef.n'),n+1,'出锅');G.render()};
+  cook('meat');ok(G.x('P.hp')>=50+G.x('P.mhp*CHEF.heal')-1,'回血');const p=G.x('pw()');cook('chili');ok(Math.abs(G.x('pw()')/p-1-G.x('CHEF.hot.pw'))<1e-9,'火力');cook('dough');eq(G.x('P.chef.dump.length'),G.x('CHEF.dump.n'),'甩饺子');steps(G,3);eq(G.x('P.chef.dump.length'),0,'饺子砸完');cook('fish');ok(G.x('E[0].stun')>0,'震晕');eq(G.x('P.money'),G.x('CHEF.fish.money'),'铜钱');
+  G.x("P.hp=P.mhp;P.sh=0;chefLab('meat')");steps(G,1.5);eq(G.x('P.sh'),1,'满血给护盾');
+  G.x("chefLab('dough');step(1/60,[0,0]);step(1/60,[0,0]);festClear()");ok(!G.x('P.chef.wok')&&!G.x('P.chef.list.length'),'收干净');
+  const seq=()=>{const Q=quiet({ch:'chef',seed:9});return Q.x("P.wp={};const o=[];for(let i=0;i<8;i++){P.chef.next=0;const e=add('nian',0,0);e.hp=0;die(e);o.push(P.chef.list.at(-1).k);P.chef.list=[]}o.join()")};eq(seq(),seq(),'同种子一样');
+  G.x("P.chef.list=[];happenForce('hbman');P.hap.cur.e.x=P.x+40;P.hap.cur.e.y=P.y;P.chef.ladle.cd=0");steps(G,.3);ok(G.x('P.hap.cur.hits<=2'),'长腿红包只算打中几下');
+}],
+['小年兽：小年兽妖怪先愣一下再跟着走，精英和 Boss 不跟；凑够了吼一声撒出去；怕响但更狠',()=>{
+  const G=quiet({ch:'cub'});G.x("P.wp={};P.inv=99;const k=P.kills;const e=add('nian',P.x+100,P.y);e.hp=e.mhp=1e9");steps(G,.1);ok(G.x('E[0].stun')>0,'愣住');steps(G,.4);eq(G.x('P.cub.f.length'),1,'跟着走');eq(G.x('E.length'),0,'不再是敌人');eq(G.x('P.kills'),1,'算打跑');G.render();
+  G.x("const s=add('stone',P.x+90,P.y);s.hp=s.mhp=1e9;s.sp=0;add('nian',P.x+100,P.y+20,{el:6}).hp=1e9");steps(G,1.5);eq(G.x('P.cub.f.length'),1,'别的不跟');
+  G.x('cubFill()');steps(G,.5);eq(G.x('P.cub.f.length'),0,'撒出去了');ok(G.x('P.cub.shot.length')>0,'飞出去');G.render();steps(G,1.2);eq(G.x('P.cub.shot.length'),0,'到点收');ok(G.x('P.dmg.cub')>0,'有伤害');
+  const hit=(ch,src)=>{const Q=quiet({ch});Q.x("P.wp={};const e=add('stone',P.x+500,P.y);e.hp=e.mhp=1e9");let n=0;for(let i=0;i<300;i++){const a=Q.x('E[0].hp');Q.x(`E[0].hp=1e9;hurt(E[0],100,'${src}',0,0,1)`);n+=1e9-Q.x('E[0].hp')}return n};
+  const r=hit('cub','cracker')/hit('lion','cracker');ok(Math.abs(r-G.x('CUB.loudMul'))<.05,'爆竹更狠 '+r);ok(Math.abs(hit('cub','thunder')/hit('lion','thunder')-1)<.05,'别的不变');
+  G.x("P.wp={cracker:1};P.cub.scare=0;const v0=speed();const e2=add('bat',P.x+120,P.y);e2.hp=1e9");const v=G.x('speed()');G.x('step(1/60,[0,0])');ok(G.x('P.cub.jump')>0&&G.x('speed()')>v,'吓一跳跑得快');eq(G.x('heroKey()'),'cubJ','换表情');G.render();
+  G.x('cubFill();festClear()');eq(G.x('P.cub.f.length'),0,'收干净');
+}],
+['小年兽：年兽登场认亲、给压岁钱、撕层有话说；真身也认得',()=>{
+  for(const k of['boss','boss2']){const G=quiet({ch:'cub'});G.x(`P.wp={};P.need=1e9;P.labGod=true;P.money=0;T=600;bossIn('${k}')`);steps(G,2);eq(G.x('P.cub.elder.s'),G.x('ELDER.hi'),'认亲');ok(G.x('BS[0].stun')>0,'愣住');G.render();steps(G,2.7);ok(G.x('[ELDER.reply,ELDER.hi2].includes(P.quip.s)'),'回话');
+    G.x('GEM=[]');steps(G,G.x('CUB.elder.every'));ok(G.x('ELDER.gift.includes(P.cub.elder.s)'),'压岁钱');G.x('BS[0].fear=FEAR.max');steps(G,.2);ok(G.x('ELDER.torn.includes(P.cub.elder.s)'),'撕层');G.render()}
+  const L=quiet();L.x("P.wp={};bossIn('boss')");steps(L,2);ok(!L.x('P.cub'),'别的角色没有');
+}],
+['隐藏角色：没解锁时菜单和图鉴只给提示，点了不花钱不选中；吓跑年兽两次才解锁，打死和练功房不算；旧存档、坏数据不报错',()=>{
+  const G=create({seed:1,storage:{nian2:JSON.stringify({money:500,own:{lion:1},best:{0:{t:600,k:9,w:3}},ch:'cub'})}});eq(G.x('M.ch'),'lion','没解锁的退回舞狮少年');
+  for(const p of['main','dex']){G.x(`menu('${p}')`);const h=G.els.menu.innerHTML;ok(!h.includes('守岁小年兽'),p+' 不剧透');ok(h.includes('？？？'),p+' 有问号')}
+  G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:{ch:'cub'}})}});eq(G.x('M.ch+M.money'),'lion500','点了没用');
+  const win=(Q,away)=>{Q.x(`begin(false);opened=-1e9;if(mode==='pick')take(0);P.won=true;P.nianAway=${away};P.money=0;over(true)`);return Q.els.menu.innerHTML};
+  ok(!win(G,0).includes('cubcard'),'打死的不算');eq(G.x('cubAway()'),0,'没涨');ok(win(G,1).includes('小脑袋'),'第一次有伏笔');G.x('settle(true);over(true)');eq(G.x('cubAway()'),1,'一局只算一次');ok(win(G,1).includes('守岁小年兽'),'第二次解锁');eq(JSON.parse(G.store.nian2).own.cub,1,'存下来了');ok(!win(G,1).includes('cubcard'),'只惊喜一次');
+  G.x('menu()');ok(G.els.menu.innerHTML.includes('守岁小年兽'),'解锁后显示');
+  for(const away of['"x"','null','-5','1e9','[]']){const B=create({seed:1,storage:{nian2:`{"away":${away},"own":{"lion":1}}`}});B.x("menu();menu('dex')");ok(B.x('Number.isInteger(cubAway())&&cubAway()>=0&&cubAway()<=99'),'坏数据 '+away)}
+  const L=create({seed:3});L.x('save()');const raw=L.store.nian2;L.x("labSetup();labDo('ch','cub');labStart();P.nianAway=1;settle(true);over(true)");eq(L.x('P.ch'),'cub','练功房能选');ok(!L.els.menu.innerHTML.includes('cubcard'),'练功房不算');L.x('labToMenu()');eq(L.store.nian2,raw,'存档不变');
+}],
+['三个角色：台词、暂停面板、图鉴、巡游、合影、窗花、生肖都正常，说明里的数和常量一致；跳时间后接着跑',()=>{
+  const q=G0().x('QUIP_LINES');for(const ch of['chef','cub']){eq(q[ch].length,10,ch+' 台词');ok(q[ch].every(l=>l.s.length<=12),ch+' 台词太长');for(const c of['start','bossKill','low','eat','ult','many','bossIn','win'])ok(q[ch].some(l=>l.c.includes(c)),ch+' 缺 '+c)}
+  for(const ch of['dragon','chef','cub']){
+    const G=create({seed:5});G.x(`labSetup();labDo('ch','${ch}');labStart();P.labGod=true;P.wp={cracker:6,lantern:6};P.evo={cracker:1};roleLabDo('dough')`);steps(G,1);
+    const h=G.x('pauseBoard()');ok(h.includes(G.x(`CH.${ch}.n`)),'暂停面板');ok(!/undefined|NaN/.test(h),'面板文字');ok(!/undefined|NaN/.test(G.x("dexHtml(true)")),'图鉴文字');
+    for(const z of ZK){G.x(`zdSet('${z}',2);P.ult=100;ult()`);for(let i=0;i<8;i++){steps(G,.5);G.render()}}
+    G.x("BS=[];pcForce(false)");for(let i=0;i<40;i++){steps(G,.25);if(i%4===0)G.render()}
+    G.x('labJump(60)');steps(G,1);G.render();ok(G.x('[P.x,P.y,P.hp,...P.seg.flatMap(s=>[s.x,s.y])].every(Number.isFinite)'),'没有 NaN');
+    G.x('lfStart(()=>{})');steps(G,1);G.render();G.x('lfSkip(true)');G.x('for(const f of KS_STEPS)f(ksData(true))');
+    G.x("setMode('play');P.winT=1");steps(G,1);G.render();ok(G.x('!P.drg?.paper.length&&!P.chef?.wok&&!P.cub?.f.length'),'跨年时收干净');
+  }
+  const D=G0();ok(D.x('CH.dragon.d').includes(D.x('DRG.max')+' 节'),'最长几节');ok(D.x('CH.chef.d').includes(D.x('CHEF.need')+' 样'),'几样');ok(D.x('CH.cub.d').includes(D.x('CUB.need')+' 只'),'几只');for(const c of['dragon','chef','cub'])ok(D.x(`CH.${c}.d`).includes('生命 '+D.x(`CH.${c}.hp`)),c+' 生命');
+}],
 ];
 
 let failed=0;
