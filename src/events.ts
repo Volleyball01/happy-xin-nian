@@ -217,7 +217,7 @@ export function gamble() {
       n: '引妖入院',
       tag: '立刻来两圈小年兽',
       dur: '立即生效',
-      d: '连升 2 级',
+      d: '多选两次强化',
       go() {
         ring(26, 300);
         ring(26, 380);
@@ -241,7 +241,7 @@ export function riddle() {
           if (M.rid >= 10) ach('rid');
           P.pend++;
           P.money += 20;
-          note('猜对了！升 1 级，得 20 铜钱');
+          note('猜对了！多选一次强化，得 20 铜钱');
           sfx('evo');
         } else {
           note(`错啦，是「${r[1]}」！妖怪来了`);

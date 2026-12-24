@@ -105,7 +105,7 @@ export const GOD = {
   },
   caishen: {
     n: '财神到',
-    d: '得 60 铜钱，再升 1 级',
+    d: '得 60 铜钱，多选一次强化',
     dur: '立即生效',
     go() {
       P.money += 60;
