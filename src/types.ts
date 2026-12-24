@@ -190,4 +190,8 @@ export interface SaveData {
   plays: { d: number; n: number };
   /** 随机事件池进度：见过的和本轮剩下的。旧存档没有 */
   hap?: { met: Level; left: string[] };
+  /** 选着的 flag，空串是不立 */
+  flag?: string;
+  /** 上一局剩下的菜：种类和做好的日子（本机日期的天数） */
+  left?: { f: { k: string; d: number }[] };
 }

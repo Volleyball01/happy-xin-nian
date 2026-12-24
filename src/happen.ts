@@ -587,9 +587,11 @@ export function riddleWin() {
     [money, pend] = streakPrize(++h.streak);
   P.money += money;
   P.pend += pend;
+  P.ridOk = (P.ridOk || 0) + 1;
   note((h.streak > 1 ? `${h.streak} 连胜！` : '猜对了！') + '得' + streakTxt([money, pend]));
 }
 export function riddleLose() {
+  P.ridNo = (P.ridNo || 0) + 1;
   hapState().streak = 0;
 }
 // 灯谜面板上的小灯笼

@@ -209,7 +209,7 @@ export function enemies(dt) {
       !fz &&
       !(P.ch === 'stilts' && !(e.el > 2) && (e.k === 'nian' || e.k === 'bat'))
     )
-      ouch(e.dmg * (P.wx?.k === 'mid' ? 1.2 : 1));
+      ouch(e.dmg * (P.wx?.k === 'mid' ? 1.2 : 1), 0, e.el > 2 ? 'elite:' + e.k : e.k);
     if (mode !== 'play') return;
   }
   setE(E.filter(e => e.hp > 0));

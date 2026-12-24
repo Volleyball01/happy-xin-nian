@@ -2012,3 +2012,153 @@ body.finale #ult {
     grid-column: 2;
   }
 }
+
+.flag-lst button.on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.flag-pz p {
+  font-size: 14px;
+}
+.flag-pz.ok p b {
+  color: var(--teal);
+}
+.flag-pz.no p {
+  color: #7a5348;
+}
+
+/* 守岁简报：红框大字报。按钮排在流水账前面，手机上不用滚很远 */
+#card:has(.brief) {
+  display: flex;
+  flex-direction: column;
+}
+#card:has(.brief) #acts {
+  order: 1;
+  margin-top: 14px;
+}
+#card:has(.brief) #info {
+  order: 2;
+  width: 100%;
+}
+.brief {
+  position: relative;
+  max-width: 520px;
+  margin: 12px auto 0;
+  padding: 8px 14px 10px;
+  border: 3px double var(--red);
+  border-radius: 6px;
+  background: #fffaee;
+}
+#menu .brief h3 {
+  margin: 0;
+  padding: 0 0 4px;
+  border-bottom: 2px solid var(--red);
+  font:
+    400 24px/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  letter-spacing: 6px;
+  color: var(--red);
+}
+.brief-lamp {
+  position: absolute;
+  top: -4px;
+  left: 14px;
+  width: 24px;
+  height: 34px;
+  stroke: #f0b429;
+  stroke-width: 1.2;
+}
+.brief-lamp + .brief-lamp {
+  left: auto;
+  right: 14px;
+}
+.brief-lamp ellipse {
+  fill: var(--red);
+}
+.brief-lamp .in {
+  fill: none;
+}
+.brief-lamp .cap {
+  fill: #f0b429;
+}
+.brief-top {
+  margin: 8px 0 4px;
+  font:
+    400 clamp(24px, 6.4vw, 32px)/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.brief ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brief li {
+  padding: 5px 0;
+  border-top: 1px dashed #c9252d66;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* 拜年帖 */
+.card-box,
+.card-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  max-width: 520px;
+  margin: 10px auto 0;
+}
+.card-box label {
+  font-weight: 700;
+  color: var(--red);
+}
+.card-box input,
+.card-in input {
+  min-width: 0;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    700 20px/1.6 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 2px;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.card-box input {
+  width: 8.5em;
+}
+#menu .card-box button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background: none;
+  color: var(--red);
+  font-weight: 700;
+}
+.card-in input {
+  width: min(100%, 16em);
+  min-height: 48px;
+}
+.card-box small,
+.card-in p {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 13px;
+  color: #7a5348;
+}
+.card-in p {
+  font-size: 15px;
+}

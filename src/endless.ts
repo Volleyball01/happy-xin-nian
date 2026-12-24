@@ -8,6 +8,9 @@ import { note, ach, reset } from './stats';
 import { panel } from './panel';
 import { settle, dmgs, score } from './results';
 import { finaleStart } from './finale';
+import { briefHtml } from './brief';
+import { cardBox, cardNote } from './card';
+import { flagRow } from './flag';
 import { begin, menu } from './menu';
 
 // 数值表：改平衡只动这里。
@@ -101,6 +104,8 @@ function endInfo(n: number) {
     ['等级', P.lv],
     ...(P.lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
     ...(P.daily ? [['每日得分', score()]] : []),
+    ...flagRow(),
+    ...cardNote(),
     ...dmgs(),
   ];
 }
@@ -114,6 +119,7 @@ export function endDawn() {
     setMode('over');
     setOpts([]);
     panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
+      html: briefHtml('dawn') + cardBox(),
       info,
       acts: [
         [END_TXT.dawnContinue, endEnterDm],
@@ -146,6 +152,7 @@ export function endGiveUp() {
   setMode('over');
   setOpts([]);
   panel(P.won ? END_TXT.giveUpTitle : END_TXT.settleTitle, P.won ? END_TXT.giveUpLead : END_TXT.settleLead, {
+    html: briefHtml('quit') + cardBox(),
     info: endInfo(n),
     acts: [
       [END_TXT.restart, () => begin(P.daily)],

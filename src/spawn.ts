@@ -10,6 +10,7 @@ import { quipTrigger } from './quips';
 import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
 import { happenTick } from './happen';
+import { cardHp } from './card';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -85,7 +86,7 @@ export function bossIn(k, keep?) {
     setE([]);
     setBS([]);
   }
-  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul(),
+  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k),
     b = {
       k,
       n: c[0],

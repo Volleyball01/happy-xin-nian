@@ -14,6 +14,10 @@ import { endPauseAct, END_TXT } from './endless';
 import { finaleSkip, finaleStart } from './finale';
 import { cpNames } from './couplet';
 import { happenStop } from './happen';
+import { flagSettle, flagRow } from './flag';
+import { leftPack } from './leftover';
+import { briefHtml } from './brief';
+import { cardBox, cardNote } from './card';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -101,6 +105,8 @@ export function settle(win, bossDeath = false) {
     if (!P.rolls) ach('noroll');
     if (P.maxW === 1) ach('one');
   }
+  flagSettle(!!win);
+  leftPack();
   runRecord(!!win, !!bossDeath);
   save();
   return n;
@@ -119,6 +125,8 @@ export function over(win) {
     ['击退', P.kills],
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
+    ...flagRow(),
+    ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),
     ...dmgs(),
   ];
@@ -155,10 +163,12 @@ export function over(win) {
         ],
       ]
     : [];
+  const html = briefHtml(win ? 'win' : 'dead') + cardBox();
   const boss = BS.find(q => q.fin),
     left = boss && Math.ceil((boss.hp / boss.mhp) * 100);
   if (win)
     panel('过年好', '年兽被赶跑了，全村放鞭炮、端饺子庆祝。', {
+      html,
       info,
       acts: [
         [
@@ -182,6 +192,7 @@ export function over(win) {
     });
   else if (P.dm)
     panel(END_TXT.dmOverTitle, END_TXT.dmOverLead(clock(T - P.dm)), {
+      html,
       info,
       acts: [
         ['再来一局', () => begin(P.daily)],
@@ -207,6 +218,7 @@ export function over(win) {
             : `${boss.n}还剩 ${left}% 的血。`
           : `离年兽现身还有 ${clock(BOSS_AT - T)}。`,
       {
+        html,
         info,
         acts: [
           ['再来一局', () => begin(P.daily)],

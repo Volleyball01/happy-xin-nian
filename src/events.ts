@@ -27,12 +27,14 @@ export function gods() {
       dur: GOD[k].dur,
       go() {
         M.god[k] = 1;
+        (P.gods ||= []).push(k); // flag、简报和拜年帖要用
         GOD[k].go();
         if (Object.keys(GOD).every(q => M.god[q])) ach('god');
         sfx('evo');
       },
     }));
-  ask('请神明', '选一位保佑你', o);
+  // 立了“一位都不请”的 flag，给一个不请的出口
+  ask('请神明', '选一位保佑你', o, P.flag === 'nogod' && !P.gods ? { acts: [['不请了，守住 flag', close, 1]] } : {});
 }
 export function shop() {
   const f = 1 + T / 240,

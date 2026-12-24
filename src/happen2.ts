@@ -66,6 +66,7 @@ function mjClear(e, d: number, kx: number, ky: number) {
 function mjPeng(s, k: string) {
   s.hand[k] = 0;
   s.peng++;
+  P.mjPeng = (P.mjPeng || 0) + 1;
   s.flash = { k, t: 0 };
   FX.push({ k: 'wave', x: P.x, y: P.y, r: MJ.r, t: 0, l: 0.5, c: GOLD });
   for (const e of [...E]) {
@@ -85,6 +86,7 @@ function mjPeng(s, k: string) {
   }
   // 胡了：清掉画面里的小怪，精英掉血，Boss 不受影响
   mjSfx('hu');
+  P.mjHu = 1;
   for (const e of [...E]) {
     if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
     if (e.el > 2) mjClear(e, (e.mhp * MJ.elite) / pw(), 0, 0);
@@ -195,6 +197,7 @@ export function hbmanStep(s, dt: number) {
   const dead = e.hp <= 0;
   if (!dead && runnerHit(s, dt, RUNNER.cool)) spark(e.x, e.y, 6, [RED, GOLD], 200);
   if (dead || s.hits >= RUNNER.hits) {
+    P.hbCaught = 1;
     coinPop(e.x, e.y, RUNNER.coin, 28);
     P.pend += RUNNER.pend;
     say('铜钱 +' + RUNNER.coin, e.x, e.y - 34, '#ffe08a', 20);
@@ -205,6 +208,7 @@ export function hbmanStep(s, dt: number) {
   }
   if (s.t >= RUNNER.sec) {
     s.bye = 0.01;
+    P.hbGone = 1;
     note('略略略，没追着！', 28);
     hapSfx('empty');
     return false;
@@ -258,6 +262,7 @@ function thiefStep(h, dt: number) {
   if (dead || q.hits >= THIEF.hits) {
     if (q.got) {
       const back = q.got * THIEF.back;
+      P.thiefBack = 1;
       coinPop(e.x, e.y, back, 16);
       say(`还回来啦 +${back}`, e.x, e.y - 34, '#ffe08a', 20);
       sfx('evo');
@@ -289,7 +294,10 @@ function thiefStep(h, dt: number) {
     return;
   }
   if (q.t > THIEF.run || Math.abs(dx) > W / 2 + 80 || Math.abs(dy) > H / 2 + 80) {
-    if (q.got) say('小毛贼溜了', P.x, P.y - 52, '#ff9d94', 18);
+    if (q.got) {
+      say('小毛贼溜了', P.x, P.y - 52, '#ff9d94', 18);
+      P.thiefGot = q.got;
+    }
     spark(e.x, e.y, 10, ['#fff'], 140);
     runnerGone(e);
     h.thief = null;

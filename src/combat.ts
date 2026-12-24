@@ -177,7 +177,7 @@ export function die(e) {
   }
   GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5), ...(cpOwn() ? { cp: 1 } : null) });
 }
-export function ouch(d, bullet?) {
+export function ouch(d, bullet?, by?: string) {
   if (P.labGod) {
     if (!(P.inv > 0 || P.dash > 0)) cpEvent('hurt'); // 练功房开着无敌也能试“挨打时触发”
     return;
@@ -194,6 +194,7 @@ export function ouch(d, bullet?) {
   d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
   P.moodHit = T;
+  P.hitBy = by; // 守岁简报里写是谁打的
   cpEvent('hurt');
   P.inv = 0.8;
   P.shake = 0.25;

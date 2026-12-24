@@ -15,6 +15,7 @@ import { finaleStart, finaleStep, finaleAfter } from './finale';
 import { endRollInv } from './endless';
 import { quipTick } from './quips';
 import { cpAsk, cpEvent, cpStep } from './couplet';
+import { leftStep } from './leftover';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -167,6 +168,7 @@ export function step(dt, mv = input()) {
   nianFight(dt);
   cpStep(dt);
   pickups(dt);
+  leftStep(dt);
   const pf = Math.pow(0.94, dt * 60);
   for (const p of PT) {
     p.t += dt;

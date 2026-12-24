@@ -1,5 +1,6 @@
 // 每帧绘制
 import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T } from './state';
+import { leftDraw } from './leftover';
 import { main, calm } from './dom';
 import { R, clamp, TAU } from './util';
 import { g, setG, GOLD, PAPER, circ, ell, rect, line, arc, put } from './gfx';
@@ -109,6 +110,7 @@ export function draw() {
         put(SP[q.k], q.x, y, 1.1);
       }
     }
+  leftDraw();
   for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
   const sz = size();
   ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, '#0f4f49aa');
