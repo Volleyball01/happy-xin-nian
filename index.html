@@ -523,8 +523,25 @@ button:focus-visible {
   margin: 20px 0 8px;
   text-align: left;
 }
-#card:has(.ver) {
+#card {
   position: relative;
+}
+#full {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#full[hidden] {
+  display: none;
 }
 .ver {
   position: absolute;
@@ -1381,7 +1398,7 @@ button:focus-visible {
   <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div></div><div id="bfs"></div>
 </div>
 <button id="labbtn" hidden>练功台</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><b>大招</b></button>
-<div id="panel"><div id="card"><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
+<div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
 <script>
 (() => {
 // src/state.ts
@@ -1497,7 +1514,7 @@ try {
 
 // src/dom.ts
 var $ = (i) => document.getElementById(i), cv = $("c"), main = cv.getContext("2d");
-var calm = matchMedia("(prefers-reduced-motion:reduce)").matches, touch = matchMedia("(pointer:coarse)").matches;
+var calm = matchMedia("(prefers-reduced-motion:reduce)").matches, touch = matchMedia("(pointer:coarse)").matches, canFs = !!document.fullscreenEnabled;
 
 // src/util.ts
 var R = (a, b) => a + Math.random() * (b - a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pick = (a) => a[Math.random() * a.length | 0], TAU = Math.PI * 2;
@@ -4263,10 +4280,10 @@ function menu(pg = "main") {
 	let h = "";
 	if (pg === "main") {
 		const c = CH[M.ch];
-		h = `<span class="ver">v${"2.1.0"}</span><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		h = `<span class="ver">v${"2.2.0"}</span><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><small>${M.own[k] ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
-		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招", {
+		panel("年兽来了", touch ? "拖动屏幕移动，右下角翻滚和放大招" : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
 			html: h,
 			info: [["压岁钱", M.money | 0], ...b ? [[DF[M.df].n + "最好成绩", `${clock(b.t)}，击退 ${b.k}${b.w ? `，通关 ${b.w} 次` : ""}`]] : []],
 			acts: [
@@ -7252,6 +7269,31 @@ function draw() {
 }
 
 // src/input.ts
+var fsByUs = false, fsLeftAt = -1e9;
+function toggleFull() {
+	if (!canFs) return;
+	if (document.fullscreenElement) {
+		fsByUs = true;
+		document.exitFullscreen().catch(() => fsByUs = false);
+	} else document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+}
+$("full").hidden = !canFs;
+$("full").onclick = (e) => {
+	toggleFull();
+	e.currentTarget.blur();
+};
+document.addEventListener("fullscreenchange", () => {
+	const on = !!document.fullscreenElement, tip = on ? "退出全屏" : "全屏";
+	$("full").classList.toggle("off", on);
+	$("full").setAttribute("aria-label", tip);
+	$("full").title = tip;
+	if (on) return;
+	if (!fsByUs) {
+		fsLeftAt = performance.now();
+		if (mode === "play") pause();
+	}
+	fsByUs = false;
+});
 addEventListener("keydown", (e) => {
 	if (/^(Arrow|Space)/.test(e.code) && mode === "play") e.preventDefault();
 	K[e.code] = true;
@@ -7259,6 +7301,8 @@ addEventListener("keydown", (e) => {
 	if (e.code === "Space") dash();
 	if (e.code === "KeyQ" || e.code === "KeyE") ult();
 	if (e.code === "KeyT" && labToggleKey()) return;
+	if (e.code === "KeyF" && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
+	if (e.code === "Escape" && performance.now() - fsLeftAt < 300) return;
 	if (e.code === "KeyP" || e.code === "Escape") {
 		if (!labEscape()) pause();
 	}

@@ -1,6 +1,6 @@
 // 键盘、触屏和按钮
 import { mode, joy, setJoy, M } from './state';
-import { $, cv } from './dom';
+import { $, cv, canFs } from './dom';
 import { master, muted, setMuted } from './audio';
 import { saveMute } from './save';
 import { labToggleKey, labEscape } from './lab';
@@ -10,6 +10,35 @@ import { K, dash } from './loop';
 import { take } from './panel';
 import { pause } from './results';
 
+// 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
+let fsByUs = false,
+  fsLeftAt = -1e9;
+function toggleFull() {
+  if (!canFs) return;
+  if (document.fullscreenElement) {
+    fsByUs = true;
+    document.exitFullscreen().catch(() => (fsByUs = false));
+  } else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+$('full').hidden = !canFs;
+$('full').onclick = e => {
+  toggleFull();
+  e.currentTarget.blur();
+};
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement,
+    tip = on ? '退出全屏' : '全屏';
+  $('full').classList.toggle('off', on);
+  $('full').setAttribute('aria-label', tip);
+  $('full').title = tip;
+  if (on) return;
+  if (!fsByUs) {
+    fsLeftAt = performance.now();
+    if (mode === 'play') pause();
+  }
+  fsByUs = false;
+});
+
 addEventListener('keydown', e => {
   if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault();
   K[e.code] = true;
@@ -17,6 +46,9 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') dash();
   if (e.code === 'KeyQ' || e.code === 'KeyE') ult();
   if (e.code === 'KeyT' && labToggleKey()) return;
+  if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
+  // 有的浏览器退出全屏的那次 Esc 也会传进来，别让它把刚补的暂停又取消
+  if (e.code === 'Escape' && performance.now() - fsLeftAt < 300) return;
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (!labEscape()) pause();
   }

@@ -514,8 +514,25 @@ button:focus-visible {
   margin: 20px 0 8px;
   text-align: left;
 }
-#card:has(.ver) {
+#card {
   position: relative;
+}
+#full {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#full[hidden] {
+  display: none;
 }
 .ver {
   position: absolute;
