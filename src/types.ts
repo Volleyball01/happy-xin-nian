@@ -169,6 +169,7 @@ export interface Rng {
 
 /** 存档（localStorage 键 nian2）。改结构要兼容旧数据。 */
 export interface SaveData {
+  lantern?: number; // 看过元宵大巡游没有
   money: number;
   up: Level;
   own: Level;

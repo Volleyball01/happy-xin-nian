@@ -36,6 +36,7 @@ import { happenStop } from './happen';
 import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { festClear } from './door';
+import { lfOffer } from './lantern';
 
 // 时长（秒）：改节奏只动这里。count 是每个数停多久，一下比一下快
 export const FIN = {
@@ -190,11 +191,12 @@ export function finaleStep(dt: number, mv: number[]) {
   // 天慢慢亮
   const k = Math.max(0, Math.min(1, (s.t - s.dawn) / (s.kind === 'win' ? Math.min(2.8, s.end - s.dawn) : 2.4)));
   P.sun = k * k * (3 - 2 * k);
-  if (s.t >= s.end) finaleEnd();
+  if (s.t >= s.end) finaleEnd(true);
 }
 
 // 演完或跳过：只走一次
-function finaleEnd() {
+// whole：整段演完（不是跳过的），打赢的话接着去逛元宵灯会
+function finaleEnd(whole = false) {
   const s = P.show;
   if (!finaleOn()) return;
   s.done = true;
@@ -210,6 +212,7 @@ function finaleEnd() {
   $('panel').classList.add('hold');
   setTimeout(() => $('panel').classList.remove('hold'), 450);
   if (s.after) s.after();
+  else if (whole && s.kind === 'win') lfOffer(() => over(true));
   else over(true);
 }
 

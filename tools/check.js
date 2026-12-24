@@ -2,7 +2,9 @@
 // 逐条打印 通过/失败，有失败时退出码为 1。只看行为，不匹配源码字符串。
 const fs=require('fs'),path=require('path');
 const {loader,view,mover,choose}=require('./harness.js');
-const create=loader(process.argv[2]||'index.html');
+const createRaw=loader(process.argv[2]||'index.html');
+// 通关后的元宵大巡游默认绕过去，免得每条结算检查都先逛 23 秒；巡游自己的检查用 createRaw
+const create=o=>{const G=createRaw(o);G.x('lfOffer=after=>after()');return G};
 
 const ok=(c,msg)=>{if(!c)throw Error(msg)};
 const eq=(a,b,msg)=>ok(a===b,`${msg}：应为 ${b}，实际 ${a}`);
@@ -251,7 +253,7 @@ const tests=[
   ok(acts.includes('见好就收')&&!acts.includes('回主菜单'),`无尽暂停按钮：${acts}`);
   const b=G.click('见好就收');
   eq(G.els.title.textContent,'见好就收','见好就收面板标题');eq(G.x('M.money'),110,'见好就收结算到账');eq(G.x('M.best[0].w'),1,'见好就收不加通关次数');
-  const out=G.els.acts.children.map(x=>x.textContent);eq(out.join(),'再来一局,回主菜单','见好就收面板按钮');
+  const out=G.els.acts.children.map(x=>x.textContent);eq(out.join(),'再来一局,看合影,回主菜单','见好就收面板按钮');
   b.onclick({target:b});eq(G.x('M.money'),110,'再次触发见好就收不重复到账');
   const N=quiet();N.x('pause()');const na=N.els.acts.children.map(x=>x.textContent);
   eq(na.join(),'继续,重新开始,结算本局','普通暂停按钮');N.click('结算本局');eq(N.els.title.textContent,'本局结算','先弹战绩');ok(N.els.info.innerHTML.includes('坚持时间'),'有统计');N.click('回主菜单');eq(N.x('mode'),'menu','再回主菜单');
@@ -1529,6 +1531,52 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['剪窗花开始时，门框、福地和倒福先收走，地上的福字留着',()=>{
   const G=quiet();G.x("P.wp={};P.door.on={x:P.x,y:P.y,t:1,hit:true};P.fu.zone={x:P.x,y:P.y,t:0};P.fu.flip=4;P.fu.spin=true;fuDrop(P.x+90,P.y);pcStart(false)");G.render();
   ok(!G.x('P.door.on')&&!G.x('P.fu.zone')&&G.x('fuAngle()')===0,'都收走');steps(G,2);ok(G.x("GEM.some(q=>q.k==='fu')"),'福字还在');ok(!G.x('P.fu.zone'),'没有被吸来贴掉');
+}],
+['庙会巡游队：跟在旁边武器更快，走开就恢复；小怪被推开、精英和 Boss 不动；全程跟满有小奖励；换场收干净',()=>{
+  const G=quiet();G.x("P.wp={};P.labGod=true;happenForce('parade')");const base=G.x('cdr()');
+  G.x("globalThis.__s=P.hap.cur");G.x('P.x=__s.x-__s.dir*200;P.y=__s.y');G.x('step(1/60,[0,0])');G.render();ok(Math.abs(G.x('cdr()')-base*(1-G.x('PARADE.cd')))<1e-9,'范围内冷却应更短');
+  G.x('P.y=__s.y+PARADE.r+40;step(1/60,[0,0])');eq(G.x('cdr()'),base,'走开恢复');
+  G.x("globalThis.__a=add('nian',__s.x-__s.dir*100,__s.y+5);globalThis.__b=add('stone',__s.x-__s.dir*100,__s.y+5,{el:4});__a.sp=__b.sp=0;P.y=__s.y+600");steps(G,.6);
+  ok(G.x('Math.abs(__a.y-__s.y)>=PARADE.half+__a.r-2'),'小怪应被推开');ok(G.x('Math.abs(__b.y-__s.y)<30'),'精英不推');
+  const run=follow=>{const H=quiet();H.x("P.wp={};P.hp=20;P.money=0;happenForce('parade')");for(let i=0;i<1400&&H.x('P.hap.cur');i++){if(follow)H.x('P.x=P.hap.cur.x-P.hap.cur.dir*200;P.y=P.hap.cur.y');else H.x('P.y=P.hap.cur.y+900');H.x('P.pend=0;P.q=[];step(1/60,[0,0])')}eq(H.x('P.hap.cur'),null,'走完收场');ok(!H.x('P.inParade'),'收场后不再加速');return H};
+  const a=run(true),b=run(false);ok(a.x('P.money')>=a.x('PARADE.coin'),'全程跟满给铜钱');ok(a.x('P.hp')>20,'回血');eq(b.x('P.money'),0,'没跟不给');
+  for(const f of [H=>H.x('over(false)'),H=>H.x("bossIn('boss');step(1/60,[0,0])"),H=>H.x("finaleStart('dawn',()=>{})")]){const H=quiet();H.x("P.wp={};happenForce('parade')");H.x('P.x=P.hap.cur.x;P.y=P.hap.cur.y;step(1/60,[0,0])');f(H);ok(!H.x('P.inParade'),'换场应停掉加速')}
+}],
+['全家福：框里的妖怪按种类给铜钱（有上限）、小怪定住；人没进框不算；只记数据；一局留最热闹的一张',()=>{
+  const G=quiet();G.x("P.wp={};happenForce('photo')");
+  const snap=(kinds,me=true)=>{G.x("E=[];happenForce('photo');globalThis.__s=P.hap.cur;P.money=0");G.x(`P.x=__s.x+${me?0:999};P.y=__s.y;for(const [i,k] of ${JSON.stringify(kinds)}.entries()){const e=add(k,__s.x-100+i*30,__s.y+60);e.sp=0}`);G.x('__s.sec=.01;phStep(__s,1/60)');G.render()};
+  snap(['nian','nian','bat','ghost']);eq(G.x('P.money'),3*G.x('PHOTO.coin'),'三种妖怪');ok(G.x('E.every(e=>e.stun>0)'),'定住');eq(G.x('P.photo.kinds.length'),3,'记下种类');eq(G.x('P.photo.list.length'),4,'记下位置');ok(G.x("JSON.stringify(P.photo).length<600&&P.photo.pose==='stand'"),'只是数据');
+  snap(['nian']);eq(G.x('P.photo.kinds.length'),3,'留最热闹的一张');
+  snap(['nian','bat'],false);eq(G.x('P.money'),0,'人没进框不给');ok(G.x('E.every(e=>!e.stun)'),'也不定住');
+  ok(G.x('PHOTO.max')===G.x('Math.min(PHOTO.max,6*PHOTO.coin)'),'上限');
+  for(let i=0;i<200&&G.x('P.hap.cur');i++)G.x('P.pend=0;P.q=[];step(1/60,[0,0])');eq(G.x('P.hap.cur'),null,'拍完收场');
+}],
+['元宵大巡游：整段演完第一次直接播，碰灯会亮、不掉血不给东西、翻滚和大招不动；能跳过；看过以后给选择',()=>{
+  const win=storage=>{const G=createRaw({seed:1,storage});G.x("M.df=0;begin(false)");G.x('take(0)');G.x("E=[];P.spawn=1e9;P.th=99;P.fo=99;P.pend=0;P.q=[];bossIn('boss');hurt(BS[0],1e12,'item');P.pend=0;P.q=[];step(1/60,[0,0])");ok(G.x('finaleOn()'),'开演');return G};
+  const play=G=>{for(let i=0;i<1500&&G.x('finaleOn()');i++)G.x('step(1/60,[0,0])')};
+  const G=win();play(G);ok(G.x('lfOn()'),'第一次直接逛');eq(G.x('mode'),'play','逛的时候能走');eq(G.x('M.lantern'),1,'记下看过');eq(JSON.parse(G.store.nian2).lantern,1,'存进存档');
+  const snap=()=>G.x('JSON.stringify([T,P.kills,P.money,M.money,P.hp,M.best[0].w])'),was=snap();
+  G.x('P.ult=100;dash();ult()');eq(G.x('P.dash'),0,'不能翻滚');G.x('P.ult=0');G.x('const q=lfLampAt(1);P.lf.x=q.x-P.lf.t*LANTERN.scroll;P.lf.y=q.y-24;step(1/60,[0,0])');ok(G.x('P.lf.lit[1]>0'),'碰到的灯应点亮');
+  for(let i=0;i<120;i++)G.x('step(1/60,[1,1])');G.render();ok(G.x('P.lf.x<=W&&P.lf.y<=lfArea().bot'),'走不出街');eq(snap(),was,'逛街不改任何成绩');
+  G.x('pause()');eq(G.x('mode'),'pause','能暂停');const t=G.x('P.lf.t');eq(G.x('lfSkip()'),false,'暂停时空格不跳');G.x('pause()');eq(G.x('P.lf.t'),t,'暂停时不走');
+  for(let i=0;i<1500&&G.x('lfOn()');i++){G.x('step(1/60,[0,0])');if(i%200===0)G.render()}eq(G.x('mode'),'over','走完到结算');eq(G.els.title.textContent,'过年好','结算');ok(!G.els.acts.children.some(b=>b.textContent==='看元宵巡游'),'看过不再给');
+  G.click('接着守岁');G.x('P.hp=1;P.rev=0;P.inv=0;P.pend=0;P.q=[];ouch(1e9)');eq(G.x('mode'),'over','守岁倒下直接结算');ok(!G.x('lfOn()'),'不重复播');
+  const H=win(G.store);play(H);eq(H.x('mode'),'pick','看过给选择');H.click('直接看结算');eq(H.els.title.textContent,'过年好','直接结算');
+  const I=win(G.store);play(I);I.click('看巡游');ok(I.x('lfOn()'),'选看就看');eq(I.x('lfSkip()'),true,'归巡游管');ok(I.x('lfOn()'),'开头不跳');steps(I,1);I.x('lfSkip()');ok(!I.x('lfOn()'),'跳过');eq(I.x('mode'),'over','跳到结算');
+}],
+['跳过通关演出直接结算，结算页还能补看巡游，回来不重复记账；练功房通关不播、按钮能看且不写存档',()=>{
+  const G=createRaw({seed:1});G.x("begin(false)");G.x('take(0)');G.x("E=[];P.spawn=1e9;P.th=99;bossIn('boss');hurt(BS[0],1e12,'item');P.pend=0;P.q=[];step(1/60,[0,0]);finaleSkip(true)");eq(G.x('mode'),'over','跳过直接结算');
+  const s=G.x('JSON.stringify([M.money,M.best[0].w])');G.click('看元宵巡游');ok(G.x('lfOn()'),'补看');G.x('lfSkip(true)');eq(G.x('mode'),'over','回到结算');eq(G.x('JSON.stringify([M.money,M.best[0].w])'),s,'不重复记账');
+  const L=createRaw({seed:4});L.x('save()');const raw=L.store.nian2;L.x("labSetup();labDo('preset','max');labStart();labOpen('when');labDo('show','win')");for(let i=0;i<1500&&L.x('finaleOn()');i++)L.x('step(1/60,[0,0])');ok(!L.x('lfOn()'),'练功房通关不播');eq(L.x('mode'),'play','接着练');
+  L.x("labOpen('when');labDo('show','lantern')");ok(L.x('lfOn()'),'按钮能看');steps(L,1);L.x('lfSkip()');ok(!L.x('lfOn()'),'能跳过');eq(L.x('mode'),'play','回到练功');L.x('labToMenu()');eq(L.store.nian2,raw,'正式存档不变');
+}],
+['合影贺卡：结算页有按钮；按这局的数据画得出来，没打通也能拍，文案里没有网址；老存档和空数据不报错',()=>{
+  const G=quiet();G.x("P.wp={cracker:2};P.beaten=['xi','boss'];P.rv={friend:true,grab:[],L:[]};P.photo={kinds:['nian','bat','ghost','stone'],list:[],me:[0,0],pose:'roll'};P.cp.u='run';P.cp.l=Object.keys(CP_L)[0];P.cp.b='five'");
+  const d=JSON.parse(G.x('JSON.stringify(ksData(false))'));eq(d.ping,'五福临门','横批');eq(d.dui[0],'脚踏东风行好运','上联');ok(/^[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(d.code),'口令');ok(!/http|www\.|\.com/i.test(JSON.stringify(d)),'不印网址');
+  G.x('for(const f of KS_STEPS)f(ksData(false));for(const f of KS_STEPS)f(ksData(true))');G.x('ksOpen(true);ksClose()');ok(!G.x('ksShown()'),'能关掉');
+  G.x('over(false)');ok(G.els.acts.children.some(b=>b.textContent==='看合影'),'倒下也能看合影');
+  const E2=quiet({storage:{nian2:'{"money":5,"lantern":"x"}'}});E2.x('P.wp={};P.cp={};for(const f of KS_STEPS)f(ksData(false))');
+  const D=createRaw({seed:2});D.x('begin(true)');D.x('if(mode==="pick")take(0)');eq(D.x('ksData(true).code'),'','每日一局不印口令');
 }],
 ];
 

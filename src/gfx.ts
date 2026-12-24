@@ -94,7 +94,7 @@ export function sprite(w, h, fn, edge = 2.5) {
     }
   nx.drawImage(base, 0, 0);
   fx.drawImage(k, 0, 0);
-  return { n, f, w: w + 10, h: h + 10, url: n.toDataURL() };
+  return { n, f, w: w + 10, h: h + 10, url: n.toDataURL(), fn, edge }; // fn 留着，贺卡要按大尺寸重画
 }
 export const put = (s, x, y, k = 1, flip = 1, rot = 0, fl?) => {
   g.save();

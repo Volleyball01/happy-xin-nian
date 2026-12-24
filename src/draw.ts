@@ -23,11 +23,15 @@ import { pcGround, pcTop, pcFullDraw } from './papercut-draw';
 import { doorGround, doorItems, doorDraw, sealDraw, sealTop } from './door-draw';
 import { fuPaper, fuGround, fuDizzy } from './fu-draw';
 import { fuAngle } from './fu';
+import { parList, parDraw } from './parade';
+import { lfOn } from './lantern';
+import { lfDraw } from './lantern-draw';
 
 export function draw() {
   if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
   setG(main);
   g.setTransform(S, 0, 0, S, 0, 0);
+  if (lfOn()) return lfDraw(); // 元宵大巡游是单独的一条街
   let cx = pcView().x - W / 2,
     cy = pcView().y - H / 2;
   if (P.shake && !calm) {
@@ -155,7 +159,7 @@ export function draw() {
     put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
   }
   const L: any[] = E.filter(e => vis(e, 120));
-  L.push(P, ...AL, ...(pcBusy() ? [] : rivalList()), ...doorItems());
+  L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
   if (P.clone) L.push(P.clone);
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
@@ -173,6 +177,10 @@ export function draw() {
   for (const e of L) {
     if (e.gate) {
       doorDraw(e.gate);
+      continue;
+    }
+    if (e.par) {
+      parDraw(e);
       continue;
     }
     if (e.seal) {

@@ -119,6 +119,7 @@ export function die(e) {
   if (e.boss) {
     setBS(BS.filter(b => b !== e));
     P.bossK++;
+    (P.beaten ||= []).push(e.k); // 元宵巡游的花车和贺卡用
     P.shake = 1;
     sfx('evo');
     setEB([]);

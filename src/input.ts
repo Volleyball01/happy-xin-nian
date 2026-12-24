@@ -10,6 +10,7 @@ import { K, dash } from './loop';
 import { take } from './panel';
 import { pause } from './results';
 import { finaleSkip } from './finale';
+import { lfSkip } from './lantern';
 import { fastNext } from './speed';
 
 // 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
@@ -48,6 +49,7 @@ addEventListener('keydown', e => {
   if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault();
   K[e.code] = true;
   if (e.repeat) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && lfSkip()) return;
   if (e.code === 'Space' && !finaleSkip()) dash();
   if (e.code === 'KeyQ' || e.code === 'KeyE') ult();
   if (e.code === 'KeyT' && labToggleKey()) return;
@@ -84,7 +86,7 @@ cv.addEventListener('pointerup', e => {
     performance.now() - tap.at < 350 &&
     Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14
   )
-    finaleSkip();
+    lfSkip(false, true) || finaleSkip();
 });
 cv.addEventListener('pointermove', e => {
   if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= 14) tap = null; // 拖出去过就不算点

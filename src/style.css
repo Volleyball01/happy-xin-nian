@@ -1443,6 +1443,9 @@ body.finale #dash,
 body.finale #ult {
   visibility: hidden;
 }
+body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #labbtn, #row > div:first-child) {
+  visibility: hidden;
+}
 #panel.hold #acts {
   pointer-events: none;
 }
@@ -2210,4 +2213,59 @@ body.finale #ult {
   .pz-yr {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* 合影贺卡：盖在结算页上面，图按屏幕高度缩放 */
+#shot {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #2a0a10f2;
+  color: var(--paper);
+  text-align: center;
+}
+#shot img {
+  min-height: 0;
+  max-width: min(100%, 640px);
+  max-height: calc(100% - 104px);
+  object-fit: contain;
+  border-radius: 8px;
+  -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+#shot img[hidden] {
+  display: none;
+}
+#shot p {
+  margin: 0;
+  font-size: 14px;
+}
+#shot div {
+  display: flex;
+  gap: 12px;
+}
+#shot button {
+  min-width: 128px;
+  min-height: 44px;
+  border: 2px solid var(--gold, #f0b429);
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#shot button.sub {
+  background: transparent;
+}
+#shot button:disabled {
+  opacity: 0.5;
 }

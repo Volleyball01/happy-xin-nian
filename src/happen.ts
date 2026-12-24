@@ -26,6 +26,9 @@ import { mjStart, mjStep, hbmanStart, hbmanStep, hbmanEnd, side2Tick, side2Stop 
 import { mjGround, mjTop, mjScreen, hbmanGround, hbmanTop } from './happen2-draw';
 import { WF } from './happen3-data';
 import { wfStart, wfStep, wfGround } from './happen3';
+import { PARADE, PHOTO } from './parade-data';
+import { parStart, parStep, parEnd, parGround, parTop } from './parade';
+import { phStart, phStep, phGround, phTop, phScreen } from './photo';
 
 // 数值都在这里
 export const HAP = {
@@ -454,6 +457,28 @@ export const HAPS: Record<string, HapDef> = {
     start: s => wfStart(s),
     step: (s, dt) => wfStep(s, dt),
     ground: s => wfGround(s),
+  },
+  parade: {
+    n: '庙会巡游队',
+    d: `舞狮锣鼓穿场走 ${PARADE.sec} 秒。走在金圈里武器冷却快 ${Math.round(PARADE.cd * 100)}%，小怪被推开。开头 ${PARADE.grace} 秒之后跟上 ${Math.ceil((PARADE.sec - PARADE.grace) * PARADE.need)} 秒，得 ${PARADE.coin} 铜钱、回血 ${Math.round(PARADE.heal * 100)}%`,
+    icon: 'hapParade',
+    span: PARADE.sec + 4,
+    start: s => parStart(s),
+    step: (s, dt) => parStep(s, dt),
+    end: () => parEnd(),
+    ground: s => parGround(s),
+    top: s => parTop(s),
+  },
+  photo: {
+    n: '来拍全家福',
+    d: `摄影师倒数 ${PHOTO.sec} 秒，站进取景框，妖怪种类越多越好。框里小怪定住 ${PHOTO.stun} 秒，每种 ${PHOTO.coin} 铜钱，最多 ${PHOTO.max}`,
+    icon: 'hapPhoto',
+    span: PHOTO.sec + 4,
+    start: s => phStart(s),
+    step: (s, dt) => phStep(s, dt),
+    ground: s => phGround(s),
+    top: s => phTop(s),
+    screen: s => phScreen(s),
   },
 };
 

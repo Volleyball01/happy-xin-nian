@@ -11,6 +11,7 @@ import { finaleStart } from './finale';
 import { briefHtml } from './brief';
 import { cardBox, cardNote } from './card';
 import { flagRow } from './flag';
+import { ksOpen } from './keepsake';
 import { begin, menu } from './menu';
 
 // 数值表：改平衡只动这里。
@@ -123,6 +124,7 @@ export function endDawn() {
       info,
       acts: [
         [END_TXT.dawnContinue, endEnterDm],
+        ['看合影', () => ksOpen(true), 1],
         [END_TXT.giveUp, endDawnLeave, 1],
       ],
     });
@@ -156,6 +158,7 @@ export function endGiveUp() {
     info: endInfo(n),
     acts: [
       [END_TXT.restart, () => begin(P.daily)],
+      ['看合影', () => ksOpen(!!P.won), 1],
       [
         END_TXT.backMenu,
         () => {

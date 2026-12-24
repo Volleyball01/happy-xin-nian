@@ -22,6 +22,8 @@ import { pcStop } from './papercut';
 import { rivalStop } from './rival';
 import { pcInfo } from './papercut-draw';
 import { festClear } from './door';
+import { lfOn, lfSkip, lfStart } from './lantern';
+import { ksOpen } from './keepsake';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -39,6 +41,17 @@ export const dmgs = () => {
 export function pause() {
   if (mode === 'play') {
     if (P.winT > 0) finaleStart(); // 刚赢就切后台、关网页：先把成绩存下来
+    if (lfOn()) {
+      setMode('pause');
+      setOpts([]);
+      panel('歇一会儿', '已经过关啦，成绩记好了。', {
+        acts: [
+          ['接着逛', pause],
+          ['结束巡游', () => lfSkip(true), 1],
+        ],
+      });
+      return;
+    }
     if (P.lab && !(P.winT > 0)) {
       labOpen();
       return;
@@ -68,7 +81,7 @@ export function pause() {
             ],
     });
   } else if (mode === 'pause') {
-    if (P.lab && labIsOpen()) {
+    if (P.lab && !lfOn() && labIsOpen()) {
       labResume();
       return;
     }
@@ -146,6 +159,7 @@ export function over(win) {
         info,
         acts: [
           ['重新配置', labReconfig],
+          ['看合影', () => ksOpen(win), 1],
           ['回主菜单', labToMenu, 1],
         ],
       },
@@ -171,6 +185,21 @@ export function over(win) {
         ],
       ]
     : [];
+  // 整段演出跳过去了、或者选了直接看结算的，这里还能去逛
+  const lf =
+    win && !P.lfSeen
+      ? [
+          [
+            '看元宵巡游',
+            () => {
+              P.winPay = n; // 结过账了，回来别再算一次
+              lfStart(() => over(true));
+            },
+            1,
+          ],
+        ]
+      : [];
+  const pic = [['看合影', () => ksOpen(win), 1]];
   const html = briefHtml(win ? 'win' : 'dead') + cardBox();
   const boss = BS.find(q => q.fin),
     left = boss && Math.ceil((boss.hp / boss.mhp) * 100);
@@ -195,6 +224,8 @@ export function over(win) {
           },
           1,
         ],
+        ...pic,
+        ...lf,
         ...cp,
       ],
     });
@@ -212,6 +243,7 @@ export function over(win) {
           },
           1,
         ],
+        ...pic,
         ...cp,
       ],
     });
@@ -238,6 +270,7 @@ export function over(win) {
             },
             1,
           ],
+          ...pic,
           ...cp,
         ],
       },

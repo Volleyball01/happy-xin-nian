@@ -1453,6 +1453,9 @@ body.finale #dash,
 body.finale #ult {
   visibility: hidden;
 }
+body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #labbtn, #row > div:first-child) {
+  visibility: hidden;
+}
 #panel.hold #acts {
   pointer-events: none;
 }
@@ -2221,6 +2224,61 @@ body.finale #ult {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 合影贺卡：盖在结算页上面，图按屏幕高度缩放 */
+#shot {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #2a0a10f2;
+  color: var(--paper);
+  text-align: center;
+}
+#shot img {
+  min-height: 0;
+  max-width: min(100%, 640px);
+  max-height: calc(100% - 104px);
+  object-fit: contain;
+  border-radius: 8px;
+  -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+#shot img[hidden] {
+  display: none;
+}
+#shot p {
+  margin: 0;
+  font-size: 14px;
+}
+#shot div {
+  display: flex;
+  gap: 12px;
+}
+#shot button {
+  min-width: 128px;
+  min-height: 44px;
+  border: 2px solid var(--gold, #f0b429);
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#shot button.sub {
+  background: transparent;
+}
+#shot button:disabled {
+  opacity: 0.5;
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -2459,7 +2517,9 @@ function sprite(w, h, fn, edge = 2.5) {
 		f,
 		w: w + 10,
 		h: h + 10,
-		url: n.toDataURL()
+		url: n.toDataURL(),
+		fn,
+		edge
 	};
 }
 var put = (s, x, y, k = 1, flip = 1, rot = 0, fl) => {
@@ -7436,7 +7496,7 @@ var NF_FLOWER = texOf(300, 300, 1.5, () => {
 	g.fillRect(-150, -150, 300, 300);
 });
 var NF_FONT = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,serif`;
-function brush$1(s, x, y, z, t, l, col, edge, rot = -.12) {
+function brush$2(s, x, y, z, t, l, col, edge, rot = -.12) {
 	const k = calm ? 1 : t < .12 ? 1.7 - t / .12 * .8 : 1 - .1 * Math.max(0, 1 - (t - .12) * 8) * -1, a = clamp(Math.min(t * 16, (l - t) * 4), 0, 1);
 	if (a <= 0) return;
 	g.save();
@@ -7725,7 +7785,7 @@ function gongWave(o) {
 		g.lineWidth = (i ? 4 : 9) * (1 - q * .4);
 		g.stroke();
 	}
-	brush$1("咣！", o.x, o.y - 96 - 14 * o.t, 74, o.t, 1.1, "#ffe08a", "#9c1c22");
+	brush$2("咣！", o.x, o.y - 96 - 14 * o.t, 74, o.t, 1.1, "#ffe08a", "#9c1c22");
 }
 var popTex = [];
 var popStar = (v) => {
@@ -7749,8 +7809,8 @@ function popDraw(e) {
 	circ(e.x + 6, e.y - 10 - 26 * q, r * .8, "#e9ddcc");
 	g.globalAlpha = 1 - q;
 	stamp(g, popTex[e.i % 4] ??= texOf(150, 150, 2, () => popStar(e.i % 4)), e.x, e.y, r * (1 - q * .25) / 52);
-	if (e.i % 6 === 2) brush$1("啪", e.x + 20, e.y - 34 - 20 * q, 30, e.t, e.l, "#fff3c4", "#b81f27", e.i % 4 * .1 - .15);
-	if (e.big) brush$1("砰！", e.x, e.y - 60, 60, e.t, e.l, "#ffe08a", "#b81f27");
+	if (e.i % 6 === 2) brush$2("啪", e.x + 20, e.y - 34 - 20 * q, 30, e.t, e.l, "#fff3c4", "#b81f27", e.i % 4 * .1 - .15);
+	if (e.big) brush$2("砰！", e.x, e.y - 60, 60, e.t, e.l, "#ffe08a", "#b81f27");
 }
 function roarDraw(e) {
 	const q = e.t / e.l;
@@ -7760,7 +7820,7 @@ function roarDraw(e) {
 		g.globalAlpha = (1 - p) * .75;
 		arc("#8fb9e8", 12 * (1 - p) + 2, e.x, e.y, 60 + 420 * p, 0, TAU);
 	}
-	brush$1("吼！", e.x, e.y - 100, 64, e.t, e.l, "#dff2ff", "#28466e", .08);
+	brush$2("吼！", e.x, e.y - 100, 64, e.t, e.l, "#dff2ff", "#28466e", .08);
 }
 function awayDraw(e) {
 	const t = e.t, run = Math.max(0, t - .42), x = e.x + e.d * (330 * run + 260 * run * run), hop = calm ? 0 : run ? Math.abs(Math.sin(run * 14)) * 20 : Math.sin(Math.min(1, t / .42) * Math.PI) * 36, y = e.y - hop - 26 * run;
@@ -7824,7 +7884,7 @@ function tearDraw(e) {
 			poly(i % 4 ? cols[i % cols.length] : "#fffaf0", x - c, y - n, x + n * .7, y - c * .7, x + c, y + n * .6);
 		}
 	}
-	brush$1("刺啦！", e.x + 6, e.y - 122, 72, t, 1.15, "#fff", RED, -.1);
+	brush$2("刺啦！", e.x + 6, e.y - 122, 72, t, 1.15, "#fff", RED, -.1);
 }
 function tipArrow(N) {
 	let o = null, d = 1e9;
@@ -10043,6 +10103,473 @@ SP.hapFu = sprite(44, 44, () => {
 	g.restore();
 });
 
+// src/parade-data.ts
+var PARADE = {
+	sec: 20,
+	v: 80,
+	cd: .25,
+	r: 120,
+	grace: 3,
+	need: .85,
+	coin: 30,
+	heal: .15,
+	half: 46,
+	push: 240,
+	beat: .42
+};
+var PAR_LINE = [
+	["lion", 0],
+	["drum", 100],
+	["stilt", 200],
+	["float", 320],
+	["kid", 430],
+	["kid", 490]
+];
+var PHOTO = {
+	sec: 10,
+	w: 360,
+	h: 270,
+	dist: [90, 150],
+	stun: 3,
+	coin: 8,
+	max: 48,
+	hold: 1.2,
+	keep: 24
+};
+
+// src/parade-draw.ts
+var parLantern = (x, y, r) => {
+	line(INK, 1.4, x, y - r - 4, x, y - r);
+	ell(x, y, r, r * .82, RED);
+	ell(x, y, r * .42, r * .82, "#e8453c");
+	rect(GOLD, x - r * .55, y - r, r * 1.1, 3, 1);
+	rect(GOLD, x - r * .55, y + r * .72, r * 1.1, 3, 1);
+	line(GOLD, 1.5, x, y + r, x, y + r + 6);
+};
+var parLegs = (x, k, pants) => {
+	line(pants, 7, x - 4, 18, x - 5 + k, 31);
+	line(pants, 7, x + 4, 18, x + 5 - k, 31);
+	rect(GOLD, x - 10 + k, 29, 10, 5, 2);
+	rect(GOLD, x - k, 29, 10, 5, 2);
+};
+var parWheel = (x, y, k) => {
+	circ(x, y, 9, "#5a2f16");
+	circ(x, y, 6, "#b5733f");
+	for (let i = 0; i < 4; i++) {
+		const a = i / 4 * TAU + k * .18;
+		line("#5a2f16", 1.6, x, y, x + Math.cos(a) * 7, y + Math.sin(a) * 7);
+	}
+	circ(x, y, 2.4, GOLD);
+};
+var PAR_ART = {
+	lion: [
+		110,
+		82,
+		(k) => {
+			parLegs(-26, -k, "#c9252d");
+			parLegs(18, k, "#c9252d");
+			ell(-12, 6, 36, 17, "#c9252d");
+			for (let i = 0; i < 5; i++) arc(GOLD, 2.6, -38 + i * 12, 2, 8, .2, Math.PI - .2);
+			for (let i = 0; i < 7; i++) circ(-42 + i * 10, 20, 3.6, PAPER);
+			poly(GOLD, -46, 2, -53, -10 + k, -40, -4);
+			circ(-52, -11 + k, 5, PAPER);
+			g.save();
+			g.translate(24, -2 - Math.abs(k));
+			circ(0, -2, 22, "#e2403a");
+			for (let i = 0; i < 11; i++) {
+				const a = i / 11 * TAU;
+				circ(Math.cos(a) * 21, -2 + Math.sin(a) * 20, 4.4, PAPER);
+			}
+			circ(0, -2, 17, RED);
+			line(GOLD, 4, -12, -18, -3, -14);
+			line(GOLD, 4, 12, -18, 3, -14);
+			circ(0, -21, 4, "#2f9e8f");
+			for (const d of [-7, 8]) {
+				circ(d, -7, 6, "#fff");
+				circ(d + 1.5, -7, 3, INK);
+			}
+			ell(2, 2, 6, 4, GOLD);
+			rect("#7a0f18", -10, 8, 24, 8, 4);
+			rect("#fff", -7, 8, 18, 3);
+			g.restore();
+		}
+	],
+	drum: [
+		96,
+		86,
+		(k) => {
+			parLegs(-26, k, "#27323a");
+			g.save();
+			g.translate(-26, -6);
+			rect("#2f6ea8", -10, 4, 20, 22, 6);
+			rect(GOLD, -10, 16, 20, 4);
+			face();
+			rect(RED, -13, -17, 26, 6, 3);
+			g.restore();
+			line("#2f6ea8", 6, -20, 0, -4, -8 - k * 2);
+			line("#8a4b2a", 3, -4, -8 - k * 2, 10, -16 - k * 2);
+			circ(10, -16 - k * 2, 4, RED);
+			circ(16, 4, 21, "#8a1c22");
+			circ(16, 4, 17, PAPER);
+			circ(16, 4, 10, RED);
+			circ(16, 4, 5, GOLD);
+			for (let i = 0; i < 10; i++) {
+				const a = i / 10 * TAU;
+				circ(16 + Math.cos(a) * 19, 4 + Math.sin(a) * 19, 1.8, GOLD);
+			}
+			parWheel(2, 27, k);
+			parWheel(32, 27, k);
+		}
+	],
+	stilt: [
+		64,
+		104,
+		(k) => {
+			line("#8a4b2a", 4, -6, 10, -7 + k, 42);
+			line("#8a4b2a", 4, 6, 10, 7 - k, 42);
+			rect("#8a4b2a", -11 + k, 39, 9, 4, 1);
+			rect("#8a4b2a", 3 - k, 39, 9, 4, 1);
+			g.save();
+			g.translate(0, -18);
+			body(0, "#e8762c", "#2f9e8f", "#fff");
+			face();
+			rect(INK, -13, -17, 26, 6, 3);
+			for (const x of [
+				-9,
+				0,
+				9
+			]) circ(x, -18, 4, x ? "#e5566a" : GOLD);
+			circ(17, 16 - k, 9, "#c98a1f");
+			circ(17, 16 - k, 6, GOLD);
+			circ(17, 16 - k, 2.4, "#c98a1f");
+			g.restore();
+		}
+	],
+	float: [
+		130,
+		112,
+		(k) => {
+			rect("#8a4b2a", -52, 16, 104, 16, 5);
+			poly(RED, -56, 2, 56, 2, 50, 20, -50, 20);
+			line(GOLD, 3, -54, 4, 54, 4);
+			for (let i = -4; i <= 4; i++) ell(i * 12, 20, 6, 9, i % 2 ? "#e58a96" : "#f7b7c0");
+			g.save();
+			g.translate(0, -22 - k * .5);
+			g.rotate(-.2);
+			poly("#e8453c", -24, 0, -42, -16, -36, 2, -42, 18);
+			ell(2, 0, 30, 19, "#f0762c");
+			ell(4, 6, 24, 11, "#ffd75e");
+			for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j++) arc(RED, 2, -14 + i * 11, j * 9, 6, -1.2, 1.2);
+			poly(RED, -6, -16, 6, -32, 16, -16);
+			circ(19, -5, 6, "#fff");
+			circ(20.5, -5, 3, INK);
+			arc(INK, 2, 28, 3, 4, 1.6, 3.6);
+			g.restore();
+			for (const x of [-44, 44]) {
+				line("#8a4b2a", 3, x, 4, x, -34);
+				parLantern(x, -34, 10);
+			}
+			parWheel(-34, 34, k);
+			parWheel(34, 34, k);
+		}
+	],
+	kid: [
+		62,
+		76,
+		(k) => {
+			g.save();
+			g.translate(-6, 6);
+			g.scale(.86, .86);
+			body(k, "#e2566c", "#f0b429");
+			face();
+			for (const d of [-1, 1]) {
+				circ(d * 11, -15, 6, INK);
+				circ(d * 11, -10, 2.6, RED);
+			}
+			g.fillStyle = INK;
+			g.beginPath();
+			g.arc(0, -8, 13, Math.PI, 0);
+			g.fill();
+			g.restore();
+			line("#8a4b2a", 2.4, 6, 14, 20, -12);
+			parLantern(21, 2 + k * .5, 10);
+		}
+	]
+};
+var PAR_SP = Object.fromEntries(Object.entries(PAR_ART).map(([k, [w, h, fn]]) => [k, [sprite(w, h, () => fn(3)), sprite(w, h, () => fn(-3))]]));
+var parSprite = (k) => PAR_SP[k][0];
+function parMember(k, x, y, t, i, dir, z = 1) {
+	const step = (t * 5 + i | 0) % 2, hop = calm ? 0 : -Math.abs(Math.sin(t * 7.5 + i * 1.3)) * (k === "float" || k === "drum" ? 2 : 5);
+	ell(x, y + 36 * z, (k === "lion" || k === "float" || k === "drum" ? 46 : 18) * z, 8 * z, "#0c3d3977");
+	put(PAR_SP[k][step], x, y + hop, z, dir, k === "lion" && !calm ? Math.sin(t * 4) * .06 : 0);
+}
+SP.hapParade = sprite(56, 48, () => {
+	parLantern(-12, -2, 13);
+	circ(12, 6, 15, "#8a1c22");
+	circ(12, 6, 11, PAPER);
+	circ(12, 6, 5, RED);
+});
+SP.hapPhoto = sprite(56, 48, () => {
+	line("#5a2f16", 4, 0, 4, -14, 22);
+	line("#5a2f16", 4, 0, 4, 14, 22);
+	line("#5a2f16", 4, 0, 4, 0, 22);
+	rect(INK, -19, -17, 38, 24, 5);
+	circ(2, -5, 9, PAPER);
+	circ(2, -5, 5, "#3d7fc4");
+	rect(RED, -15, -21, 12, 5, 2);
+	circ(13, -12, 2.4, GOLD);
+});
+var parCamera = () => {
+	poly("#27323a", -34, -30, -22, -30, -20, 0, -36, 0);
+	rect("#6b4a34", -42, -58, 28, 32, 8);
+	g.save();
+	g.translate(-28, -68);
+	face();
+	rect(INK, -13, -19, 26, 7, 3);
+	ell(2, -17, 16, 4, INK);
+	g.restore();
+	line("#5a2f16", 4, 8, -38, -6, 0);
+	line("#5a2f16", 4, 8, -38, 22, 0);
+	line("#5a2f16", 4, 8, -38, 8, 2);
+	rect(INK, -8, -62, 34, 26, 5);
+	circ(9, -49, 9, PAPER);
+	circ(9, -49, 5.5, "#3d7fc4");
+	circ(11, -51, 2, "#fff");
+	rect(RED, -4, -68, 14, 7, 2);
+	line("#6b4a34", 6, -20, -50, -6, -52);
+};
+SP.parCamera = sprite(96, 180, parCamera);
+
+// src/parade.ts
+var PAR_LEN = PAR_LINE[PAR_LINE.length - 1][1];
+function parStart(s) {
+	const dir = s.r() < .5 ? 1 : -1;
+	Object.assign(s, {
+		dir,
+		y: P.y + (s.r() - .5) * 140,
+		x: P.x - dir * (W / 2 + 40),
+		in: 0,
+		near: false,
+		beat: 0,
+		n: 0
+	});
+	note("庙会巡游队来啦！跟着走，武器更快", 28);
+}
+var parDist = (s, x, y) => {
+	const back = clamp((s.x - x) * s.dir, 0, PAR_LEN);
+	return Math.hypot(x - (s.x - s.dir * back), y - s.y);
+};
+function parBeat(n) {
+	if (!ac) return;
+	const t = ac.currentTime, step = n % 8;
+	tone(step % 4 === 0 ? 98 : 140, t, .16, step % 4 === 0 ? .14 : .07, "sine", 55);
+	if (step === 3 || step === 7) tone(392, t, .5, .045, "sawtooth", 370);
+	if (step % 2) tone(2400, t, .05, .012, "square");
+	if (step % 2 === 0) tone([
+		784,
+		880,
+		1047,
+		880
+	][(n >> 1) % 4], t, .2, .025, "triangle");
+}
+function parStep(s, dt) {
+	s.x += s.dir * PARADE.v * dt;
+	s.near = parDist(s, P.x, P.y) <= PARADE.r;
+	P.inParade = s.near;
+	if (s.near && s.t > PARADE.grace) s.in += dt;
+	if ((s.beat -= dt) <= 0) {
+		s.beat += PARADE.beat;
+		parBeat(s.n++);
+	}
+	for (const e of E) {
+		if (e.hp <= 0 || e.boss || e.el > 2 || e.k === "thief" || e.k === "hbman") continue;
+		const back = (s.x - e.x) * s.dir, need = PARADE.half + e.r - Math.abs(e.y - s.y);
+		if (need <= 0 || back < -60 || back > PAR_LEN + 40) continue;
+		e.y += (e.y > s.y || e.y === s.y && e.id % 2 ? 1 : -1) * Math.min(need, PARADE.push * dt);
+	}
+	if (s.t < PARADE.sec) return false;
+	if (s.in >= (PARADE.sec - PARADE.grace) * PARADE.need) {
+		coinPop(P.x, P.y, PARADE.coin);
+		say("铜钱 +" + PARADE.coin, P.x, P.y - 66, "#ffe08a", 18);
+		heal(P.mhp * PARADE.heal);
+		spark(P.x, P.y, 26, [
+			GOLD,
+			RED,
+			PAPER
+		], 260);
+		note("全程跟下来啦，沾了一身喜气！", 28);
+	} else note("巡游队走远啦", 24);
+	return true;
+}
+function parEnd() {
+	P.inParade = false;
+}
+var parFade = (s) => clamp(Math.min(s.t * 2, (PARADE.sec - s.t) / 1.2), 0, 1);
+function parList() {
+	const s = P.hap?.cur;
+	if (s?.k !== "parade") return [];
+	return PAR_LINE.map(([m, off], i) => ({
+		par: {
+			m,
+			i,
+			s
+		},
+		x: s.x - s.dir * off,
+		y: s.y + (m === "kid" ? i % 2 ? -18 : 20 : 0)
+	}));
+}
+function parDraw(o) {
+	const { m, i, s } = o.par;
+	g.globalAlpha = parFade(s);
+	parMember(m, o.x, o.y, s.t, i, s.dir);
+	g.globalAlpha = 1;
+}
+function parGround(s) {
+	const a = s.x, b = s.x - s.dir * PAR_LEN, x0 = Math.min(a, b), x1 = Math.max(a, b);
+	g.save();
+	g.globalAlpha = parFade(s) * (s.near ? .2 : .12);
+	g.fillStyle = s.near ? "#ffd35e" : "#fff3da";
+	g.beginPath();
+	g.roundRect(x0 - PARADE.r, s.y - PARADE.r, x1 - x0 + PARADE.r * 2, PARADE.r * 2, PARADE.r);
+	g.fill();
+	g.globalAlpha = parFade(s) * .85;
+	g.strokeStyle = GOLD;
+	g.lineWidth = 3;
+	g.setLineDash?.([14, 12]);
+	g.lineDashOffset = calm ? 0 : -s.t * 30 * s.dir;
+	g.stroke();
+	g.setLineDash?.([]);
+	g.restore();
+}
+function parTop(s) {
+	if (s.t > PARADE.sec - .5) return;
+	const str = s.near ? `跟着巡游：冷却 -${pct(PARADE.cd)}　${Math.floor(s.in)} / ${Math.ceil((PARADE.sec - PARADE.grace) * PARADE.need)} 秒` : "走进金圈，武器更快";
+	g.font = "700 14px system-ui,\"Microsoft YaHei\",sans-serif";
+	g.textAlign = "center";
+	g.lineJoin = "round";
+	g.lineWidth = 3.5;
+	g.strokeStyle = "#3a1416";
+	g.strokeText(str, P.x, P.y - 58);
+	g.fillStyle = s.near ? "#ffe36e" : "#fff";
+	g.fillText(str, P.x, P.y - 58);
+}
+
+// src/photo.ts
+function phStart(s) {
+	const a = s.r() * TAU, d = PHOTO.dist[0] + s.r() * (PHOTO.dist[1] - PHOTO.dist[0]);
+	const mx = Math.max(0, W / 2 - PHOTO.w / 2 - 110), my = Math.max(0, H / 2 - PHOTO.h / 2 - 100);
+	Object.assign(s, {
+		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+		y: P.y + clamp(Math.sin(a) * d, -my, my),
+		sec: PHOTO.sec + 1,
+		snap: 0,
+		res: null
+	});
+	note("来拍全家福！妖怪越多样越好", 24);
+}
+var phIn = (s, o, pad = 0) => Math.abs(o.x - s.x) < PHOTO.w / 2 + pad && Math.abs(o.y - s.y) < PHOTO.h / 2 + pad;
+var phKinds = (s) => [...new Set(E.filter((e) => e.hp > 0 && phIn(s, e)).map((e) => e.k))];
+function phShoot(s) {
+	if (ac) {
+		const t = ac.currentTime;
+		tone(1800, t, .04, .09, "square", 600);
+		tone(900, t + .09, .06, .08, "square", 300);
+	}
+	const me = phIn(s, P), kinds = phKinds(s);
+	if (!me) {
+		s.res = "人没进框，白拍啦";
+		note(s.res, 26);
+		return;
+	}
+	const inside = E.filter((e) => e.hp > 0 && phIn(s, e));
+	for (const e of inside) if (!e.boss && !(e.el > 2)) e.stun = Math.max(e.stun || 0, PHOTO.stun);
+	const coin = Math.min(PHOTO.max, kinds.length * PHOTO.coin);
+	if (coin) {
+		coinPop(P.x, P.y, coin);
+		say("铜钱 +" + coin, P.x, P.y - 66, "#ffe08a", 18);
+	}
+	spark(P.x, P.y, 20, [
+		GOLD,
+		RED,
+		PAPER
+	], 240);
+	s.res = kinds.length ? `咔嚓！框进了 ${kinds.length} 种妖怪` : "咔嚓！拍了张单人照";
+	note(s.res, 28);
+	if (P.photo && P.photo.kinds.length > kinds.length) return;
+	const first = kinds.map((k) => inside.find((e) => e.k === k)), list = [...first, ...inside.filter((e) => !first.includes(e))].slice(0, PHOTO.keep);
+	P.photo = {
+		kinds,
+		list: list.map((e) => [
+			e.k,
+			Math.round(e.x - s.x),
+			Math.round(e.y - s.y)
+		]),
+		me: [Math.round(P.x - s.x), Math.round(P.y - s.y)],
+		pose: P.dash > 0 ? "roll" : P.walk ? "walk" : "stand"
+	};
+}
+function phStep(s, dt) {
+	if (s.snap) return (s.snap += dt) > PHOTO.hold;
+	const was = Math.ceil(s.sec);
+	s.sec -= dt;
+	if (s.sec > 0) {
+		if (Math.ceil(s.sec) < was && ac) tone(s.sec < 3 ? 880 : 660, ac.currentTime, .09, .05, "sine");
+		return false;
+	}
+	s.snap = .001;
+	phShoot(s);
+	return false;
+}
+function phText(str, x, y, z, c = "#fff") {
+	g.font = `800 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.lineJoin = "round";
+	g.lineWidth = z * .22;
+	g.strokeStyle = INK;
+	g.strokeText(str, x, y);
+	g.fillStyle = c;
+	g.fillText(str, x, y);
+}
+function phGround(s) {
+	const x = s.x - PHOTO.w / 2, y = s.y - PHOTO.h / 2;
+	g.globalAlpha = .12;
+	g.fillStyle = phIn(s, P) ? "#ffd35e" : "#fff";
+	g.fillRect(x, y, PHOTO.w, PHOTO.h);
+	g.globalAlpha = 1;
+	g.strokeStyle = phIn(s, P) ? GOLD : "#fff";
+	g.lineWidth = 5;
+	g.lineCap = "round";
+	for (const [dx, dy] of [
+		[0, 0],
+		[1, 0],
+		[0, 1],
+		[1, 1]
+	]) {
+		const cx = x + dx * PHOTO.w, cy = y + dy * PHOTO.h;
+		g.beginPath();
+		g.moveTo(cx + (dx ? -44 : 44), cy);
+		g.lineTo(cx, cy);
+		g.lineTo(cx, cy + (dy ? -44 : 44));
+		g.stroke();
+	}
+	put(SP.parCamera, s.x, s.y + PHOTO.h / 2 - 6, .9);
+}
+function phTop(s) {
+	if (s.snap) return;
+	const n = phKinds(s).length, y = s.y - PHOTO.h / 2;
+	phText(String(Math.ceil(s.sec)), s.x, y + 52, 46, s.sec < 3 ? "#ffe36e" : "#fff");
+	phText(phIn(s, P) ? `框里有 ${n} 种妖怪` : "快站进框里！", s.x, y - 10, 17, phIn(s, P) ? "#ffe36e" : "#fff");
+}
+function phScreen(s) {
+	if (!s.snap) return;
+	const a = 1 - s.snap / (calm ? .3 : .45);
+	if (a <= 0) return;
+	g.globalAlpha = a * (calm ? .35 : .9);
+	g.fillStyle = "#fff";
+	g.fillRect(0, 0, W, H);
+	g.globalAlpha = 1;
+}
+
 // src/happen.ts
 var HAP = {
 	from: 95,
@@ -10447,6 +10974,28 @@ var HAPS = {
 		start: (s) => wfStart(s),
 		step: (s, dt) => wfStep(s, dt),
 		ground: (s) => wfGround(s)
+	},
+	parade: {
+		n: "庙会巡游队",
+		d: `舞狮锣鼓穿场走 ${PARADE.sec} 秒。走在金圈里武器冷却快 ${Math.round(PARADE.cd * 100)}%，小怪被推开。开头 ${PARADE.grace} 秒之后跟上 ${Math.ceil((PARADE.sec - PARADE.grace) * PARADE.need)} 秒，得 ${PARADE.coin} 铜钱、回血 ${Math.round(PARADE.heal * 100)}%`,
+		icon: "hapParade",
+		span: PARADE.sec + 4,
+		start: (s) => parStart(s),
+		step: (s, dt) => parStep(s, dt),
+		end: () => parEnd(),
+		ground: (s) => parGround(s),
+		top: (s) => parTop(s)
+	},
+	photo: {
+		n: "来拍全家福",
+		d: `摄影师倒数 ${PHOTO.sec} 秒，站进取景框，妖怪种类越多越好。框里小怪定住 ${PHOTO.stun} 秒，每种 ${PHOTO.coin} 铜钱，最多 ${PHOTO.max}`,
+		icon: "hapPhoto",
+		span: PHOTO.sec + 4,
+		start: (s) => phStart(s),
+		step: (s, dt) => phStep(s, dt),
+		ground: (s) => phGround(s),
+		top: (s) => phTop(s),
+		screen: (s) => phScreen(s)
 	}
 };
 function hapSave() {
@@ -11756,6 +12305,163 @@ function enemies(dt) {
 	setE(E.filter((e) => e.hp > 0));
 }
 
+// src/lantern.ts
+var LANTERN = {
+	sec: 23,
+	skipAfter: .8,
+	walk: 230,
+	scroll: 46,
+	lamp: 118,
+	lamp0: 160,
+	touch: 46,
+	fade: .8,
+	drift: [3, 4]
+};
+var lfOn = () => !!P?.lf && !P.lf.done;
+var lfArea = () => ({
+	top: H * .43,
+	mid: H * .6,
+	bot: H * .86
+});
+var lfLampAt = (i) => {
+	const a = lfArea();
+	return {
+		x: LANTERN.lamp0 + i * LANTERN.lamp,
+		y: i % 2 ? a.bot + 6 : a.top + 8
+	};
+};
+function lfColumn() {
+	const bosses = [...new Set(P.beaten || [])].filter((k) => k === "xi" || k === "king");
+	const list = [
+		["lion", 120],
+		["drum", 110],
+		["stilt", 90],
+		["float", 160],
+		["kid", 70],
+		["kid", 70],
+		...bosses.map((k) => [k, 170]),
+		...P.rv?.friend ? [["rival", 110]] : [],
+		[P.beaten?.includes("boss2") ? "boss2" : "boss", 220]
+	];
+	return list;
+}
+function lfStart(after) {
+	setMode("play");
+	setOpts([]);
+	$("panel").hidden = true;
+	if (!P.lab && !M.lantern) {
+		M.lantern = 1;
+		save();
+	}
+	let off = 0;
+	const col = lfColumn().map(([k, w]) => {
+		off += w / 2;
+		const q = {
+			k,
+			off
+		};
+		off += w / 2;
+		return q;
+	});
+	P.lfSeen = 1;
+	P.lf = {
+		t: 0,
+		done: false,
+		after,
+		col,
+		x: W * .5,
+		y: lfArea().mid + 86,
+		face: 1,
+		walk: 0,
+		lit: {},
+		n: 0,
+		beat: 0,
+		beatN: 0
+	};
+}
+function lfOffer(after) {
+	if (!M.lantern) return lfStart(after);
+	setMode("pick");
+	setOpts([]);
+	panel("元宵大巡游", "灯会长街摆好啦，要去逛逛吗？", { acts: [["看巡游", () => lfStart(after)], [
+		"直接看结算",
+		after,
+		1
+	]] });
+	$("panel").classList.add("hold");
+	setTimeout(() => $("panel").classList.remove("hold"), 450);
+}
+function lfHead() {
+	const s = P.lf, tail = s.col[s.col.length - 1].off, a = W * .86, b = Math.max(a, tail + W * .3), [d0, d1] = LANTERN.drift, k = clamp((s.t - d0) / (LANTERN.sec - d0 - d1), 0, 1);
+	return a + (b - a) * k;
+}
+function lfLight(s, i) {
+	s.lit[i] = s.t + .001;
+	const n = s.n++;
+	if (ac) {
+		tone(hz([
+			72,
+			74,
+			76,
+			79,
+			81
+		][n % 5] + (n % 10 > 4 ? 12 : 0)), ac.currentTime, .35, .07, "triangle");
+		sfx("pop");
+	}
+}
+function lfStep(dt, mv) {
+	const s = P.lf, a = lfArea();
+	s.t += dt;
+	s.x = clamp(s.x + mv[0] * LANTERN.walk * dt, 30, W - 30);
+	s.y = clamp(s.y + mv[1] * LANTERN.walk * dt, a.top, a.bot);
+	if (Math.abs(mv[0]) > .1) s.face = Math.sign(mv[0]);
+	s.walk = mv[0] || mv[1] ? s.walk + dt : 0;
+	const cam = s.t * LANTERN.scroll, first = Math.max(0, Math.floor((cam - 100 - LANTERN.lamp0) / LANTERN.lamp));
+	for (let i = first; i < first + W / LANTERN.lamp + 4; i++) {
+		const q = lfLampAt(i);
+		if (!s.lit[i] && Math.hypot(q.x - cam - s.x, q.y - (s.y + 24)) < LANTERN.touch) lfLight(s, i);
+	}
+	if (ac && (s.beat -= dt) <= 0) {
+		s.beat += .45;
+		const t = ac.currentTime, step = s.beatN++ % 8;
+		tone(step % 4 === 0 ? 98 : 140, t, .16, step % 4 === 0 ? .11 : .055, "sine", 55);
+		if (step === 7) tone(392, t, .5, .035, "sawtooth", 370);
+		const song = [
+			72,
+			74,
+			76,
+			79,
+			76,
+			79,
+			81,
+			79,
+			76,
+			74,
+			72,
+			74,
+			76,
+			74,
+			72,
+			69
+		];
+		tone(hz(song[s.beatN % song.length]), t, .3, .03 + .008 * hash(s.beatN, 2), "triangle");
+	}
+	if (s.t >= LANTERN.sec) lfEnd();
+}
+function lfEnd() {
+	if (!lfOn()) return;
+	P.lf.done = true;
+	P.lf.lit = {};
+	$("panel").classList.add("hold");
+	setTimeout(() => $("panel").classList.remove("hold"), 450);
+	P.lf.after();
+}
+function lfSkip(force = false) {
+	if (!lfOn() || !force && mode !== "play") return false;
+	if (force || P.lf.t >= LANTERN.skipAfter) lfEnd();
+	return true;
+}
+
 // src/finale.ts
 var FIN = {
 	long: {
@@ -11943,9 +12649,9 @@ function finaleStep(dt, mv) {
 	nianFight(dt);
 	const k = Math.max(0, Math.min(1, (s.t - s.dawn) / (s.kind === "win" ? Math.min(2.8, s.end - s.dawn) : 2.4)));
 	P.sun = k * k * (3 - 2 * k);
-	if (s.t >= s.end) finaleEnd();
+	if (s.t >= s.end) finaleEnd(true);
 }
-function finaleEnd() {
+function finaleEnd(whole = false) {
 	const s = P.show;
 	if (!finaleOn()) return;
 	s.done = true;
@@ -11960,6 +12666,7 @@ function finaleEnd() {
 	$("panel").classList.add("hold");
 	setTimeout(() => $("panel").classList.remove("hold"), 450);
 	if (s.after) s.after();
+	else if (whole && s.kind === "win") lfOffer(() => over(true));
 	else over(true);
 }
 function finaleSkip(force = false) {
@@ -12185,7 +12892,7 @@ function input() {
 	return m ? fuTurn(x / m, y / m) : [0, 0];
 }
 function dash() {
-	if (mode === "play" && !pcBusy()) {
+	if (mode === "play" && !pcBusy() && !lfOn()) {
 		if (P.dash > 0) {
 			if (P.chg > 0) P.dbuf = 1;
 			return;
@@ -12204,6 +12911,7 @@ function dash() {
 }
 function step(dt, mv = input()) {
 	if (P.labSlow) dt *= .5;
+	if (lfOn()) return lfStep(dt, mv);
 	if (P.winT > 0) return finaleStep(dt, mv);
 	finaleAfter(dt);
 	if (pcBusy()) return pcStep(dt, mv);
@@ -13742,7 +14450,7 @@ function edict() {
 	}
 }
 function ult() {
-	if (mode !== "play" || P.winT > 0 || pcBusy() || !P.labUlt && P.ult < 100) return;
+	if (mode !== "play" || P.winT > 0 || pcBusy() || lfOn() || !P.labUlt && P.ult < 100) return;
 	quipTrigger("ult");
 	P.ult = P.labUlt ? 100 : 0;
 	P.inv = Math.max(P.inv, 1.6);
@@ -14266,7 +14974,7 @@ var labThreats = [
 function labConsHtml() {
 	let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs.map(([k, n]) => `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? "on" : ""}">${n}</button>`).join("")}</div>${labTab === "board" ? "" : `<p class="labmsg">${labMsg || "点下面的按钮立即生效"}</p>`}`;
 	if (labTab === "when") {
-		h += `<p class="labhint">现在 ${clock(T)}${P.dm ? " 死斗" : ""}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button></div><div class="lab-btns">${[
+		h += `<p class="labhint">现在 ${clock(T)}${P.dm ? " 死斗" : ""}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button><button type="button" data-lab="show" data-key="lantern">看元宵巡游</button></div><div class="lab-btns">${[
 			["-60", "退 1 分钟"],
 			["60", "进 1 分钟"],
 			["300", "进 5 分钟"]
@@ -14509,6 +15217,11 @@ function labDo(a, k, v) {
 		return;
 	}
 	if (a === "show") {
+		if (k === "lantern") {
+			labResume();
+			lfStart(labResume);
+			return;
+		}
 		labJump(BOSS_AT + 5);
 		P.labShown = 0;
 		finaleStart("win", labResume);
@@ -15603,8 +16316,8 @@ function* pcFlowerJob(A, c) {
 	A.rays = r0;
 	pcFlush(r0);
 	yield;
-	const pic = pcCv(160);
-	pic.getContext("2d").drawImage(front, 0, 0, 160, 160);
+	const pic = pcCv(360);
+	pic.getContext("2d").drawImage(front, 0, 0, 360, 360);
 	if (P.pc) (P.pc.pics ||= []).push({
 		pic,
 		name: A.own.name
@@ -16131,6 +16844,730 @@ function pcInfo() {
 	return [["亲手剪的窗花", `<span class="cutpics">${l.map((q) => `<span><img alt="${q.name}" src="${q.pic.toDataURL()}">${q.name}</span>`).join("")}</span>`]];
 }
 
+// src/lantern-draw.ts
+SP.tuanhua = sprite(120, 120, () => {
+	circ(0, 0, 58, "#cb2028");
+	arc(GOLD, 3, 0, 0, 54, 0, TAU);
+	for (let i = 0; i < 8; i++) {
+		const a = i / 8 * TAU;
+		ell(Math.cos(a) * 33, Math.sin(a) * 33, 15, 8, "#ffd466", a);
+		ell(Math.cos(a) * 31, Math.sin(a) * 31, 8, 3.5, "#cb2028", a);
+		circ(Math.cos(a + TAU / 16) * 45, Math.sin(a + TAU / 16) * 45, 4.5, "#ffd466");
+	}
+	circ(0, 0, 17, "#ffd466");
+	g.fillStyle = "#cb2028";
+	g.font = "700 22px \"Ma Shan Zheng\",KaiTi,serif";
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("福", 0, 1);
+	g.textBaseline = "alphabetic";
+}, 0);
+var lfCuts = () => {
+	const l = (P.pc?.pics || []).map((q) => q.pic);
+	return l.length ? l : [SP.tuanhua.n];
+};
+var lfRoof = (x, y, w) => {
+	poly("#1d4f4a", x - w / 2 - 18, y - 4, x - w / 2 + 12, y - 30, x + w / 2 - 12, y - 30, x + w / 2 + 18, y - 4);
+	poly("#1d4f4a", x - w / 2 - 18, y - 4, x - w / 2 - 24, y - 20, x - w / 2 - 2, y - 14);
+	poly("#1d4f4a", x + w / 2 + 18, y - 4, x + w / 2 + 24, y - 20, x + w / 2 + 2, y - 14);
+	rect("#2f7a70", x - w / 2 - 8, y - 6, w + 16, 7, 3);
+	for (let i = x - w / 2 + 2; i < x + w / 2; i += 14) rect("#14403c", i, y - 28, 4, 22, 2);
+	rect(GOLD, x - w / 2 + 8, y - 34, w - 16, 5, 2);
+};
+var LF_SEG = 640;
+function lfSegment(h, n) {
+	return texOf(LF_SEG, h, Math.min(S, 2), () => {
+		const b = h / 2, k = Math.min(1, (h - 40) / 200);
+		g.save();
+		g.translate(0, b);
+		g.scale(1, k);
+		rect("#5b2a2a", -300, -140, 260, 140, 4);
+		lfRoof(-170, -140, 270);
+		for (const x of [-290, -68]) rect(RED, x, -138, 14, 138, 3);
+		for (const x of [-262, -130]) {
+			rect("#ffcf77", x, -110, 58, 70, 8);
+			rect("#8a1c22", x - 3, -113, 64, 6, 2);
+			arc("#8a4b2a", 3, x + 29, -75, 20, 0, TAU);
+			for (let i = 0; i < 6; i++) {
+				const a = i / 6 * TAU;
+				line("#8a4b2a", 2, x + 29, -75, x + 29 + Math.cos(a) * 28, -75 + Math.sin(a) * 33);
+			}
+			circ(x + 29, -75, 6, RED);
+		}
+		rect("#3d1c14", -188, -84, 40, 84, 16);
+		circ(-156, -44, 3, GOLD);
+		for (const x of [62, 268]) {
+			rect(RED, x - 9, -170, 18, 170, 3);
+			rect(GOLD, x - 14, -8, 28, 8, 2);
+		}
+		rect("#8a1c22", 40, -150, 250, 46, 6);
+		line(GOLD, 3, 50, -143, 280, -143, 280, -111, 50, -111, 50, -143);
+		lfRoof(165, -170, 230);
+		lfRoof(165, -196, 130);
+		g.fillStyle = "#ffe9a8";
+		g.font = "400 30px \"Ma Shan Zheng\",KaiTi,serif";
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillText([
+			"元宵灯会",
+			"五谷丰登",
+			"万事如意"
+		][n], 165, -127);
+		g.textBaseline = "alphabetic";
+		for (const x of [
+			78,
+			100,
+			230,
+			252
+		]) parLantern(x, -84, 11);
+		g.restore();
+	});
+}
+function lfSkyTex() {
+	return texOf(W, H, 1, () => {
+		const l = g.createLinearGradient(0, -H / 2, 0, H / 2);
+		l.addColorStop(0, "#141a4a");
+		l.addColorStop(.35, "#3a2466");
+		l.addColorStop(.55, "#7a2f55");
+		l.addColorStop(1, "#3a1420");
+		g.fillStyle = l;
+		g.fillRect(-W / 2, -H / 2, W, H);
+		for (let i = 0; i < 70; i++) circ((hash(i, 1) - .5) * W, -H / 2 + hash(i, 2) * H * .3, .7 + hash(i, 3), "#fff6d8aa");
+		const mx = W * .32, my = -H * .35, r = Math.min(W, H) * .075;
+		circ(mx, my, r * 1.7, "#fff3c41c");
+		circ(mx, my, r * 1.3, "#fff3c428");
+		circ(mx, my, r, "#fff2bf");
+		circ(mx - r * .3, my - r * .2, r * .22, "#f3dc9a88");
+		circ(mx + r * .3, my + r * .3, r * .14, "#f3dc9a88");
+	});
+}
+function lfGroundTex() {
+	return texOf(240, 240, Math.min(S, 2), () => {
+		g.fillStyle = "#6a4a55";
+		g.fillRect(-120, -120, 240, 240);
+		for (let j = 0; j < 6; j++) for (let i = -1; i < 4; i++) {
+			const x = -120 + i * 80 + j % 2 * 40, y = -120 + j * 40;
+			rect(hash(i & 3, j) < .5 ? "#7a5862" : "#745360", x + 1.5, y + 1.5, 77, 37, 4);
+		}
+	});
+}
+function lfFrontTex() {
+	return texOf(320, 120, Math.min(S, 2), () => {
+		g.fillStyle = "#2a0f18";
+		g.fillRect(-160, 0, 320, 60);
+		for (let x = -150; x < 160; x += 40) rect("#8a1c22", x, -14, 9, 46, 3);
+		rect("#b5232c", -160, -10, 320, 7, 2);
+		rect("#b5232c", -160, 12, 320, 7, 2);
+		for (const x of [-105, 55]) {
+			poly("#c9252d", x - 44, 24, x, -2, x + 44, 24);
+			for (let i = -2; i <= 2; i++) circ(x + i * 17, 25, 8.5, i % 2 ? PAPER : RED);
+			parLantern(x, 40, 9);
+		}
+	});
+}
+function lfStringTex() {
+	return texOf(320, 90, Math.min(S, 2), () => {
+		g.strokeStyle = "#2a0f18";
+		g.lineWidth = 2;
+		g.beginPath();
+		g.moveTo(-160, -38);
+		g.quadraticCurveTo(0, 14, 160, -38);
+		g.stroke();
+		for (let i = 0; i < 5; i++) {
+			const u = (i + .5) / 5, x = -160 + u * 320, y = -38 + 104 * u * (1 - u);
+			circ(x, y + 14, 20, "#ffb45c26");
+			parLantern(x, y + 14, 12);
+		}
+	});
+}
+var lfLampArt = (on) => sprite(46, 96, () => {
+	rect("#5a2f16", -3, -16, 6, 60, 2);
+	rect("#3d1c14", -12, 40, 24, 7, 3);
+	rect(GOLD, -9, -42, 18, 6, 2);
+	ell(0, -25, 18, 15, on ? "#ff5a3a" : "#a8222a");
+	ell(0, -25, 9, 15, on ? "#ffd35e" : "#c9353a");
+	ell(0, -25, 3, 15, on ? "#fff3c4" : "#a8222a");
+	rect(GOLD, -9, -13, 18, 6, 2);
+	for (const x of [
+		-4,
+		0,
+		4
+	]) line(on ? "#ffd35e" : "#c98a1f", 1.6, x, -7, x, 2);
+});
+var LF_LAMP = [lfLampArt(false), lfLampArt(true)];
+var LF_CART = sprite(150, 62, () => {
+	rect("#8a4b2a", -62, -2, 124, 18, 6);
+	poly(RED, -68, -14, 68, -14, 60, 4, -60, 4);
+	line(GOLD, 3, -66, -12, 66, -12);
+	for (let i = -4; i <= 4; i++) ell(i * 14, 4, 7, 9, i % 2 ? "#ffd35e" : "#f7b7c0");
+	for (const x of [-42, 42]) {
+		circ(x, 17, 11, "#5a2f16");
+		circ(x, 17, 7, "#b5733f");
+		circ(x, 17, 3, GOLD);
+	}
+});
+var lfBow = sprite(70, 46, () => {
+	poly(RED, -4, 2, -30, -12, -26, 14);
+	poly(RED, 4, 2, 30, -12, 26, 14);
+	poly("#e8453c", -3, 6, -18, 22, -6, 20);
+	poly("#e8453c", 3, 6, 18, 22, 6, 20);
+	for (let i = 0; i < 7; i++) {
+		const a = i / 7 * TAU;
+		circ(Math.cos(a) * 10, 2 + Math.sin(a) * 10, 7, "#c9252d");
+	}
+	circ(0, 2, 9, "#e8453c");
+	circ(0, 2, 4.5, GOLD);
+});
+var lfKey = "", lfTex = {};
+function lfBake() {
+	const key = [
+		W | 0,
+		H | 0,
+		S,
+		fontIn("元宵灯会五谷丰登万事如意福")
+	].join();
+	if (key === lfKey) return;
+	lfKey = key;
+	const a = lfArea();
+	lfTex = {
+		sky: lfSkyTex(),
+		seg0: lfSegment(Math.round(a.top * .72), 0),
+		seg1: lfSegment(Math.round(a.top * .72), 1),
+		seg2: lfSegment(Math.round(a.top * .72), 2),
+		ground: lfGroundTex(),
+		front: lfFrontTex(),
+		string: lfStringTex()
+	};
+}
+var lfText = (s, x, y, z, c = "#fff3da", brush = true) => {
+	g.font = brush ? `400 ${z}px "Ma Shan Zheng",KaiTi,serif` : `700 ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	g.lineWidth = z * .18;
+	g.strokeStyle = "#5c0d12";
+	g.strokeText(s, x, y);
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+};
+function lfHero(s) {
+	const bob = s.walk && !calm ? -Math.abs(Math.sin(s.walk * 14)) * 5 : 0, t = s.t, wp = Object.keys(P.wp || {}), ps = Object.keys(P.ps || {});
+	ell(s.x, s.y + 40, 24, 8, "#0c3d3999");
+	circ(s.x, s.y, 52, "#ffd35e22");
+	const ring = (list, r, k, speed, evo, behind) => list.forEach((key, i) => {
+		const a = i / list.length * TAU + (calm ? 0 : t * speed), y = Math.sin(a) * r * .42;
+		if (y < 0 !== behind || !SP[key]?.n) return;
+		const x = s.x + Math.cos(a) * r, yy = s.y + y - 4;
+		if (evo && P.evo?.[key]) circ(x, yy, 17, "#ffd35e66");
+		put(SP[key], x, yy, k);
+	});
+	for (const behind of [true, false]) {
+		ring(ps.filter((k) => k in PS), 46, .5, -.7, false, behind);
+		ring(wp.filter((k) => k in WP), 74, .8, .9, true, behind);
+		if (behind) put(SP[P.ch][s.walk ? (s.walk * 9 | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
+	}
+}
+function lfMember(k, x, y, t, i) {
+	if (k === "rival") {
+		ell(x, y + 34, 24, 8, "#0c3d3977");
+		put(SP.rival[(t * 5 | 0) % 2], x, y + (calm ? 0 : -Math.abs(Math.sin(t * 7)) * 5), 1.15);
+		return;
+	}
+	if (k === "xi" || k === "king") {
+		const bob = calm ? 0 : Math.sin(t * 3 + i) * 3;
+		ell(x, y + 40, 70, 10, "#0c3d3977");
+		circ(x, y - 30 + bob, 66, "#ffb45c2a");
+		put(SP[k], x, y - 26 + bob, Math.min(1, 108 / SP[k].w), 1, calm ? 0 : Math.sin(t * 2.4 + i) * .05);
+		put(LF_CART, x, y + 14);
+		for (const d of [-1, 1]) {
+			line("#8a4b2a", 3, x + d * 66, y + 6, x + d * 66, y - 48);
+			parLantern(x + d * 66, y - 44, 11);
+		}
+		return;
+	}
+	if (k === "boss" || k === "boss2") {
+		const hop = calm ? 0 : -Math.abs(Math.sin(t * 5)) * 8, z = Math.min(1.1, 190 / SP[k].w);
+		ell(x, y + 42, 78, 12, "#0c3d3977");
+		put(SP[k], x, y - 26 + hop, z, 1, calm ? 0 : Math.sin(t * 5) * .05);
+		put(lfBow, x + 6, y + 8 + hop, 1.25);
+		parLantern(x + SP[k].w * z * .42, y + 6 + hop, 11);
+		return;
+	}
+	parMember(k, x, y, t, i, 1, 1.12);
+}
+function lfDraw() {
+	const s = P.lf, a = lfArea(), t = s.t, cam = t * LANTERN.scroll, k = W / innerWidth;
+	lfBake();
+	stamp(g, lfTex.sky, W / 2, H / 2);
+	const list = [];
+	for (let i = 0; i < 40; i++) {
+		const age = t - .4 - i * (calm ? 1.6 : .75);
+		if (age < -.4 || age > 1.9) continue;
+		list.push({
+			x: W * (.1 + .8 * (i * .618 % 1)),
+			y: H * (.06 + .16 * hash(i, 3)),
+			t: age,
+			c: i % 4,
+			r: Math.min(W, H) * (.12 + .08 * hash(i, 5)),
+			w: i % 3,
+			s: i
+		});
+	}
+	if (list.length) fwDraw(list);
+	for (let x = -(cam % 240); x < W; x += 240) for (let y = a.top - 20; y < H; y += 240) stamp(g, lfTex.ground, x + 120, y + 120);
+	const cuts = lfCuts(), seg = lfTex.seg0, k2 = Math.min(1, (seg.h - 40) / 200), base = a.top - 18;
+	for (let i = Math.floor(cam / LF_SEG); i * LF_SEG - cam < W; i++) {
+		const x = i * LF_SEG - cam + LF_SEG / 2;
+		stamp(g, lfTex["seg" + i % 3], x, base - seg.h / 2);
+		const pic = (j) => cuts[(i * 3 + j) % cuts.length], sway = calm ? 0 : Math.sin(t * 1.4 + i) * .04;
+		for (const [dx, dy, r, j] of [
+			[
+				165,
+				-68,
+				34,
+				0
+			],
+			[
+				-233,
+				-75,
+				23,
+				1
+			],
+			[
+				-101,
+				-75,
+				23,
+				2
+			]
+		]) {
+			const y = base + dy * k2;
+			g.save();
+			g.translate(x + dx, y);
+			if (!j) {
+				line(INK, 2, 0, -r - 8, 0, -r);
+				g.rotate(sway);
+				circ(0, 0, r * 1.5, "#ffd35e40");
+			}
+			ell(0, 0, r * 1.14, r * 1.14 * k2, "#ffe9b0");
+			g.drawImage(pic(j), -r, -r * k2, r * 2, r * 2 * k2);
+			g.restore();
+		}
+	}
+	for (let x = -(cam * 1.15 % 320); x < W; x += 320) stamp(g, lfTex.string, x + 160, a.top * .17 + 45);
+	const items = [];
+	const first = Math.max(0, Math.floor((cam - 100 - LANTERN.lamp0) / LANTERN.lamp));
+	for (let i = first; i < first + W / LANTERN.lamp + 4; i++) {
+		const q = lfLampAt(i), x = q.x - cam, on = s.lit[i];
+		items.push([q.y - 30, () => {
+			if (on) circ(x, q.y - 52, 40 + (calm ? 0 : Math.sin(t * 5 + i) * 3), "#ffc25c3a");
+			ell(x, q.y + 6, 16, 5, "#0c3d3966");
+			put(LF_LAMP[on ? 1 : 0], x, q.y - 42);
+		}]);
+	}
+	const head = lfHead();
+	s.col.forEach((q, i) => {
+		const x = head - q.off;
+		if (x > -130 && x < W + 130) items.push([a.mid, () => lfMember(q.k, x, a.mid, t, i)]);
+	});
+	items.push([s.y, () => lfHero(s)]);
+	items.sort((p, q) => p[0] - q[0]);
+	for (const [, f] of items) f();
+	for (let x = -(cam * 1.3 % 320); x < W; x += 320) stamp(g, lfTex.front, x + 160, Math.max(a.bot + 76, H - 36));
+	const bursts = [];
+	for (const key in s.lit) {
+		const i = +key, age = t - s.lit[i], q = lfLampAt(i);
+		if (age < 1.5) bursts.push({
+			x: q.x - cam,
+			y: q.y - 96,
+			t: age,
+			c: i % 4,
+			r: 62,
+			w: i % 3,
+			s: i
+		});
+	}
+	if (bursts.length) fwDraw(bursts);
+	const z = Math.min(W / 8, H * .08), ty = a.top * .17 + 92;
+	if (t < 5) {
+		g.globalAlpha = clamp(Math.min(t * 2, (5 - t) * 2), 0, 1);
+		const y0 = H > W ? H * .245 : Math.min(ty, H * .19);
+		lfText("元宵大巡游", W / 2, y0, z, "#ffe9a8");
+		lfText(touch ? "拖动逛一逛，碰灯会亮" : "方向键逛一逛，碰灯会亮", W / 2, y0 + z * .95, 14 * k, "#fff", false);
+		g.globalAlpha = 1;
+	}
+	if (t >= LANTERN.skipAfter) rect("#2a0f18cc", W / 2 - 92 * k, H - 27 * k, 184 * k, 24 * k, 12 * k);
+	if (t >= LANTERN.skipAfter) lfText(touch ? "点一下跳过" : "点一下或按空格跳过", W / 2, H - 14 * k, 13 * k, "#fff", false);
+	const fade = Math.max(1 - t / LANTERN.fade, (t - (LANTERN.sec - LANTERN.fade)) / LANTERN.fade);
+	if (fade > 0) {
+		g.globalAlpha = Math.min(1, fade);
+		g.fillStyle = "#3a1420";
+		g.fillRect(0, 0, W, H);
+		g.globalAlpha = 1;
+	}
+}
+
+// src/keepsake.ts
+var KS = {
+	w: 1080,
+	h: 1440,
+	duiWin: ["爆竹声中一岁除", "春风送暖入屠苏"],
+	duiLose: ["和顺一门有百福", "平安二字值千金"],
+	pingWin: "过年好",
+	pingLose: "团团圆圆",
+	sayWin: [
+		"新的一年，福气满满！",
+		"岁岁平安，年年有余！",
+		"龙腾虎跃，万事如意！",
+		"红红火火过大年！"
+	],
+	sayLose: [
+		"守过的每一岁都算数",
+		"平安就是福，明年接着热闹",
+		"这回热闹过了，下回再守",
+		"一家人在，年就在"
+	]
+};
+var ksCanvas = (w, h) => {
+	const c = document.createElement("canvas");
+	c.width = Math.ceil(w);
+	c.height = Math.ceil(h);
+	return c;
+};
+function ksPut(s, x, y, height, flip = 1, rot = 0) {
+	if (!s) return;
+	const k = height / s.h;
+	g.save();
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(flip, 1);
+	if (!s.fn) g.drawImage(s.n, -s.w * k / 2, -height / 2, s.w * k, height);
+	else {
+		const base = ksCanvas(s.w * k, height), old = g;
+		setG(base.getContext("2d"));
+		g.setTransform(k, 0, 0, k, base.width / 2, base.height / 2);
+		s.fn();
+		setG(old);
+		if (s.edge) {
+			const paper = ksCanvas(base.width, base.height), p = paper.getContext("2d");
+			p.drawImage(base, 0, 0);
+			p.globalCompositeOperation = "source-in";
+			p.fillStyle = PAPER;
+			p.fillRect(0, 0, paper.width, paper.height);
+			for (let i = 0; i < 16; i++) {
+				const a = i / 16 * TAU, d = s.edge * k;
+				g.drawImage(paper, -base.width / 2 + Math.cos(a) * d, -base.height / 2 + Math.sin(a) * d);
+			}
+			paper.width = 0;
+		}
+		g.drawImage(base, -base.width / 2, -base.height / 2);
+		base.width = 0;
+	}
+	g.restore();
+}
+var brush$1 = (z) => `400 ${z}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
+var sans = (z, w = 700) => `${w} ${z}px system-ui,"Microsoft YaHei",sans-serif`;
+function ksText(s, x, y, font, c, edge, ew = 8, max) {
+	g.font = font;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.lineJoin = "round";
+	if (edge) {
+		g.lineWidth = ew;
+		g.strokeStyle = edge;
+		g.strokeText(s, x, y, max);
+	}
+	g.fillStyle = c;
+	g.fillText(s, x, y, max);
+	g.textBaseline = "alphabetic";
+}
+function ksData(win) {
+	const c = P.cp || {}, mine = cardMine(), def = win ? KS.duiWin : KS.duiLose, d = new Date(), pool = win ? KS.sayWin : KS.sayLose;
+	return {
+		win,
+		dui: [CP_U[c.u]?.s || def[0], CP_L[c.l]?.s || def[1]],
+		ping: CP_B[c.b]?.s || (win ? KS.pingWin : KS.pingLose),
+		say: pool[hash(P.kills, P.lv) * pool.length | 0],
+		code: mine ? cardCode(mine.w, mine.g) : "",
+		codeWhat: mine ? cardWhat(mine.w, mine.g) : "",
+		stats: [
+			CH[P.ch].n,
+			P.daily ? `每日一局 ${P.day || dayKey()}` : DF.find((q) => q === P.df)?.n + "难度",
+			`坚持 ${clock(T)}`,
+			`击退 ${P.kills}`,
+			...P.daily ? [`${score()} 分`] : []
+		].join("　"),
+		date: `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`,
+		bosses: [...new Set(P.beaten || [])],
+		photo: P.photo || null,
+		wp: Object.keys(P.wp || {}).filter((k) => k in WP),
+		ps: Object.keys(P.ps || {}).filter((k) => k in PS)
+	};
+}
+function ksPaper(d) {
+	const { w, h } = KS;
+	const l = g.createRadialGradient(w / 2, h * .45, 60, w / 2, h * .5, h * .7);
+	l.addColorStop(0, "#e2403a");
+	l.addColorStop(.55, "#c01f28");
+	l.addColorStop(1, "#84101a");
+	g.fillStyle = l;
+	g.fillRect(0, 0, w, h);
+	for (let i = 0; i < 260; i++) {
+		g.globalAlpha = .2 + .45 * hash(i, 9);
+		g.save();
+		g.translate(hash(i, 1) * w, hash(i, 2) * h);
+		g.rotate(hash(i, 3) * TAU);
+		g.fillStyle = "#ffd466";
+		g.fillRect(-5, -3, 4 + 8 * hash(i, 4), 5);
+		g.restore();
+	}
+	g.globalAlpha = 1;
+	g.strokeStyle = GOLD;
+	g.lineWidth = 8;
+	g.strokeRect(24, 24, w - 48, h - 48);
+	g.lineWidth = 2.5;
+	g.strokeRect(40, 40, w - 80, h - 80);
+	for (const [x, y, dx, dy] of [
+		[
+			52,
+			52,
+			1,
+			1
+		],
+		[
+			w - 52,
+			52,
+			-1,
+			1
+		],
+		[
+			52,
+			h - 52,
+			1,
+			-1
+		],
+		[
+			w - 52,
+			h - 52,
+			-1,
+			-1
+		]
+	]) line(GOLD, 5, x, y + dy * 68, x, y, x + dx * 68, y, x + dx * 68, y + dy * 30, x + dx * 30, y + dy * 30);
+	circ(w / 2, 650, 352, "#fff0cc");
+	arc(GOLD, 12, w / 2, 650, 352, 0, TAU);
+	arc(RED, 4, w / 2, 650, 334, 0, TAU);
+}
+function ksCuts() {
+	const cuts = lfCuts(), pic = (i) => cuts[i % cuts.length];
+	g.globalAlpha = .2;
+	g.drawImage(pic(0), KS.w / 2 - 300, 350, 600, 600);
+	g.globalAlpha = 1;
+	g.drawImage(pic(1), 74, 76, 164, 164);
+	g.drawImage(pic(2), KS.w - 238, 76, 164, 164);
+}
+function ksCouplets(d) {
+	rect(GOLD, 300, 82, 480, 134, 10);
+	rect("#b3121f", 310, 92, 460, 114, 6);
+	const ping = [...d.ping].reverse(), z = Math.min(88, 420 / ping.length);
+	ping.forEach((ch, i) => ksText(ch, 540 + (i - (ping.length - 1) / 2) * z * 1.04, 151, brush$1(z), "#ffe9a8"));
+	d.dui.forEach((s, i) => {
+		const x = i ? 66 : KS.w - 66 - 104, list = [...s], step = Math.min(104, 760 / list.length);
+		rect(GOLD, x - 7, 253, 118, step * list.length + 54, 8);
+		rect("#b3121f", x, 260, 104, step * list.length + 40, 4);
+		list.forEach((ch, j) => ksText(ch, x + 52, 282 + step * (j + .5), brush$1(step * .78), "#ffe9a8"));
+	});
+}
+function ksBack(d) {
+	const list = d.bosses.filter((k) => SP[k]), at = {
+		1: [[
+			540,
+			440,
+			230
+		]],
+		2: [[
+			410,
+			450,
+			200
+		], [
+			665,
+			450,
+			200
+		]],
+		3: [
+			[
+				370,
+				470,
+				170
+			],
+			[
+				540,
+				420,
+				195
+			],
+			[
+				710,
+				470,
+				170
+			]
+		]
+	};
+	const show = list.slice(-3);
+	show.forEach((k, i) => {
+		const [x, y, hh] = at[show.length][i];
+		ksPut(SP[k], x, y, hh);
+		if (k === "boss" || k === "boss2") ksPut(lfBow, x, y + hh * .3, hh * .3);
+	});
+}
+function ksHero(d) {
+	ell(540, 888, 150, 30, "#8a1c2255");
+	d.wp.slice(0, 6).forEach((k, i) => {
+		const n = Math.min(6, d.wp.length), a = Math.PI * (1.04 + (n > 1 ? i / (n - 1) * .92 : .46)), x = 540 + Math.cos(a) * 270, y = 730 + Math.sin(a) * 180;
+		circ(x, y, 50, P.evo?.[k] ? "#ffd35e" : "#fff8e6");
+		arc(RED, 4, x, y, 50, 0, TAU);
+		ksPut(SP[k], x, y, 80);
+	});
+	ksPut(SP[P.ch]?.[0], 540, 750, 310);
+	if (P.rv?.friend) ksPut(SP.rival?.[0], 792, 858, 164, -1);
+}
+function ksFront(d) {
+	const ph = d.photo, kinds = (ph?.kinds || []).filter((k) => SP[k]?.n);
+	if (kinds.length) {
+		const n = Math.min(9, kinds.length), gap = Math.min(116, 640 / n);
+		kinds.slice(0, n).forEach((k, i) => {
+			const x = 540 + (i - (n - 1) / 2) * gap, big = k === "xi" || k === "king";
+			ksPut(SP[k], x, 908 + i % 2 * 26, big ? 130 : 104, x > 540 ? -1 : 1, (i - (n - 1) / 2) * .03);
+		});
+	}
+	d.ps.slice(0, 8).forEach((k, i) => {
+		const n = Math.min(8, d.ps.length), x = 540 + (i - (n - 1) / 2) * 74, y = 1040;
+		circ(x, y, 32, "#fff8e6");
+		arc(GOLD, 3, x, y, 32, 0, TAU);
+		ksPut(SP[k], x, y, 52);
+	});
+	if (ph) {
+		const who = kinds.map((k) => ENAME[k]).filter(Boolean), t = kinds.length ? `全家福：和${who.slice(0, 3).join("、") || "妖怪们"}${kinds.length > 3 ? `等 ${kinds.length} 种妖怪` : ""}合了影` : "全家福：这张是单人照";
+		ksText(t, 540, 1096, sans(26), PAPER, "#5c0d12", 6, 900);
+	}
+}
+function ksFoot(d) {
+	ksText(d.say, 540, 1160, brush$1(66), "#ffe9a8", "#5c0d12", 12, 940);
+	rect("#fff3da", 100, 1208, 880, 62, 31);
+	ksText(d.stats, 540, 1240, sans(27), INK, undefined, 0, 840);
+	if (d.code) {
+		rect(GOLD, 300, 1278, 480, 58, 12);
+		rect("#fff8e6", 306, 1284, 468, 46, 8);
+		ksText(`拜年帖口令　${d.code}`, 540, 1308, sans(30), "#b3121f", undefined, 0, 440);
+		ksText(`封着${d.codeWhat}`, 540, 1353, sans(20, 600), PAPER);
+	}
+	ksText(`《年兽来了》 ${d.date}`, 540, d.code ? 1383 : 1340, sans(21, 600), "#ffe9a8");
+}
+var KS_STEPS = [
+	ksPaper,
+	ksCuts,
+	ksCouplets,
+	ksBack,
+	ksHero,
+	ksFront,
+	ksFoot
+];
+var ksOn = null;
+var ksShown = () => !!ksOn;
+function ksClose() {
+	const k = ksOn;
+	if (!k) return;
+	ksOn = null;
+	if (k.url.startsWith("blob:")) URL.revokeObjectURL(k.url);
+	if (k.cv) k.cv.width = k.cv.height = 0;
+	k.el.remove();
+}
+var KS_NAME = "年兽来了-合影.png";
+function ksSave(tip) {
+	const k = ksOn;
+	if (!k?.url) return;
+	const down = () => {
+		const a = document.createElement("a");
+		a.href = k.url;
+		a.download = KS_NAME;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		tip.textContent = touch ? "存不下来的话，长按图片保存，或者直接截图" : "已经开始下载";
+	};
+	const nav = navigator;
+	if (touch && k.blob && nav.share) {
+		const file = new File([k.blob], KS_NAME, { type: "image/png" });
+		if (nav.canShare?.({ files: [file] })) {
+			nav.share({ files: [file] }).catch((e) => {
+				if (e?.name !== "AbortError") down();
+			});
+			return;
+		}
+	}
+	down();
+}
+function ksOpen(win) {
+	ksClose();
+	const d = ksData(win), el = document.createElement("div"), img = document.createElement("img"), tip = document.createElement("p"), bar = document.createElement("div"), saveBtn = document.createElement("button"), back = document.createElement("button");
+	el.id = "shot";
+	el.setAttribute("role", "dialog");
+	el.setAttribute("aria-label", "合影贺卡");
+	img.alt = `合影贺卡：${d.say}`;
+	img.hidden = true;
+	tip.textContent = "正在剪纸拼合影…";
+	tip.setAttribute("aria-live", "polite");
+	saveBtn.type = back.type = "button";
+	saveBtn.textContent = "保存图片";
+	saveBtn.disabled = true;
+	back.textContent = "返回";
+	back.className = "sub";
+	saveBtn.onclick = () => ksSave(tip);
+	back.onclick = ksClose;
+	bar.append(saveBtn, back);
+	el.append(img, tip, bar);
+	document.body.appendChild(el);
+	const cv = ksCanvas(KS.w, KS.h), job = ksOn = {
+		el,
+		url: "",
+		cv,
+		blob: null
+	};
+	const done = (url, blob) => {
+		if (ksOn !== job) return;
+		job.url = url;
+		job.blob = blob;
+		cv.width = cv.height = 0;
+		job.cv = null;
+		img.src = url;
+		img.hidden = false;
+		saveBtn.disabled = false;
+		tip.textContent = touch ? "点按钮保存，或长按图片" : "点按钮保存成图片";
+	};
+	let i = 0;
+	const step = () => {
+		if (ksOn !== job) return;
+		try {
+			const old = g;
+			setG(cv.getContext("2d"));
+			try {
+				KS_STEPS[i](d);
+			} finally {
+				setG(old);
+			}
+			if (++i < KS_STEPS.length) return void setTimeout(step, 0);
+			if (cv.toBlob) cv.toBlob((b) => b ? done(URL.createObjectURL(b), b) : done(cv.toDataURL(), null), "image/png");
+			else done(cv.toDataURL(), null);
+		} catch (e) {
+			console.error(e);
+			tip.textContent = "这张没拼成，返回再点一次试试";
+		}
+	};
+	const words = d.ping + d.dui.join("") + d.say + "福";
+	Promise.race([document.fonts?.load("40px \"Ma Shan Zheng\"", words).catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]).then(step, step);
+}
+addEventListener("keydown", (e) => {
+	if (ksOn && e.code === "Escape") ksClose();
+});
+
 // src/results.ts
 var dmgs = () => {
 	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, cp = cpNames();
@@ -16139,6 +17576,16 @@ var dmgs = () => {
 function pause() {
 	if (mode === "play") {
 		if (P.winT > 0) finaleStart();
+		if (lfOn()) {
+			setMode("pause");
+			setOpts([]);
+			panel("歇一会儿", "已经过关啦，成绩记好了。", { acts: [["接着逛", pause], [
+				"结束巡游",
+				() => lfSkip(true),
+				1
+			]] });
+			return;
+		}
 		if (P.lab && !(P.winT > 0)) {
 			labOpen();
 			return;
@@ -16165,7 +17612,7 @@ function pause() {
 			]
 		});
 	} else if (mode === "pause") {
-		if (P.lab && labIsOpen()) {
+		if (P.lab && !lfOn() && labIsOpen()) {
 			labResume();
 			return;
 		}
@@ -16242,11 +17689,19 @@ function over(win) {
 	if (lab) {
 		panel(win ? "练完了" : "被妖怪抓走了", win ? "练功房不计成绩。" : "练功房不计成绩。" + (P.won ? "无尽模式到此为止，已经通关啦。" : ""), {
 			info,
-			acts: [["重新配置", labReconfig], [
-				"回主菜单",
-				labToMenu,
-				1
-			]]
+			acts: [
+				["重新配置", labReconfig],
+				[
+					"看合影",
+					() => ksOpen(win),
+					1
+				],
+				[
+					"回主菜单",
+					labToMenu,
+					1
+				]
+			]
 		});
 		return;
 	}
@@ -16262,6 +17717,19 @@ function over(win) {
 		},
 		1
 	]] : [];
+	const lf = win && !P.lfSeen ? [[
+		"看元宵巡游",
+		() => {
+			P.winPay = n;
+			lfStart(() => over(true));
+		},
+		1
+	]] : [];
+	const pic = [[
+		"看合影",
+		() => ksOpen(win),
+		1
+	]];
 	const html = briefHtml(win ? "win" : "dead") + cardBox();
 	const boss = BS.find((q) => q.fin), left = boss && Math.ceil(boss.hp / boss.mhp * 100);
 	if (win) panel("过年好", "年兽被赶跑了，全村放鞭炮、端饺子庆祝。", {
@@ -16281,6 +17749,8 @@ function over(win) {
 				},
 				1
 			],
+			...pic,
+			...lf,
 			...cp
 		]
 	});
@@ -16297,6 +17767,7 @@ function over(win) {
 				},
 				1
 			],
+			...pic,
 			...cp
 		]
 	});
@@ -16313,6 +17784,7 @@ function over(win) {
 				},
 				1
 			],
+			...pic,
 			...cp
 		]
 	});
@@ -16429,11 +17901,19 @@ function endDawn() {
 		panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
 			html: briefHtml("dawn") + cardBox(),
 			info,
-			acts: [[END_TXT.dawnContinue, endEnterDm], [
-				END_TXT.giveUp,
-				endDawnLeave,
-				1
-			]]
+			acts: [
+				[END_TXT.dawnContinue, endEnterDm],
+				[
+					"看合影",
+					() => ksOpen(true),
+					1
+				],
+				[
+					END_TXT.giveUp,
+					endDawnLeave,
+					1
+				]
+			]
 		});
 	});
 }
@@ -16460,14 +17940,22 @@ function endGiveUp() {
 	panel(P.won ? END_TXT.giveUpTitle : END_TXT.settleTitle, P.won ? END_TXT.giveUpLead : END_TXT.settleLead, {
 		html: briefHtml("quit") + cardBox(),
 		info: endInfo(n),
-		acts: [[END_TXT.restart, () => begin(P.daily)], [
-			END_TXT.backMenu,
-			() => {
-				reset();
-				menu();
-			},
-			1
-		]]
+		acts: [
+			[END_TXT.restart, () => begin(P.daily)],
+			[
+				"看合影",
+				() => ksOpen(!!P.won),
+				1
+			],
+			[
+				END_TXT.backMenu,
+				() => {
+					reset();
+					menu();
+				},
+				1
+			]
+		]
 	});
 }
 function endPauseAct() {
@@ -16572,6 +18060,7 @@ function hud() {
 	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (slim ? "" : kept);
 	$("vig").className = P.sun > .5 ? "sun" : mode !== "menu" && !(P.winT > 0) && P.hp < P.mhp * .3 ? "low" : "";
 	document.body.classList.toggle("finale", P.winT > 0 || pcBusy());
+	document.body.classList.toggle("lantern", lfOn());
 	$("dash").className = P.chg ? "" : "cd";
 	$("ult").className = P.ult >= 100 ? "full" : "";
 	$("ultf").style.height = P.ult + "%";
@@ -17286,6 +18775,7 @@ function die(e) {
 	if (e.boss) {
 		setBS(BS.filter((b) => b !== e));
 		P.bossK++;
+		(P.beaten ||= []).push(e.k);
 		P.shake = 1;
 		sfx("evo");
 		setEB([]);
@@ -18127,7 +19617,7 @@ var guard = () => {
 var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
 var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * P.rage;
-var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => 1 - .07 * ps("clock");
+var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1);
 var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0);
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");
 var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1);
@@ -19696,6 +21186,7 @@ function draw() {
 	if (pcFull()) return pcFullDraw();
 	setG(main);
 	g.setTransform(S, 0, 0, S, 0, 0);
+	if (lfOn()) return lfDraw();
 	let cx = pcView().x - W / 2, cy = pcView().y - H / 2;
 	if (P.shake && !calm) {
 		cx += R(-6, 6) * P.shake * 2;
@@ -19822,7 +21313,7 @@ function draw() {
 		put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * .055) * sz);
 	}
 	const L = E.filter((e) => vis(e, 120));
-	L.push(P, ...AL, ...pcBusy() ? [] : rivalList(), ...doorItems());
+	L.push(P, ...AL, ...pcBusy() ? [] : [...rivalList(), ...parList()], ...doorItems());
 	if (P.clone) L.push(P.clone);
 	L.sort((a, c) => a.y - c.y);
 	const hero = (o, al) => {
@@ -19833,6 +21324,10 @@ function draw() {
 	for (const e of L) {
 		if (e.gate) {
 			doorDraw(e.gate);
+			continue;
+		}
+		if (e.par) {
+			parDraw(e);
 			continue;
 		}
 		if (e.seal) {
@@ -20044,6 +21539,7 @@ addEventListener("keydown", (e) => {
 	if (/^(Arrow|Space)/.test(e.code) && mode === "play") e.preventDefault();
 	K[e.code] = true;
 	if (e.repeat) return;
+	if ((e.code === "Space" || e.code === "Enter") && lfSkip()) return;
 	if (e.code === "Space" && !finaleSkip()) dash();
 	if (e.code === "KeyQ" || e.code === "KeyE") ult();
 	if (e.code === "KeyT" && labToggleKey()) return;
@@ -20084,7 +21580,7 @@ cv.addEventListener("pointerdown", (e) => {
 	}
 });
 cv.addEventListener("pointerup", (e) => {
-	if (tap?.id === e.pointerId && performance.now() - tap.at < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14) finaleSkip();
+	if (tap?.id === e.pointerId && performance.now() - tap.at < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14) lfSkip() || finaleSkip();
 });
 cv.addEventListener("pointermove", (e) => {
 	if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= 14) tap = null;
@@ -20200,7 +21696,7 @@ function frame(now) {
 		qSeen = ql;
 		resize();
 	}
-	for (let i = P.winT > 0 || pcBusy() ? 1 : fast; i > 0 && mode === "play"; i--) {
+	for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === "play"; i--) {
 		const show = P.winT > 0;
 		step(dt);
 		if (!show && P.winT > 0) break;

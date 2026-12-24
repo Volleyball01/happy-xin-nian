@@ -489,8 +489,8 @@ function* pcFlowerJob(A: PcArt, c: CutArt) {
   pcFlush(r0);
   yield;
   // 结算页用的小图
-  const pic = pcCv(160);
-  pic.getContext('2d').drawImage(front, 0, 0, 160, 160);
+  const pic = pcCv(360);
+  pic.getContext('2d').drawImage(front, 0, 0, 360, 360);
   if (P.pc) (P.pc.pics ||= []).push({ pic, name: A.own.name });
   A.flower = { front, back, dark, shade };
   yield;

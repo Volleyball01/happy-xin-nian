@@ -39,6 +39,7 @@
 - 剪窗花：`papercut-gen.ts`（把走过的路线变成花样）、`papercut.ts`（规则，数值在 `PC`）、`papercut-draw.ts`；几何和贴图拆成小任务分帧做，别合回一帧
 - 隔壁村的狮子：`rival.ts`（数值在 `RIV`）、`rival-draw.ts`
 - 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`
+- 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 

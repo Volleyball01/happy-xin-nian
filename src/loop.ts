@@ -20,6 +20,7 @@ import { leftStep } from './leftover';
 import { doorStep, festClear } from './door';
 import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
+import { lfOn, lfStep } from './lantern';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -72,7 +73,7 @@ export function input() {
   return m ? fuTurn(x / m, y / m) : [0, 0]; // 倒福时画面倒着，方向按玩家看到的来
 }
 export function dash() {
-  if (mode === 'play' && !pcBusy()) {
+  if (mode === 'play' && !pcBusy() && !lfOn()) {
     if (P.dash > 0) {
       if (P.chg > 0) P.dbuf = 1;
       return;
@@ -91,6 +92,7 @@ export function dash() {
 }
 export function step(dt, mv = input()) {
   if (P.labSlow) dt *= 0.5;
+  if (lfOn()) return lfStep(dt, mv); // 元宵大巡游
   // 打赢年兽：整个主循环交给跨年演出
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
