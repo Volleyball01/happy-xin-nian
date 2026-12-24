@@ -6,7 +6,7 @@ import { icon } from './sprites';
 import { WP, PS, SK, UP, SY } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
 import { audio } from './audio';
-import { save, mul, shuf, hasLabSnap } from './save';
+import { save, syncSave, saveFlag, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
 import { quipTrigger } from './quips';
 import { slots } from './hud';
@@ -16,12 +16,15 @@ import { labSetup, labExit } from './lab';
 import { CP_B, CP_L, CP_U, cpTextL, cpTextU } from './couplet';
 import { happenDex } from './happen';
 import { ZOO, zdIcon, zdKeys, zdNorm, zdOpen } from './zodiac';
+import { flagBegin, flagEntry, flagLead, flagPage } from './flag';
+import { leftSpawn } from './leftover';
+import { cardApply, cardCopy, cardPage, cardWhat } from './card';
 
 export const dayKey = () => {
   const d = new Date();
   return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
 };
-export function begin(daily) {
+export function begin(daily, card?: { w: string; g: string }) {
   audio();
   if (P && P.lab) labExit();
   daily = daily === true;
@@ -31,12 +34,16 @@ export function begin(daily) {
   );
   reset(daily);
   if (daily) P.day = s;
+  else leftSpawn(); // 上一局的剩菜
+  flagBegin(daily);
+  if (card) cardApply(card);
   quipTrigger('start');
   slots();
   if (P.ch === 'smith') {
-    P.wp.ironI = 1;
+    P.wp.ironI = (P.wp.ironI || 0) + 1;
+    P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
     M.seen.ironI = 1;
-    P.pend = 1;
+    P.pend++; // 拜年帖里的财神可能已经送了一次
     slots();
     close();
     note('撑过 10 分钟');
@@ -44,8 +51,15 @@ export function begin(daily) {
   }
   ask(
     '选起手武器',
-    daily ? '每日一局：所有人今天开局相同' : '它会自动攻击，你只管走位',
-    shuf(Object.keys(WP).filter(haveW), rn.up)
+    daily
+      ? '每日一局：所有人今天开局相同'
+      : card
+        ? `拜年帖送来${cardWhat(card.w, card.g)}，再挑一件`
+        : flagLead() || '它会自动攻击，你只管走位',
+    shuf(
+      Object.keys(WP).filter(k => haveW(k) && !P.wp[k]),
+      rn.up,
+    )
       .slice(0, 3)
       .map(k => {
         const o = wOpt(k),
@@ -175,6 +189,8 @@ export function menu(pg = 'main') {
           ['庙会商店', () => menu('shop'), 1],
           ['图鉴成就', () => menu('dex'), 1],
           ['练功房', () => labSetup(), 1],
+          ...flagEntry(() => menu('flag')),
+          ['收拜年帖', () => menu('card'), 1],
         ],
       },
     );
@@ -196,6 +212,12 @@ export function menu(pg = 'main') {
       .join('')}</div>`;
     panel('庙会商店', `你有 ${M.money | 0} 压岁钱，每局打完都会攒`, { html: h, acts: [['返回', () => menu()]] });
   }
+  if (pg === 'flag')
+    panel('立个 flag', '挑一个目标：做到了多拿压岁钱，没做到不扣。每日一局不算', {
+      html: flagPage(DF[M.df].coin),
+      acts: [['返回', () => menu()]],
+    });
+  if (pg === 'card') cardPage();
   if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
   if (pg === 'log') {
     if (M.logVer !== __GAME_VER__) {
@@ -211,10 +233,23 @@ $('menu').onclick = e => {
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.lab !== undefined || d.qual !== undefined) return;
+  if (d.copy) {
+    cardCopy(b);
+    return;
+  }
+  if (d.flag !== undefined) {
+    M.flag = d.flag;
+    saveFlag();
+    menu();
+    return;
+  }
   if (d.log) {
     menu('log');
     return;
   }
+  syncSave();
+  // 另一个标签页刚花过钱或已经买了：按最新的重画
+  if ((d.up && M.money < cost(d.up)) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost))) return menu('shop');
   if (d.ch) {
     if (!M.own[d.ch]) {
       if (M.money < CH[d.ch].cost) {

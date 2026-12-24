@@ -169,6 +169,7 @@ export interface Rng {
 
 /** 存档（localStorage 键 nian2）。改结构要兼容旧数据。 */
 export interface SaveData {
+  lantern?: number; // 看过元宵大巡游没有
   money: number;
   up: Level;
   own: Level;
@@ -192,6 +193,10 @@ export interface SaveData {
   plays: { d: number; n: number };
   /** 随机事件池进度：见过的和本轮剩下的。旧存档没有 */
   hap?: { met: Level; left: string[] };
+  /** 选着的 flag，空串是不立 */
+  flag?: string;
+  /** 上一局剩下的菜：种类和做好的日子（本机日期的天数） */
+  left?: { f: { k: string; d: number }[] };
   /** 最近剪的几张窗花：份数和路线，不是图片，见 papercut-gen.ts 的 cutPack。旧存档没有 */
   cuts?: string[];
 }

@@ -10,8 +10,9 @@ import { quipTrigger } from './quips';
 import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
 import { happenTick } from './happen';
+import { cardHp } from './card';
 import { rivalTick, rivalBeat } from './rival';
-import { pcTick, pcStart } from './papercut';
+import { pcTick, pcAsk } from './papercut';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -87,7 +88,7 @@ export function bossIn(k, keep?) {
     setE([]);
     setBS([]);
   }
-  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul(),
+  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k),
     b = {
       k,
       n: c[0],
@@ -222,9 +223,10 @@ export function director(dt) {
           if (P.cai >= 3) ach('cai');
         }
       }
-    } else if (m < 62) {
+    } else if (m < 62 && !o.gone) {
       o.done = 1;
-      P.q.push({ market: shop, gamble: gamble, riddle: riddle, papercut: () => pcStart() }[o.k]);
+      if (o.k === 'papercut') pcAsk();
+      else P.q.push({ market: shop, gamble: gamble, riddle: riddle }[o.k]);
     }
   }
   setOB(OB.filter(o => !o.done && o.t < o.l));

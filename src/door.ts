@@ -241,6 +241,11 @@ export function doorStep(dt: number) {
       if (!o.hit) {
         o.hit = true;
         sfx('slap');
+        // 头一回见到，说清楚这门是干什么的
+        if (!M.seen.doorTip) {
+          if (!P.lab) M.seen.doorTip = 1;
+          note('春联成对，落下一道门：挡妖怪和子弹，你能穿过去', 24);
+        }
         P.shake = Math.max(P.shake, 0.14);
         spark(o.x - 100, o.y, 10, ['#ffe9a8', RED], 190);
         spark(o.x + 100, o.y, 10, ['#ffe9a8', RED], 190);

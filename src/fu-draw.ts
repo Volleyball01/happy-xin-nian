@@ -136,7 +136,7 @@ export function yrBanner() {
     YR.poem.forEach((t, i) => verse(t, 0, -z * 1.15 + i * z * 1.2, z, i % 2 ? '#fff3c4' : '#ffe08a'));
   } else {
     verse(YR.poem[s.i], 0, -z * 0.28, z);
-    verse(`《元日》 ${P.yr.lit.filter(Boolean).length} / 4`, 0, z * 0.68, z * 0.48, '#ffc9a8');
+    verse(`彩蛋《元日》 ${P.yr.lit.filter(Boolean).length} / 4，暂停能看还差什么`, 0, z * 0.68, z * 0.48, '#ffc9a8');
   }
   g.restore();
 }

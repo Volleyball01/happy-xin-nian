@@ -13,6 +13,7 @@ import { fearHud } from './nianfight-draw';
 import { cpHud } from './couplet-draw';
 import { pcBusy } from './papercut';
 import { ZOO, zdIcon } from './zodiac';
+import { lfOn } from './lantern';
 
 let moodS = '',
   ultS = '';
@@ -46,6 +47,7 @@ export function hud() {
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
   $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';
   document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
+  document.body.classList.toggle('lantern', lfOn()); // 逛灯会时只留声音和暂停
   $('dash').className = P.chg ? '' : 'cd';
   $('ult').className = (P.ult >= 100 ? 'full' : '') + (P.zo.k ? ' zd' : '');
   $('ultf').style.height = P.ult + '%';

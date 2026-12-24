@@ -35,7 +35,7 @@ import { R, pick, TAU } from './util';
 import { SY } from './data-gear';
 import { CH, DF, ACH } from './data-world';
 import { sfx } from './audio';
-import { save, shuf } from './save';
+import { save, syncSave, shuf } from './save';
 import { qualStartRun } from './quality';
 import { Q, qualNow } from './quality-ui';
 import { cpNew } from './couplet';
@@ -43,6 +43,7 @@ import { doorNew } from './door';
 import { fuNew } from './fu';
 import { yrNew } from './yuanri';
 import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
+import { PARADE } from './parade-data';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -166,7 +167,7 @@ export const pw = () =>
   (bf('wine') ? 1.5 : 1) *
   P.rage;
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
-  cdr = () => 1 - 0.07 * ps('clock');
+  cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1); // 跟着庙会巡游队更快
 export const luck = () => 1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0);
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
@@ -229,6 +230,8 @@ export const nearest = (x, y, m = 520) => {
   return q;
 };
 export const onScreen = e => Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
+// 提示停几秒：长句子多留一会儿
+export const noteSec = (s: string) => (s.length > 20 ? 4.5 : 2.6);
 export const note = (s, z = 26) => {
   P.note = { s, z, t: 0 };
 };
@@ -242,6 +245,8 @@ export const heal = n => {
 export const ach = k => {
   if (P.lab) return;
   if (!M.ach[k] && !P.daily) {
+    syncSave();
+    if (M.ach[k]) return save(); // 另一个标签页已经拿到了
     M.ach[k] = 1;
     M.money += 100;
     save();

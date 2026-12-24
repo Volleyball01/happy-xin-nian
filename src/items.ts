@@ -11,6 +11,7 @@ import { scratchAsk } from './happen2';
 import { quipTrigger } from './quips';
 import { pcBusy } from './papercut';
 import { zdCast } from './zodiac';
+import { lfOn } from './lantern';
 
 export function use(k) {
   M.seen[k] = 1;
@@ -78,7 +79,7 @@ export function edict() {
   }
 }
 export function ult() {
-  if (mode !== 'play' || P.winT > 0 || pcBusy() || (!P.labUlt && P.ult < 100)) return;
+  if (mode !== 'play' || P.winT > 0 || pcBusy() || lfOn() || (!P.labUlt && P.ult < 100)) return;
   quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);

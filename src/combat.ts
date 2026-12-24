@@ -13,6 +13,7 @@ import { endGoldOk, endShieldOk } from './endless';
 import { MOOD, moodKill } from './night';
 import { fearHit } from './nianfight';
 import { cpEvent, cpLoot, cpOwn } from './couplet';
+import { runner } from './happen2-data';
 import { phoneSave } from './happen';
 import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
@@ -96,6 +97,11 @@ export function drop(k, x, y) {
     GEM.push({ k, x, y });
 }
 export function die(e) {
+  // 火车、法阵这类一下清场的，对追着打的家伙只算打中一下
+  if (runner(e)) {
+    e.hp = e.mhp - 1;
+    return;
+  }
   P.kills++;
   moodKill(e);
   wfKill(e);
@@ -120,6 +126,7 @@ export function die(e) {
   if (e.boss) {
     setBS(BS.filter(b => b !== e));
     P.bossK++;
+    (P.beaten ||= []).push(e.k); // 元宵巡游的花车和贺卡用
     P.shake = 1;
     sfx('evo');
     setEB([]);
@@ -187,7 +194,7 @@ export function die(e) {
   }
   GEM.push({ k: 'coin', v: e.xp, x: e.x + R(-5, 5), y: e.y + R(-5, 5), ...(cpOwn() ? { cp: 1 } : null) });
 }
-export function ouch(d, bullet?) {
+export function ouch(d, bullet?, by?: string) {
   if (P.labGod) {
     if (!(P.inv > 0 || P.dash > 0)) cpEvent('hurt'); // 练功房开着无敌也能试“挨打时触发”
     return;
@@ -204,6 +211,7 @@ export function ouch(d, bullet?) {
   d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
   P.moodHit = T;
+  P.hitBy = by; // 守岁简报里写是谁打的
   cpEvent('hurt');
   P.inv = 0.8;
   P.shake = 0.25;

@@ -1,5 +1,6 @@
 // 每帧绘制
 import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T } from './state';
+import { leftDraw } from './leftover';
 import { main, calm } from './dom';
 import { R, clamp, TAU } from './util';
 import { g, setG, GOLD, PAPER, circ, ell, rect, line, arc, put } from './gfx';
@@ -23,11 +24,15 @@ import { doorGround, doorItems, doorDraw, sealDraw, sealTop } from './door-draw'
 import { fuPaper, fuGround, fuDizzy } from './fu-draw';
 import { fuAngle } from './fu';
 import { zdGround, zdTop } from './zodiac-draw';
+import { parList, parDraw } from './parade';
+import { lfOn } from './lantern';
+import { lfDraw } from './lantern-draw';
 
 export function draw() {
   if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
   setG(main);
   g.setTransform(S, 0, 0, S, 0, 0);
+  if (lfOn()) return lfDraw(); // 元宵大巡游是单独的一条街
   let cx = pcView().x - W / 2,
     cy = pcView().y - H / 2;
   if (P.shake && !calm) {
@@ -134,6 +139,7 @@ export function draw() {
         put(SP[q.k], q.x, y, 1.1);
       }
     }
+  leftDraw();
   for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
   const sz = size();
   ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, '#0f4f49aa');
@@ -155,7 +161,7 @@ export function draw() {
     put(SP.scale, s.x, s.y + 6 + Math.sin(T * 8 + i) * 3, (1.05 - i * 0.055) * sz);
   }
   const L: any[] = E.filter(e => vis(e, 120));
-  L.push(P, ...AL, ...(pcBusy() ? [] : rivalList()), ...doorItems());
+  L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
   if (P.clone) L.push(P.clone);
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
@@ -173,6 +179,10 @@ export function draw() {
   for (const e of L) {
     if (e.gate) {
       doorDraw(e.gate);
+      continue;
+    }
+    if (e.par) {
+      parDraw(e);
       continue;
     }
     if (e.seal) {

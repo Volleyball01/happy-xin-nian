@@ -5,6 +5,7 @@ import {
   P,
   E,
   setE,
+  grid,
   GEM,
   setGEM,
   BS,
@@ -39,6 +40,7 @@ import { END_CFG } from './endless';
 import { setFast } from './speed';
 import { Q } from './quality-ui';
 import { finaleStart } from './finale';
+import { lfStart } from './lantern';
 import { pcStop, pcForce } from './papercut';
 import { rivalStop, rivalForce } from './rival';
 import { happenStop, happenForce, happenButtons, HAPS } from './happen';
@@ -224,6 +226,9 @@ function labJump(t: number, dm?: any) {
   happenStop();
   pcStop();
   rivalStop();
+  P.lf = null; // 正逛着元宵灯会也停
+  P.q = []; // 旧场景排着队的开剪、刮奖、电话都不算了
+  grid.clear();
   setE([]);
   setBS([]);
   setEB([]);
@@ -545,7 +550,7 @@ function labConsHtml() {
     )
     .join('')}</div>${labTab === 'board' ? '' : `<p class="labmsg">${labMsg || '点下面的按钮立即生效'}</p>`}`;
   if (labTab === 'when') {
-    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button></div><div class="lab-btns">${[
+    h += `<p class="labhint">现在 ${clock(T)}${P.dm ? ' 死斗' : ''}。点一下就跳过去接着玩，场上的妖怪会清掉，武器宝物不变。</p><div class="lab-btns"><button type="button" class="on" data-lab="show" data-key="win">看通关剧情</button><button type="button" data-lab="show" data-key="lantern">看元宵巡游</button></div><div class="lab-btns">${[
       ['-60', '退 1 分钟'],
       ['60', '进 1 分钟'],
       ['300', '进 5 分钟'],
@@ -810,6 +815,11 @@ export function labDo(a: string, k?: any, v?: any) {
     return;
   }
   if (a === 'show') {
+    if (k === 'lantern') {
+      labResume();
+      lfStart(labResume);
+      return;
+    }
     labJump(BOSS_AT + 5);
     P.labShown = 0;
     finaleStart('win', labResume);

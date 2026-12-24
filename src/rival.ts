@@ -1,7 +1,7 @@
 // 隔壁村的狮子：黑面白须，采青时翻墙进来抢圈。一局最多来三次，记得你怎么对它。这里只有规则、数值和声音，绘制在 rival-draw.ts。
 // 帮过它或让过它，年兽来时它跳下来帮忙；头两次都撞它，第三次师徒三头来踢馆。
 // 随机用 rn.ev 派生的本局序列，每日一局人人相同。
-import { W, P, E, BS, OB, AL, T, FX, rn } from './state';
+import { W, P, E, BS, OB, AL, T, FX, rn, M } from './state';
 import { TAU, clamp } from './util';
 import { GOLD } from './gfx';
 import { FORT } from './data-world';
@@ -43,6 +43,7 @@ export const RIV = {
 export const RIV_TXT = {
   in: ['隔壁村的狮子也来采青！', '隔壁村的狮子又来了！'],
   inPal: '老朋友又来采青啦',
+  first: '隔壁村的狮子来抢青！翻滚撞开它，或帮它打妖怪交个朋友',
   gang: '踢馆！隔壁村师徒三头来了',
   hi: ['借个青，不介意吧？', '这回可不让你！', '上回撞我，还记着呢！', '友谊第一，比赛第二！', '今天要讨个说法！'],
   ouch: ['哎哟！', '你撞我！', '我的须！'],
@@ -183,7 +184,11 @@ function rivalIn(s: Rival, o) {
     ),
   );
   rivSay(s.L[0], RIV_TXT.hi[s.gang ? 4 : s.friend ? 3 : v === 1 ? 0 : s.ram ? 2 : 1]);
-  note(s.gang ? RIV_TXT.gang : s.friend ? RIV_TXT.inPal : RIV_TXT.in[v > 1 ? 1 : 0], 30);
+  // 头一回见到，说清楚能怎么对付它
+  if (!M.seen.rivalTip) {
+    if (!P.lab) M.seen.rivalTip = 1;
+    note(RIV_TXT.first, 24);
+  } else note(s.gang ? RIV_TXT.gang : s.friend ? RIV_TXT.inPal : RIV_TXT.in[v > 1 ? 1 : 0], 30);
   rivalSfx(s.gang ? 'gang' : 'in');
 }
 function rivFree(s: Rival) {

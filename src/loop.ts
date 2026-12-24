@@ -2,7 +2,23 @@
 import { mode, P, E, GEM, setGEM, PT, setPT, TX, setTX, T, setT, joy, grid } from './state';
 import { GOLD } from './gfx';
 import { sfx } from './audio';
-import { need, ps, sk, bf, speed, size, maxChg, rollCd, key, near, pickMul, xpMul, regen, ramHit } from './stats';
+import {
+  noteSec,
+  need,
+  ps,
+  sk,
+  bf,
+  speed,
+  size,
+  maxChg,
+  rollCd,
+  key,
+  near,
+  pickMul,
+  xpMul,
+  regen,
+  ramHit,
+} from './stats';
 import { director } from './spawn';
 import { hurt, push, lvD } from './combat';
 import { use } from './items';
@@ -16,10 +32,12 @@ import { endRollInv } from './endless';
 import { quipTick } from './quips';
 import { pcBusy, pcHot, pcStep } from './papercut';
 import { cpAsk, cpEvent, cpStep } from './couplet';
+import { leftStep } from './leftover';
 import { doorStep, festClear } from './door';
 import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
 import { zdHot, zdMoney, zdStep } from './zodiac';
+import { lfOn, lfStep } from './lantern';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -72,7 +90,7 @@ export function input() {
   return m ? fuTurn(x / m, y / m) : [0, 0]; // 倒福时画面倒着，方向按玩家看到的来
 }
 export function dash() {
-  if (mode === 'play' && !pcBusy()) {
+  if (mode === 'play' && !pcBusy() && !lfOn()) {
     if (P.dash > 0) {
       if (P.chg > 0) P.dbuf = 1;
       return;
@@ -91,11 +109,12 @@ export function dash() {
 }
 export function step(dt, mv = input()) {
   if (P.labSlow) dt *= 0.5;
+  if (lfOn()) return lfStep(dt, mv); // 元宵大巡游
   // 打赢年兽：整个主循环交给跨年演出
   if (P.winT > 0) return finaleStep(dt, mv);
   finaleAfter(dt);
   if (pcBusy()) return pcStep(dt, mv); // 剪窗花时整场定住
-  if (P.q.length || (P.pend > 0 && !pcHot() && !zdHot())) {
+  if ((P.q.length || (P.pend > 0 && !zdHot())) && !pcHot()) {
     if (P.pend > 0) levelUp();
     else P.q.shift()();
     return;
@@ -178,6 +197,7 @@ export function step(dt, mv = input()) {
   yrStep(dt);
   zdStep(dt);
   pickups(dt);
+  leftStep(dt);
   const pf = Math.pow(0.94, dt * 60);
   for (const p of PT) {
     p.t += dt;
@@ -192,6 +212,6 @@ export function step(dt, mv = input()) {
     t.y -= 34 * dt;
   }
   setTX(TX.filter(t => t.t < 0.6));
-  if (P.note && (P.note.t += dt) > 2.6) P.note = null;
+  if (P.note && (P.note.t += dt) > noteSec(P.note.s)) P.note = null;
   if (P.winT > 0) finaleStart();
 }
