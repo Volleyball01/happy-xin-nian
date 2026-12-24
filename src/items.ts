@@ -10,7 +10,7 @@ import { gods } from './events';
 import { scratchAsk } from './happen2';
 import { quipTrigger } from './quips';
 import { pcBusy } from './papercut';
-import { zdCast } from './zodiac';
+import { zdCast, zdBusy } from './zodiac';
 import { lfOn } from './lantern';
 
 export function use(k) {
@@ -80,6 +80,7 @@ export function edict() {
 }
 export function ult() {
   if (mode !== 'play' || P.winT > 0 || pcBusy() || lfOn() || (!P.labUlt && P.ult < 100)) return;
+  if (P.labUlt && zdBusy()) return; // 练功房无冷却时，等上一招放完
   quipTrigger('ult');
   P.ult = P.labUlt ? 100 : 0;
   P.inv = Math.max(P.inv, 1.6);

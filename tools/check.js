@@ -1674,6 +1674,16 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const G=quiet();G.x("P.cp.u='kill';P.cp.ul=1;P.cp.l='fire';P.cp.ll=2;P.cp.b='twice';cpAsk()");const h=G.els.menu.innerHTML;for(const t of G.x('[cpTextU(),cpTextL(),CP_B.twice.d()]'))ok(h.includes(t),'应写着：'+t);
   const D=quiet();D.x("P.wp={};P.cp.u='kill';P.cp.ul=1;P.cp.l='heal';P.cp.ll=1;doorDrop()");steps(D,.4);ok(D.x('P.note.s').includes('你能穿过去'),'说明门');ok(D.x('M.seen.doorTip'),'只说一次');
 }],
+['审查修复：两个标签页的窗花、撞击次数、生肖、强化等级互不覆盖',()=>{
+  const G=quiet();G.x("M.ramSum=900;M.zo='pig';M.up.hp=4;M.money=5000;save();M.ramSum=960");const put=o=>G.x(`localStorage.setItem('nian2',${JSON.stringify(JSON.stringify({...JSON.parse(G.x("localStorage.getItem('nian2')")),...o}))})`);
+  put({ramSum:950,zo:'tiger',up:{hp:5}});G.x("$('menu').onclick({target:{closest:()=>({dataset:{up:'hp'}})}})");eq(G.x('M.up.hp'),5,'不会买到 6 级');eq(G.x('M.money'),5000,'没扣钱');eq(G.x('M.ramSum'),1010,'次数相加');eq(G.x('M.zo'),'tiger','用最新选的');
+}],
+['审查修复：生肖强化不动升级牌的序列；虎的被动对自己的招有效；羊的回血和说明一致；排队的面板等生肖登场；进巡游收掉旧招',()=>{
+  const S=quiet();S.x("P.wp={};P.zo=zdNew('sheep');P.hp=20;P.mhp=100;P.ult=100;globalThis.__heal=0;ult()");S.x("P.up={};globalThis.__h0=P.hp");for(let i=0;i<400&&S.x('zdBusy()');i++)S.x("P.inv=9;P.pend=0;P.q=[];step(1/60,[0,0])");ok(S.x('P.hp')>=S.x('__h0')+16-.01&&S.x('P.hp')<S.x('__h0')+19,'回 16：'+S.x('P.hp'));
+  const Q=quiet();Q.x("P.wp={};P.zo=zdNew('pig');P.ult=100;ult();P.pend=1;P.q.push(()=>{})");steps(Q,.1);eq(Q.x('mode'),'play','先等等');Q.x('lfStart(()=>{})');ok(!Q.x('zdBusy()'),'巡游开始就收掉');
+  const L=create({seed:4});L.x("labSetup();labDo('preset','clear');labStart();zdSet('pig',2);P.labUlt=1;ult()");steps(L,.5);const n=L.x('P.zo.n');L.x('ult()');eq(L.x('P.zo.n'),n,'没放完不重来');
+  const a=quiet();a.x("P.daily=true;P.day=20261225;P.zo=zdNew('pig');P.lv=9;globalThis.__u=0;rn.up=()=>(__u++,.5);roll()");const u=a.x('__u');a.x("P.zo=zdNew('');__u=0;roll()");eq(a.x('__u'),u,'抽牌次数一样');
+}],
 ];
 
 let failed=0;

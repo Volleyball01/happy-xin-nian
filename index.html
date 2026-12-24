@@ -5707,17 +5707,16 @@ var rawSave = () => {
 		return null;
 	}
 };
-var lastRaw = rawSave();
+var lastRaw = rawSave(), ramBase = M.ramSum || 0;
 var syncSave = () => {
 	const raw = rawSave();
 	if (P && P.lab || labSnap !== null || !raw || raw === lastRaw) return;
 	const d = diskSave(), mine = {
 		ch: M.ch,
-		zo: M.zo,
 		df: M.df,
 		flag: M.flag,
 		rid: Math.max(M.rid || 0, d.rid || 0),
-		ramSum: Math.max(M.ramSum || 0, d.ramSum || 0)
+		ramSum: (d.ramSum || 0) + Math.max(0, (M.ramSum || 0) - ramBase)
 	};
 	for (const k of [
 		"seen",
@@ -5728,6 +5727,7 @@ var syncSave = () => {
 		...M[k]
 	};
 	Object.assign(M, d, mine);
+	ramBase = d.ramSum || 0;
 	lastRaw = raw;
 };
 var save = () => {
@@ -5735,6 +5735,7 @@ var save = () => {
 	try {
 		localStorage.setItem("nian2", JSON.stringify(M));
 		lastRaw = rawSave();
+		ramBase = M.ramSum || 0;
 	} catch {}
 };
 var saveOne = (k) => {
@@ -5749,6 +5750,11 @@ var saveOne = (k) => {
 		}));
 		if (same) lastRaw = rawSave();
 	} catch {}
+};
+var freshPart = (k) => {
+	if (P?.lab || labSnap !== null || rawSave() === lastRaw) return;
+	const v = diskSave()[k];
+	if (v !== undefined) M[k] = v;
 };
 var savePart = (k) => {
 	if (!P?.lab) saveOne(k);
@@ -9801,6 +9807,7 @@ function lfColumn() {
 	return list;
 }
 function lfStart(after) {
+	zdStop();
 	setMode("play");
 	setOpts([]);
 	$("panel").hidden = true;
@@ -10023,6 +10030,7 @@ function edict() {
 }
 function ult() {
 	if (mode !== "play" || P.winT > 0 || pcBusy() || lfOn() || !P.labUlt && P.ult < 100) return;
+	if (P.labUlt && zdBusy()) return;
 	quipTrigger("ult");
 	P.ult = P.labUlt ? 100 : 0;
 	P.inv = Math.max(P.inv, 1.6);
@@ -10937,7 +10945,7 @@ function roll() {
 		while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
 		out.push(pool.splice(i, 1)[0][1]());
 	}
-	if (out.length && zdCanUp() && P.lv >= ZD.from && rn.up() < ZD.p) out.push(zdOpt());
+	if (out.length && zdCanUp() && P.lv >= ZD.from && zdLuck() < ZD.p) out.push(zdOpt());
 	return out.length ? out : fullOpts();
 }
 var fullOpts = () => [{
@@ -13686,7 +13694,7 @@ function menu(pg = "main") {
 	if (pg === "log") {
 		if (M.logVer !== "3.4.0") {
 			M.logVer = "3.4.0";
-			save();
+			savePart("logVer");
 		}
 		const lg = $("log");
 		panel("更新日志", "", {
@@ -13715,7 +13723,7 @@ $("menu").onclick = (e) => {
 		return;
 	}
 	syncSave();
-	if (d.up && M.money < cost(d.up) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
+	if (d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up)) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
 	if (d.ch) {
 		if (!M.own[d.ch]) {
 			if (M.money < CH[d.ch].cost) {
@@ -15084,7 +15092,7 @@ function step(dt, mv = input()) {
 	if (P.winT > 0) return finaleStep(dt, mv);
 	finaleAfter(dt);
 	if (pcBusy()) return pcStep(dt, mv);
-	if ((P.q.length || P.pend > 0 && !zdHot()) && !pcHot()) {
+	if ((P.q.length || P.pend > 0) && !pcHot() && !zdHot()) {
 		if (P.pend > 0) levelUp();
 		else P.q.shift()();
 		return;
@@ -16241,6 +16249,7 @@ function pcCompute(s) {
 	s.gen = null;
 	P.pc.list.push(s.route);
 	if (P.lab) return;
+	freshPart("cuts");
 	M.cuts = [...cutSaved(), s.route].slice(-PC.keep);
 	savePart("cuts");
 }
@@ -16712,6 +16721,7 @@ var zdNew = (k = "") => ({
 	k: zdNorm(k),
 	lv: 0,
 	n: 0,
+	roll: 0,
 	act: null
 });
 var zdAct = () => P?.zo?.act || null;
@@ -16728,6 +16738,7 @@ var zdMoney = () => zdIs("pig") ? ZD.pig.money : 1;
 var zdTough = () => zdIs("sheep") && P.hp < P.mhp * ZD.sheep.low ? ZD.sheep.tough : 1;
 var zdSrc = () => P.zo?.k ? "醒狮吼和" + ZOO[P.zo.k].s : "";
 var zdCanUp = () => !!P.zo?.k && P.zo.lv < ZD.max;
+var zdLuck = () => P.daily ? hash((P.day || 0) % 9973, ++P.zo.roll) : Math.random();
 var zdOpt = () => {
 	const z = P.zo, o = ZOO[z.k];
 	return {
@@ -16781,7 +16792,7 @@ function zdCast() {
 function zdHit(a, e, d, c, kx = 0, ky = 0, stun = 0) {
 	if (e.hp <= 0) return;
 	if (e.boss) {
-		const q = Math.min(c.boss, ZD.cap - (a.cap[e.id] || 0));
+		const q = Math.min(c.boss * zdHard(e), ZD.cap - (a.cap[e.id] || 0));
 		if (q <= 1e-9) return;
 		a.cap[e.id] = (a.cap[e.id] || 0) + q;
 		const n = Math.min(e.hp, q * e.mhp);
@@ -17146,7 +17157,8 @@ function zdSheep(a, dt) {
 		const bites = 5, due = Math.floor(a.t / sec * bites);
 		if (due > a.fed && a.fed < bites) {
 			a.fed++;
-			heal(P.mhp * c.heal[a.lv] / bites);
+			const all = P.mhp * c.heal[a.lv];
+			heal(Math.round(all * a.fed / bites) - Math.round(all * (a.fed - 1) / bites));
 			zdFx(a, "ring", 0, 0, .6, {
 				r: c.ring,
 				soft: 1,

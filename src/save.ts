@@ -28,7 +28,8 @@ const rawSave = () => {
     return null;
   }
 };
-let lastRaw = rawSave();
+let lastRaw = rawSave(),
+  ramBase = M.ramSum || 0;
 // 结算、解锁、买东西之前调用：别的标签页存过的话，先接上它的进度，再加自己这一笔
 export const syncSave = () => {
   const raw = rawSave();
@@ -36,14 +37,14 @@ export const syncSave = () => {
   const d = diskSave(),
     mine: any = {
       ch: M.ch,
-      zo: M.zo,
       df: M.df,
       flag: M.flag,
       rid: Math.max(M.rid || 0, d.rid || 0),
-      ramSum: Math.max(M.ramSum || 0, d.ramSum || 0),
+      ramSum: (d.ramSum || 0) + Math.max(0, (M.ramSum || 0) - ramBase), // 只加这一页新撞的
     };
   for (const k of ['seen', 'god', 'ach'] as const) mine[k] = { ...d[k], ...M[k] };
   Object.assign(M, d, mine);
+  ramBase = d.ramSum || 0;
   lastRaw = raw;
 };
 export const save = () => {
@@ -51,6 +52,7 @@ export const save = () => {
   try {
     localStorage.setItem('nian2', JSON.stringify(M));
     lastRaw = rawSave();
+    ramBase = M.ramSum || 0;
   } catch {}
 };
 // 只改一项设置：以磁盘上最新的存档为底，别把另一个标签页刚打的成绩盖掉
@@ -62,6 +64,12 @@ const saveOne = (k: string) => {
     localStorage.setItem('nian2', JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
     if (same) lastRaw = rawSave();
   } catch {}
+};
+// 往一项里追加之前，先接上别的标签页写过的
+export const freshPart = (k: string) => {
+  if (P?.lab || labSnap !== null || rawSave() === lastRaw) return;
+  const v = diskSave()[k];
+  if (v !== undefined) (M as any)[k] = v;
 };
 // 对局中途记一笔（年俗见闻、窗花）用这个，练功房不写
 export const savePart = (k: string) => {
