@@ -33,7 +33,7 @@
 - 绘制：`scenery.ts`、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 声音与存档：`audio.ts`、`save.ts`
-- 除夕夜：`night.ts`（天色和年味数值）、`lights.ts`（灯火绘制）、`nianfight.ts` 和 `nianfight-draw.ts`（年兽战的恐惧条和机关）、`sprites-nian.ts`（年兽撕层后的样子）、`finale.ts` 和 `finale-draw.ts`（跨年倒数、天亮）
+- 年兽战和收尾：`nianfight.ts`（恐惧条、机关、吼叫，数值在 `FEAR`）、`nianfight-draw.ts`、`sprites-nian.ts`（撕层后的样子）、`finale.ts`（跨年倒数和天亮，时长在 `FIN`）、`finale-draw.ts`
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 
