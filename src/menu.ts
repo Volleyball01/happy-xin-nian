@@ -24,6 +24,7 @@ import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
 import { roleNew, roleDex } from './roles';
 import { svPage } from './savecode';
+import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 
 // 还没解锁的隐藏角色：只给一句提示
 const chHid = (k: string) => CH[k].hide && !M.own[k];
@@ -42,7 +43,10 @@ export function begin(daily, card?: { w: string; g: string }) {
   );
   reset(daily);
   if (daily) P.day = s;
-  else leftSpawn(); // 上一局的剩菜
+  else {
+    mapStart(M.map); // 每日一局固定在老家院子，人人一样
+    leftSpawn(); // 上一局的剩菜
+  }
   flagBegin(daily);
   if (card) cardApply(card);
   quipTrigger('start');
@@ -178,6 +182,13 @@ function zdPick() {
     z ? `<b>${ZOO[z].s}</b>：${ZOO[z].d(0)}。平时${ZOO[z].p()}` : '带一个生肖，大招会在醒狮吼后面多接一招'
   }</p>`;
 }
+// 选地图：三张都直接能玩，记住上次选的
+function mapPick() {
+  const m = mapNorm(M.map);
+  return `<div class="seg maps" role="group" aria-label="选地图">${Object.keys(MAP_N)
+    .map(k => `<button type="button" data-map="${k}" class="${m === k ? 'on' : ''}">${MAP_N[k]}</button>`)
+    .join('')}</div>${m ? `<p class="zdd">${MAP_TIP[m]}</p>` : ''}`;
+}
 export function menu(pg = 'main') {
   if (hasLabSnap()) labExit(); // 任何出口回主菜单，都先还原正式存档
   setMode('menu');
@@ -194,7 +205,7 @@ export function menu(pg = 'main') {
           `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${chHid(k) ? 'hid' : M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? '？？？' : CH[k].n}</b><small>${M.own[k] || chHid(k) ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
       )
       .join('')}</div><p class="cd">${c.d}</p>
-    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${zdPick()}`;
+    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${mapPick()}${zdPick()}`;
     const b = M.best[M.df],
       dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : '';
     panel('年兽来了', touch ? handTip() : 'WASD 移动，空格翻滚，Q 放大招' + (canFs ? '，F 全屏' : ''), {
@@ -304,6 +315,7 @@ $('menu').onclick = e => {
   }
   if (d.zo !== undefined) M.zo = zdNorm(d.zo);
   if (d.df) M.df = +d.df;
+  if (d.map !== undefined) M.map = mapNorm(d.map);
   if (d.up) {
     M.money -= cost(d.up);
     M.up[d.up] = (M.up[d.up] || 0) + 1;

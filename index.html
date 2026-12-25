@@ -700,6 +700,12 @@ button:focus-visible {
   background: var(--red);
   color: #fff;
 }
+.maps {
+  margin-left: 10px;
+}
+.maps button {
+  padding: 0 14px;
+}
 .lst {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3044,6 +3050,7 @@ var M = {
 	day: {},
 	ch: "lion",
 	zo: "",
+	map: "",
 	df: 0,
 	mute: false,
 	qual: "auto",
@@ -5036,6 +5043,7 @@ var syncSave = () => {
 	const d = diskSave(), mine = {
 		ch: M.ch,
 		df: M.df,
+		map: M.map,
 		flag: M.flag,
 		rid: Math.max(M.rid || 0, d.rid || 0),
 		ramSum: (d.ramSum || 0) + Math.max(0, (M.ramSum || 0) - ramBase)
@@ -22484,8 +22492,10 @@ function leftSpawn() {
 		k: o.k,
 		d: o.d,
 		st: leftStage(leftAge(o.d, today)),
-		x: P.x + Math.cos(at[i]) * LEFT.dist,
-		y: P.y + Math.sin(at[i]) * LEFT.dist,
+		...mapAt({
+			x: P.x + Math.cos(at[i]) * LEFT.dist,
+			y: P.y + Math.sin(at[i]) * LEFT.dist
+		}),
 		run: 0
 	}));
 }
@@ -26297,6 +26307,7 @@ var SV_READ = {
 	} : {},
 	ch: (v) => svWord(v),
 	zo: (v) => zdNorm(v),
+	map: (v) => mapNorm(v),
 	df: (v) => Math.floor(svNum(v, DF.length - 1)),
 	winStreak: (v) => svNum(v),
 	bossStreak: (v) => svNum(v),
@@ -26482,7 +26493,10 @@ function begin(daily, card) {
 	});
 	reset(daily);
 	if (daily) P.day = s;
-	else leftSpawn();
+	else {
+		mapStart(M.map);
+		leftSpawn();
+	}
 	flagBegin(daily);
 	if (card) cardApply(card);
 	quipTrigger("start");
@@ -26557,6 +26571,10 @@ function zdPick() {
 	const z = zdNorm(M.zo), btn = (k, img, n) => `<button type="button" data-zo="${k}" class="${z === k ? "on" : ""}" aria-label="生肖：${n}">${img}<b>${n}</b></button>`;
 	return `<div class="zds">${btn("", "<i></i>", "不带")}${zdKeys.map((k) => btn(k, `<img alt="" src="${icon(zdIcon(k))}">`, ZOO[k].n)).join("")}</div><p class="zdd">${z ? `<b>${ZOO[z].s}</b>：${ZOO[z].d(0)}。平时${ZOO[z].p()}` : "带一个生肖，大招会在醒狮吼后面多接一招"}</p>`;
 }
+function mapPick() {
+	const m = mapNorm(M.map);
+	return `<div class="seg maps" role="group" aria-label="选地图">${Object.keys(MAP_N).map((k) => `<button type="button" data-map="${k}" class="${m === k ? "on" : ""}">${MAP_N[k]}</button>`).join("")}</div>${m ? `<p class="zdd">${MAP_TIP[m]}</p>` : ""}`;
+}
 function menu(pg = "main") {
 	if (hasLabSnap()) labExit();
 	setMode("menu");
@@ -26565,7 +26583,7 @@ function menu(pg = "main") {
 	if (pg === "main") {
 		const c = CH[M.ch], nw = hadSave && M.logVer !== "3.9.2";
 		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.9.2"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${chHid(k) ? "hid" : M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? "？？？" : CH[k].n}</b><small>${M.own[k] || chHid(k) ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
-    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>${zdPick()}`;
+    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>${mapPick()}${zdPick()}`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? handTip() : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
 			html: h,
@@ -26693,6 +26711,7 @@ $("menu").onclick = (e) => {
 	}
 	if (d.zo !== undefined) M.zo = zdNorm(d.zo);
 	if (d.df) M.df = +d.df;
+	if (d.map !== undefined) M.map = mapNorm(d.map);
 	if (d.up) {
 		M.money -= cost(d.up);
 		M.up[d.up] = (M.up[d.up] || 0) + 1;

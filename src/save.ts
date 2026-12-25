@@ -38,6 +38,7 @@ export const syncSave = () => {
     mine: any = {
       ch: M.ch,
       df: M.df,
+      map: M.map,
       flag: M.flag,
       rid: Math.max(M.rid || 0, d.rid || 0),
       ramSum: (d.ramSum || 0) + Math.max(0, (M.ramSum || 0) - ramBase), // 只加这一页新撞的

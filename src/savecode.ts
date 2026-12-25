@@ -1,6 +1,7 @@
 // 存档备份：把存档变成一串文字，换手机或换浏览器时粘贴回来。全在本机完成，不联网。
 // 粘贴进来的文字不可信：只认下面 SV_READ 列出的字段，类型和范围都重新检查，其余一律丢掉。
 // SaveData 加了新字段，这里也要加一条，不然导出时会漏（tools/check.js 会对照）。
+import { mapNorm } from './map';
 import { M } from './state';
 import { $ } from './dom';
 import { WP } from './data-gear';
@@ -46,6 +47,7 @@ export const SV_READ: Record<string, (v: any) => any> = {
   day: v => (svNum(svObj(v).d) ? { d: svNum(v.d), s: svNum(v.s) } : {}),
   ch: v => svWord(v),
   zo: v => zdNorm(v),
+  map: v => mapNorm(v),
   df: v => Math.floor(svNum(v, DF.length - 1)),
   winStreak: v => svNum(v),
   bossStreak: v => svNum(v),

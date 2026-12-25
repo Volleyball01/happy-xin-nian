@@ -95,4 +95,12 @@ return[
     G.x("happenForce('hbman');globalThis.s=P.hap.cur");let still=0,lx=0,ly=0;for(let i=0;i<60*12;i++){G.x(`{const a=${i}/140;P.vx=P.vy=0;step(1/60,[Math.cos(a),Math.sin(a)]);if(P.hap.cur){s.t+=1/60;HAPS.hbman.step(s,1/60)}}`);if(G.x('mapSd(s.e.x,s.e.y+footOf(s.e))')<-9)throw Error(n+'红包怪进去了')}G.x('happenStop()');
     G.x("happenForce('snowball');globalThis.s=P.hap.cur");for(let i=0;i<60*8;i++){G.x(`{const a=${i}/90;step(1/60,[Math.cos(a),Math.sin(a)]);if(P.hap.cur){s.t+=1/60;if(HAPS.snowball.step(s,1/60))P.hap.cur=null}}`);if(G.x('!s.boom&&mapSd(s.x,s.y)<-6'))throw Error(n+'雪球进去了')}G.render()}
 }],
+['主菜单选地图：三张都能选，记住上次选的，开局就在那张图；每日一局固定老家院子；剩菜和石狮子都在能站的地方；旧存档和坏值都是老家院子',()=>{
+  const G=create({seed:4});G.x('menu()');ok(['老家院子','江南水乡','现代小区'].every(n=>G.els.menu.innerHTML.includes(n)),'三个按钮');
+  for(const k of['water','town']){
+    G.x(`M.map='${k}';save();M.left={f:[{k:'cake',d:1},{k:'dumpling',d:1},{k:'wine',d:1}]};begin(false)`);if(G.x('mode')==='pick')G.x('take(0)');
+    eq(G.x('P.map'),k,'进图');eq(JSON.parse(G.store.nian2).map,k,'记住');eq(G.x('P.left.length'),3,'剩菜');ok(G.x('P.left.every(o=>mapSd(o.x,o.y)>0)'),k+' 剩菜能捡');steps(G,1);G.render();
+    G.x('begin(true)');eq(G.x('P.map'),'','每日一局');G.x('reset();menu()');eq(G.x('P.map'),'','回主菜单')}
+  for(const v of['moon','constructor',5]){const H=create({seed:5,storage:{nian2:JSON.stringify({map:v})}});H.x('begin(false)');eq(H.x('P.map'),'','坏值 '+v)}
+}],
 ]};

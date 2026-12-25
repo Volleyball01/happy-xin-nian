@@ -122,6 +122,7 @@ export const M: SaveData = {
   day: {},
   ch: 'lion',
   zo: '',
+  map: '', // 上次选的地图，见 map.ts
   df: 0,
   mute: false,
   qual: 'auto',

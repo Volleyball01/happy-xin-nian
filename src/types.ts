@@ -184,6 +184,7 @@ export interface SaveData {
   ch: string;
   /** 上次选的生肖，空着就是没选。旧存档没有 */
   zo: string;
+  map: string;
   df: number;
   mute: boolean;
   qual: string;

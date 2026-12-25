@@ -690,6 +690,12 @@ button:focus-visible {
   background: var(--red);
   color: #fff;
 }
+.maps {
+  margin-left: 10px;
+}
+.maps button {
+  padding: 0 14px;
+}
 .lst {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

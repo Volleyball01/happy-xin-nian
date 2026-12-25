@@ -1936,7 +1936,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("setMode('pause')");eq(shot(),shot(),'暂停时两帧一样');
 }],
 ['存档备份：导出再导入一样；新字段不能漏；坏的、改过的、带脏东西的都不收；换错能换回来；写不进去就不动',()=>{
-  const cut='8'+'0a0a'.repeat(4),old={money:1234,up:{hp:3},own:{lion:1,dragon:1},wp:{},ach:{win:1},seen:{nian:1},god:{caishen:1},best:{0:{t:600,k:99,w:2}},rid:3,day:{d:20260101,s:88},ch:'dragon',zo:'tiger',df:1,winStreak:1,bossStreak:2,ramSum:5,plays:{d:20260101,n:4},lantern:1,hap:{met:{hotpot:1},left:['stove']},away:2,flag:'one',left:{f:[{k:'dumpling',d:20000}]},cuts:[cut],mute:true,qual:'save',hand:'l',logVer:'1.0.0'};
+  const cut='8'+'0a0a'.repeat(4),old={money:1234,up:{hp:3},own:{lion:1,dragon:1},wp:{},ach:{win:1},seen:{nian:1},god:{caishen:1},best:{0:{t:600,k:99,w:2}},rid:3,day:{d:20260101,s:88},ch:'dragon',zo:'tiger',map:'town',df:1,winStreak:1,bossStreak:2,ramSum:5,plays:{d:20260101,n:4},lantern:1,hap:{met:{hotpot:1},left:['stove']},away:2,flag:'one',left:{f:[{k:'dumpling',d:20000}]},cuts:[cut],mute:true,qual:'save',hand:'l',logVer:'1.0.0'};
   const A=create({seed:1,storage:{nian2:JSON.stringify(old)}}),code=A.x('svCode()');
   const src=fs.readFileSync(path.join(__dirname,'../src/types.ts'),'utf8').split('interface SaveData {')[1].split('\n}')[0],keys=[...src.matchAll(/^  (\w+)\??:/gm)].map(m=>m[1]);
   ok(keys.length>20,'读到字段');const known=A.x('[...Object.keys(SV_READ),...SV_HERE]');for(const k of keys)ok(known.includes(k),'SaveData 的 '+k+' 没有登记到 savecode.ts');
@@ -2096,7 +2096,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   ok(G.x('GEM.length>0&&GEM.every(q=>mapSd(q.x,q.y+10)>8)'),'掉落上岸');ok(G.x('OB.length===4&&OB.every(o=>mapSd(o.x,o.y)>=40)'),'摊位上岸');
   for(let s=0;s<6;s++){const A=water(20+s);A.x(`P.labGod=true;[P.x,P.y]=mapPut(${s*137-300},${430+s*9});bossIn('boss')`);steps(A,2);ok(A.x("P.nian.g.length===3&&P.nian.g.every(o=>mapSd(o.x,o.y)>=30)"),'机关在岸上');A.render()}
 }],
-['地图只在练功房里：老家院子不带任何地图状态，正式局和每日一局都是老地图；旧配置能读，坏值能修',()=>{
+['地图：默认老家院子，不带任何地图状态；练功房选的不影响正式局；旧配置能读，坏值能修',()=>{
   const G=start();eq(G.x('P.map'),'','默认老地图');ok(G.x('P.mp===undefined&&P.wt===undefined'),'没有多余状态');G.x('begin(true)');eq(G.x('P.map'),'','每日一局');
   const H=create({seed:2,storage:{nian2lab:JSON.stringify({ch:'smith',wp:{gong:3}})}});H.x('labSetup()');eq(H.x('labCfg.map'),'','旧配置');eq(H.x('labCfg.ch'),'smith','旧配置其余保留');eq(H.x("labNormCfg({map:'moon'}).map+labNormCfg({map:'constructor'}).map"),'','坏值');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
