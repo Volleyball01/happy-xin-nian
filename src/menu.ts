@@ -22,6 +22,7 @@ import { flagBegin, flagEntry, flagLead, flagPage } from './flag';
 import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
 import { roleNew, ROLE_MORE } from './roles';
+import { svPage } from './savecode';
 
 // 还没解锁的隐藏角色：只给一句提示
 const chHid = (k: string) => CH[k].hide && !M.own[k];
@@ -209,6 +210,7 @@ export function menu(pg = 'main') {
         ['练功房', () => labSetup(), 1],
         ...flagEntry(() => menu('flag')),
         ['收拜年帖', () => menu('card'), 1],
+        ['存档备份', () => menu('save'), 1],
         ...(touch ? [['操作设置', () => menu('ctl'), 1]] : []),
       ],
     });
@@ -241,6 +243,7 @@ export function menu(pg = 'main') {
       acts: [['返回', () => menu()]],
     });
   if (pg === 'card') cardPage();
+  if (pg === 'save') svPage();
   if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
   if (pg === 'log') {
     if (M.logVer !== __GAME_VER__) {

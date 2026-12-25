@@ -90,6 +90,7 @@ import './flag';
 import './leftover';
 import './brief';
 import './card';
+import './savecode';
 import './input';
 import './visits';
 import { W, H, mode, E, M, P } from './state';

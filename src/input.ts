@@ -43,7 +43,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 addEventListener('keydown', e => {
-  if ((e.target as any)?.closest?.('input')) return; // 在填口令，别当快捷键
+  if ((e.target as any)?.closest?.('input, textarea')) return; // 在填口令，别当快捷键
   // 用 Tab 选中了按钮时，空格归按钮
   if (e.code === 'Space' && (e.target as any)?.closest?.('button')) return;
   if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault();

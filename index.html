@@ -2213,6 +2213,36 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 .card-in p {
   font-size: 15px;
 }
+/* 存档备份 */
+.sv {
+  max-width: 520px;
+  margin: 10px auto 0;
+}
+.sv textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    16px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+  word-break: break-all;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sv p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: #7a5348;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
 /* 暂停面板里的《元日》 */
 .pz-yr {
   display: grid;
@@ -2831,7 +2861,7 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 </div>
 <button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><img id="ultz" alt="" hidden><b>大招</b></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
-<section id="log" hidden><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
+<section id="log" hidden><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
 // src/state.ts
@@ -2960,7 +2990,7 @@ try {
 		Object.assign(M, d);
 	}
 } catch {}
-if (!hadSave) M.logVer = "3.7.0";
+if (!hadSave) M.logVer = "3.8.0";
 
 // src/dom.ts
 var $ = (i) => document.getElementById(i), cv = $("c"), main = cv.getContext("2d");
@@ -18067,6 +18097,818 @@ function roleLabDo(k) {
 	if (P.cub) cubFill();
 }
 
+// src/papercut-gen.ts
+var PC_BAND = .8;
+var PC_GAP = .0135;
+var PC_DS = .011;
+var PC_FIX = {
+	smooth: 9,
+	fill: .5,
+	floor: .17,
+	shy: .02
+};
+var PC_NEAR = [56, 34];
+var pcMix = (a, b, t) => a + (b - a) * t;
+function pcResample(p, ds) {
+	const o = [p[0].slice()];
+	let [x, y] = p[0], need = ds;
+	for (let i = 1; i < p.length; i++) {
+		let dx = p[i][0] - x, dy = p[i][1] - y, d = Math.hypot(dx, dy);
+		while (d >= need && d > 0) {
+			x += dx / d * need;
+			y += dy / d * need;
+			o.push([x, y]);
+			need = ds;
+			dx = p[i][0] - x;
+			dy = p[i][1] - y;
+			d = Math.hypot(dx, dy);
+		}
+		need -= d;
+		x = p[i][0];
+		y = p[i][1];
+		if (need <= 1e-6) need = ds;
+	}
+	return o;
+}
+var pcBlur = (a, n) => {
+	for (let k = 0; k < n; k++) {
+		const b = a.map((q) => q.slice());
+		for (let i = 1; i < a.length - 1; i++) {
+			b[i][0] = (a[i - 1][0] + a[i][0] * 2 + a[i + 1][0]) / 4;
+			b[i][1] = (a[i - 1][1] + a[i][1] * 2 + a[i + 1][1]) / 4;
+		}
+		a = b;
+	}
+	return a;
+};
+var pcBend = (a, b, c, d) => {
+	const k = Math.atan2(d[1] - c[1], d[0] - c[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+	return Math.abs(Math.atan2(Math.sin(k), Math.cos(k)));
+};
+function pcSmooth(raw) {
+	const p = pcResample(raw, PC_DS);
+	if (p.length < 5) return p.map((q) => [
+		q[0],
+		q[1],
+		0
+	]);
+	const q = pcBlur(p, 2), K = 4, turn = q.map((_, i) => i < K || i >= q.length - K ? 0 : pcBend(q[i - K], q[i], q[i], q[i + K])), cs = [0];
+	for (let i = K; i < q.length - K; i++) {
+		if (turn[i] < .95 || i - cs[cs.length - 1] < 6) continue;
+		let top = true;
+		for (let j = i - K; j <= i + K; j++) if (turn[j] > turn[i] || turn[j] === turn[i] && j < i) top = false;
+		if (top) cs.push(i);
+	}
+	cs.push(p.length - 1);
+	const out = [];
+	for (let c = 0; c < cs.length - 1; c++) {
+		const seg = pcBlur(p.slice(cs[c], cs[c + 1] + 1), PC_FIX.smooth);
+		seg.forEach((s, i) => {
+			if (i || !c) out.push([
+				s[0],
+				s[1],
+				i === seg.length - 1 && c < cs.length - 2 ? 1 : 0
+			]);
+		});
+	}
+	return out;
+}
+function pcRibbon(b, bias = 0) {
+	const n = b.length, L = [], Rt = [];
+	for (let i = 0; i < n; i++) {
+		const a = b[Math.max(0, i - 1)], c = b[Math.min(n - 1, i + 1)], d = Math.hypot(c.x - a.x, c.y - a.y) || 1, tx = (c.x - a.x) / d, ty = (c.y - a.y) / d;
+		b[i].tx = tx;
+		b[i].ty = ty;
+		let l = b[i].w * (1 + bias), r = b[i].w * (1 - bias);
+		if (b[i].c && i > 7 && i < n - 8) {
+			const s = (b[i].x - a.x) * (c.y - b[i].y) - (b[i].y - a.y) * (c.x - b[i].x), k = Math.min(.03, b[i].w * 1.9);
+			if (s > 0) r += k;
+			else l += k;
+		}
+		L.push([b[i].x - ty * l, b[i].y + tx * l]);
+		Rt.push([b[i].x + ty * r, b[i].y - tx * r]);
+	}
+	return L.concat(Rt.reverse());
+}
+var pcArea = (p) => {
+	let s = 0;
+	for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1];
+	return Math.abs(s / 2);
+};
+var pcCode = (v) => Math.round(clamp((v + 1) / 2, 0, 1) * 1295).toString(36).padStart(2, "0");
+var PC_MAX_PT = 120;
+function cutPack(N, track) {
+	let eps = .003, p = track.length ? track : [[.3, .1]];
+	const thin = (a, e) => {
+		const keep = new Uint8Array(a.length), st = [[0, a.length - 1]];
+		keep[0] = keep[a.length - 1] = 1;
+		while (st.length) {
+			const [i, j] = st.pop(), dx = a[j][0] - a[i][0], dy = a[j][1] - a[i][1], L = Math.hypot(dx, dy);
+			let m = e, at = -1;
+			for (let k = i + 1; k < j; k++) {
+				const u = a[k][0] - a[i][0], v = a[k][1] - a[i][1], d = L < 1e-6 ? Math.hypot(u, v) : Math.abs(u * dy - v * dx) / L;
+				if (d > m) {
+					m = d;
+					at = k;
+				}
+			}
+			if (at > 0) {
+				keep[at] = 1;
+				st.push([i, at], [at, j]);
+			}
+		}
+		return a.filter((_, i) => keep[i]);
+	};
+	p = thin(p, eps);
+	while (p.length > PC_MAX_PT) p = thin(p, eps *= 1.5);
+	return N.toString(36) + p.map((q) => pcCode(q[0]) + pcCode(q[1])).join("");
+}
+function cutUnpack(s) {
+	if (typeof s !== "string" || !/^[68c](?:[0-9a-z]{4})+$/.test(s) || s.length > PC_MAX_PT * 4 + 1) return null;
+	const v = (i) => parseInt(s.slice(i, i + 2), 36) / 1295 * 2 - 1, pts = [];
+	for (let i = 1; i < s.length; i += 4) pts.push([v(i), v(i + 2)]);
+	return {
+		N: parseInt(s[0], 36),
+		pts
+	};
+}
+function* cutBuild(raw, N) {
+	const al = Math.PI / N, fold = (x, y) => {
+		const r = Math.hypot(x, y);
+		let a = Math.atan2(y, x) % (2 * al);
+		if (a < 0) a += 2 * al;
+		if (a > al) a = 2 * al - a;
+		return [
+			r * Math.cos(a),
+			r * Math.sin(a),
+			a,
+			r
+		];
+	}, c2 = Math.cos(2 * al), s2 = Math.sin(2 * al);
+	let pts = raw.map((p) => [+p[0], +p[1]]).filter((p) => isFinite(p[0] + p[1])), hs = 7;
+	for (const p of pts) hs = Math.imul(hs, 31) + Math.round(p[0] * 220) * 7 + Math.round(p[1] * 220) | 0;
+	const rnd = mul(hs ^ N * 977);
+	let ext = 0;
+	for (const p of pts) ext = Math.max(ext, Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]));
+	const still = ext < .07;
+	if (still) {
+		const k = rnd() * .12;
+		pts = Array.from({ length: 61 }, (_, i) => {
+			const t = i / 60, a = pcMix(-.05, 1.05, Math.sin(t * Math.PI)) * al, r = pcMix(.3, .7 + k * .5, t);
+			return [r * Math.cos(a), r * Math.sin(a)];
+		});
+	}
+	const rC = N >= 12 ? .215 : N >= 8 ? .185 : .165;
+	const rs = pts.map((p) => Math.hypot(p[0], p[1])).sort((a, b) => a - b), hi = rs[rs.length * .92 | 0] || .01;
+	const zoom = hi < .55 ? Math.min(5, .58 / Math.max(.05, hi)) : 1;
+	pts = pts.map((p) => [p[0] * zoom, p[1] * zoom]);
+	const path = pcSmooth(pts);
+	let bend = 0, corners = 0;
+	for (let i = 3; i < path.length - 3; i++) if (path[i][2]) corners++;
+	else bend += Math.min(.5, pcBend(path[i - 3], path[i], path[i], path[i + 3])) / 3;
+	const plen = path.length * PC_DS, sharp = still ? .15 : clamp((corners * 1.5 + .5) / (corners * 1.5 + .5 + bend * .42), 0, 1);
+	yield 1;
+	const dx = [], dy = [], dw = [], did = [], ds = [];
+	let ids = 0;
+	const clear = (px, py, id = -1, s = 0) => {
+		let m = 9;
+		const mx = px * c2 + py * s2, my = px * s2 - py * c2;
+		for (let i = 0; i < dx.length; i++) {
+			if (did[i] === id && Math.abs(ds[i] - s) < .13) continue;
+			const w = dw[i], lim = m + w, x = dx[i], y = dy[i];
+			let d = 9;
+			const ax = px - x, ay = py - y, by = py + y, cx = mx - x, cy = my - y;
+			d = Math.min(ax * ax + ay * ay, ax * ax + by * by, cx * cx + cy * cy);
+			if (d < lim * lim) m = Math.sqrt(d) - w;
+		}
+		return m;
+	};
+	const add = (x, y, w, id, s = 0) => {
+		const f = fold(x, y);
+		dx.push(f[0]);
+		dy.push(f[1]);
+		dw.push(w);
+		did.push(id);
+		ds.push(s);
+	};
+	const shapes = [];
+	function trace(line, W, o) {
+		const res = [];
+		let cur = null;
+		const end = () => {
+			const b = cur;
+			cur = null;
+			if (!b) return;
+			const L = (b.p.length - 1) * PC_DS;
+			if (L < o.min) return;
+			const n = b.p.length;
+			for (let k = 0; k < 5; k++) for (let i = 1; i < n - 1; i++) b.p[i].w = Math.min(b.p[i].w, (b.p[i - 1].w + b.p[i + 1].w) / 2 + .0012);
+			b.p.forEach((q, i) => {
+				const t = i / (n - 1);
+				q.w = Math.max(.0012, q.w * Math.pow(Math.sin(Math.PI * clamp(pcMix(t, Math.pow(t, .8), 1), .001, .999)), .4) * Math.min(1, .5 + L * 2.6));
+			});
+			let cv = 0;
+			for (let i = 4; i < n - 4; i += 2) {
+				const a = b.p[i - 4], c = b.p[i], e = b.p[i + 4];
+				cv += (c.x - a.x) * (e.y - c.y) - (c.y - a.y) * (e.x - c.x) > 0 ? 1 : -1;
+			}
+			const id = ++ids, bias = (n > 12 ? clamp(cv / (n / 2 - 4), -1, 1) : 0) * -.28;
+			b.p.forEach((q, i) => add(q.x, q.y, q.w * 1.12 + (q.c ? .012 : 0), id, i * PC_DS));
+			res.push({
+				p: b.p,
+				id,
+				bias,
+				poly: pcRibbon(b.p, bias)
+			});
+		};
+		for (const q of line) {
+			const r = Math.hypot(q[0], q[1]);
+			if (r < rC + .012 || r > PC_BAND + .001) {
+				end();
+				continue;
+			}
+			const f = fold(q[0], q[1]), edge = Math.min(f[3] * Math.sin(f[2]), f[3] * Math.sin(al - f[2])), side = f[2] < al / 2 ? 0 : 1, Wm = Math.min(W, r * Math.sin(al) * .26, (r - rC) * .6 + .006, (PC_BAND + .012 - r) * .6 + .005);
+			let w = Math.min(Wm, clear(f[0], f[1]) - o.gap);
+			const touch = edge < PC_GAP / 2 + w * 1.1;
+			if (cur) {
+				for (let i = 0; i < cur.p.length - 12; i += 2) {
+					const a = Math.hypot(cur.f[i][0] - f[0], cur.f[i][1] - f[1]) - cur.p[i].w - PC_GAP;
+					if (a < w) w = a;
+				}
+				if (touch && (!cur.touch && cur.seen || cur.touch && cur.side !== side)) w = 0;
+			}
+			if (w < .0042 || cur && cur.p.length * PC_DS > cur.max) {
+				end();
+				continue;
+			}
+			if (!cur) cur = {
+				p: [],
+				f: [],
+				max: o.max * (.72 + .5 * rnd()),
+				seen: 0
+			};
+			if (touch) {
+				cur.seen = 1;
+				cur.side = side;
+			}
+			cur.touch = touch;
+			cur.p.push({
+				x: q[0],
+				y: q[1],
+				w,
+				c: q[2]
+			});
+			cur.f.push(f);
+		}
+		end();
+		return res;
+	}
+	const mine = trace(path, clamp(.047 - plen * .0038, .027, .042), {
+		min: .07,
+		max: 1,
+		gap: clamp(.01 + plen * .002, PC_GAP, .02)
+	});
+	for (const b of mine) shapes.push({
+		cut: [b.poly],
+		mine: 1
+	});
+	yield 1;
+	for (const b of mine) {
+		const n = b.p.length;
+		if (n < 22) continue;
+		const go = (sd) => {
+			const out = [];
+			let last = null;
+			for (let i = 6; i < n - 6; i += 3) {
+				const q = b.p[i], t = i / (n - 1), nx = -q.ty * sd, ny = q.tx * sd, e = q.w * (1 + b.bias * sd), fb = fold(q.x, q.y);
+				for (let tl = .044 * Math.pow(Math.sin(Math.PI * t), .5); tl > .019; tl *= .8) {
+					const lx = q.x + nx * (e + tl) + q.tx * tl * .35, ly = q.y + ny * (e + tl) + q.ty * tl * .35, f = fold(lx, ly), edge = Math.min(f[3] * Math.sin(f[2]), f[3] * Math.sin(al - f[2])), mx = q.x + nx * (e + tl / 2), my = q.y + ny * (e + tl / 2);
+					if (f[3] > PC_BAND || f[3] < rC + .01 || edge < PC_GAP / 2 + .002) continue;
+					if (Math.abs(Math.hypot(f[0] - fb[0], f[1] - fb[1]) - Math.hypot(lx - q.x, ly - q.y)) > .002) continue;
+					if (clear(f[0], f[1], b.id, i * PC_DS) < PC_GAP) continue;
+					if (last && (Math.hypot(lx - last[0], ly - last[1]) < .021 || Math.hypot(mx - last[2], my - last[3]) < .023)) continue;
+					out.push({
+						i,
+						q,
+						nx,
+						ny,
+						e,
+						tl
+					});
+					last = [
+						lx,
+						ly,
+						mx,
+						my
+					];
+					break;
+				}
+			}
+			const runs = [];
+			for (const t of out) {
+				const l = runs[runs.length - 1];
+				if (l && t.i - l[l.length - 1].i <= 6) l.push(t);
+				else runs.push([t]);
+			}
+			return runs.filter((l) => l.length >= 5).flat();
+		};
+		const A = go(1), B = go(-1), sum = (a) => a.reduce((s, t) => s + t.tl, 0);
+		const ps = (sum(A) >= sum(B) ? A : B).map((t) => {
+			const q = t.q, h = .0076, bx = q.x + t.nx * t.e * .55, by = q.y + t.ny * t.e * .55, mx = q.x + t.nx * (t.e + t.tl * .5) + q.tx * t.tl * .06, my = q.y + t.ny * (t.e + t.tl * .5) + q.ty * t.tl * .06, lx = q.x + t.nx * (t.e + t.tl) + q.tx * t.tl * .35, ly = q.y + t.ny * (t.e + t.tl) + q.ty * t.tl * .35;
+			add(mx, my, .004, b.id, t.i * PC_DS);
+			add(lx, ly, .002, b.id, t.i * PC_DS);
+			return [
+				[bx - q.tx * h * 1.3, by - q.ty * h * 1.3],
+				[mx - q.tx * h * .75, my - q.ty * h * .75],
+				[lx, ly],
+				[mx + q.tx * h * .75, my + q.ty * h * .75],
+				[bx + q.tx * h * 1.3, by + q.ty * h * 1.3]
+			];
+		});
+		if (ps.length) shapes.push({
+			cut: ps,
+			teeth: 1
+		});
+		yield 1;
+	}
+	const half = al * (PC_BAND ** 2 - rC ** 2) / 2, own = shapes.reduce((s, q) => s + q.cut.reduce((a, p) => a + pcArea(p), 0), 0);
+	let room = Math.max(own * PC_FIX.fill, half * PC_FIX.floor - own);
+	const leaf = (x, y, a, L, w, kind, curve = 0) => Array.from({ length: 23 }, (_, i) => {
+		const t = i / 22, prof = kind === "drop" ? Math.pow(Math.sin(Math.PI * Math.pow(t, 1.55)), .85) : kind === "gem" ? 1 - Math.abs(t * 2 - 1) ** 1.12 : Math.pow(Math.sin(Math.PI * t), .9), u = (t - .5) * L, v = curve * L * (1 - (2 * t - 1) ** 2);
+		return {
+			x: x + Math.cos(a) * u - Math.sin(a) * v,
+			y: y + Math.sin(a) * u + Math.cos(a) * v,
+			w: Math.max(8e-4, w * (prof || 0))
+		};
+	});
+	const fits = (b, axis) => {
+		for (let i = 1; i < b.length; i += 3) {
+			const q = b[i], f = fold(q.x, q.y);
+			if (f[3] < rC + .008 + q.w * .5 || f[3] > PC_BAND - q.w * .3) return false;
+			const e0 = f[3] * Math.sin(f[2]), e1 = f[3] * Math.sin(al - f[2]);
+			if ((axis ? Math.max(e0, e1) : Math.min(e0, e1)) < q.w + PC_GAP / 2) return false;
+			if (clear(f[0], f[1]) < q.w + PC_FIX.shy) return false;
+		}
+		return true;
+	};
+	const place = (b, big) => {
+		const id = ++ids, poly = pcRibbon(b), wm = Math.max(...b.map((q) => q.w)), s = { cut: [poly] };
+		b.forEach((q, i) => i % 2 || add(q.x, q.y, q.w, id));
+		let a = pcArea(poly);
+		if (big && wm > .026) {
+			const wi = (wm - .0125) / wm, n = b.length - 1, k = b.map((_, i) => {
+				const j = .86 * i, p = b[j | 0], c = b[Math.min(n, (j | 0) + 1)], u = j - (j | 0), t = i / n;
+				return {
+					x: pcMix(p.x, c.x, u),
+					y: pcMix(p.y, c.y, u),
+					w: Math.max(t < .3 ? .007 : 8e-4, b[i].w * wi)
+				};
+			});
+			s.keep = [pcRibbon(k)];
+			a -= pcArea(s.keep[0]);
+		}
+		shapes.push(s);
+		room -= big ? a / 2 : a;
+	};
+	const kinds = sharp > .62 ? [
+		"gem",
+		"gem",
+		"leaf"
+	] : sharp > .4 ? [
+		"leaf",
+		"gem",
+		"drop"
+	] : [
+		"drop",
+		"drop",
+		"leaf"
+	];
+	const axes = rnd() < .5 ? [0, al] : [al, 0];
+	for (const L of [
+		.3,
+		.24,
+		.19,
+		.15,
+		.12,
+		.09
+	]) {
+		for (const a of axes) for (let r = PC_BAND - L / 2 - .004; r > rC + L / 2 + .01 && room > 0; r -= .014) for (const k of L > .2 ? [.3, .22] : [
+			.34,
+			.24,
+			.16
+		]) {
+			if (L * L * k * .36 > room) continue;
+			const b = leaf(r * Math.cos(a), r * Math.sin(a), a, L, L * k, kinds[(L * 100 + (a ? 1 : 0)) % 3 | 0]);
+			if (fits(b, true)) {
+				place(b, true);
+				break;
+			}
+		}
+		yield 1;
+	}
+	const cand = [];
+	for (let r = rC + .02; r < PC_BAND; r += .021) {
+		const m = Math.max(2, Math.ceil(r * al / .021));
+		for (let i = 0; i < m; i++) {
+			const a = (i + .5) / m * al;
+			cand.push([
+				r * Math.cos(a),
+				r * Math.sin(a),
+				rnd()
+			]);
+		}
+	}
+	cand.sort((a, b) => a[2] - b[2]);
+	const flow = mine.map((b) => b.p.filter((_, i) => i % 3 === 0).map((q, i, l) => {
+		const u = l[Math.min(l.length - 1, i + 1)], v = l[Math.max(0, i - 1)], F = fold(q.x, q.y), U = fold(u.x, u.y), V = fold(v.x, v.y);
+		return [
+			F[0],
+			F[1],
+			Math.atan2(U[1] - V[1], U[0] - V[0])
+		];
+	}));
+	const dirAt = (x, y) => {
+		let m = .09, t = Math.atan2(y, x) + 1.2;
+		for (const l of flow) for (const f of l) {
+			const d = (f[0] - x) ** 2 + (f[1] - y) ** 2;
+			if (d < m) {
+				m = d;
+				t = f[2];
+			}
+		}
+		return t;
+	};
+	for (const L of [
+		.155,
+		.12,
+		.092
+	]) {
+		for (let i = 0; i < cand.length && room > 0; i++) {
+			const c = cand[i];
+			if (i % 40 === 39) yield 1;
+			if (clear(c[0], c[1]) < PC_FIX.shy + L * .1) continue;
+			const a0 = dirAt(c[0], c[1]);
+			out: for (const da of [
+				0,
+				.4,
+				-.4,
+				.8,
+				-.8
+			]) for (const [k, cv] of sharp > .62 ? [[.17, 0], [.12, 0]] : [
+				[.17, .12],
+				[.17, -.12],
+				[.12, .15]
+			]) {
+				const b = leaf(c[0], c[1], a0 + da, L, L * k, sharp > .62 ? "gem" : "leaf", cv);
+				if (fits(b, false)) {
+					place(b, false);
+					break out;
+				}
+			}
+		}
+		yield 1;
+	}
+	const dots = [];
+	for (const s of [.017, .013]) for (const c of cand) {
+		if (room <= 0 || dots.length >= 9) break;
+		const r = Math.hypot(c[0], c[1]), a = Math.atan2(c[1], c[0]), e = Math.min(r * Math.sin(a), r * Math.sin(al - a));
+		if (e < s + PC_GAP * .6 || r - s < rC + .008 || r + s > PC_BAND + .004) continue;
+		if (clear(c[0], c[1]) < s + PC_FIX.shy) continue;
+		add(c[0], c[1], s, ++ids);
+		dots.push([
+			c[0],
+			c[1],
+			s
+		]);
+		room -= Math.PI * s * s;
+	}
+	shapes.push({ dots });
+	yield 1;
+	const [nx, ny] = PC_NEAR, near = new Float32Array(nx * ny);
+	for (let j = 0; j < ny; j++) {
+		for (let i = 0; i < nx; i++) {
+			const x = (i + .5) / nx, y = (j + .5) / ny * .52, r = Math.hypot(x, y);
+			near[j * nx + i] = Math.min(Math.max(0, r - rC * .8), clear(x, y));
+		}
+		if (j % 6 === 5) yield 1;
+	}
+	return {
+		N,
+		al,
+		rC,
+		shapes,
+		sharp,
+		corners,
+		plen,
+		still,
+		zoom,
+		near,
+		...pcOrnament(N, al, rC, sharp, rnd)
+	};
+}
+function cutNear(c, x, y) {
+	const r = Math.hypot(x, y);
+	if (r >= 1) return 9;
+	let a = Math.atan2(y, x) % (2 * c.al);
+	if (a < 0) a += 2 * c.al;
+	if (a > c.al) a = 2 * c.al - a;
+	const [nx, ny] = PC_NEAR, i = Math.min(nx - 1, r * Math.cos(a) * nx | 0), j = Math.min(ny - 1, r * Math.sin(a) / .52 * ny) | 0;
+	return c.near[j * nx + i];
+}
+function pcOrnament(N, al, rC, sharp, rnd) {
+	const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)], deco = [], dots = [], m = {
+		6: 4,
+		8: 3,
+		12: 2
+	}[N] || 3, st = 2 * al / m, spike = sharp > .62, soft = sharp < .4;
+	const outline = (a) => {
+		const v = Math.abs((a / st % 1 + 1.5) % 1 - .5) * 2, small = spike ? 1 - v : soft ? Math.sqrt(Math.max(0, 1 - v * v)) : 1 - Math.pow(v, 1.5);
+		return .888 + .046 * (Math.cos(a * N) * .5 + .5) + (spike ? .064 : .054) * small;
+	};
+	const leafP = (r0, r1, a, w, kind) => pcRibbon(Array.from({ length: 19 }, (_, i) => {
+		const t = i / 18, r = pcMix(r0, r1, t), k = kind === "gem" ? 1 - Math.abs(t * 2 - 1) : Math.pow(Math.sin(Math.PI * t ** (kind === "drop" ? 1.5 : 1)), .85);
+		return {
+			x: r * Math.cos(a),
+			y: r * Math.sin(a),
+			w: Math.max(8e-4, w * (k || 0))
+		};
+	}));
+	const kind = spike ? "gem" : soft ? "drop" : "leaf", tw = Math.min(.034, st * .2);
+	for (let i = 0; i <= m; i++) {
+		const a = i * st;
+		if (a <= al + 1e-6) deco.push(leafP(.862, outline(a) - .02, a, tw, kind));
+		for (const s of [-1, 1]) {
+			const b = a + s * st * .29;
+			if (b >= 0 && b <= al) deco.push(leafP(.866, outline(b) - .018, b + s * st * .015, tw * .42, "leaf"));
+		}
+		const c = (i + .5) * st;
+		if (c <= al + 1e-6) dots.push([...pol(.878, c), .0088]);
+	}
+	const tn = Math.round(2 * al * .83 / .034), ts = 2 * al / tn;
+	for (let i = 0; i * ts <= al + 1e-6; i++) {
+		const a = i * ts;
+		if (!soft) deco.push([
+			pol(.819, a - ts * .33),
+			pol(.819, a + ts * .33),
+			pol(.848, a)
+		]);
+		else deco.push(Array.from({ length: 9 }, (_, k) => pol(.819 + .027 * Math.sin(Math.PI * k / 8), a + (k / 8 - .5) * ts * .68)));
+	}
+	const v = rnd() * 3 | 0, fit = (r) => r * Math.sin(al);
+	if (v === 0 || N >= 12) {
+		deco.push(leafP(.05, rC - .012, 0, Math.min(.03, fit(rC * .68) - .007), spike ? "gem" : "drop"));
+		dots.push([...pol(rC - .012, al), Math.min(.0085, fit(rC) * .4)], [
+			0,
+			0,
+			.024
+		]);
+	} else if (v === 1) {
+		const q = .036;
+		if (N % 4) dots.push([
+			0,
+			0,
+			.03
+		]);
+		else deco.push([
+			[q, 0],
+			[0, q],
+			[-q, 0],
+			[0, -q]
+		]);
+		deco.push(leafP(.066, rC - .03, al, Math.min(.02, fit(.11) - .007), "leaf"));
+		deco.push(leafP(.085, rC - .006, 0, Math.min(.022, fit(.13) - .0085), spike ? "gem" : "drop"));
+	} else {
+		deco.push(Array.from({ length: N * 2 }, (_, i) => pol(i % 2 ? .026 : .062, i * TAU / (N * 2) + al)));
+		deco.push(leafP(.078, rC - .008, 0, Math.min(.026, fit(.125) - .007), spike ? "gem" : "leaf"));
+		dots.push([...pol(rC - .02, al), Math.min(.009, fit(rC) * .35)]);
+	}
+	return {
+		deco,
+		decoDots: dots,
+		outline
+	};
+}
+var PC_NUM = {
+	6: "六",
+	8: "八",
+	12: "十二"
+};
+var cutNum = (N) => PC_NUM[N] || String(N);
+function cutName(c) {
+	const n = cutNum(c.N);
+	if (c.still) return "一步生花";
+	if (c.sharp > .62) return c.corners > 3 ? `${n}角雪花` : `${n}方剑花`;
+	if (c.sharp < .4) return c.plen > 2.6 ? `${n}瓣牡丹` : `${n}瓣梅花`;
+	return `${n}面来风`;
+}
+var cutPolyPath = (P, p) => {
+	P.moveTo(p[0][0], p[0][1]);
+	for (let i = 1; i < p.length; i++) P.lineTo(p[i][0], p[i][1]);
+	P.closePath();
+};
+
+// src/savecode.ts
+var SV_BAK = "nian2bak";
+var svObj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var svNum = (v, hi = 1e9) => typeof v === "number" && v > 0 ? Math.min(hi, v) : 0;
+var svWord = (v) => typeof v === "string" && /^[a-zA-Z]\w{0,23}$/.test(v) ? v : "";
+var svList = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
+var svMap = (v, hi, tb) => {
+	const o = {};
+	for (const [k, n] of Object.entries(svObj(v)).slice(0, 500)) if (svWord(k) && !(k in Object.prototype) && (!tb || Object.hasOwn(tb, k)) && svNum(n)) o[k] = svNum(n, hi);
+	return o;
+};
+var SV_READ = {
+	money: (v) => svNum(v),
+	up: (v) => svMap(v, 5, META),
+	own: (v) => ({
+		...svMap(v, 1, CH),
+		lion: 1
+	}),
+	wp: (v) => svMap(v, 1, WP),
+	ach: (v) => svMap(v, 1, ACH),
+	seen: (v) => svMap(v, 1),
+	god: (v) => svMap(v, 1, GOD),
+	best: (v) => {
+		const o = {};
+		for (const i of DF.keys()) {
+			const b = svObj(v)[i];
+			if (b && typeof b === "object") o[i] = {
+				t: svNum(b.t),
+				k: svNum(b.k),
+				w: svNum(b.w)
+			};
+		}
+		return o;
+	},
+	rid: (v) => svNum(v),
+	day: (v) => svNum(svObj(v).d) ? {
+		d: svNum(v.d),
+		s: svNum(v.s)
+	} : {},
+	ch: (v) => svWord(v),
+	zo: (v) => zdNorm(v),
+	df: (v) => Math.floor(svNum(v, DF.length - 1)),
+	winStreak: (v) => svNum(v),
+	bossStreak: (v) => svNum(v),
+	ramSum: (v) => svNum(v),
+	plays: (v) => ({
+		d: svNum(svObj(v).d),
+		n: svNum(svObj(v).n)
+	}),
+	lantern: (v) => svNum(v) ? 1 : undefined,
+	hap: (v) => v ? {
+		met: svMap(svObj(v).met, 1),
+		left: svList(svObj(v).left, 100).filter((k) => svWord(k))
+	} : undefined,
+	away: (v) => svNum(v) || undefined,
+	flag: (v) => svWord(v) || undefined,
+	left: (v) => {
+		const f = svList(svObj(v).f, 10).filter((o) => svWord(o?.k) && Number.isInteger(o.d) && o.d > 0);
+		return f.length ? { f: f.map((o) => ({
+			k: o.k,
+			d: o.d
+		})) } : undefined;
+	},
+	cuts: (v) => {
+		const c = svList(v, 20).filter((s) => cutUnpack(s));
+		return c.length ? c : undefined;
+	}
+};
+var SV_HERE = [
+	"mute",
+	"qual",
+	"hand",
+	"logVer"
+];
+function svClean(d) {
+	const o = {};
+	for (const k of Object.keys(SV_READ)) {
+		const v = SV_READ[k](Object.hasOwn(d, k) ? d[k] : undefined);
+		if (v !== undefined) o[k] = v;
+	}
+	if (!Object.hasOwn(CH, o.ch) || !o.own[o.ch]) o.ch = "lion";
+	return o;
+}
+var svSum = (s) => {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+	return (h >>> 0).toString(36);
+};
+function svCode() {
+	const s = btoa(JSON.stringify(svClean(M))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+	return `NIAN2:${svSum(s)}:${s}:`;
+}
+function svParse(text) {
+	const t = String(text ?? "").replace(/[\s\u200b-\u200f\ufeff]/g, "");
+	if (!t) return { err: "先把存档文字粘贴进来。" };
+	const at = t.indexOf("NIAN2:");
+	if (at < 0) return { err: "这里面没有存档。存档文字以 NIAN2 开头，要整段复制。" };
+	const m = /^NIAN2:([0-9a-z]+):([\w-]+):/.exec(t.slice(at));
+	if (!m) return { err: "存档不完整，后面少了一截，回去整段再复制一次。" };
+	if (svSum(m[2]) !== m[1]) return { err: "存档对不上号，可能抄漏或改动过，回去再复制一次。" };
+	try {
+		const d = JSON.parse(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")));
+		if (d && typeof d === "object" && !Array.isArray(d)) return { d: svClean(d) };
+	} catch {}
+	return { err: "存档读不出来，回去再复制一次。" };
+}
+function svApply(d) {
+	syncSave();
+	const old = JSON.stringify(svClean(M)), next = svClean(d);
+	for (const k of SV_HERE) if (M[k] !== undefined) next[k] = M[k];
+	try {
+		localStorage.setItem(SV_BAK, old);
+		localStorage.setItem("nian2", JSON.stringify(next));
+	} catch {
+		return false;
+	}
+	for (const k of Object.keys(M)) delete M[k];
+	Object.assign(M, next);
+	save();
+	reset();
+	return true;
+}
+var svBak = () => {
+	try {
+		const d = JSON.parse(localStorage.getItem(SV_BAK));
+		return d && typeof d === "object" ? svClean(d) : null;
+	} catch {
+		return null;
+	}
+};
+var svCount = (o) => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+var svWhat = (d) => `压岁钱 ${Math.floor(d.money)}，角色 ${svCount(d.own)} 个，永久强化 ${svCount(d.up)} 级，成就 ${svCount(d.ach)} 个，通关 ${Object.values(d.best).reduce((a, b) => a + b.w, 0)} 次`;
+var svMsg = (t) => {
+	$("svmsg").textContent = t;
+};
+var svFull = "浏览器不让保存，可能是无痕模式或空间满了。现在的存档没有动。";
+function svUse(d, ok) {
+	if (!svApply(d)) {
+		sfx("hurt");
+		return svMsg(svFull);
+	}
+	sfx("level");
+	svPage(ok);
+}
+function svCopy(e) {
+	const btn = e.currentTarget, box = $("svout"), fail = () => {
+		box.focus();
+		box.select?.();
+		svMsg("浏览器不让自动复制。上面的文字已经选中，请手动复制。");
+	}, p = navigator.clipboard?.writeText(box.value);
+	if (!p) return fail();
+	p.then(() => {
+		btn.textContent = "已复制";
+		svMsg("复制好了，发给自己存着，或到另一台设备上导入。");
+	}).catch(fail);
+}
+function svPage(msg = "") {
+	syncSave();
+	const bak = svBak();
+	panel("存档备份", "存档只在这个浏览器里。复制整段文字，到另一台设备导入就能接着玩。", {
+		html: `<div class="sv"><textarea id="svout" readonly rows="4" aria-label="存档文字">《年兽来了》存档，在主菜单“存档备份”里导入：\n${svCode()}</textarea><p id="svmsg" aria-live="polite">${msg || `现在：${svWhat(svClean(M))}。`}</p></div>`,
+		acts: [
+			["复制存档", svCopy],
+			[
+				"导入存档",
+				() => svInPage(),
+				1
+			],
+			...bak ? [[
+				"换回导入前的",
+				() => svUse(bak, `已换回：${svWhat(bak)}。`),
+				1
+			]] : [],
+			[
+				"返回",
+				() => menu(),
+				1
+			]
+		]
+	});
+}
+function svInPage() {
+	panel("导入存档", "粘贴从另一台设备复制来的整段文字。", {
+		html: `<div class="sv"><textarea id="svin" rows="4" placeholder="在这里粘贴" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="粘贴存档文字"></textarea><p id="svmsg" aria-live="polite">导入会换掉这台设备上的进度，两边不会相加。换错了可以换回来。</p></div>`,
+		acts: [["换成这份存档", () => {
+			const r = svParse($("svin").value);
+			if (r.d) return svUse(r.d, `导入好了：${svWhat(r.d)}。`);
+			sfx("hurt");
+			svMsg(r.err);
+		}], [
+			"返回",
+			() => svPage(),
+			1
+		]]
+	});
+	const i = $("svin");
+	i.oninput = () => {
+		const r = svParse(i.value);
+		svMsg(r.err || `这份：${svWhat(r.d)}。\n会换掉现在的：${svWhat(svClean(M))}。`);
+	};
+}
+
 // src/menu.ts
 var chHid = (k) => CH[k].hide && !M.own[k];
 var dayKey = () => {
@@ -18167,8 +19009,8 @@ function menu(pg = "main") {
 	setOpts([]);
 	let h = "";
 	if (pg === "main") {
-		const c = CH[M.ch], nw = hadSave && M.logVer !== "3.7.0";
-		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.7.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${chHid(k) ? "hid" : M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? "？？？" : CH[k].n}</b><small>${M.own[k] || chHid(k) ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
+		const c = CH[M.ch], nw = hadSave && M.logVer !== "3.8.0";
+		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.8.0"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${chHid(k) ? "hid" : M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? "？？？" : CH[k].n}</b><small>${M.own[k] || chHid(k) ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
     <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>${zdPick()}`;
 		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
 		panel("年兽来了", touch ? handTip() : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
@@ -18202,6 +19044,11 @@ function menu(pg = "main") {
 					() => menu("card"),
 					1
 				],
+				[
+					"存档备份",
+					() => menu("save"),
+					1
+				],
 				...touch ? [[
 					"操作设置",
 					() => menu("ctl"),
@@ -18230,13 +19077,14 @@ function menu(pg = "main") {
 		acts: [["返回", () => menu()]]
 	});
 	if (pg === "card") cardPage();
+	if (pg === "save") svPage();
 	if (pg === "dex") panel("图鉴成就", "", {
 		html: dexHtml(),
 		acts: [["返回", () => menu()]]
 	});
 	if (pg === "log") {
-		if (M.logVer !== "3.7.0") {
-			M.logVer = "3.7.0";
+		if (M.logVer !== "3.8.0") {
+			M.logVer = "3.8.0";
 			savePart("logVer");
 		}
 		const lg = $("log");
@@ -19882,616 +20730,6 @@ function step(dt, mv = input()) {
 	if (P.note && (P.note.t += dt) > noteSec(P.note.s)) P.note = null;
 	if (P.winT > 0) finaleStart();
 }
-
-// src/papercut-gen.ts
-var PC_BAND = .8;
-var PC_GAP = .0135;
-var PC_DS = .011;
-var PC_FIX = {
-	smooth: 9,
-	fill: .5,
-	floor: .17,
-	shy: .02
-};
-var PC_NEAR = [56, 34];
-var pcMix = (a, b, t) => a + (b - a) * t;
-function pcResample(p, ds) {
-	const o = [p[0].slice()];
-	let [x, y] = p[0], need = ds;
-	for (let i = 1; i < p.length; i++) {
-		let dx = p[i][0] - x, dy = p[i][1] - y, d = Math.hypot(dx, dy);
-		while (d >= need && d > 0) {
-			x += dx / d * need;
-			y += dy / d * need;
-			o.push([x, y]);
-			need = ds;
-			dx = p[i][0] - x;
-			dy = p[i][1] - y;
-			d = Math.hypot(dx, dy);
-		}
-		need -= d;
-		x = p[i][0];
-		y = p[i][1];
-		if (need <= 1e-6) need = ds;
-	}
-	return o;
-}
-var pcBlur = (a, n) => {
-	for (let k = 0; k < n; k++) {
-		const b = a.map((q) => q.slice());
-		for (let i = 1; i < a.length - 1; i++) {
-			b[i][0] = (a[i - 1][0] + a[i][0] * 2 + a[i + 1][0]) / 4;
-			b[i][1] = (a[i - 1][1] + a[i][1] * 2 + a[i + 1][1]) / 4;
-		}
-		a = b;
-	}
-	return a;
-};
-var pcBend = (a, b, c, d) => {
-	const k = Math.atan2(d[1] - c[1], d[0] - c[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
-	return Math.abs(Math.atan2(Math.sin(k), Math.cos(k)));
-};
-function pcSmooth(raw) {
-	const p = pcResample(raw, PC_DS);
-	if (p.length < 5) return p.map((q) => [
-		q[0],
-		q[1],
-		0
-	]);
-	const q = pcBlur(p, 2), K = 4, turn = q.map((_, i) => i < K || i >= q.length - K ? 0 : pcBend(q[i - K], q[i], q[i], q[i + K])), cs = [0];
-	for (let i = K; i < q.length - K; i++) {
-		if (turn[i] < .95 || i - cs[cs.length - 1] < 6) continue;
-		let top = true;
-		for (let j = i - K; j <= i + K; j++) if (turn[j] > turn[i] || turn[j] === turn[i] && j < i) top = false;
-		if (top) cs.push(i);
-	}
-	cs.push(p.length - 1);
-	const out = [];
-	for (let c = 0; c < cs.length - 1; c++) {
-		const seg = pcBlur(p.slice(cs[c], cs[c + 1] + 1), PC_FIX.smooth);
-		seg.forEach((s, i) => {
-			if (i || !c) out.push([
-				s[0],
-				s[1],
-				i === seg.length - 1 && c < cs.length - 2 ? 1 : 0
-			]);
-		});
-	}
-	return out;
-}
-function pcRibbon(b, bias = 0) {
-	const n = b.length, L = [], Rt = [];
-	for (let i = 0; i < n; i++) {
-		const a = b[Math.max(0, i - 1)], c = b[Math.min(n - 1, i + 1)], d = Math.hypot(c.x - a.x, c.y - a.y) || 1, tx = (c.x - a.x) / d, ty = (c.y - a.y) / d;
-		b[i].tx = tx;
-		b[i].ty = ty;
-		let l = b[i].w * (1 + bias), r = b[i].w * (1 - bias);
-		if (b[i].c && i > 7 && i < n - 8) {
-			const s = (b[i].x - a.x) * (c.y - b[i].y) - (b[i].y - a.y) * (c.x - b[i].x), k = Math.min(.03, b[i].w * 1.9);
-			if (s > 0) r += k;
-			else l += k;
-		}
-		L.push([b[i].x - ty * l, b[i].y + tx * l]);
-		Rt.push([b[i].x + ty * r, b[i].y - tx * r]);
-	}
-	return L.concat(Rt.reverse());
-}
-var pcArea = (p) => {
-	let s = 0;
-	for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1];
-	return Math.abs(s / 2);
-};
-var pcCode = (v) => Math.round(clamp((v + 1) / 2, 0, 1) * 1295).toString(36).padStart(2, "0");
-var PC_MAX_PT = 120;
-function cutPack(N, track) {
-	let eps = .003, p = track.length ? track : [[.3, .1]];
-	const thin = (a, e) => {
-		const keep = new Uint8Array(a.length), st = [[0, a.length - 1]];
-		keep[0] = keep[a.length - 1] = 1;
-		while (st.length) {
-			const [i, j] = st.pop(), dx = a[j][0] - a[i][0], dy = a[j][1] - a[i][1], L = Math.hypot(dx, dy);
-			let m = e, at = -1;
-			for (let k = i + 1; k < j; k++) {
-				const u = a[k][0] - a[i][0], v = a[k][1] - a[i][1], d = L < 1e-6 ? Math.hypot(u, v) : Math.abs(u * dy - v * dx) / L;
-				if (d > m) {
-					m = d;
-					at = k;
-				}
-			}
-			if (at > 0) {
-				keep[at] = 1;
-				st.push([i, at], [at, j]);
-			}
-		}
-		return a.filter((_, i) => keep[i]);
-	};
-	p = thin(p, eps);
-	while (p.length > PC_MAX_PT) p = thin(p, eps *= 1.5);
-	return N.toString(36) + p.map((q) => pcCode(q[0]) + pcCode(q[1])).join("");
-}
-function cutUnpack(s) {
-	if (typeof s !== "string" || !/^[68c](?:[0-9a-z]{4})+$/.test(s) || s.length > PC_MAX_PT * 4 + 1) return null;
-	const v = (i) => parseInt(s.slice(i, i + 2), 36) / 1295 * 2 - 1, pts = [];
-	for (let i = 1; i < s.length; i += 4) pts.push([v(i), v(i + 2)]);
-	return {
-		N: parseInt(s[0], 36),
-		pts
-	};
-}
-function* cutBuild(raw, N) {
-	const al = Math.PI / N, fold = (x, y) => {
-		const r = Math.hypot(x, y);
-		let a = Math.atan2(y, x) % (2 * al);
-		if (a < 0) a += 2 * al;
-		if (a > al) a = 2 * al - a;
-		return [
-			r * Math.cos(a),
-			r * Math.sin(a),
-			a,
-			r
-		];
-	}, c2 = Math.cos(2 * al), s2 = Math.sin(2 * al);
-	let pts = raw.map((p) => [+p[0], +p[1]]).filter((p) => isFinite(p[0] + p[1])), hs = 7;
-	for (const p of pts) hs = Math.imul(hs, 31) + Math.round(p[0] * 220) * 7 + Math.round(p[1] * 220) | 0;
-	const rnd = mul(hs ^ N * 977);
-	let ext = 0;
-	for (const p of pts) ext = Math.max(ext, Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]));
-	const still = ext < .07;
-	if (still) {
-		const k = rnd() * .12;
-		pts = Array.from({ length: 61 }, (_, i) => {
-			const t = i / 60, a = pcMix(-.05, 1.05, Math.sin(t * Math.PI)) * al, r = pcMix(.3, .7 + k * .5, t);
-			return [r * Math.cos(a), r * Math.sin(a)];
-		});
-	}
-	const rC = N >= 12 ? .215 : N >= 8 ? .185 : .165;
-	const rs = pts.map((p) => Math.hypot(p[0], p[1])).sort((a, b) => a - b), hi = rs[rs.length * .92 | 0] || .01;
-	const zoom = hi < .55 ? Math.min(5, .58 / Math.max(.05, hi)) : 1;
-	pts = pts.map((p) => [p[0] * zoom, p[1] * zoom]);
-	const path = pcSmooth(pts);
-	let bend = 0, corners = 0;
-	for (let i = 3; i < path.length - 3; i++) if (path[i][2]) corners++;
-	else bend += Math.min(.5, pcBend(path[i - 3], path[i], path[i], path[i + 3])) / 3;
-	const plen = path.length * PC_DS, sharp = still ? .15 : clamp((corners * 1.5 + .5) / (corners * 1.5 + .5 + bend * .42), 0, 1);
-	yield 1;
-	const dx = [], dy = [], dw = [], did = [], ds = [];
-	let ids = 0;
-	const clear = (px, py, id = -1, s = 0) => {
-		let m = 9;
-		const mx = px * c2 + py * s2, my = px * s2 - py * c2;
-		for (let i = 0; i < dx.length; i++) {
-			if (did[i] === id && Math.abs(ds[i] - s) < .13) continue;
-			const w = dw[i], lim = m + w, x = dx[i], y = dy[i];
-			let d = 9;
-			const ax = px - x, ay = py - y, by = py + y, cx = mx - x, cy = my - y;
-			d = Math.min(ax * ax + ay * ay, ax * ax + by * by, cx * cx + cy * cy);
-			if (d < lim * lim) m = Math.sqrt(d) - w;
-		}
-		return m;
-	};
-	const add = (x, y, w, id, s = 0) => {
-		const f = fold(x, y);
-		dx.push(f[0]);
-		dy.push(f[1]);
-		dw.push(w);
-		did.push(id);
-		ds.push(s);
-	};
-	const shapes = [];
-	function trace(line, W, o) {
-		const res = [];
-		let cur = null;
-		const end = () => {
-			const b = cur;
-			cur = null;
-			if (!b) return;
-			const L = (b.p.length - 1) * PC_DS;
-			if (L < o.min) return;
-			const n = b.p.length;
-			for (let k = 0; k < 5; k++) for (let i = 1; i < n - 1; i++) b.p[i].w = Math.min(b.p[i].w, (b.p[i - 1].w + b.p[i + 1].w) / 2 + .0012);
-			b.p.forEach((q, i) => {
-				const t = i / (n - 1);
-				q.w = Math.max(.0012, q.w * Math.pow(Math.sin(Math.PI * clamp(pcMix(t, Math.pow(t, .8), 1), .001, .999)), .4) * Math.min(1, .5 + L * 2.6));
-			});
-			let cv = 0;
-			for (let i = 4; i < n - 4; i += 2) {
-				const a = b.p[i - 4], c = b.p[i], e = b.p[i + 4];
-				cv += (c.x - a.x) * (e.y - c.y) - (c.y - a.y) * (e.x - c.x) > 0 ? 1 : -1;
-			}
-			const id = ++ids, bias = (n > 12 ? clamp(cv / (n / 2 - 4), -1, 1) : 0) * -.28;
-			b.p.forEach((q, i) => add(q.x, q.y, q.w * 1.12 + (q.c ? .012 : 0), id, i * PC_DS));
-			res.push({
-				p: b.p,
-				id,
-				bias,
-				poly: pcRibbon(b.p, bias)
-			});
-		};
-		for (const q of line) {
-			const r = Math.hypot(q[0], q[1]);
-			if (r < rC + .012 || r > PC_BAND + .001) {
-				end();
-				continue;
-			}
-			const f = fold(q[0], q[1]), edge = Math.min(f[3] * Math.sin(f[2]), f[3] * Math.sin(al - f[2])), side = f[2] < al / 2 ? 0 : 1, Wm = Math.min(W, r * Math.sin(al) * .26, (r - rC) * .6 + .006, (PC_BAND + .012 - r) * .6 + .005);
-			let w = Math.min(Wm, clear(f[0], f[1]) - o.gap);
-			const touch = edge < PC_GAP / 2 + w * 1.1;
-			if (cur) {
-				for (let i = 0; i < cur.p.length - 12; i += 2) {
-					const a = Math.hypot(cur.f[i][0] - f[0], cur.f[i][1] - f[1]) - cur.p[i].w - PC_GAP;
-					if (a < w) w = a;
-				}
-				if (touch && (!cur.touch && cur.seen || cur.touch && cur.side !== side)) w = 0;
-			}
-			if (w < .0042 || cur && cur.p.length * PC_DS > cur.max) {
-				end();
-				continue;
-			}
-			if (!cur) cur = {
-				p: [],
-				f: [],
-				max: o.max * (.72 + .5 * rnd()),
-				seen: 0
-			};
-			if (touch) {
-				cur.seen = 1;
-				cur.side = side;
-			}
-			cur.touch = touch;
-			cur.p.push({
-				x: q[0],
-				y: q[1],
-				w,
-				c: q[2]
-			});
-			cur.f.push(f);
-		}
-		end();
-		return res;
-	}
-	const mine = trace(path, clamp(.047 - plen * .0038, .027, .042), {
-		min: .07,
-		max: 1,
-		gap: clamp(.01 + plen * .002, PC_GAP, .02)
-	});
-	for (const b of mine) shapes.push({
-		cut: [b.poly],
-		mine: 1
-	});
-	yield 1;
-	for (const b of mine) {
-		const n = b.p.length;
-		if (n < 22) continue;
-		const go = (sd) => {
-			const out = [];
-			let last = null;
-			for (let i = 6; i < n - 6; i += 3) {
-				const q = b.p[i], t = i / (n - 1), nx = -q.ty * sd, ny = q.tx * sd, e = q.w * (1 + b.bias * sd), fb = fold(q.x, q.y);
-				for (let tl = .044 * Math.pow(Math.sin(Math.PI * t), .5); tl > .019; tl *= .8) {
-					const lx = q.x + nx * (e + tl) + q.tx * tl * .35, ly = q.y + ny * (e + tl) + q.ty * tl * .35, f = fold(lx, ly), edge = Math.min(f[3] * Math.sin(f[2]), f[3] * Math.sin(al - f[2])), mx = q.x + nx * (e + tl / 2), my = q.y + ny * (e + tl / 2);
-					if (f[3] > PC_BAND || f[3] < rC + .01 || edge < PC_GAP / 2 + .002) continue;
-					if (Math.abs(Math.hypot(f[0] - fb[0], f[1] - fb[1]) - Math.hypot(lx - q.x, ly - q.y)) > .002) continue;
-					if (clear(f[0], f[1], b.id, i * PC_DS) < PC_GAP) continue;
-					if (last && (Math.hypot(lx - last[0], ly - last[1]) < .021 || Math.hypot(mx - last[2], my - last[3]) < .023)) continue;
-					out.push({
-						i,
-						q,
-						nx,
-						ny,
-						e,
-						tl
-					});
-					last = [
-						lx,
-						ly,
-						mx,
-						my
-					];
-					break;
-				}
-			}
-			const runs = [];
-			for (const t of out) {
-				const l = runs[runs.length - 1];
-				if (l && t.i - l[l.length - 1].i <= 6) l.push(t);
-				else runs.push([t]);
-			}
-			return runs.filter((l) => l.length >= 5).flat();
-		};
-		const A = go(1), B = go(-1), sum = (a) => a.reduce((s, t) => s + t.tl, 0);
-		const ps = (sum(A) >= sum(B) ? A : B).map((t) => {
-			const q = t.q, h = .0076, bx = q.x + t.nx * t.e * .55, by = q.y + t.ny * t.e * .55, mx = q.x + t.nx * (t.e + t.tl * .5) + q.tx * t.tl * .06, my = q.y + t.ny * (t.e + t.tl * .5) + q.ty * t.tl * .06, lx = q.x + t.nx * (t.e + t.tl) + q.tx * t.tl * .35, ly = q.y + t.ny * (t.e + t.tl) + q.ty * t.tl * .35;
-			add(mx, my, .004, b.id, t.i * PC_DS);
-			add(lx, ly, .002, b.id, t.i * PC_DS);
-			return [
-				[bx - q.tx * h * 1.3, by - q.ty * h * 1.3],
-				[mx - q.tx * h * .75, my - q.ty * h * .75],
-				[lx, ly],
-				[mx + q.tx * h * .75, my + q.ty * h * .75],
-				[bx + q.tx * h * 1.3, by + q.ty * h * 1.3]
-			];
-		});
-		if (ps.length) shapes.push({
-			cut: ps,
-			teeth: 1
-		});
-		yield 1;
-	}
-	const half = al * (PC_BAND ** 2 - rC ** 2) / 2, own = shapes.reduce((s, q) => s + q.cut.reduce((a, p) => a + pcArea(p), 0), 0);
-	let room = Math.max(own * PC_FIX.fill, half * PC_FIX.floor - own);
-	const leaf = (x, y, a, L, w, kind, curve = 0) => Array.from({ length: 23 }, (_, i) => {
-		const t = i / 22, prof = kind === "drop" ? Math.pow(Math.sin(Math.PI * Math.pow(t, 1.55)), .85) : kind === "gem" ? 1 - Math.abs(t * 2 - 1) ** 1.12 : Math.pow(Math.sin(Math.PI * t), .9), u = (t - .5) * L, v = curve * L * (1 - (2 * t - 1) ** 2);
-		return {
-			x: x + Math.cos(a) * u - Math.sin(a) * v,
-			y: y + Math.sin(a) * u + Math.cos(a) * v,
-			w: Math.max(8e-4, w * (prof || 0))
-		};
-	});
-	const fits = (b, axis) => {
-		for (let i = 1; i < b.length; i += 3) {
-			const q = b[i], f = fold(q.x, q.y);
-			if (f[3] < rC + .008 + q.w * .5 || f[3] > PC_BAND - q.w * .3) return false;
-			const e0 = f[3] * Math.sin(f[2]), e1 = f[3] * Math.sin(al - f[2]);
-			if ((axis ? Math.max(e0, e1) : Math.min(e0, e1)) < q.w + PC_GAP / 2) return false;
-			if (clear(f[0], f[1]) < q.w + PC_FIX.shy) return false;
-		}
-		return true;
-	};
-	const place = (b, big) => {
-		const id = ++ids, poly = pcRibbon(b), wm = Math.max(...b.map((q) => q.w)), s = { cut: [poly] };
-		b.forEach((q, i) => i % 2 || add(q.x, q.y, q.w, id));
-		let a = pcArea(poly);
-		if (big && wm > .026) {
-			const wi = (wm - .0125) / wm, n = b.length - 1, k = b.map((_, i) => {
-				const j = .86 * i, p = b[j | 0], c = b[Math.min(n, (j | 0) + 1)], u = j - (j | 0), t = i / n;
-				return {
-					x: pcMix(p.x, c.x, u),
-					y: pcMix(p.y, c.y, u),
-					w: Math.max(t < .3 ? .007 : 8e-4, b[i].w * wi)
-				};
-			});
-			s.keep = [pcRibbon(k)];
-			a -= pcArea(s.keep[0]);
-		}
-		shapes.push(s);
-		room -= big ? a / 2 : a;
-	};
-	const kinds = sharp > .62 ? [
-		"gem",
-		"gem",
-		"leaf"
-	] : sharp > .4 ? [
-		"leaf",
-		"gem",
-		"drop"
-	] : [
-		"drop",
-		"drop",
-		"leaf"
-	];
-	const axes = rnd() < .5 ? [0, al] : [al, 0];
-	for (const L of [
-		.3,
-		.24,
-		.19,
-		.15,
-		.12,
-		.09
-	]) {
-		for (const a of axes) for (let r = PC_BAND - L / 2 - .004; r > rC + L / 2 + .01 && room > 0; r -= .014) for (const k of L > .2 ? [.3, .22] : [
-			.34,
-			.24,
-			.16
-		]) {
-			if (L * L * k * .36 > room) continue;
-			const b = leaf(r * Math.cos(a), r * Math.sin(a), a, L, L * k, kinds[(L * 100 + (a ? 1 : 0)) % 3 | 0]);
-			if (fits(b, true)) {
-				place(b, true);
-				break;
-			}
-		}
-		yield 1;
-	}
-	const cand = [];
-	for (let r = rC + .02; r < PC_BAND; r += .021) {
-		const m = Math.max(2, Math.ceil(r * al / .021));
-		for (let i = 0; i < m; i++) {
-			const a = (i + .5) / m * al;
-			cand.push([
-				r * Math.cos(a),
-				r * Math.sin(a),
-				rnd()
-			]);
-		}
-	}
-	cand.sort((a, b) => a[2] - b[2]);
-	const flow = mine.map((b) => b.p.filter((_, i) => i % 3 === 0).map((q, i, l) => {
-		const u = l[Math.min(l.length - 1, i + 1)], v = l[Math.max(0, i - 1)], F = fold(q.x, q.y), U = fold(u.x, u.y), V = fold(v.x, v.y);
-		return [
-			F[0],
-			F[1],
-			Math.atan2(U[1] - V[1], U[0] - V[0])
-		];
-	}));
-	const dirAt = (x, y) => {
-		let m = .09, t = Math.atan2(y, x) + 1.2;
-		for (const l of flow) for (const f of l) {
-			const d = (f[0] - x) ** 2 + (f[1] - y) ** 2;
-			if (d < m) {
-				m = d;
-				t = f[2];
-			}
-		}
-		return t;
-	};
-	for (const L of [
-		.155,
-		.12,
-		.092
-	]) {
-		for (let i = 0; i < cand.length && room > 0; i++) {
-			const c = cand[i];
-			if (i % 40 === 39) yield 1;
-			if (clear(c[0], c[1]) < PC_FIX.shy + L * .1) continue;
-			const a0 = dirAt(c[0], c[1]);
-			out: for (const da of [
-				0,
-				.4,
-				-.4,
-				.8,
-				-.8
-			]) for (const [k, cv] of sharp > .62 ? [[.17, 0], [.12, 0]] : [
-				[.17, .12],
-				[.17, -.12],
-				[.12, .15]
-			]) {
-				const b = leaf(c[0], c[1], a0 + da, L, L * k, sharp > .62 ? "gem" : "leaf", cv);
-				if (fits(b, false)) {
-					place(b, false);
-					break out;
-				}
-			}
-		}
-		yield 1;
-	}
-	const dots = [];
-	for (const s of [.017, .013]) for (const c of cand) {
-		if (room <= 0 || dots.length >= 9) break;
-		const r = Math.hypot(c[0], c[1]), a = Math.atan2(c[1], c[0]), e = Math.min(r * Math.sin(a), r * Math.sin(al - a));
-		if (e < s + PC_GAP * .6 || r - s < rC + .008 || r + s > PC_BAND + .004) continue;
-		if (clear(c[0], c[1]) < s + PC_FIX.shy) continue;
-		add(c[0], c[1], s, ++ids);
-		dots.push([
-			c[0],
-			c[1],
-			s
-		]);
-		room -= Math.PI * s * s;
-	}
-	shapes.push({ dots });
-	yield 1;
-	const [nx, ny] = PC_NEAR, near = new Float32Array(nx * ny);
-	for (let j = 0; j < ny; j++) {
-		for (let i = 0; i < nx; i++) {
-			const x = (i + .5) / nx, y = (j + .5) / ny * .52, r = Math.hypot(x, y);
-			near[j * nx + i] = Math.min(Math.max(0, r - rC * .8), clear(x, y));
-		}
-		if (j % 6 === 5) yield 1;
-	}
-	return {
-		N,
-		al,
-		rC,
-		shapes,
-		sharp,
-		corners,
-		plen,
-		still,
-		zoom,
-		near,
-		...pcOrnament(N, al, rC, sharp, rnd)
-	};
-}
-function cutNear(c, x, y) {
-	const r = Math.hypot(x, y);
-	if (r >= 1) return 9;
-	let a = Math.atan2(y, x) % (2 * c.al);
-	if (a < 0) a += 2 * c.al;
-	if (a > c.al) a = 2 * c.al - a;
-	const [nx, ny] = PC_NEAR, i = Math.min(nx - 1, r * Math.cos(a) * nx | 0), j = Math.min(ny - 1, r * Math.sin(a) / .52 * ny) | 0;
-	return c.near[j * nx + i];
-}
-function pcOrnament(N, al, rC, sharp, rnd) {
-	const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)], deco = [], dots = [], m = {
-		6: 4,
-		8: 3,
-		12: 2
-	}[N] || 3, st = 2 * al / m, spike = sharp > .62, soft = sharp < .4;
-	const outline = (a) => {
-		const v = Math.abs((a / st % 1 + 1.5) % 1 - .5) * 2, small = spike ? 1 - v : soft ? Math.sqrt(Math.max(0, 1 - v * v)) : 1 - Math.pow(v, 1.5);
-		return .888 + .046 * (Math.cos(a * N) * .5 + .5) + (spike ? .064 : .054) * small;
-	};
-	const leafP = (r0, r1, a, w, kind) => pcRibbon(Array.from({ length: 19 }, (_, i) => {
-		const t = i / 18, r = pcMix(r0, r1, t), k = kind === "gem" ? 1 - Math.abs(t * 2 - 1) : Math.pow(Math.sin(Math.PI * t ** (kind === "drop" ? 1.5 : 1)), .85);
-		return {
-			x: r * Math.cos(a),
-			y: r * Math.sin(a),
-			w: Math.max(8e-4, w * (k || 0))
-		};
-	}));
-	const kind = spike ? "gem" : soft ? "drop" : "leaf", tw = Math.min(.034, st * .2);
-	for (let i = 0; i <= m; i++) {
-		const a = i * st;
-		if (a <= al + 1e-6) deco.push(leafP(.862, outline(a) - .02, a, tw, kind));
-		for (const s of [-1, 1]) {
-			const b = a + s * st * .29;
-			if (b >= 0 && b <= al) deco.push(leafP(.866, outline(b) - .018, b + s * st * .015, tw * .42, "leaf"));
-		}
-		const c = (i + .5) * st;
-		if (c <= al + 1e-6) dots.push([...pol(.878, c), .0088]);
-	}
-	const tn = Math.round(2 * al * .83 / .034), ts = 2 * al / tn;
-	for (let i = 0; i * ts <= al + 1e-6; i++) {
-		const a = i * ts;
-		if (!soft) deco.push([
-			pol(.819, a - ts * .33),
-			pol(.819, a + ts * .33),
-			pol(.848, a)
-		]);
-		else deco.push(Array.from({ length: 9 }, (_, k) => pol(.819 + .027 * Math.sin(Math.PI * k / 8), a + (k / 8 - .5) * ts * .68)));
-	}
-	const v = rnd() * 3 | 0, fit = (r) => r * Math.sin(al);
-	if (v === 0 || N >= 12) {
-		deco.push(leafP(.05, rC - .012, 0, Math.min(.03, fit(rC * .68) - .007), spike ? "gem" : "drop"));
-		dots.push([...pol(rC - .012, al), Math.min(.0085, fit(rC) * .4)], [
-			0,
-			0,
-			.024
-		]);
-	} else if (v === 1) {
-		const q = .036;
-		if (N % 4) dots.push([
-			0,
-			0,
-			.03
-		]);
-		else deco.push([
-			[q, 0],
-			[0, q],
-			[-q, 0],
-			[0, -q]
-		]);
-		deco.push(leafP(.066, rC - .03, al, Math.min(.02, fit(.11) - .007), "leaf"));
-		deco.push(leafP(.085, rC - .006, 0, Math.min(.022, fit(.13) - .0085), spike ? "gem" : "drop"));
-	} else {
-		deco.push(Array.from({ length: N * 2 }, (_, i) => pol(i % 2 ? .026 : .062, i * TAU / (N * 2) + al)));
-		deco.push(leafP(.078, rC - .008, 0, Math.min(.026, fit(.125) - .007), spike ? "gem" : "leaf"));
-		dots.push([...pol(rC - .02, al), Math.min(.009, fit(rC) * .35)]);
-	}
-	return {
-		deco,
-		decoDots: dots,
-		outline
-	};
-}
-var PC_NUM = {
-	6: "六",
-	8: "八",
-	12: "十二"
-};
-var cutNum = (N) => PC_NUM[N] || String(N);
-function cutName(c) {
-	const n = cutNum(c.N);
-	if (c.still) return "一步生花";
-	if (c.sharp > .62) return c.corners > 3 ? `${n}角雪花` : `${n}方剑花`;
-	if (c.sharp < .4) return c.plen > 2.6 ? `${n}瓣牡丹` : `${n}瓣梅花`;
-	return `${n}面来风`;
-}
-var cutPolyPath = (P, p) => {
-	P.moveTo(p[0][0], p[0][1]);
-	for (let i = 1; i < p.length; i++) P.lineTo(p[i][0], p[i][1]);
-	P.closePath();
-};
 
 // src/papercut.ts
 var PC = {
@@ -28906,7 +29144,7 @@ document.addEventListener("fullscreenchange", () => {
 	fsByUs = false;
 });
 addEventListener("keydown", (e) => {
-	if (e.target?.closest?.("input")) return;
+	if (e.target?.closest?.("input, textarea")) return;
 	if (e.code === "Space" && e.target?.closest?.("button")) return;
 	if (/^(Arrow|Space)/.test(e.code) && mode === "play") e.preventDefault();
 	K[e.code] = true;

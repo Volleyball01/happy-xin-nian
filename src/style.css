@@ -2203,6 +2203,36 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 .card-in p {
   font-size: 15px;
 }
+/* 存档备份 */
+.sv {
+  max-width: 520px;
+  margin: 10px auto 0;
+}
+.sv textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    16px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+  word-break: break-all;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sv p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: #7a5348;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
 /* 暂停面板里的《元日》 */
 .pz-yr {
   display: grid;

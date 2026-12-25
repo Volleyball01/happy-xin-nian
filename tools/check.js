@@ -1931,6 +1931,24 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const shot=()=>{H.x('__tr.length=0;draw()');return H.x('__tr.join(";")')};
   H.x("setMode('pause')");eq(shot(),shot(),'暂停时两帧一样');
 }],
+['存档备份：导出再导入一样；新字段不能漏；坏的、改过的、带脏东西的都不收；换错能换回来；写不进去就不动',()=>{
+  const cut='8'+'0a0a'.repeat(4),old={money:1234,up:{hp:3},own:{lion:1,dragon:1},wp:{},ach:{win:1},seen:{nian:1},god:{caishen:1},best:{0:{t:600,k:99,w:2}},rid:3,day:{d:20260101,s:88},ch:'dragon',zo:'tiger',df:1,winStreak:1,bossStreak:2,ramSum:5,plays:{d:20260101,n:4},lantern:1,hap:{met:{hotpot:1},left:['stove']},away:2,flag:'one',left:{f:[{k:'dumpling',d:20000}]},cuts:[cut],mute:true,qual:'save',hand:'l',logVer:'1.0.0'};
+  const A=create({seed:1,storage:{nian2:JSON.stringify(old)}}),code=A.x('svCode()');
+  const src=fs.readFileSync(path.join(__dirname,'../src/types.ts'),'utf8').split('interface SaveData {')[1].split('\n}')[0],keys=[...src.matchAll(/^  (\w+)\??:/gm)].map(m=>m[1]);
+  ok(keys.length>20,'读到字段');const known=A.x('[...Object.keys(SV_READ),...SV_HERE]');for(const k of keys)ok(known.includes(k),'SaveData 的 '+k+' 没有登记到 savecode.ts');
+  const B=create({seed:1,storage:{nian2:JSON.stringify({money:7,own:{lion:1},qual:'full',hand:''})}});B.x("menu('save')");ok(!B.x('!!svBak()'),'没导入过就没有底');
+  const put=(G,s)=>{G.x('svInPage()');G.els.svin.value=s;G.click('换成这份存档')};
+  put(B,'发给你：\n'+code.replace(/(.{40})/g,'$1\n ')+'\n收好');const m=JSON.parse(B.store.nian2);
+  for(const k of keys)if(!['mute','qual','hand','logVer'].includes(k))eq(JSON.stringify(m[k]),JSON.stringify(old[k]),k);
+  eq(m.qual,'full','画质留本机的');eq(m.hand,'','左右手留本机的');eq(m.mute,false,'静音留本机的');eq(B.x('P.ch'),'dragon','角色跟着换');ok(B.els.menu.innerHTML.includes('导入好了'),'有提示');
+  const C=create({seed:1,storage:{nian2:B.store.nian2}});eq(C.x('M.money'),1234,'刷新后还在');
+  B.click('换回导入前的');eq(JSON.parse(B.store.nian2).money,7,'换回来');ok(!('cuts' in JSON.parse(B.store.nian2)),'不混在一起');B.click('换回导入前的');eq(JSON.parse(B.store.nian2).money,1234,'再换过去');
+  const raw=B.store.nian2;for(const s of['','你好',code.slice(0,-9),code.replace(/:(.{9})./,(a,b)=>':'+b+(a.at(-1)==='A'?'B':'A'))]){put(B,s);eq(B.store.nian2,raw,'坏的不收：'+s.slice(0,20))}
+  const evil=JSON.parse('{"money":"<img>","own":{"nope":1},"seen":{"<b>":1,"__proto__":1,"constructor":1,"nian":1},"best":{"0":{"t":"<i>","k":1e99,"w":-3},"9":{}},"day":{"d":1,"s":"<b>"},"ch":"cub","zo":"x","df":77,"up":{"hp":999},"cuts":["<svg>"],"hap":{"met":null,"left":[1,"<a>"]},"left":{"f":[null]},"flag":"<u>","junk":1}');
+  B.store.evil=JSON.stringify(evil);const s=B.x("(()=>{const s=btoa(localStorage.getItem('evil')).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');return `NIAN2:${svSum(s)}:${s}:`})()");
+  put(B,s);const e=JSON.parse(B.store.nian2);ok(!/[<>]|junk|proto|nope/.test(B.store.nian2),'脏东西进不来');eq(e.money,0,'钱');eq(e.ch,'lion','没有的角色');eq(e.df,2,'难度');eq(e.up.hp,5,'强化封顶');eq(e.best[0].w,0,'通关');B.x("menu();menu('dex');menu('shop');begin(false)");
+  const r2=A.store.nian2,m0=JSON.stringify(A.x('M'));A.x("globalThis.__s=localStorage.setItem;localStorage.setItem=()=>{throw Error('满了')}");put(A,s);eq(A.store.nian2,r2,'存档没动');eq(JSON.stringify(A.x('M')),m0,'内存也没动');ok(A.els.svmsg.textContent.includes('没有动'),'说清楚');
+}],
 ];
 
 let failed=0;

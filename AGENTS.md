@@ -35,7 +35,7 @@
 - 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；倍速：`speed.ts`（一帧多走几步，不改步长）
 - 触屏：`controls.ts`（按钮放左边还是右边、转横屏）；手机横屏的布局都在 `style.css` 末尾那段 `orientation: landscape`
 - 快速体验：`tour.ts`（每段的装备和入口，做了新玩法在这里加一段，方便试玩）
-- 声音与存档：`audio.ts`、`save.ts`
+- 声音与存档：`audio.ts`、`save.ts`；存档备份 `savecode.ts`（导出、导入、换回；`SaveData` 加新字段要在 `SV_READ` 登记，导入的内容不可信，只收登记过的）
 - 年兽战和收尾：`nianfight.ts`（恐惧条、机关、吼叫，数值在 `FEAR`）、`nianfight-draw.ts`、`sprites-nian.ts`（撕层后的样子）、`finale.ts`（跨年倒数和天亮，时长在 `FIN`）、`finale-draw.ts`
 - 春联：`couplet.ts`（上联、下联、横批的数值和触发，数值在 `CPS` 和三张表）、`couplet-draw.ts`；`door.ts`（门框和镇年兽的空门框）、`door-draw.ts`；`fu.ts`（福地和倒福，画面倒转时的方向换算也在这）、`fu-draw.ts`；`yuanri.ts`（《元日》彩蛋）
 - 剪窗花：`papercut-gen.ts`（把走过的路线变成花样）、`papercut.ts`（规则，数值在 `PC`）、`papercut-draw.ts`；几何和贴图拆成小任务分帧做，别合回一帧
