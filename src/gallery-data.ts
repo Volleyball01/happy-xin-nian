@@ -152,6 +152,10 @@ const FOE_LOOK: Record<string, () => GalLook[]> = {
     { n: '蹲下抱头', s: SP.cowardCower },
     { n: '又行了', s: SP.cowardBrave },
   ],
+  jinx: () => [
+    { n: '原样', s: SP.jinx },
+    { n: '另一副长相', s: SP.jinxB },
+  ],
   miser: () => [
     { n: '原样', s: SP.miser },
     { n: '抱着钱跑', s: SP.miserRun },
