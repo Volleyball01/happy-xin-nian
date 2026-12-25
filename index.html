@@ -4106,28 +4106,28 @@ var WP = {
 		ev: "惊天锣鼓",
 		ed: "每次连敲三响，越震越远",
 		dmg: [
-			14,
-			14,
-			22,
-			22,
+			17,
+			17,
+			24,
+			24,
 			32,
 			40
 		],
 		r: [
-			92,
-			108,
-			108,
+			98,
+			112,
+			112,
 			126,
 			126,
 			146
 		],
 		cd: [
-			2.4,
-			2.4,
-			2.1,
-			2.1,
 			1.8,
-			1.6
+			1.8,
+			1.7,
+			1.7,
+			1.6,
+			1.5
 		],
 		up: [
 			"范围扩大",
@@ -4242,7 +4242,7 @@ var WP = {
 	},
 	ironI: {
 		n: "铁花",
-		d: "朝前进方向泼出滚烫的铁花",
+		d: "朝身边的妖怪泼出滚烫的铁花，没有就泼向前方",
 		pair: "lock",
 		ev: "火龙飞天",
 		ed: "前后同时泼洒，又远又密",
@@ -4423,7 +4423,7 @@ var evoDesc = (k, e) => e === 2 ? WP[k].ed2 : WP[k].ed;
 var LANTERN$1 = {
 	evoDmg: 90,
 	hitR: 18
-}, GONG_PUSH = 190;
+}, GONG_PUSH = 190, IRON_AIM = 260;
 var WP_SLOTS = 4, PS_SLOTS = 6, WP_MAX = 6, PS_MAX = 5;
 var DUMP_HP = 20;
 var PS = {
@@ -8100,7 +8100,7 @@ function weapons(dt, O) {
 		}
 		if (k === "ironI") {
 			cd = .95;
-			const n = ev ? 14 : w.num[L], a = Math.atan2(P.dy, P.dx);
+			const n = ev ? 14 : w.num[L], t = nearest(O.x, O.y, IRON_AIM), a = t ? Math.atan2(t.y - O.y, t.x - O.x) : Math.atan2(P.dy, P.dx);
 			for (let s = 0; s < (ev ? 2 : 1); s++) for (let i = 0; i < n; i++) {
 				const q = a + s * Math.PI + R(-.5, .5), v = R(300, 520);
 				B.push({
@@ -17352,7 +17352,7 @@ function pzTimed() {
 		const a = AL.filter((q) => q.k === k);
 		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
 	}
-	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "脚下打滑", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
+	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，不好刹车", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
 	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
 	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
 }
@@ -17454,17 +17454,18 @@ function pauseBoard() {
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
 ${pzNian()}
 ${flagBoard()}
-${pzMood()}
-${qualHtml()}${ctlHtml()}
+<p class="pz-line">整局保留</p>
+${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
 ${pzKept()}
+${pzMood()}
+${qualHtml()}${ctlHtml()}
 ${rivalLine() ? pzSection("隔壁村的狮子", pzNone(rivalLine())) : ""}
 <p class="pz-line">以下整局保留</p>
 ${pzRole()}
 ${pzZodiac()}
 ${pzCouplet(sum)}
 ${pzYuanri()}
-${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection("宝物", pk.length ? `<div class="pz-ps">${pk.map((k) => `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k).map((t) => `<small>${t}</small>`).join("")}</div>`).join("")}</div>` : none("还没有宝物"), `${pk.length}/${PS_SLOTS}`)}
 ${pzStats()}
 ${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : none("还没有学到"))}
@@ -17898,6 +17899,66 @@ function allies(dt) {
 	setAL(AL.filter((a) => a.t < a.l));
 }
 
+// src/ice.ts
+var ICE = {
+	go: 9,
+	turn: 2.6,
+	stop: 1.9,
+	fast: .3,
+	ramp: 1.4,
+	foe: 2.2,
+	foeSp: 1.15,
+	mark: 1.5
+};
+var iceOn = () => P.wx?.k === "snow";
+function iceMove(mx, my, v, dt) {
+	const now = Math.hypot(P.vx, P.vy), dot = now > 1 ? (P.vx * mx + P.vy * my) / now : 1, held = !!(mx || my);
+	P.iceRun = held && dot > .5 ? Math.min(1, (P.iceRun || 0) + dt / ICE.ramp) : Math.max(0, (P.iceRun || 0) - dt * 2);
+	const top = v * (1 + ICE.fast * P.iceRun), k = !held ? ICE.stop : dot > .3 ? ICE.go : ICE.turn, f = 1 - Math.exp(-k * dt);
+	P.vx += (mx * top - P.vx) * f;
+	P.vy += (my * top - P.vy) * f;
+	const L = P.iceTr ||= [];
+	if (now > v * .3 && (!held || dot < .75 || P.iceRun > .6)) L.push({
+		x: P.x,
+		y: P.y + 20,
+		a: Math.atan2(P.vy, P.vx),
+		t: T
+	});
+	while (L.length && (T - L[0].t > ICE.mark || L.length > 90)) L.shift();
+}
+function iceFoe(e, sx, sy, dt) {
+	const f = 1 - Math.exp(-ICE.foe * dt);
+	e.ix = (e.ix ?? sx) + (sx * ICE.foeSp - (e.ix ?? sx)) * f;
+	e.iy = (e.iy ?? sy) + (sy * ICE.foeSp - (e.iy ?? sy)) * f;
+	return [e.ix, e.iy];
+}
+function iceDraw() {
+	const L = P.iceTr;
+	if (!L?.length) return;
+	g.save();
+	g.lineCap = "round";
+	for (const [c, w, up] of [[
+		"#3f7f9c",
+		5,
+		0
+	], [
+		"#f4fdff",
+		2.5,
+		-1.5
+	]]) for (const s of [-8, 8]) for (let i = 1; i < L.length; i++) {
+		const a = L[i - 1], b = L[i], q = 1 - (T - b.t) / ICE.mark;
+		if (b.t - a.t > .1 || q <= 0) continue;
+		g.strokeStyle = c;
+		g.lineWidth = w;
+		g.globalAlpha = Math.min(.9, q * 1.4);
+		g.beginPath();
+		g.moveTo(a.x - Math.sin(a.a) * s, a.y + Math.cos(a.a) * s + up);
+		g.lineTo(b.x - Math.sin(b.a) * s, b.y + Math.cos(b.a) * s + up);
+		g.stroke();
+	}
+	g.restore();
+}
+
 // src/enemies.ts
 function shoot(x, y, a, v, d, r = 7) {
 	EB.push({
@@ -17977,7 +18038,7 @@ function bossAI(b, dt, dx, dy, m) {
 	}
 }
 function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "snow" ? .82 : P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1), pr = 13 * size();
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1), pr = 13 * size(), ice = iceOn();
 	for (const e of E) {
 		if (e.hp <= 0) continue;
 		e.t += dt;
@@ -18065,8 +18126,10 @@ function enemies(dt) {
 					}
 				}
 				if (e.k === "bat" && s) e.x += Math.sin(e.t * 5) * 22 * dt;
-				e.x += (dx / m * s + e.kx + e.wkx) * dt;
-				e.y += (dy / m * s + e.ky + e.wky) * dt;
+				let sx = dx / m * s, sy = dy / m * s;
+				if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
+				e.x += (sx + e.kx + e.wkx) * dt;
+				e.y += (sy + e.ky + e.wky) * dt;
 			}
 			const f = Math.exp(-7 * dt);
 			e.kx *= f;
@@ -18647,7 +18710,7 @@ function step(dt, mv = input()) {
 		P.dbuf = 0;
 		if (P.chg > 0) dash();
 	}
-	const snow = P.wx?.k === "snow", v = speed();
+	const snow = iceOn(), v = speed();
 	if (P.dash > 0) {
 		const q = rollV() * (snow ? 1.4 : 1);
 		P.x += P.dx * q * dt;
@@ -18679,9 +18742,12 @@ function step(dt, mv = input()) {
 			const a = Math.sin(T * 5) * .7, c = Math.cos(a), s = Math.sin(a);
 			[mx, my] = [mx * c - my * s, mx * s + my * c];
 		}
-		const f = 1 - Math.exp(-(snow ? 2.6 : 22) * dt);
-		P.vx += (mx * v - P.vx) * f;
-		P.vy += (my * v - P.vy) * f;
+		if (snow) iceMove(mx, my, v, dt);
+		else {
+			const f = 1 - Math.exp(-22 * dt);
+			P.vx += (mx * v - P.vx) * f;
+			P.vy += (my * v - P.vy) * f;
+		}
 		P.x += P.vx * dt;
 		P.y += P.vy * dt;
 		if (mv[0] || mv[1]) {
@@ -27036,7 +27102,7 @@ function fortune(k) {
 			k,
 			t: DUR.wx
 		};
-		note("下雪了，脚下打滑");
+		note("下雪了！越跑越快，刹不住脚");
 		return;
 	}
 	if (k === "mid") {
@@ -27600,7 +27666,7 @@ var DUR = {
 	gold: 5,
 	mirror: 9,
 	mist: 6,
-	shengshang: 25,
+	shengshang: 40,
 	zuzong: 40,
 	clone: 35,
 	guard: 40,
@@ -27694,21 +27760,23 @@ var BUFF = {
 	gold: "金身",
 	mirror: "照妖镜",
 	mist: "迷雾",
-	shengshang: "圣上保佑",
+	shengshang: "钟馗捉鬼",
 	zuzong: "祖宗保佑"
 };
+var GOD_SH = 2;
 var GOD = {
 	guanyin: {
 		n: "菩萨保佑",
-		d: `回复 70% 生命，${DUR.laba} 秒内继续回血`,
+		d: `回复 70% 生命，${DUR.laba} 秒内继续回血，护盾挡 ${GOD_SH} 次伤害`,
 		dur: `${DUR.laba} 秒`,
 		go() {
 			heal(P.mhp * .7);
 			P.bf.laba = DUR.laba;
+			P.sh = Math.min(6, P.sh + GOD_SH);
 		}
 	},
 	shengshang: {
-		n: "圣上保佑",
+		n: "钟馗捉鬼",
 		d: `${DUR.shengshang} 秒内所有伤害翻倍`,
 		dur: `${DUR.shengshang} 秒`,
 		go() {
@@ -27733,7 +27801,7 @@ var GOD = {
 	},
 	laotian: {
 		n: "老天保佑",
-		d: `召来一个分身，陪你打 ${DUR.clone} 秒`,
+		d: `召来一个分身，和你一样能打，陪你 ${DUR.clone} 秒`,
 		dur: `${DUR.clone} 秒`,
 		go() {
 			P.clone = {
@@ -27743,7 +27811,7 @@ var GOD = {
 				dy: 0,
 				cd: {},
 				t: DUR.clone,
-				m: .7
+				m: 1
 			};
 		}
 	},
@@ -30545,7 +30613,7 @@ for (const [k, t, c] of [
 		"#1d7568"
 	],
 	["guanyin", "菩"],
-	["shengshang", "圣"],
+	["shengshang", "钟"],
 	["zuzong", "祖"],
 	["mazu", "妈"],
 	["laotian", "天"],
@@ -31606,6 +31674,7 @@ function draw() {
 		}
 		if (up) g.restore();
 	}
+	if (P.wx?.k === "snow") iceDraw();
 	leftDraw();
 	if (!pcBusy()) w2Ground();
 	for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * .36, "#0f4f4988");

@@ -1,7 +1,7 @@
 // 武器（O 是发射者：主角或分身）
 import { P, E, B, BS, FX, ZN, T } from './state';
 import { R, pick, TAU } from './util';
-import { WP, SKEWER, MONKEY, LANTERN } from './data-gear';
+import { WP, SKEWER, MONKEY, LANTERN, IRON_AIM } from './data-gear';
 import { skewerFire, monkeyFire, fuseStep, netAdd, synLantern, synGong } from './weapons2';
 import { sfx } from './audio';
 import { u, area, cdr, near, nearest, onScreen } from './stats';
@@ -196,7 +196,8 @@ export function weapons(dt, O) {
     if (k === 'ironI') {
       cd = 0.95;
       const n = ev ? 14 : w.num[L],
-        a = Math.atan2(P.dy, P.dx);
+        t = nearest(O.x, O.y, IRON_AIM),
+        a = t ? Math.atan2(t.y - O.y, t.x - O.x) : Math.atan2(P.dy, P.dx);
       for (let s = 0; s < (ev ? 2 : 1); s++)
         for (let i = 0; i < n; i++) {
           const q = a + s * Math.PI + R(-0.5, 0.5),

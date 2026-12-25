@@ -164,7 +164,7 @@ export function threat(k) {
 export function fortune(k) {
   if (k === 'snow') {
     P.wx = { k, t: DUR.wx };
-    note('下雪了，脚下打滑');
+    note('下雪了！越跑越快，刹不住脚');
     return;
   }
   if (k === 'mid') {

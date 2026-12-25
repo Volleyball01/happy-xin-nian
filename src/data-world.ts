@@ -14,7 +14,7 @@ export const DUR = {
   gold: 5,
   mirror: 9,
   mist: 6,
-  shengshang: 25,
+  shengshang: 40,
   zuzong: 40,
   clone: 35,
   guard: 40,
@@ -60,22 +60,25 @@ export const BUFF = {
   gold: '金身',
   mirror: '照妖镜',
   mist: '迷雾',
-  shengshang: '圣上保佑',
+  shengshang: '钟馗捉鬼',
   zuzong: '祖宗保佑',
 };
+// 菩萨给几层护盾
+export const GOD_SH = 2;
 // 神明：名称、说明和效果 go()
 export const GOD = {
   guanyin: {
     n: '菩萨保佑',
-    d: `回复 70% 生命，${DUR.laba} 秒内继续回血`,
+    d: `回复 70% 生命，${DUR.laba} 秒内继续回血，护盾挡 ${GOD_SH} 次伤害`,
     dur: `${DUR.laba} 秒`,
     go() {
       heal(P.mhp * 0.7);
       P.bf.laba = DUR.laba;
+      P.sh = Math.min(6, P.sh + GOD_SH);
     },
   },
   shengshang: {
-    n: '圣上保佑',
+    n: '钟馗捉鬼',
     d: `${DUR.shengshang} 秒内所有伤害翻倍`,
     dur: `${DUR.shengshang} 秒`,
     go() {
@@ -100,10 +103,10 @@ export const GOD = {
   },
   laotian: {
     n: '老天保佑',
-    d: `召来一个分身，陪你打 ${DUR.clone} 秒`,
+    d: `召来一个分身，和你一样能打，陪你 ${DUR.clone} 秒`,
     dur: `${DUR.clone} 秒`,
     go() {
-      P.clone = { x: P.x - 60, y: P.y, dx: 1, dy: 0, cd: {}, t: DUR.clone, m: 0.7 };
+      P.clone = { x: P.x - 60, y: P.y, dx: 1, dy: 0, cd: {}, t: DUR.clone, m: 1 };
     },
   },
   huang: {

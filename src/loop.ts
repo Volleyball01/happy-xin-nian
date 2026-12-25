@@ -39,6 +39,7 @@ import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
 import { zdHot, zdMoney, zdStep } from './zodiac';
 import { lfOn, lfStep } from './lantern';
+import { iceOn, iceMove } from './ice';
 import { roleStep, rollSec, rollV } from './roles';
 import { lootStep } from './loot';
 
@@ -139,7 +140,7 @@ export function step(dt, mv = input()) {
     P.dbuf = 0;
     if (P.chg > 0) dash();
   }
-  const snow = P.wx?.k === 'snow',
+  const snow = iceOn(),
     v = speed();
   if (P.dash > 0) {
     const q = rollV() * (snow ? 1.4 : 1);
@@ -166,9 +167,12 @@ export function step(dt, mv = input()) {
         s = Math.sin(a);
       [mx, my] = [mx * c - my * s, mx * s + my * c];
     }
-    const f = 1 - Math.exp(-(snow ? 2.6 : 22) * dt);
-    P.vx += (mx * v - P.vx) * f;
-    P.vy += (my * v - P.vy) * f;
+    if (snow) iceMove(mx, my, v, dt);
+    else {
+      const f = 1 - Math.exp(-22 * dt);
+      P.vx += (mx * v - P.vx) * f;
+      P.vy += (my * v - P.vy) * f;
+    }
     P.x += P.vx * dt;
     P.y += P.vy * dt;
     if (mv[0] || mv[1]) {

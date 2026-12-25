@@ -9,6 +9,7 @@ import { add, edge } from './spawn';
 import { ouch, KB_BUILD, KB_GAP, KB_STAND_T } from './combat';
 import { endDmDmg } from './endless';
 import { MOOD } from './night';
+import { iceOn, iceFoe } from './ice';
 import { nianAct } from './nianfight';
 
 export function shoot(x, y, a, v, d, r = 7) {
@@ -89,8 +90,9 @@ export function enemies(dt) {
   const far = Math.hypot(W, H) / 2 + 260,
     mist = bf('mist'),
     cake = bf('cake'),
-    wx = (P.wx?.k === 'snow' ? 0.82 : P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1),
-    pr = 13 * size();
+    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1),
+    pr = 13 * size(),
+    ice = iceOn();
   for (const e of E) {
     if (e.hp <= 0) continue;
     e.t += dt;
@@ -168,8 +170,11 @@ export function enemies(dt) {
           }
         }
         if (e.k === 'bat' && s) e.x += Math.sin(e.t * 5) * 22 * dt;
-        e.x += ((dx / m) * s + e.kx + e.wkx) * dt;
-        e.y += ((dy / m) * s + e.ky + e.wky) * dt;
+        let sx = (dx / m) * s,
+          sy = (dy / m) * s;
+        if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
+        e.x += (sx + e.kx + e.wkx) * dt;
+        e.y += (sy + e.ky + e.wky) * dt;
       }
       const f = Math.exp(-7 * dt);
       e.kx *= f;

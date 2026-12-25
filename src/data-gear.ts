@@ -36,9 +36,9 @@ export const WP = {
     pair: 'gourd',
     ev: '惊天锣鼓',
     ed: '每次连敲三响，越震越远',
-    dmg: [14, 14, 22, 22, 32, 40],
-    r: [92, 108, 108, 126, 126, 146],
-    cd: [2.4, 2.4, 2.1, 2.1, 1.8, 1.6],
+    dmg: [17, 17, 24, 24, 32, 40],
+    r: [98, 112, 112, 126, 126, 146],
+    cd: [1.8, 1.8, 1.7, 1.7, 1.6, 1.5],
     up: ['范围扩大', '伤害提升，敲得更快', '范围扩大', '伤害提升，敲得更快', '伤害、范围、速度全部提升'],
   },
   thunder: {
@@ -79,7 +79,7 @@ export const WP = {
   },
   ironI: {
     n: '铁花',
-    d: '朝前进方向泼出滚烫的铁花',
+    d: '朝身边的妖怪泼出滚烫的铁花，没有就泼向前方',
     pair: 'lock',
     ev: '火龙飞天',
     ed: '前后同时泼洒，又远又密',
@@ -164,7 +164,8 @@ export const evoName = (k: string, e: any) => (e === 2 ? WP[k].ev2 : WP[k].ev);
 export const evoDesc = (k: string, e: any) => (e === 2 ? WP[k].ed2 : WP[k].ed);
 // 万家灯火单下伤害、灯笼打中多大一圈、铜锣把小怪震开的力度
 export const LANTERN = { evoDmg: 90, hitR: 18 },
-  GONG_PUSH = 190;
+  GONG_PUSH = 190,
+  IRON_AIM = 260; // 铁花多近才朝妖怪泼
 // 武器格、宝物格和各自的满级
 export const WP_SLOTS = 4,
   PS_SLOTS = 6,

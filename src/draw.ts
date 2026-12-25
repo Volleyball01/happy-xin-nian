@@ -32,6 +32,7 @@ import { heroKey, roleHop, rollSec } from './roles';
 import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
+import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
 
 // 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
@@ -155,6 +156,7 @@ export function draw() {
       }
       if (up) g.restore();
     }
+  if (P.wx?.k === 'snow') iceDraw();
   leftDraw();
   if (!pcBusy()) w2Ground();
   for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');

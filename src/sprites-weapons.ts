@@ -134,7 +134,7 @@ for (const [k, t, c] of [
   ['small', '小', '#1d7568'],
   ['big', '大', '#1d7568'],
   ['guanyin', '菩'],
-  ['shengshang', '圣'],
+  ['shengshang', '钟'],
   ['zuzong', '祖'],
   ['mazu', '妈'],
   ['laotian', '天'],

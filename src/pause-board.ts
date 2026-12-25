@@ -86,7 +86,7 @@ function pzTimed() {
   }
   if (P.wx)
     P.wx.k === 'snow'
-      ? add('mist', '下雪', P.wx.t, DUR.wx, '脚下打滑', 1)
+      ? add('mist', '下雪', P.wx.t, DUR.wx, '越跑越快，不好刹车', 1)
       : add('mist', '子时', P.wx.t, DUR.wx, '妖怪更凶，经验翻倍', 1);
   if (P.nofood > T) add('curse', '断食守岁', P.nofood - T, DUR.nofood, '没有食物掉落', 1);
   return out.length ? `<div class="pz-chips">${out.join('')}</div>` : '<p class="pz-none">现在没有</p>';
@@ -292,17 +292,18 @@ export function pauseBoard() {
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
 ${pzNian()}
 ${flagBoard()}
-${pzMood()}
-${qualHtml()}${ctlHtml()}
+<p class="pz-line">整局保留</p>
+${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
+${pzMood()}
+${qualHtml()}${ctlHtml()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
 ${pzRole()}
 ${pzZodiac()}
 ${pzCouplet(sum)}
 ${pzYuanri()}
-${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
 ${pzSection(
   '宝物',
   pk.length

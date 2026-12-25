@@ -1792,7 +1792,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   ok(!/工资|对象|成绩|结婚|生娃|考/.test(G.x('JSON.stringify(KIN_ASK)')),'不问扎心的');
 }],
 ['滚雪球：只在下雪时出现、一局一次；推着走越滚越大，撞飞妖怪后碎开',()=>{
-  const G=quiet();G.x("P.wp={};P.labGod=true;T=200");steps(G,3);eq(G.x('P.hap.cur'),null,'没下雪不出现');G.x('for(P.hap.seed=1;!sbLucky(P.hap.seed);)P.hap.seed++');G.x("fortune('snow')");steps(G,3);eq(G.x('P.hap.cur.k'),'snowball','下雪出现');G.render();
+  const G=quiet();G.x("P.wp={};P.labGod=true;T=200;P.need=1e12");steps(G,3);eq(G.x('P.hap.cur'),null,'没下雪不出现');G.x('for(P.hap.seed=1;!sbLucky(P.hap.seed);)P.hap.seed++');G.x("fortune('snow')");steps(G,3);eq(G.x('P.hap.cur.k'),'snowball','下雪出现');G.render();
   G.x("globalThis.__s=P.hap.cur;globalThis.__r=__s.R;P.money=0;P.hp=30");for(let i=0;i<60*16&&G.x('!__s.boom');i++){const dx=G.x('__s.x-P.x'),dy=G.x('__s.y-P.y'),m=Math.hypot(dx,dy)||1;G.x(`P.q=[];P.pend=0;if(${i}%40===0&&E.length<20){const e=add('nian',__s.x+${dx/m}*70,__s.y+${dy/m}*70);e.sp=0;e.dmg=0}step(1/60,[${dx/m},${dy/m}])`);if(i===300){ok(G.x('__s.R>__r'),'变大');G.render()}}
   ok(G.x('__s.boom'),'最后碎开');ok(G.x('__s.n>0'),'撞飞了妖怪 '+G.x('__s.n'));ok(G.x('P.money<=SNOWBALL.coinMax+40'),'铜钱有上限');steps(G,1.5);eq(G.x('P.hap.cur'),null,'收场');G.x("P.wx=null;fortune('snow')");steps(G,3);eq(G.x('P.hap.cur'),null,'一局一次');
   ok(!G.x('hapPool().includes("snowball")'),'不进抽签');
@@ -2012,6 +2012,22 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const d=G.x("(()=>{const e=add('stone',P.x+260,P.y);e.sp=0;e.hp=e.mhp=1e7;globalThis.__e=e;return e.hp})()");steps(G,.2);ok(G.x('P.dash>0&&P.mph.o.fly===1'),'还在空中');eq(G.x('__e.hp'),d,'没落地不打');steps(G,.3);ok(G.x('__e.hp')<d,'落地打到');ok(G.x('P.x-__x0')>150,'扑得远');G.render();
   G.x("E.length=0;globalThis.__a=[0,1,2].map(i=>{const e=add('stone',P.x+110,P.y-50+i*50);e.sp=0;e.hp=e.mhp=1e7;return e});globalThis.__b=add('stone',P.x-170,P.y);__b.sp=0;__b.hp=__b.mhp=1e7;P.dmg.morph=0;P.mph.o.cd=0");
   steps(G,.15);ok(G.x('!!P.mph.o.mane&&__a.every(e=>e.hp===1e7)'),'仰头时不打');G.render();steps(G,.9);ok(G.x('__a.every(e=>e.hp<1e7)'),'扫到都受伤');eq(G.x('__b.hp'),1e7,'身后的没事');ok(G.x('P.dmg.morph')<=3*G.x('LIONM.mane.d*lvD()*pw()')*2.3,'每只只挨一下');ok(G.x('!P.mph.o.mane'),'收住');
+}],
+['雪天冰面：起步不慢、越跑越快、松手滑一段、掉头慢；小怪会冲过头，精英不滑；雪停就恢复',()=>{
+  const go=snow=>{const G=quiet();G.x(`P.wp={};E=[];P.labNoSpawn=true;P.wx=${snow?"{k:'snow',t:99}":'null'};P.x=P.y=0`);const at=()=>G.x('P.x');
+    for(let i=0;i<30;i++)G.x('step(1/60,[1,0])');const start=at();for(let i=0;i<90;i++)G.x('step(1/60,[1,0])');const v=G.x('P.vx'),p=at();for(let i=0;i<90;i++)G.x('step(1/60,[0,0])');const slide=at()-p;
+    for(let i=0;i<60;i++)G.x('step(1/60,[1,0])');for(let i=0;i<12;i++)G.x('step(1/60,[-1,0])');const back=G.x('P.vx');if(snow){ok(G.x('P.iceTr.length')>0,'有冰痕');G.render();G.x('P.wx=null');for(let i=0;i<30;i++)G.x('step(1/60,[-1,0])');ok(G.x('P.vx')<-G.x('speed()')*.95,'雪停恢复')}
+    return{start,v,slide,back}};
+  const a=go(0),b=go(1);ok(b.start>a.start*.85,'起步不慢 '+b.start+' / '+a.start);ok(b.v>a.v*1.2,'越跑越快');ok(b.slide>60&&b.slide<260&&a.slide<30,'松手滑多远 '+b.slide);ok(a.back<0&&b.back>0,'掉头慢');
+  const foe=el=>{const G=quiet();G.x(`P.wp={};E=[];P.labGod=true;P.labNoSpawn=true;P.wx={k:'snow',t:99};const e=add('nian',P.x-300,P.y,{el:${el}});e.hp=e.mhp=1e9;e.sp=120`);for(let i=0;i<90;i++)G.x('step(1/60,[0,0])');G.x('P.x=E[0].x-200');let x=G.x('E[0].x');for(let i=0;i<6;i++)G.x('step(1/60,[0,0])');return G.x('E[0].x')-x};
+  ok(foe(0)>0,'小怪冲过头');ok(foe(6)<0,'精英不滑');
+}],
+['铁花朝身边的妖怪泼、没有就朝前；铜锣每级都有长进；钟馗、菩萨、分身的说明和效果一致',()=>{
+  const dir=near=>{const G=quiet();G.x(`E=[];B=[];P.labNoSpawn=true;P.wp={ironI:1};P.dx=1;P.dy=0;${near?"const e=add('stone',P.x-150,P.y);e.hp=e.mhp=1e9;e.sp=0;":''}P.cd={}`);for(let i=0;i<40&&!G.x('B.length');i++)G.x('step(1/60,[0,0])');return G.x('B.reduce((a,b)=>a+b.vx,0)')};
+  ok(dir(1)<0,'朝妖怪');ok(dir(0)>0,'朝前');
+  const G=quiet();for(const k of['dmg','r'])ok(G.x(`WP.gong.${k}.every((v,i,a)=>!i||v>=a[i-1])`),k);for(const i of[2,4,5])ok(G.x(`WP.gong.cd[${i}]<WP.gong.cd[${i-1}]`),'敲得更快 '+i);
+  G.x('P.sh=5;GOD.guanyin.go()');eq(G.x('P.sh'),6,'护盾封顶');ok(G.x('GOD.guanyin.d.includes(`${GOD_SH} 次`)'),'菩萨说明');
+  const p=G.x('pw()');G.x('GOD.shengshang.go()');ok(Math.abs(G.x('pw()')/p-2)<1e-6,'伤害翻倍');ok(G.x("GOD.shengshang.n.includes('钟馗')&&GOD.shengshang.d.includes(DUR.shengshang+' 秒')"),'钟馗');G.x('GOD.laotian.go()');eq(G.x('P.clone.m'),1,'分身一样能打');
 }],
 ];
 
