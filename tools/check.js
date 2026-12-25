@@ -1959,6 +1959,23 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const b=G.x("B.filter(b=>b.k==='scissors')");eq(b.length,4,'把数');eq(b[0].d,150,'伤害');eq(b[0].r,36,'判定');ok(38*b[0].z/2<=b[0].r,'画得不超过判定');
   ok(G.x('bigAlpha(0)')<=.35&&G.x('bigAlpha(300)')>=.7,'近淡远清楚');G.render();eq(G.x('g.globalAlpha'),1,'透明度还原');
 }],
+['空红包的话不会是 undefined；雷符和烟花每轮第一发打最近的，其余随机',()=>{
+  const G=quiet();G.x("happenForce('rain');globalThis.__t=[]");
+  for(let i=0;i<60;i++){G.x(`TX.length=0;rainOpen({},{x:${-900+i*31},y:${-700+i*23},k:'empty',a:(${-900+i*31}*7+${-700+i*23}*3)%TAU});__t.push(TX[0].s)`)}
+  ok(G.x("__t.every(s=>RAIN_EMPTY.includes(s))"),'都是真话');ok(G.x('new Set(__t).size')>=4,'每句都会出现');
+  for(const [k,n] of[['thunder',3],['firework',2]]){let far=0;for(let r=0;r<12;r++){const A=quiet();A.reseed(50+r);A.x(`P.wp={${k}:4};P.cd={${k}:0};FX.length=0;for(let i=0;i<14;i++){const e=add('stone',P.x+(i?200+i*4:60)*Math.cos(i*2.4),P.y+(i?200+i*4:60)*Math.sin(i*2.4));e.sp=0;e.hp=e.mhp=1e7}`);
+    const p=A.x(`weapons(1/60,P),${k==='thunder'?"FX.filter(f=>f.k==='zap').map(f=>[f.x-P.x,f.y-P.y])":"B.filter(b=>b.k==='firework').map(b=>[b.tx-P.x,b.ty-P.y])"}`).map(q=>Math.hypot(...q));eq(p.length,n,k+' 发数');ok(p[0]<61,k+' 第一发打最近的');if(p.slice(1).some(d=>d>150))far++}ok(far>=8,k+' 其余照旧随机')}
+}],
+['稳帧：高刷屏连着赶不上才减半，减半后很匀；偶尔顿一下、60 赫兹都不动；新一局恢复',()=>{
+  const G=create({seed:1});G.x("globalThis.__pc=(q,ref,late,n,run)=>{let since=0,k=0,gaps=[];for(let i=0;i<n;i++){const raw=ref*(late&&i%late===0?2:1);since+=raw;if(paceTick(q,raw,since,true,run)){gaps.push(since);since=0}}return gaps}");
+  const run=(ref,late,n)=>G.x(`(()=>{const q=paceNew();__pc(q,${ref},${late},${n},1);return q.half})()`);
+  ok(!run(6.06,0,3000),'顺的不动');ok(!run(6.06,100,3000),'百分之一不动');ok(run(6.06,12,900),'165 赫兹减半');ok(run(8.33,10,900),'120 赫兹减半');ok(!run(16.7,5,3000),'60 赫兹不动');
+  const r=G.x("(()=>{const q=paceNew();__pc(q,6.06,12,900,1);const g=__pc(q,6.06,0,400,1);const h=q.half;__pc(q,6.06,0,5,2);return [h,Math.max(...g.slice(2)),Math.min(...g.slice(2)),q.half]})()");
+  ok(r[0],'减半');ok(r[1]-r[2]<.01&&Math.abs(r[1]-12.12)<.1,'间隔一样长');ok(!r[3],'新一局恢复');
+  // 场面松下来自己回满帧；一直跟不上就越试越少
+  const z=G.x("(()=>{const q=paceNew();__pc(q,6.06,12,900,1);const a=q.half;__pc(q,6.06,0,5500,1);const b=q.half;const w=paceNew();__pc(w,6.06,12,900,1);let up=0,was=w.half;for(let i=0;i<49500;i++){__pc(w,6.06,0,0,1);paceTick(w,i%12?6.06:12.12,99,true,1);if(was&&!w.half)up++;was=w.half}return [a,b,up,w.wait]})()");
+  ok(z[0]&&!z[1],'回满帧');ok(z[2]>=3&&z[2]<=5,'五分钟只试几次 '+z[2]);ok(z[3]===160,'间隔翻到顶');
+}],
 ];
 
 let failed=0;

@@ -108,6 +108,7 @@ import { lfOn } from './lantern';
 import { menu } from './menu';
 import { qualFrame } from './quality';
 import { Q, qualNow } from './quality-ui';
+import { paceNew, paceTick } from './pace';
 
 if (!CH[M.ch] || (CH[M.ch].hide && !M.own[M.ch])) M.ch = 'lion';
 resize();
@@ -127,7 +128,15 @@ menu();
 let last = performance.now();
 let qLast = 0,
   qSeen = qualNow();
+const pace = paceNew();
+let rawAt = 0;
 function frame(now) {
+  const raw = rawAt ? now - rawAt : 0;
+  rawAt = now;
+  if (!paceTick(pace, raw, now - last, mode === 'play', P)) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const dt = clamp((now - last) / 1000, 0.001, 0.034);
   last = now;
   const gap = qLast ? now - qLast : 0;

@@ -235,8 +235,8 @@ function rainOpen(s, q) {
     return;
   }
   if (q.k === 'empty') {
-    // 文案按落点挑，不动本局序列：捡不捡都不影响后面掉什么
-    say(RAIN_EMPTY[((q.a * 997) | 0) % RAIN_EMPTY.length], q.x, q.y - 26, '#ffd9a0', 17);
+    // 文案按落点挑，不动本局序列：捡不捡都不影响后面掉什么。落点坐标可能是负的，取绝对值
+    say(RAIN_EMPTY[((Math.abs(q.a) * 997) | 0) % RAIN_EMPTY.length], q.x, q.y - 26, '#ffd9a0', 17);
     hapSfx('empty');
     return;
   }

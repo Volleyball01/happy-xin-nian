@@ -1600,6 +1600,7 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 #mood i {
   display: block;
   width: 0;
+  min-width: 1px; /* 打开页面就露一丝：带渐变的圆角条第一次出现时浏览器会顿约 0.1 秒，别等打起来才画 */
   height: 100%;
   background: linear-gradient(90deg, #e8453c, #ffc24a);
   transition: width 0.3s;

@@ -32,7 +32,7 @@
 - 除夕夜：`night.ts`（年味和天色的数值、逻辑，不用随机数；改快慢只动 `MOOD` 和 `SKY`）、`lights.ts`（夜色、院灯、烟花、年兽害怕的绘制，只影响地面和背景）
 - 绘制：`scenery.ts`、`garden.ts`（花街铺地、大门、月洞门、亭子、太湖石，只是画，不挡路）、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
-- 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；倍速：`speed.ts`（一帧多走几步，不改步长）
+- 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；稳帧：`pace.ts`（高刷屏赶不上时隔帧画，数值在 `PACE`）；倍速：`speed.ts`（一帧多走几步，不改步长）
 - 触屏：`controls.ts`（按钮放左边还是右边、转横屏）；手机横屏的布局都在 `style.css` 末尾那段 `orientation: landscape`
 - 快速体验：`tour.ts`（每段的装备和入口，做了新玩法在这里加一段，方便试玩）
 - 声音与存档：`audio.ts`、`save.ts`；存档备份 `savecode.ts`（导出、导入、换回；`SaveData` 加新字段要在 `SV_READ` 登记，导入的内容不可信，只收登记过的）

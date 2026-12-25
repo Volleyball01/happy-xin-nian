@@ -7,6 +7,20 @@ import { sfx } from './audio';
 import { u, area, cdr, near, nearest, onScreen } from './stats';
 import { hurt } from './combat';
 
+// 雷符和烟花挑目标：每轮第一发打最近的，护住身边；其余在视野里随机
+export function aimAt(c, O, i: number) {
+  if (i > 0) return pick(c);
+  let best = c[0],
+    d = 1e18;
+  for (const e of c) {
+    const q = (e.x - O.x) ** 2 + (e.y - O.y) ** 2;
+    if (q < d) {
+      d = q;
+      best = e;
+    }
+  }
+  return best;
+}
 export function weapons(dt, O) {
   const mu = u('multi');
   for (const k in P.wp) {
@@ -100,7 +114,7 @@ export function weapons(dt, O) {
       }
       const pts = [];
       for (let i = 0; i < n; i++) {
-        const e = pick(c),
+        const e = aimAt(c, O, i),
           r = (ev ? 62 : 34) * area();
         pts.push([e.x, e.y]);
         FX.push({ k: 'zap', x: e.x, y: e.y, r, t: 0, l: 0.28, s: Array.from({ length: 7 }, () => R(-14, 14)) });
@@ -160,7 +174,7 @@ export function weapons(dt, O) {
         continue;
       }
       for (let i = 0; i < n; i++) {
-        const e = pick(c);
+        const e = aimAt(c, O, i);
         B.push({
           k,
           x: O.x,
