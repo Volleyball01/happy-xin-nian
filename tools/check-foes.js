@@ -9,4 +9,9 @@ module.exports=h=>{const{ok,eq,create,quiet,steps}=h;return[
     ok(Q.x(`ENAME['${k}'].length`)>1&&Q.x(`!!SP['${k}']`),k+' 名字和贴纸');for(let i=0;i<240;i++){Q.x('step(1/60,[0.2,0])');if(i%60===5)Q.render()}
     ok(Q.x('Number.isFinite(__e.x+__e.y+__e.hp)'),k+' 位置正常');Q.x('hurt(__e,5,"cracker");Q=0;hurt(__e,1e12,"cracker")'.replace('Q=0;',''));ok(Q.x('__e.hp')<=0,k+' 打得倒');steps(Q,1);Q.render()}
 }],
+['后半场小怪慢慢变快：5 分钟前不变，7 分钟到顶，打赢年兽后恢复',()=>{
+  const go=(t,won)=>{const G=quiet();G.x(`P.wp={};P.labGod=true;T=${t};P.won=${!!won};P.wonAt=600;P.end=P.end||null;globalThis.__e=add('nian',P.x+400,P.y)`);const x=G.x('__e.x');G.x('enemies(1/60)');return x-G.x('__e.x')};
+  const a=go(200),r=(t,w)=>go(t,w)/a;const m=quiet().x('LATE.sp');
+  ok(Math.abs(r(290)-1)<.01,'5 分钟前');ok(Math.abs(r(360)-(1+m/2))<.02,'一半');ok(Math.abs(r(500)-(1+m))<.02,'到顶');ok(Math.abs(r(700,1)-1)<.02,'通关后');
+}],
 ]};

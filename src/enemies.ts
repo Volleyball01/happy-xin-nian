@@ -1,8 +1,8 @@
 // 敌人和 Boss 的行动
 import { foeRule, foeFrame } from './foes';
 import { W, H, mode, P, E, setE, EB, HZ, T, grid } from './state';
-import { R, TAU } from './util';
-import { MOVE } from './data-world';
+import { R, TAU, clamp } from './util';
+import { MOVE, LATE } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
 import { u, bf, size, key } from './stats';
@@ -90,11 +90,13 @@ export function bossAI(b, dt, dx, dy, m) {
     if (k === 'stones') for (let i = 0; i < 4; i++) add('stone', b.x + R(-90, 90), b.y + R(-90, 90));
   }
 }
+const lateSp = () =>
+  P.won || T < LATE.from ? 1 : 1 + LATE.sp * clamp((T - LATE.from) / (LATE.full - LATE.from), 0, 1);
 export function enemies(dt) {
   const far = Math.hypot(W, H) / 2 + 260,
     mist = bf('mist'),
     cake = bf('cake'),
-    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe(),
+    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp(),
     pr = 13 * size(),
     ice = iceOn();
   foeFrame();

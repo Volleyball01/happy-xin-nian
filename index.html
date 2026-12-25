@@ -4830,7 +4830,7 @@ var FOES = {
 			13,
 			2
 		],
-		w: 3,
+		w: 6,
 		back: 230,
 		flee: 142,
 		rush: {
@@ -4855,7 +4855,7 @@ var FOES = {
 			14,
 			2
 		],
-		w: 2,
+		w: 4,
 		r: 170,
 		luck: .4,
 		gift: .28
@@ -4870,7 +4870,7 @@ var FOES = {
 			14,
 			2
 		],
-		w: 2,
+		w: 4,
 		good: .62,
 		boom: {
 			roll: .7,
@@ -4891,7 +4891,7 @@ var FOES = {
 			15,
 			2
 		],
-		w: 2.4,
+		w: 4.8,
 		wine: .12,
 		weave: {
 			cd: 3.4,
@@ -4910,7 +4910,7 @@ var FOES = {
 			16,
 			3
 		],
-		w: 1.8,
+		w: 3.6,
 		r: 190,
 		cd: .4
 	},
@@ -4924,7 +4924,7 @@ var FOES = {
 			17,
 			3
 		],
-		w: 1.2,
+		w: 2.4,
 		coins: 6,
 		leak: {
 			n: 2,
@@ -4942,7 +4942,7 @@ var FOES = {
 			17,
 			3
 		],
-		w: 2,
+		w: 4,
 		bow: {
 			cd: 3.4,
 			near: 150,
@@ -4964,7 +4964,7 @@ var FOES = {
 			20,
 			2
 		],
-		w: 2,
+		w: 4,
 		split: 3,
 		stick: {
 			sec: .8,
@@ -4981,7 +4981,7 @@ var FOES = {
 			14,
 			3
 		],
-		w: 1.6,
+		w: 3.2,
 		toss: {
 			cd: 2.8,
 			near: 330,
@@ -33062,8 +33062,9 @@ function bossAI(b, dt, dx, dy, m) {
 		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
 	}
 }
+var lateSp = () => P.won || T < LATE.from ? 1 : 1 + LATE.sp * clamp((T - LATE.from) / (LATE.full - LATE.from), 0, 1);
 function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe(), pr = 13 * size(), ice = iceOn();
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp(), pr = 13 * size(), ice = iceOn();
 	foeFrame();
 	for (const e of [...E]) {
 		if (e.hp <= 0) continue;
@@ -35524,6 +35525,11 @@ var CH = {
 		cost: 0,
 		hide: CUB.hint
 	}
+};
+var LATE = {
+	from: 300,
+	full: 420,
+	sp: .3
 };
 var DF = [
 	{

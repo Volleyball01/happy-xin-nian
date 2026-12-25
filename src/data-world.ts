@@ -182,6 +182,8 @@ export const CH: Record<string, { n: string; d: string; hp: number; sp: number; 
   },
 };
 // 难度：hp 血量、dmg 伤害、sp 速度、coin 压岁钱倍率
+// 后半场小怪慢慢跑起来：from 秒开始，full 秒到顶，最多快 sp。不加血，逼人走位；年兽登场后不再算
+export const LATE = { from: 300, full: 420, sp: 0.3 };
 export const DF = [
   { n: '普通', hp: 1.25, dmg: 1.18, sp: 1, coin: 1 },
   { n: '困难', hp: 1.6, dmg: 1.38, sp: 1.07, coin: 1.5 },
