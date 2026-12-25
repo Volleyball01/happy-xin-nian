@@ -106,6 +106,10 @@ import './panel';
 import './upgrades';
 import './events';
 import './menu';
+import './title-art';
+import './title-draw';
+import './title';
+import './gallery';
 import './results';
 import './tour';
 import './lab';
@@ -117,7 +121,7 @@ import './card';
 import './savecode';
 import './input';
 import './visits';
-import { W, H, mode, E, M, P } from './state';
+import { W, H, mode, M, P } from './state';
 import { fast } from './speed';
 import { clamp } from './util';
 import { CH } from './data-world';
@@ -130,13 +134,18 @@ import { hud } from './hud';
 import { pcBusy } from './papercut';
 import { lfOn } from './lantern';
 import { menu } from './menu';
+import { titleBusy, titleDirty, titleFrame, titleGlow } from './title';
+import { galUse } from './gallery-data';
+import { erDog, erMan, menMen, nezKid, yueMan } from './gods-1-draw';
 import { qualFrame } from './quality';
 import { Q, qualNow } from './quality-ui';
 import { paceNew, paceTick } from './pace';
 
 if (!CH[M.ch] || (CH[M.ch].hide && !M.own[M.ch])) M.ch = 'lion';
+galUse({ yueMan, menMen, nezKid, erMan, erDog });
 resize();
 reset();
+// 主界面有自己的画面，这几只已经看不到了；留着是因为拿掉会让固定种子的测试整个错位
 for (const [k, x, y] of [
   ['nian', -190, -190],
   ['bat', -90, -255],
@@ -170,17 +179,20 @@ function frame(now) {
   if (ql !== qSeen) {
     qSeen = ql;
     resize();
+    titleDirty();
   }
   // 倍速就是一帧多走几步，每步大小不变，玩法和 1 倍一样；弹出面板就停，跨年演出按原速放
-  for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === 'play'; i--) {
+  for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === 'play' && !titleBusy(); i--) {
     const show = P.winT > 0;
     step(dt);
     if (!show && P.winT > 0) break; // 刚进演出，这一帧不再多走
   }
-  if (mode === 'menu') for (const e of E) e.t += dt;
   music();
-  draw();
-  hud();
+  if (!titleFrame(now)) {
+    draw();
+    hud();
+    titleGlow(dt);
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

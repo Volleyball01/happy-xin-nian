@@ -35,6 +35,7 @@ import { fortune, threat, bossIn } from './spawn';
 import { levelUp } from './upgrades';
 import { slots } from './hud';
 import { menu, dexHtml } from './menu';
+import { galDress } from './gallery';
 import { pauseBoard } from './pause-board';
 import { quipTrigger } from './quips';
 import { MOOD, moodAdd, moodRoar } from './night';
@@ -360,9 +361,11 @@ export function labSetup() {
 }
 function labDex() {
   panel('全图鉴', '这里全部显示，不影响正式图鉴', {
-    html: `<div class="lab-cfg">${dexHtml(true)}</div>`,
+    html: dexHtml(true),
+    back: labSetup,
     acts: [['返回', labSetup]],
   });
+  galDress();
 }
 export function labToMenu() {
   labExit();

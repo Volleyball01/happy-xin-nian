@@ -2396,26 +2396,6 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
     font-size: 13px;
   }
 }
-/* 多了一排生肖，角色收紧一点，开始按钮不用往下翻 */
-#menu:has(.zds) .chs img {
-  height: 66px;
-}
-@media (max-width: 620px) {
-  #menu:has(.zds) .chs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-  }
-  #menu:has(.zds) .chs button {
-    padding: 6px 0 4px;
-    font-size: 14px;
-  }
-  #menu:has(.zds) .chs img {
-    height: 46px;
-  }
-  #menu:has(.zds) .chs small {
-    font-size: 12px;
-  }
-}
 /* 合影贺卡：盖在结算页上面，图按屏幕高度缩放 */
 #shot {
   position: fixed;
@@ -2514,14 +2494,6 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 }
 
 /* 图鉴里的角色：说明长，给宽一点 */
-.dex.ch {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-@media (max-width: 620px) {
-  .dex.ch {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* 隐藏角色解锁时，结算页上的小惊喜 */
 .cubcard {
   display: grid;
@@ -2848,23 +2820,6 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
     padding: 0 6px;
     font-size: 15px;
   }
-  #card:has(.ver) #acts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-top: 30px !important;
-    align-content: start !important;
-  }
-  #card:has(.ver) {
-    grid-template-columns: minmax(0, 1fr) 166px !important;
-  }
-  #card:has(.ver) #acts button {
-    padding: 0 2px !important;
-    font-size: 14px !important;
-  }
-  #card:has(.ver) #acts button:first-child {
-    grid-column: 1 / -1;
-    min-height: 50px !important;
-    font-size: 19px !important;
-  }
   #info {
     grid-template-columns: repeat(2, auto);
     justify-content: center;
@@ -2927,6 +2882,1207 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
 #bfs .twban {
   background: #c9252d;
 }
+
+/* ---------- 全屏主界面：画面在画布上，这里只摆字和按钮。data-ti 由 title.ts 按屏幕定 ---------- */
+#snd {
+  display: none;
+}
+body.ti #hud,
+body.ti #vig,
+body.ti #dash,
+body.ti #ult,
+body.ti #labbtn,
+body.ti #tourbtn {
+  display: none;
+}
+#panel {
+  transition: opacity 0.18s;
+}
+body.tigo #panel {
+  opacity: 0;
+  pointer-events: none;
+}
+#panel.home {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+}
+#panel.home[hidden] {
+  display: none;
+}
+.home #card {
+  position: absolute;
+  inset: 0;
+  display: block !important;
+  width: auto;
+  max-width: none;
+  max-height: none !important;
+  padding: 0 !important;
+  border-radius: 0;
+  background: none;
+  outline: none;
+  color: #fff6e2;
+  text-align: left;
+}
+/* 大字画在画布上，这个标题留给读屏 */
+.home #title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.home #menu {
+  display: contents;
+}
+.home button {
+  touch-action: manipulation;
+}
+.home :is(#full, #snd) {
+  position: absolute;
+  top: 14px;
+  left: auto;
+  right: 16px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffe3a655;
+  border-radius: 50%;
+  background: #1a1238b8;
+  color: #ffe9b8;
+  cursor: pointer;
+}
+.home #snd {
+  right: 70px;
+}
+.home #full[hidden] {
+  display: none;
+}
+.home #full[hidden] ~ #snd,
+.home #full[hidden] + #snd {
+  right: 16px;
+}
+.home #info {
+  position: absolute;
+  top: 14px;
+  right: 128px;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  max-width: none;
+  font-size: 14px;
+}
+.home #info li {
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 2px solid #ffe3a655;
+  border-radius: 23px;
+  background: #1a1238b8;
+}
+/* 打过的人看成绩，没打过的看操作提示 */
+.home #info li + li {
+  position: fixed;
+  left: 44px;
+  bottom: 16px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  text-shadow: 0 1px 4px #120a2a;
+}
+.home #card:has(#info li + li) #lead {
+  display: none;
+}
+.home #info li:first-child strong {
+  color: #ffd35e;
+  font-size: 18px;
+}
+/* 名牌 */
+.tiwho {
+  position: absolute;
+  left: calc(var(--gx, 62) * 1%);
+  bottom: 18px;
+  width: 460px;
+  max-width: 56vw;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 4px 10px;
+}
+.tinm {
+  position: relative;
+  height: 100px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 8px 14px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: #a9151fee;
+  box-shadow:
+    inset 0 0 0 3px #a9151f,
+    inset 0 0 0 4px #f0b42966,
+    0 6px 18px #120a2a88;
+  text-align: center;
+}
+.tinm > b {
+  font:
+    400 34px/1.1 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: #ffe9a8;
+}
+.home .cd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#menu .tibuy {
+  /* 压在牌子上沿，牌子不变高，后面的画面就不用重排 */
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 5px);
+  translate: -50% 0;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 2px solid #ffe9a8;
+  border-radius: 23px;
+  white-space: nowrap;
+  background: var(--gold);
+  color: #4a1608;
+  font-weight: 800;
+}
+#menu .tibuy:disabled {
+  border-color: var(--gold);
+  background: #2a1a4c;
+  color: #ffdf9d;
+  cursor: default;
+}
+#menu .tiar {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: #1a1238cc;
+  color: #ffd98a;
+}
+.tiar svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 3;
+}
+.home .chs {
+  grid-column: 1 / -1;
+  display: flex !important;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 0;
+}
+#menu:has(.tiwho) .chs button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 2px solid #ffe3a644;
+  border-radius: 50%;
+  background: #1a1238b8;
+}
+#menu:has(.tiwho) .chs img {
+  height: 36px;
+}
+#menu:has(.tiwho) .chs .on {
+  border-color: var(--gold);
+  background: #a9151f;
+  box-shadow: none;
+}
+.home .chs .hid img {
+  filter: brightness(0) invert(0.75);
+}
+/* 三个小牌子和抽屉 */
+.tipick {
+  position: absolute;
+  left: 40px;
+  bottom: 236px;
+  width: 420px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  grid-template-columns: 1.55fr;
+  gap: 8px;
+}
+#menu .tichip {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border: 2px solid #ffe3a655;
+  border-radius: 14px;
+  background: #1a1238d0;
+  text-align: left;
+}
+#menu .tichip[aria-expanded='true'] {
+  border-color: var(--gold);
+}
+.tichip span {
+  display: grid;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.tichip small {
+  font-size: 12px;
+  color: #e6cfa4;
+}
+.tichip b {
+  font-size: 16px;
+}
+.tichip > img {
+  width: 40px;
+  height: 42px;
+  object-fit: contain;
+}
+.tith {
+  flex: none;
+  display: block;
+  background: #2b1f5c center / cover;
+  border-radius: 8px;
+}
+.tichip .tith {
+  width: 68px;
+  height: 44px;
+}
+.tidf {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  padding-left: 6px;
+}
+/* 难度画成几根爆竹 */
+.tidf u {
+  width: 9px;
+  height: 26px;
+  border-radius: 2px;
+  background: linear-gradient(var(--gold) 5px, #e2392b 5px 21px, var(--gold) 21px);
+}
+.tino {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: 6px;
+  border: 3px solid #d9b98a;
+  border-radius: 50%;
+}
+.tidrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 3;
+  padding: 14px;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 30px #0c0620aa;
+  text-align: center;
+}
+.tidrop[hidden],
+.timore[hidden] {
+  display: none;
+}
+.home .maps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+#menu .maps button {
+  display: grid;
+  gap: 5px;
+  padding: 5px 5px 8px;
+  border: 3px solid #e6c793;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+}
+#menu .maps .on {
+  border-color: var(--red);
+}
+.maps .tith {
+  width: 100%;
+  aspect-ratio: 176 / 108;
+}
+.home .seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 0;
+}
+.home .seg button {
+  min-height: 48px;
+}
+.home .zds {
+  margin: 0;
+}
+.home .zdd {
+  color: var(--ink);
+}
+/* 开始和入口 */
+.home #acts {
+  position: absolute;
+  left: 40px;
+  bottom: 54px;
+  width: 420px;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.home #acts > button {
+  width: 100%;
+  min-height: 78px !important;
+  border: 3px solid #ffd35e;
+  border-radius: 18px;
+  background: linear-gradient(#e8382f, #b8141f);
+  box-shadow:
+    0 5px 0 #6d0a14,
+    0 12px 26px #12062a99;
+  color: #fff3cf;
+  font:
+    400 42px/1.1 'Ma Shan Zheng',
+    'KaiTi',
+    serif !important;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 0 #7d0f16;
+}
+.home #acts > button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #6d0a14;
+}
+.tinav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.home #acts :is(.tinav, .timore) button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 3px;
+  min-height: 66px;
+  padding: 6px 2px 7px;
+  border: 2px solid #ffe3a655;
+  border-radius: 14px;
+  background: #1a1238d0;
+  color: #fff3da;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.home #acts :is(.tinav, .timore) img {
+  order: -1;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.home #acts :is(.tinav, .timore) small {
+  position: absolute;
+  top: -9px;
+  right: -4px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--red);
+  font-size: 11px;
+  font-weight: 700;
+}
+.home #acts .tim {
+  align-content: center;
+}
+.home #acts .tim::before {
+  content: '';
+  width: 30px;
+  height: 22px;
+  margin-bottom: 4px;
+  background: radial-gradient(circle, #ffd98a 3.4px, #0000 4px) center / 10px 22px;
+}
+.home #acts .tim[aria-expanded='true'] {
+  border-color: var(--gold);
+}
+.home #acts .timore {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 74px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: #2a1a4cf5;
+  box-shadow: 0 10px 30px #0c0620aa;
+}
+.home #acts .timore[hidden] {
+  display: none;
+}
+.home #lead {
+  position: absolute;
+  left: 44px;
+  bottom: 20px;
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  text-shadow: 0 1px 4px #120a2a;
+}
+.home .ver {
+  top: auto;
+  right: 10px;
+  bottom: 6px;
+  color: #fff3da;
+  opacity: 0.85;
+  text-shadow: 0 1px 4px #120a2a;
+}
+@media (hover: hover) {
+  #menu :is(.tiar, .tichip):hover,
+  .home #acts :is(.tinav, .timore) button:hover,
+  .home :is(#full, #snd):hover {
+    border-color: var(--gold);
+    background: #3a235ef0;
+  }
+  .home #acts > button:hover {
+    background: linear-gradient(#f4483c, #c71a26);
+  }
+}
+/* 矮一点的电脑窗口 */
+@media (max-height: 700px) {
+  .home[data-ti='wide'] .tipick {
+    bottom: 218px;
+  }
+  .home[data-ti='wide'] #acts > button {
+    min-height: 64px !important;
+  }
+}
+@media (max-width: 1120px) {
+  .home[data-ti='wide'] .tiwho {
+    width: 410px;
+  }
+}
+/* 竖着的手机：从下往上摞 */
+.home[data-ti='tall'] .tiwho {
+  left: 50%;
+  bottom: 210px;
+  width: min(440px, calc(100% - 20px));
+  max-width: none;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 5px 7px;
+}
+.home[data-ti='tall'] .tiar {
+  width: 48px;
+  height: 48px;
+}
+.home[data-ti='tall'] .tinm {
+  height: 96px;
+  padding: 5px 8px 7px;
+}
+.home[data-ti='tall'] .tinm > b {
+  font-size: 27px;
+}
+.home[data-ti='tall'] .cd {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.home[data-ti='tall'] :is(.tipick, #acts) {
+  left: 50%;
+  width: min(440px, calc(100% - 20px));
+  translate: -50% 0;
+}
+.home[data-ti='tall'] .tipick {
+  bottom: 148px;
+  gap: 6px;
+}
+.home[data-ti='tall'] .tichip {
+  min-height: 52px;
+  gap: 6px;
+  padding: 3px 7px 3px 4px;
+}
+.home[data-ti='tall'] .tichip .tith {
+  width: 50px;
+  height: 40px;
+}
+.home[data-ti='tall'] .tichip > img {
+  width: 32px;
+}
+.home[data-ti='tall'] .tichip b {
+  font-size: 15px;
+}
+.home[data-ti='tall'] .tidf u {
+  width: 7px;
+}
+.home[data-ti='tall'] #acts {
+  bottom: 10px;
+}
+.home[data-ti='tall'] #acts > button {
+  min-height: 60px !important;
+  font-size: 34px !important;
+}
+.home[data-ti='tall'] .tinav {
+  gap: 6px;
+  margin-top: 11px;
+}
+.home[data-ti='tall'] #acts :is(.tinav, .timore) button {
+  min-height: 56px;
+  padding: 4px 0 5px;
+  font-size: 13px;
+}
+.home[data-ti='tall'] #acts .tinav img {
+  width: 27px;
+  height: 27px;
+}
+.home[data-ti='tall'] #acts .tim::before {
+  height: 18px;
+}
+.home[data-ti='tall'] #acts .timore {
+  bottom: 64px;
+}
+.home[data-ti='tall'] :is(#lead, .ver) {
+  display: none;
+}
+.home[data-ti='tall'] :is(#full, #snd) {
+  top: 6px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+}
+.home[data-ti='tall'] #snd {
+  right: 58px;
+}
+.home[data-ti='tall'] #full[hidden] ~ #snd {
+  right: 8px;
+}
+.home[data-ti='tall'] #info {
+  top: 6px;
+  left: 8px;
+  right: 108px;
+  gap: 6px;
+  font-size: 12px;
+}
+.home[data-ti='tall'] #info li {
+  min-height: 44px;
+  padding: 0 11px;
+  gap: 6px;
+  line-height: 1.25;
+}
+.home[data-ti='tall'] #info li:first-child span {
+  display: none;
+}
+.home[data-ti='tall'] #info li:first-child::before {
+  content: '钱';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #7a3a10;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+}
+.home[data-ti='tall'] #info li + li span {
+  display: none;
+}
+.home[data-ti='tall'] #info li + li {
+  position: static;
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 2px solid #ffe3a655;
+  background: #1a1238b8;
+  font-size: 11px;
+}
+.home[data-ti='tall'] #info li + li strong {
+  text-align: left;
+  text-wrap: balance;
+}
+/* 横着的手机：左边一列，右边是人 */
+.home[data-ti='flat'] .tiwho {
+  bottom: 8px;
+  width: 330px;
+  max-width: 48vw;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+}
+.home[data-ti='flat'] .tiar {
+  width: 46px;
+  height: 46px;
+}
+.home[data-ti='flat'] .chs {
+  display: none !important;
+}
+.home[data-ti='flat'] .tinm {
+  height: 84px;
+  padding: 3px 8px 5px;
+}
+.home[data-ti='flat'] .tinm > b {
+  font-size: 24px;
+}
+.home[data-ti='flat'] .cd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.home[data-ti='flat'] :is(.tipick, #acts) {
+  left: 12px;
+  width: 41vw;
+  max-width: 340px;
+}
+.home[data-ti='flat'] .tipick {
+  bottom: 146px;
+  gap: 6px;
+}
+.home[data-ti='flat'] .tichip {
+  min-height: 46px;
+  gap: 6px;
+  padding: 2px 7px 2px 4px;
+}
+.home[data-ti='flat'] .tichip .tith {
+  width: 42px;
+  height: 36px;
+}
+.home[data-ti='flat'] .tichip > img {
+  width: 28px;
+}
+.home[data-ti='flat'] .tichip b {
+  font-size: 14px;
+}
+.home[data-ti='flat'] .tichip small {
+  font-size: 11px;
+}
+.home[data-ti='flat'] .tidf {
+  padding-left: 2px;
+}
+.home[data-ti='flat'] .tidf u {
+  width: 6px;
+}
+.home[data-ti='flat'] .tidrop {
+  right: auto;
+  bottom: calc(100% + 6px);
+  width: max(100%, 400px);
+  padding: 8px;
+}
+.home[data-ti='flat'] .maps .tith {
+  height: 50px;
+  aspect-ratio: auto;
+}
+.home[data-ti='flat'] .zdd {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.home[data-ti='flat'] .zds img {
+  height: 28px;
+}
+.home[data-ti='flat'] #acts {
+  bottom: 10px;
+}
+.home[data-ti='flat'] #acts > button {
+  min-height: 58px !important;
+  font-size: 30px !important;
+}
+.home[data-ti='flat'] .tinav {
+  gap: 5px;
+  margin-top: 10px;
+}
+.home[data-ti='flat'] #acts :is(.tinav, .timore) button {
+  min-height: 54px !important;
+  padding: 3px 0 4px !important;
+  font-size: 12px !important;
+}
+.home[data-ti='flat'] #acts :is(.tinav, .timore) img {
+  width: 25px;
+  height: 25px;
+}
+.home[data-ti='flat'] #acts .tim::before {
+  height: 16px;
+}
+.home[data-ti='flat'] #acts .timore {
+  bottom: 62px;
+  padding: 10px;
+}
+.home[data-ti='flat'] :is(#lead, .ver) {
+  display: none;
+}
+.home[data-ti='flat'] :is(#full, #snd) {
+  top: 8px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+}
+.home[data-ti='flat'] #snd {
+  right: 60px;
+}
+.home[data-ti='flat'] #full[hidden] ~ #snd {
+  right: 10px;
+}
+.home[data-ti='flat'] #info {
+  top: 8px !important;
+  right: 112px;
+  margin: 0;
+  font-size: 12px;
+}
+.home[data-ti='flat'] #info li {
+  min-height: 40px;
+  padding: 0 12px;
+}
+.home[data-ti='flat'] #info li + li {
+  display: none;
+}
+
+/* ---------- 图鉴 ---------- */
+#card:has(.gl) {
+  display: flex !important;
+  flex-direction: column;
+  width: min(1120px, 100%);
+  height: calc(100dvh - 32px);
+  max-height: none !important;
+  padding-bottom: 14px;
+}
+#card:has(.gl) #menu {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#card:has(.gl) #acts,
+#card:has(.gl) #info,
+#card:has(.gl) #opts {
+  display: none;
+}
+#card:has(.gl) h1 {
+  font-size: clamp(34px, 6vw, 48px);
+}
+.gl {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.gl-tabs {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 2px 10px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+#menu .gl-tabs button {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  align-items: center;
+  border: 2px solid #e6c793;
+  border-radius: 23px;
+  background: #fff;
+  font-weight: 700;
+}
+#menu .gl-tabs .on {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.gl-tabs small {
+  font-size: 12px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.gl-list {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 6px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #e6c793 transparent;
+  outline: none;
+}
+.gl-sum {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #7a5348;
+}
+.gl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+}
+#menu .gc {
+  display: grid;
+  grid-template-rows: 132px auto 1fr;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 10px 12px;
+  border: 2px solid #ecd5a8;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+.ga {
+  width: 100%;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: radial-gradient(closest-side, #ffe3a4, #ffe3a400);
+}
+.ga canvas {
+  max-width: 100%;
+  transition: scale 0.18s;
+}
+#menu .gc b {
+  font:
+    400 25px/1.2 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: var(--red);
+}
+.gc span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6a4438;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#menu .gc.no {
+  border-style: dashed;
+  background: #fff8;
+}
+.gc.no .ga {
+  background: none;
+  opacity: 0.55;
+}
+#menu .gc.no b {
+  color: #9a7a68;
+}
+@media (hover: hover) {
+  #menu .gc:hover {
+    border-color: var(--red);
+  }
+  .gc:hover canvas {
+    scale: 1.07;
+  }
+}
+.gl .dex .got {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+@media (max-width: 620px) {
+  .gl-tabs {
+    justify-content: flex-start;
+  }
+  #menu .gl-tabs button {
+    padding: 0 13px;
+  }
+  .gl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #menu .gc {
+    grid-template-rows: 108px auto 1fr;
+    padding: 8px 7px 10px;
+  }
+  .ga {
+    height: 108px;
+  }
+  #menu .gc b {
+    font-size: 21px;
+  }
+  #card:has(.gl) {
+    height: calc(100dvh - 20px);
+    padding: 16px 12px 8px;
+  }
+  #panel:has(.gl) {
+    padding: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #card:has(.gl) {
+    height: calc(100dvh - 16px);
+    padding: 8px 14px 6px;
+  }
+  #card:has(.gl) h1 {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 28px !important;
+  }
+  #card:has(.gl) #full {
+    display: none;
+  }
+  #card:has(.gl) #shutbar {
+    display: block;
+    top: 0;
+  }
+  #card:has(.gl) #shut {
+    top: 4px;
+    right: -4px;
+  }
+  .gl-tabs {
+    justify-content: flex-start;
+    margin: 0 50px 0 76px;
+    padding: 4px 0 6px;
+  }
+  #menu .gl-tabs button {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .gl-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  #menu .gc {
+    grid-template-rows: 104px auto 1fr;
+  }
+  .ga {
+    height: 104px;
+  }
+}
+/* 大图 */
+#gv {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #17163f;
+  color: var(--ink);
+}
+#gv canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+#gv > button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid #ffd98a;
+  border-radius: 50%;
+  background: #1a0f2ab0;
+  color: #ffe9b8;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#gv > button svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+#gv .gv-x {
+  top: 34px;
+  right: 34px;
+}
+#gv .gv-l,
+#gv .gv-r {
+  top: 50%;
+  margin-top: -27px;
+}
+#gv .gv-l {
+  left: 26px;
+}
+#gv .gv-r {
+  right: calc(min(400px, 36vw) + 74px);
+}
+.gv-txt {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(400px, 36vw);
+  max-height: calc(100dvh - 190px);
+  padding: 24px 26px;
+  overflow: hidden auto;
+  border: 3px solid var(--red);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 8px var(--paper),
+    0 16px 40px 8px #0006;
+  font-size: 15px;
+  line-height: 1.65;
+  scrollbar-width: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.gv-txt small {
+  color: #8a6250;
+  font-variant-numeric: tabular-nums;
+}
+.gv-txt h2 {
+  margin: 0 0 6px;
+  font:
+    400 46px/1.1 'Ma Shan Zheng',
+    'KaiTi',
+    serif;
+  color: var(--red);
+}
+.gv-txt p {
+  margin: 8px 0 0;
+}
+.gv-txt .gv-say {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.gv-folk {
+  padding-top: 8px;
+  border-top: 2px dashed #e6c793;
+  color: #6a4438;
+}
+.gv-folk b {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--red);
+  color: #ffe9b8;
+  font-size: 13px;
+}
+.gv-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.gv-looks button {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  padding: 2px;
+  border: 2px solid #e6c793;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.gv-looks .on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.gv-looks img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gv-txt .gv-look {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--red);
+}
+@media (max-aspect-ratio: 1/1) {
+  .gv-txt {
+    inset: auto 18px 18px;
+    translate: none;
+    width: auto;
+    height: 43dvh;
+    max-height: none;
+    padding: 12px 14px;
+  }
+  .gv-txt h2 {
+    font-size: 36px;
+  }
+  .gv-txt .gv-say {
+    font-size: 16px;
+  }
+  .gv-looks {
+    flex-wrap: nowrap;
+    margin: 0 -8px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  #gv .gv-l,
+  #gv .gv-r {
+    top: 28dvh;
+    width: 46px;
+    height: 46px;
+  }
+  #gv .gv-l {
+    left: 8px;
+  }
+  #gv .gv-r {
+    right: 8px;
+  }
+  #gv .gv-x {
+    top: 10px;
+    right: 10px;
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .gv-txt {
+    right: 66px;
+    width: 40vw;
+    max-height: calc(100dvh - 20px);
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .gv-txt h2 {
+    font-size: 32px;
+  }
+  .gv-txt .gv-say {
+    font-size: 15px;
+  }
+  .gv-looks {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .gv-looks button {
+    width: 46px;
+    height: 46px;
+  }
+  #gv > button {
+    width: 46px;
+    height: 46px;
+  }
+  #gv .gv-x {
+    top: 10px;
+    right: 10px;
+  }
+  #gv .gv-l {
+    left: 10px;
+  }
+  #gv .gv-r {
+    right: calc(40vw + 74px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel,
+  .ga canvas {
+    transition: none;
+  }
+}
+/* 最好成绩只在逗号后面换行，别把“击退”拆成两半 */
+.home #info li,
+.home #info li * {
+  word-break: keep-all;
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -2941,7 +4097,7 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
   <div id="cpl" class="cps" hidden><b></b><small></small></div><div id="cpr" class="cps" hidden><b></b><small></small><i></i></div>
 </div>
 <button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><img id="ultz" alt="" hidden><b>大招</b></button>
-<div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><div id="shutbar"><button id="shut" type="button" hidden aria-label="返回" title="返回（Esc）"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
+<div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="snd" type="button" aria-label="声音开关" title="声音（M）"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button><div id="shutbar"><button id="shut" type="button" hidden aria-label="返回" title="返回（Esc）"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
 <section id="log" hidden><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
@@ -19659,13 +20815,6 @@ function riddleBar(on, off) {
 	const n = hapState().streak, lamps = STREAK.map((_, i) => `<img alt="" src="${i < n ? on : off}">`).join("");
 	return `<div class="streak"><div>${lamps}</div><p>${n ? `已经连对 ${n} 次，` : ""}猜对这题是第 ${n + 1} 连胜：${streakTxt(streakPrize(n + 1))}</p><small>${STREAK.map((p, i) => `${i + 1}${i === STREAK.length - 1 ? " 连胜起" : " 连胜"}：${streakTxt(p)}`).join("；")}</small></div>`;
 }
-function happenDex(all) {
-	const met = M.hap?.met || {};
-	return `<h2>年俗见闻</h2><div class="dex">${Object.entries(HAPS).map(([k, v]) => {
-		const on = all || met[k];
-		return `<div class="${on ? "" : "no"}"><img alt="" src="${icon(v.icon)}"><b>${on ? v.n : "？？？"}</b><span>${on ? v.d : "还没碰上"}</span></div>`;
-	}).join("")}</div>`;
-}
 var happenButtons = () => Object.entries(HAPS).map(([k, v]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`).join("") + [["thief", "小毛贼"], ["scratch", "刮刮乐"]].map(([k, n]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(k)}">${n}</button>`).join("");
 
 // src/happen4.ts
@@ -22002,6 +23151,2545 @@ ${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : non
 <div class="pz-two">${pzSection("连携进度", combos ? `<div class="pz-sy">${combos}</div>` : none("暂时没有相关武器"))}${pzSection("其他伤害", other ? `<div class="pz-oth">${other}</div>` : none("暂时没有"))}</div>
 </div>`;
 }
+
+// src/bigart.ts
+var bigCv = (w, h) => {
+	const c = document.createElement("canvas");
+	c.width = Math.max(1, Math.ceil(w));
+	c.height = Math.max(1, Math.ceil(h));
+	return c;
+};
+var bigFree = (c) => {
+	if (c) c.width = c.height = 0;
+};
+function bigOn(w, h, z, fn) {
+	const c = bigCv(w * z, h * z), old = g;
+	setG(c.getContext("2d"));
+	try {
+		g.setTransform(z, 0, 0, z, 0, 0);
+		fn();
+	} finally {
+		setG(old);
+	}
+	return c;
+}
+function bigArt(s, px, shade = "") {
+	const k = px / s.h, out = bigCv(s.w * k, px), o = out.getContext("2d");
+	if (!s.fn && !shade) {
+		o.drawImage(s.n, 0, 0, out.width, out.height);
+		return out;
+	}
+	const base = bigCv(out.width, out.height), old = g;
+	setG(base.getContext("2d"));
+	try {
+		if (s.fn) {
+			g.setTransform(k, 0, 0, k, base.width / 2, base.height / 2);
+			s.fn();
+		} else g.drawImage(s.n, 0, 0, base.width, base.height);
+	} finally {
+		setG(old);
+	}
+	const tint = (col) => {
+		const c = bigCv(base.width, base.height), x = c.getContext("2d");
+		x.drawImage(base, 0, 0);
+		x.globalCompositeOperation = "source-in";
+		x.fillStyle = col;
+		x.fillRect(0, 0, c.width, c.height);
+		return c;
+	};
+	if (s.edge && s.fn) {
+		const p = tint(shade ? "#8d80b8" : PAPER), d = s.edge * k;
+		for (let i = 0; i < 20; i++) o.drawImage(p, Math.cos(i / 20 * TAU) * d, Math.sin(i / 20 * TAU) * d);
+		bigFree(p);
+	}
+	if (shade) {
+		const p = tint(shade);
+		o.drawImage(p, 0, 0);
+		bigFree(p);
+	} else o.drawImage(base, 0, 0);
+	bigFree(base);
+	return out;
+}
+
+// src/title-art.ts
+var SNOW_W = "#f4f8ff", SNOW_S = "#c3d0ec";
+var tiKai = (s, x, y, z, c) => {
+	g.font = `400 ${z}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+	g.textBaseline = "alphabetic";
+};
+var snowOn = (x0, x1, at, h, seed) => {
+	const n = Math.max(3, Math.round((x1 - x0) / 19)), P = [];
+	for (let i = 0; i <= n; i++) {
+		const x = x0 + (x1 - x0) * i / n;
+		P.push([
+			x,
+			at(x),
+			h * (.65 + .6 * hash(i, seed)) * Math.min(1, .45 + Math.min(i, n - i) * .4)
+		]);
+	}
+	for (const [c, dy] of [[SNOW_S, 2], [SNOW_W, 0]]) {
+		g.fillStyle = c;
+		g.beginPath();
+		g.moveTo(x0, at(x0) + dy);
+		for (let i = 1; i <= n; i++) {
+			const [a, b, e] = P[i - 1], [x, y, f] = P[i];
+			g.quadraticCurveTo((a + x) / 2, (b + y) / 2 - (e + f) * .42, x, y - f * .62 + dy);
+		}
+		for (let i = n; i > 0; i--) {
+			const [x, y] = P[i], [a, b] = P[i - 1];
+			g.quadraticCurveTo((a + x) / 2, (b + y) / 2 + h * (.2 + .75 * hash(i, seed + 7)) + dy, a, b + dy);
+		}
+		g.fill();
+	}
+};
+var tiFu = (x, y, r, s = "福") => {
+	poly("#7d0f16", x, y - r + 1.5, x + r, y + 1.5, x, y + r + 1.5, x - r, y + 1.5);
+	poly("#d8262b", x, y - r, x + r, y, x, y + r, x - r, y);
+	const q = r * .84;
+	line(GOLD, r * .07, x, y - q, x + q, y, x, y + q, x - q, y, x, y - q);
+	tiKai(s, x, y + r * .04, r * 1.15, "#ffe08a");
+};
+var tiDui = (s, x, y, w, h) => {
+	rect("#7d0f16", x - w / 2 + 1, y + 1.5, w, h, 1);
+	rect("#d3242a", x - w / 2, y, w, h, 1);
+	g.strokeStyle = "#f0b42988";
+	g.lineWidth = .9;
+	g.strokeRect(x - w / 2 + 1.6, y + 1.6, w - 3.2, h - 3.2);
+	[...s].forEach((c, i, a) => tiKai(c, x, y + 4 + (h - 8) * (i + .5) / a.length, w * .82, "#ffe08a"));
+};
+var DUI = ["爆竹声中一岁除", "春风送暖入屠苏"];
+var tiWin = (x, y, w, h, c = "#ffc76a", bar = "#5b2a22", n = 3) => {
+	rect(bar, x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, 1.5);
+	rect(c, x - w / 2, y - h / 2, w, h, 1);
+	for (let i = 1; i < n; i++) line(bar, 1.2, x - w / 2 + w * i / n, y - h / 2, x - w / 2 + w * i / n, y + h / 2);
+	line(bar, 1.2, x - w / 2, y, x + w / 2, y);
+};
+var tiPut = (s, x, y, h, flip = 1) => {
+	const m = g.getTransform(), c = bigArt(s, h * Math.hypot(m.a, m.b)), w = h * c.width / c.height;
+	g.save();
+	g.translate(x, y);
+	g.scale(flip, 1);
+	g.drawImage(c, -w / 2, -h, w, h);
+	g.restore();
+	bigFree(c);
+};
+var tiScrap = (hw, down, n) => {
+	for (let i = 0; i < n; i++) {
+		const v = hash(i, 71) ** 1.3, y = 24 + v * Math.min(150, down - 30), x = (hash(i, 72) - .5) * 2 * Math.min(hw, 90 + y * 2.1), z = 1.5 + y * .016;
+		g.save();
+		g.translate(x, y);
+		g.scale(1, .55);
+		g.rotate(hash(i, 73) * TAU);
+		rect([
+			"#d8262b",
+			"#b3121f",
+			"#ff6a5a",
+			"#f0b429"
+		][hash(i, 74) * 3.4 | 0], -z, -z * .55, z * 2, z * 1.1, .4);
+		g.restore();
+	}
+};
+var tiSnowField = (hw, down, far, near, pool) => {
+	const l = g.createLinearGradient(0, 0, 0, Math.min(down, 260));
+	l.addColorStop(0, far);
+	l.addColorStop(1, near);
+	g.fillStyle = l;
+	g.fillRect(-hw - 5, 0, hw * 2 + 10, down + 5);
+	for (let i = 0; i < 9; i++) {
+		const y = 16 + i * i * 4.2 + hash(i, 5) * 8, x = (hash(i, 6) - .5) * 2 * hw, w = 70 + hash(i, 7) * 110 + y * .5;
+		if (y > down) break;
+		ell(x, y + 5, w, 5 + y * .05, "#6f7fb52e");
+		ell(x, y, w, 5 + y * .05, "#ffffff38");
+	}
+	g.save();
+	g.scale(1, .42);
+	const r = g.createRadialGradient(0, 40, 8, 0, 60, 250);
+	r.addColorStop(0, pool);
+	r.addColorStop(1, "rgba(255,170,90,0)");
+	g.fillStyle = r;
+	g.fillRect(-260, 0, 520, 340);
+	g.restore();
+};
+var tiLampGlow = (x, y, r, a = .5) => {
+	const l = g.createRadialGradient(x, y, 0, x, y, r);
+	l.addColorStop(0, `rgba(255,186,92,${a})`);
+	l.addColorStop(.4, `rgba(255,140,60,${a * .38})`);
+	l.addColorStop(1, "rgba(255,120,50,0)");
+	g.fillStyle = l;
+	g.fillRect(x - r, y - r, r * 2, r * 2);
+};
+var tiLampSmall = (x, y, r) => {
+	tiLampGlow(x, y, r * 4, .55);
+	ell(x, y, r, r * .86, "#ef3b2c");
+	ell(x, y, r * .5, r * .86, "#ff8a4a");
+	rect(GOLD, x - r * .5, y - r * 1.05, r, r * .3, .5);
+	rect(GOLD, x - r * .5, y + r * .76, r, r * .3, .5);
+	line("#ef3b2c", r * .2, x, y + r, x, y + r * 1.8);
+};
+var tiString = (x0, y0, x1, y1, sag, n, r) => {
+	g.strokeStyle = "#1d1230";
+	g.lineWidth = 1.2;
+	g.beginPath();
+	g.moveTo(x0, y0);
+	g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sag * 2, x1, y1);
+	g.stroke();
+	for (let i = 0; i < n; i++) {
+		const u = (i + .5) / n, v = 1 - u;
+		tiLampSmall(x0 * v + x1 * u, v * v * y0 + 2 * u * v * ((y0 + y1) / 2 + sag * 2) + u * u * y1 + r * 1.2, r);
+	}
+};
+var tiPlum = (x, y, k, f) => {
+	g.save();
+	g.translate(x, y);
+	g.scale(k * f, k);
+	const B = [
+		[
+			0,
+			-6,
+			-34,
+			8,
+			-62,
+			6,
+			-96,
+			26,
+			-128,
+			30,
+			7
+		],
+		[
+			-62,
+			6,
+			-78,
+			-6,
+			-104,
+			-8,
+			0,
+			0,
+			0,
+			0,
+			4
+		],
+		[
+			-34,
+			8,
+			-48,
+			30,
+			-72,
+			46,
+			-80,
+			64,
+			0,
+			0,
+			4.4
+		],
+		[
+			-96,
+			26,
+			-110,
+			44,
+			-132,
+			52,
+			0,
+			0,
+			0,
+			0,
+			3
+		]
+	];
+	for (const b of B) {
+		const p = b.slice(0, 10).filter((_, i) => i < 6 || b[(i >> 1) * 2] || b[(i >> 1) * 2 + 1]);
+		line("#2b1622", b[10], ...p);
+		line("#e9f0ff", b[10] * .42, ...p.map((v, i) => i % 2 ? v - b[10] * .42 : v));
+	}
+	const F = [
+		[
+			-20,
+			2,
+			7
+		],
+		[
+			-40,
+			16,
+			8
+		],
+		[
+			-60,
+			-3,
+			8
+		],
+		[
+			-88,
+			-12,
+			7
+		],
+		[
+			-104,
+			-6,
+			5
+		],
+		[
+			-84,
+			30,
+			8.5
+		],
+		[
+			-108,
+			24,
+			7
+		],
+		[
+			-128,
+			28,
+			6
+		],
+		[
+			-54,
+			36,
+			7
+		],
+		[
+			-72,
+			50,
+			8
+		],
+		[
+			-80,
+			66,
+			5.5
+		],
+		[
+			-116,
+			46,
+			6
+		],
+		[
+			-134,
+			54,
+			4.6
+		],
+		[
+			-30,
+			-4,
+			5
+		]
+	];
+	F.forEach(([a, b, r], j) => {
+		for (let i = 0; i < 5; i++) {
+			const t = i / 5 * TAU + j;
+			circ(a + Math.cos(t) * r * .62, b + Math.sin(t) * r * .62, r * .5, j % 3 ? "#e8415c" : "#ff7088");
+		}
+		circ(a, b, r * .3, "#ffdc7a");
+	});
+	g.restore();
+};
+var tiHouse = (x, y, w, h, wall, top, lit, seed) => {
+	const e = y - h * .46;
+	rect(wall, x - w * .42, e - 2, w * .84, h);
+	const n = Math.max(2, Math.round(w / 26));
+	for (let i = 0; i < n; i++) if (hash(i, seed) > .3) {
+		const px = x - w * .38 + (i + .5) * w * .76 / n;
+		tiLampGlow(px, e + h * .2, w * .17, .4);
+		rect(lit, px - 4.5, e + h * .12, 9, 11, 1);
+		line(wall, 1, px, e + h * .12, px, e + h * .12 + 11);
+	}
+	g.fillStyle = top;
+	g.beginPath();
+	g.moveTo(x - w * .32, y - h);
+	g.quadraticCurveTo(x - w * .4, y - h * .62, x - w * .57, e - 5);
+	g.quadraticCurveTo(x, e + 5, x + w * .57, e - 5);
+	g.quadraticCurveTo(x + w * .4, y - h * .62, x + w * .32, y - h);
+	g.fill();
+	g.fillStyle = "#8b8cc6";
+	g.beginPath();
+	g.moveTo(x - w * .33, y - h - 3);
+	g.quadraticCurveTo(x, y - h - 7, x + w * .33, y - h - 3);
+	g.quadraticCurveTo(x + w * .38, y - h * .74, x + w * .46, e - h * .13);
+	g.quadraticCurveTo(x + w * .3, e - h * .02, x + w * .16, e - h * .12);
+	g.quadraticCurveTo(x, e + h * .02, x - w * .18, e - h * .13);
+	g.quadraticCurveTo(x - w * .32, e, x - w * .46, e - h * .13);
+	g.quadraticCurveTo(x - w * .38, y - h * .74, x - w * .33, y - h - 3);
+	g.globalAlpha = .72;
+	g.fill();
+	g.globalAlpha = 1;
+	line("#c6cbee", 3, x - w * .32, y - h - 3, x + w * .32, y - h - 3);
+};
+var yardSet = {
+	sky: [
+		"#0b1236",
+		"#221a55",
+		"#5a2a63",
+		"#b34a4c",
+		"#f08a4e"
+	],
+	head: 196,
+	top: -112,
+	lamp: [
+		143,
+		-190,
+		135
+	],
+	room: [
+		"#fff4c8",
+		"#ffc65c",
+		"#e8752c"
+	],
+	far(L, hw) {
+		for (const [y, z, wall, top, n] of [[
+			-128,
+			.95,
+			"#6a4478",
+			"#4f3568",
+			0
+		], [
+			-84,
+			1.3,
+			"#46305f",
+			"#33244f",
+			40
+		]]) for (let i = Math.floor(-hw / (112 * z)) - 1; i <= hw / (112 * z) + 1; i++) {
+			const q = hash(i, n + 1);
+			tiHouse(i * 112 * z + q * 24, y + 14 * q, (96 + 26 * hash(i, n + 2)) * z, (62 + 20 * q) * z, wall, top, "#ffc877", i + n);
+		}
+		const x = L.m === "tall" ? -hw * .7 : -hw * .5;
+		rect("#6a4478", x - 30, -190, 60, 80);
+		tiHouse(x, -176, 104, 60, "#6a4478", "#4f3568", "#ffcf7c", 9);
+		tiHouse(x, -224, 74, 54, "#6a4478", "#4f3568", "#ffcf7c", 14);
+	},
+	gate(hw) {
+		const T = this.top;
+		for (const d of [-1, 1]) {
+			const a = 126, w = Math.max(20, hw - a + 8);
+			const x0 = d > 0 ? a : -a - w;
+			rect("#4c5f7a", x0, T + 8, w, -T);
+			for (let j = 0; j < 9; j++) {
+				const y = T + 16 + j * 13;
+				line("#3d4e68", 1.2, x0, y, x0 + w, y);
+				for (let i = 0; i < w / 22; i++) line("#3d4e68", 1.2, x0 + i * 22 + j % 2 * 11, y, x0 + i * 22 + j % 2 * 11, y + 13);
+			}
+			rect("#5f7490", x0, -16, w, 16);
+			for (let i = 0; i < 6; i++) {
+				const x = d * (210 + i * 150);
+				if (Math.abs(x) > hw + 40) break;
+				tiLampGlow(x, -58, 64, .35);
+				circ(x, -58, 25, "#33425a");
+				circ(x, -58, 21, "#ffbe62");
+				for (let q = 0; q < 4; q++) {
+					const t = q / 4 * TAU;
+					arc("#7a3a24", 2.4, x + Math.cos(t) * 11, -58 + Math.sin(t) * 11, 9, t - 2.3, t + 2.3);
+					line("#7a3a24", 2.2, x + Math.cos(t + .785) * 6, -58 + Math.sin(t + .785) * 6, x + Math.cos(t + .785) * 21, -58 + Math.sin(t + .785) * 21);
+				}
+			}
+			rect("#22314a", x0, T, w, 10, 2);
+			for (let i = 0; i < w / 10; i++) circ(x0 + 5 + i * 10, T + 11, 3.4, i % 2 ? "#334863" : "#41587a");
+			snowOn(x0 - 2, x0 + w + 2, () => T + 1, 11, d > 0 ? 3 : 5);
+		}
+		rect("#5d1215", -126, -196, 252, 196);
+		rect("#7d1a1a", -122, -160, 244, 160);
+		for (const d of [-1, 1]) {
+			rect("#931f1c", d * 97 - 20, -152, 40, 150, 2);
+			tiDui(DUI[d > 0 ? 0 : 1], d * 97, -148, 23, 138);
+		}
+		rect("#1f5f66", -126, -196, 252, 28);
+		rect(GOLD, -126, -170, 252, 2.4);
+		rect(GOLD, -126, -197, 252, 2);
+		for (let i = -5; i <= 5; i++) if (Math.abs(i) > 1) {
+			poly(i % 2 ? "#3f9a96" : GOLD, i * 22 - 10, -183, i * 22, -192, i * 22 + 10, -183, i * 22, -174);
+			poly("#1f5f66", i * 22 - 5, -183, i * 22, -187.5, i * 22 + 5, -183, i * 22, -178.5);
+		}
+		for (let i = -8; i <= 8; i++) {
+			poly("#c98a2c", i * 15 - 6, -208, i * 15 + 6, -208, i * 15 + 3, -197, i * 15 - 3, -197);
+			rect("#2f7d80", i * 15 - 5, -211, 10, 4, 1);
+		}
+		for (const x of [
+			-124,
+			-68,
+			68,
+			124
+		]) {
+			rect("#8f1a18", x - 8, -168, 16, 166, 2);
+			rect("#c93a2c", x - 6, -168, 5, 166, 2);
+			rect(GOLD, x - 8, -164, 16, 4);
+			rect("#8b97ad", x - 11, -9, 22, 11, 2);
+			snowOn(x - 11, x + 11, () => -8, 3, x);
+		}
+		rect("#7d0f16", -38, -193.5, 76, 24, 1.5);
+		rect(GOLD, -38, -195, 76, 24, 1.5);
+		rect("#c61f27", -36, -193, 72, 20, 1);
+		tiKai("岁岁平安", 0, -182.6, 17, "#ffe9a0");
+		roof(322, -206, 66, 206, 25);
+		const ev = (x) => -206 - 25 * Math.pow(Math.abs(x) / 161, 3.2);
+		snowOn(-104, 104, () => -273, 13, 21);
+		for (const [a, b, u, n] of [
+			[
+				-128,
+				-70,
+				-240,
+				23
+			],
+			[
+				-52,
+				30,
+				-250,
+				25
+			],
+			[
+				66,
+				126,
+				-238,
+				27
+			]
+		]) snowOn(a, b, (x) => u + Math.abs(x) * .1, 9, n);
+		snowOn(-156, 156, (x) => ev(x) - 3, 8, 31);
+		for (let i = 0; i < 26; i++) {
+			const x = -148 + i * 11.8, h = 4 + 9 * hash(i, 41);
+			if (hash(i, 42) < .6) poly("#d9ecffcc", x - 1.6, ev(x) + 2, x + 1.6, ev(x) + 2, x, ev(x) + 2 + h);
+		}
+		rect("#4d0f12", -62, -158, 124, 158);
+		for (const x of [
+			-36,
+			-12,
+			12,
+			36
+		]) {
+			circ(x, -163, 5.6, GOLD);
+			circ(x, -163, 2.6, RED);
+		}
+	},
+	leaf(d) {
+		rect("#7d1512", d > 0 ? 0 : -56, -152, 56, 152);
+		rect("#b3231d", d > 0 ? 1.5 : -54.5, -150, 53, 148, 1);
+		rect("#cf3a2c", d > 0 ? 3 : -53, -149, 50, 3, 1);
+		for (let i = 0; i < 5; i++) for (let j = 0; j < 8; j++) if (j > 3) {
+			circ(d * (9 + i * 9.6), -140 + j * 17.5 + .8, 3, "#7a3a10");
+			circ(d * (9 + i * 9.6), -140 + j * 17.5, 2.8, GOLD);
+			circ(d * (9 + i * 9.6) - .8, -141 + j * 17.5, 1, "#fff0b0");
+		}
+		tiFu(d * 28.5, -119, 24);
+		circ(d * 10, -62, 6, "#c98a1c");
+		circ(d * 10, -62, 4.2, GOLD);
+		arc("#ffdf7a", 2, d * 10, -56, 5.4, 0, TAU);
+	},
+	floor(L, hw, down) {
+		tiSnowField(hw, down, "#8593c9", "#d5e0f6", "rgba(255,190,110,.72)");
+		for (let i = 0; i < 8; i++) {
+			const y = 18 + i * i * 3.4, n = 3, w = 40 + y * .62, z = 8 + i * 6.4;
+			if (y > down) break;
+			for (let q = 0; q < n; q++) rect(hash(i, q + 3) < .5 ? "#a99aa8" : "#b8a6ac", -w + (q + i % 2 * .12) * w * 2 / n + 1.5, y, w * 2 / n - 3 - i * .4, z - 2, 2 + i * .6);
+		}
+		rect("#717f9c", -92, 0, 184, 8, 1);
+		rect("#8a98b4", -104, 7, 208, 10, 2);
+		snowOn(-104, -60, () => 8, 5, 51);
+		snowOn(62, 104, () => 8, 5, 52);
+	},
+	front(L, hw, down) {
+		tiScrap(hw, down, 90);
+		for (const d of [-1, 1]) {
+			ell(d * 152, 25, 36, 7, "#26305a66");
+			rect("#64728f", d * 152 - 25, 2, 50, 24, 3);
+			rect("#8794b0", d * 152 - 28, -2, 56, 8, 2);
+			tiPut(SP.lionpet, d * 152, 4, 74, -d);
+			snowOn(d * 152 - 15, d * 152 + 15, (x) => -62 + Math.abs(x - d * 152) * .35, 7, 60 + d);
+			snowOn(d * 152 - 30, d * 152 + 30, () => 26, 7, 62 + d);
+		}
+	}
+};
+var wtCapUp = (x0, x1, y, seed, snow = 9) => {
+	g.fillStyle = "#1c2a3d";
+	g.beginPath();
+	g.moveTo(x0 - 9, y - 9);
+	g.quadraticCurveTo(x0 - 2, y - 3, x0 + 6, y - 5);
+	g.lineTo(x1 - 6, y - 5);
+	g.quadraticCurveTo(x1 + 2, y - 3, x1 + 9, y - 9);
+	g.lineTo(x1 + 5, y + 5);
+	g.lineTo(x0 - 5, y + 5);
+	g.fill();
+	for (let x = x0 - 1; x <= x1 + 1; x += 7) circ(x, y + 5, 2.7, "#3a4f69");
+	snowOn(x0 - 4, x1 + 4, () => y - 4, snow, seed);
+};
+var wtHouse = (x, y, w, h, seed, near) => {
+	const wall = near ? "#a9b7cc" : "#5d7396", st = near ? "#8a9ab4" : "#526789";
+	rect(wall, x - w / 2, y - h, w, h);
+	rect(st, x - w / 2, y - 10, w, 10);
+	g.fillStyle = near ? "#22324a" : "#2a3f5f";
+	g.beginPath();
+	g.moveTo(x - w / 2 - 6, y - h);
+	g.lineTo(x - w * .38, y - h - 26);
+	g.lineTo(x + w * .38, y - h - 26);
+	g.lineTo(x + w / 2 + 6, y - h);
+	g.fill();
+	snowOn(x - w * .39, x + w * .39, () => y - h - 26, 7, seed);
+	snowOn(x - w / 2 - 6, x + w / 2 + 6, () => y - h, 5, seed + 1);
+	const n = Math.max(1, Math.round(w / 40));
+	for (let i = 0; i < n; i++) {
+		const px = x - w / 2 + (i + .5) * w / n;
+		if (hash(i, seed) > .2) tiLampGlow(px, y - h * .58, 26, .3);
+		tiWin(px, y - h * .58, 15, 18, hash(i, seed) > .2 ? "#ffc86e" : "#41557a", "#3a2a34", 2);
+	}
+	if (near && hash(seed, 3) > .35) tiLampSmall(x + w / 2 - 6, y - h + 14, 5.5);
+};
+var waterSet = {
+	sky: [
+		"#071a35",
+		"#123258",
+		"#2d4d78",
+		"#8a6a7e",
+		"#eba36a"
+	],
+	head: 236,
+	top: -104,
+	lamp: [
+		112,
+		-168,
+		112
+	],
+	room: [
+		"#fff4c8",
+		"#ffcb66",
+		"#e07a34"
+	],
+	far(L, hw) {
+		for (const [c, a, y] of [[
+			"#28446c",
+			60,
+			-150
+		], [
+			"#1d3558",
+			44,
+			-118
+		]]) {
+			g.fillStyle = c;
+			g.beginPath();
+			g.moveTo(-hw - 5, 10);
+			for (let x = -hw - 5; x <= hw + 8; x += 8) g.lineTo(x, y - a * (.5 + .3 * Math.sin(x * .011 + a) + .2 * Math.sin(x * .027 + 1)));
+			g.lineTo(hw + 8, 10);
+			g.fill();
+		}
+		const px = L.m === "tall" ? -hw * .62 : -hw * .42;
+		for (let i = 0; i < 5; i++) {
+			const w = 40 - i * 6, y = -168 - i * 25;
+			rect("#33507c", px - w * .36, y - 22, w * .72, 24);
+			rect("#ffce7a", px - 3.5, y - 16, 7, 11, 3);
+			poly("#182b49", px - w * .62, y - 24, px - w * .36, y - 31, px + w * .36, y - 31, px + w * .62, y - 24, px, y - 21);
+			snowOn(px - w * .44, px + w * .44, () => y - 29, 3, i);
+		}
+		line("#182b49", 2.4, px, -318, px, -298);
+		for (let i = Math.floor(-hw / 96) - 1; i <= hw / 96 + 1; i++) wtHouse(i * 96 + 24 * hash(i, 2), -84, 88, 62 + 34 * hash(i, 1), i + 100, false);
+		for (let i = Math.floor(-hw / 118) - 1; i <= hw / 118 + 1; i++) if (Math.abs(i * 118) > 60) wtHouse(i * 118 + 26 * hash(i, 5), -40, 100, 82 + 26 * hash(i, 4), i + 200, true);
+	},
+	gate(hw) {
+		const T = this.top;
+		for (const d of [-1, 1]) {
+			const a = 126, w = Math.max(20, hw - a + 8), x0 = d > 0 ? a : -a - w;
+			rect("#cdd8e6", x0, T, w, -T);
+			rect("#a9b7cc", x0, -18, w, 18);
+			for (let i = 0; i < 8; i++) {
+				const x = d * (206 + i * 128);
+				if (Math.abs(x) > hw + 30) break;
+				tiLampGlow(x, -58, 60, .4);
+				const p = Array.from({ length: 6 }, (_, q) => [x + Math.cos(q / 6 * TAU) * 24, -58 + Math.sin(q / 6 * TAU) * 21]).flat();
+				poly("#53657e", ...p);
+				poly("#ffc46a", ...p.map((v, q) => q % 2 ? -58 + (v + 58) * .82 : x + (v - x) * .82));
+				for (let q = 0; q < 3; q++) {
+					const t = q / 3 * Math.PI;
+					line("#53657e", 2, x - Math.cos(t) * 19, -58 - Math.sin(t) * 16, x + Math.cos(t) * 19, -58 + Math.sin(t) * 16);
+				}
+				arc("#53657e", 2, x, -58, 9, 0, TAU);
+			}
+			wtCapUp(x0, x0 + w, T, d > 0 ? 3 : 5, 10);
+		}
+		rect("#dfe7f1", -126, -196, 252, 196);
+		rect("#dfe7f1", -84, -246, 168, 60);
+		rect("#b7c4d8", -126, -20, 252, 20);
+		for (let i = 0; i < 12; i++) ell(-120 + i * 22, -20, 12, 3 + 4 * hash(i, 8), "#b7c4d8");
+		wtCapUp(-128, -86, -196, 11);
+		wtCapUp(86, 128, -196, 13);
+		wtCapUp(-86, 86, -246, 15, 12);
+		rect("#7f8fa8", -52, -234, 104, 30, 2);
+		rect("#a9b7cc", -48, -230, 96, 22, 1);
+		tiKai("小桥流水", 0, -218.4, 19, "#22324a");
+		for (const d of [-1, 1]) {
+			tiLampGlow(d * 104, -120, 40, .3);
+			tiWin(d * 104, -122, 24, 30, "#ffc86e", "#3a2a34", 3);
+			snowOn(d * 104 - 15, d * 104 + 15, () => -138, 4, 17 + d);
+		}
+		rect("#6b3524", -74, -182, 148, 12, 1);
+		for (let i = -4; i <= 4; i++) rect("#8a4a30", i * 16 - 4, -180, 8, 14, 1);
+		roof(182, -178, 26, 128, 13);
+		snowOn(-64, 64, () => -205, 8, 19);
+		snowOn(-88, 88, (x) => -180 - 13 * Math.pow(Math.abs(x) / 91, 3.2), 6, 20);
+		rect("#75859e", -82, -164, 164, 164, 1);
+		rect("#92a1b8", -80, -162, 160, 162, 1);
+		rect("#28303c", -60, -156, 120, 156);
+		for (const d of [-1, 1]) tiDui(DUI[d > 0 ? 0 : 1], d * 70, -152, 17, 134);
+	},
+	leaf(d) {
+		rect("#191d27", d > 0 ? 0 : -56, -152, 56, 152);
+		for (let i = 0; i < 4; i++) rect("#2f3644", d > 0 ? 1.5 + i * 13.6 : -54.5 + i * 13.6, -150, 12.4, 148, .5);
+		rect("#3d4657", d > 0 ? 1.5 : -54.5, -150, 53, 2);
+		tiFu(d * 28.5, -119, 24, d > 0 ? "春" : "福");
+		circ(d * 10, -64, 6, "#8f6a1e");
+		circ(d * 10, -64, 4, GOLD);
+		arc("#ffdf7a", 2, d * 10, -58, 5.4, 0, TAU);
+	},
+	floor(L, hw, down) {
+		const q = Math.max(34, Math.min(down * .42, (L.hy - L.gy) / L.k + 24));
+		rect("#6d7d96", -hw - 5, 0, hw * 2 + 10, q);
+		for (let j = 0, y = 2; y < q; j++) {
+			const z = 9 + j * 4.5;
+			for (let i = Math.floor(-hw / 58) - 1; i <= hw / 58; i++) rect([
+				"#8b9ab2",
+				"#8292ac",
+				"#94a2b8"
+			][hash(i, j) * 3 | 0], i * 58 + j % 2 * 26 + 1, y, 56, Math.min(z, q - y) - 1.6, 2);
+			y += z;
+		}
+		for (let i = 0; i < hw / 26; i++) ell((hash(i, 21) - .5) * 2 * hw, 6 + hash(i, 22) * (q - 8), 16 + 26 * hash(i, 23), 3.5, "#f1f6ffb8");
+		g.save();
+		g.scale(1, .42);
+		const r = g.createRadialGradient(0, 30, 8, 0, 60, 240);
+		r.addColorStop(0, "rgba(255,190,110,.7)");
+		r.addColorStop(1, "rgba(255,170,90,0)");
+		g.fillStyle = r;
+		g.fillRect(-250, 0, 500, q / .42);
+		g.restore();
+		rect("#4a5a74", -hw - 5, q - 1, hw * 2 + 10, 9);
+		snowOn(-hw - 5, hw + 5, () => q, 5, 24);
+		const y0 = q + 8, l = g.createLinearGradient(0, y0, 0, down);
+		l.addColorStop(0, "#16415c");
+		l.addColorStop(1, "#0b2a45");
+		g.fillStyle = l;
+		g.fillRect(-hw - 5, y0, hw * 2 + 10, down - y0 + 5);
+		for (let i = 0; i < hw / 18; i++) {
+			const x = (i - hw / 36) * 38 + 14 * hash(i, 31), a = .16 + .3 * hash(i, 32);
+			g.globalAlpha = a;
+			for (let y = y0 + 6; y < Math.min(down, y0 + 90); y += 7) ell(x + 5 * Math.sin(y * .5 + i), y, (12 - (y - y0) * .08) * (.6 + .6 * hash(i, y | 0)), 1.7, "#ffb45c");
+			g.globalAlpha = 1;
+		}
+		for (let i = 0; i < 40; i++) ell((hash(i, 33) - .5) * 2 * hw, y0 + 6 + hash(i, 34) * (down - y0), 14 + 20 * hash(i, 35), 1, "#7fc4d655");
+	},
+	front(L, hw, down) {
+		tiScrap(hw * .8, 70, 40);
+		const q = Math.max(34, Math.min(down * .42, (L.hy - L.gy) / L.k + 24)), x = L.m === "tall" ? hw * .52 : Math.min(hw - 74, 172), y = q + (L.m === "tall" ? 28 : 24);
+		ell(x, y + 14, 84, 7, "#061a2e88");
+		g.fillStyle = "#3b2430";
+		g.beginPath();
+		g.moveTo(x - 92, y - 8);
+		g.quadraticCurveTo(x - 60, y + 18, x, y + 17);
+		g.quadraticCurveTo(x + 60, y + 18, x + 92, y - 10);
+		g.quadraticCurveTo(x, y + 6, x - 92, y - 8);
+		g.fill();
+		line("#7a4a3a", 2.4, x - 88, y - 6, x - 40, y + 3, x + 40, y + 3, x + 88, y - 8);
+		tiLampGlow(x + 4, y - 14, 50, .45);
+		rect("#ffc46a", x - 32, y - 20, 70, 22, 2);
+		g.fillStyle = "#20202e";
+		g.beginPath();
+		g.moveTo(x - 44, y + 3);
+		g.quadraticCurveTo(x - 44, y - 40, x + 2, y - 40);
+		g.quadraticCurveTo(x + 48, y - 40, x + 48, y + 3);
+		g.lineTo(x + 34, y + 3);
+		g.quadraticCurveTo(x + 34, y - 26, x + 2, y - 26);
+		g.quadraticCurveTo(x - 30, y - 26, x - 30, y + 3);
+		g.fill();
+		snowOn(x - 26, x + 32, (v) => y - 40 + (v - x - 2) ** 2 / 75, 7, 44);
+		line("#5a3a34", 2.2, x + 72, y - 6, x + 72, y - 46);
+		tiLampSmall(x + 72, y - 36, 7);
+		tiFu(x + 2, y - 12, 9);
+	}
+};
+var twTower = (x, y, w, h, c, c2, seed, far) => {
+	rect(c, x - w / 2, y - h, w, h);
+	rect(c2, x + w * .24, y - h, w * .26, h);
+	rect(c2, x - w * .2, y - h - 9, w * .3, 10);
+	snowOn(x - w / 2 - 1, x + w / 2 + 1, () => y - h, far ? 4 : 6, seed);
+	const nx = Math.max(2, Math.round(w / (far ? 11 : 17))), ny = Math.floor(h / (far ? 13 : 21));
+	for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+		const q = hash(i + seed * 7, j + seed), px = x - w / 2 + (i + .5) * w / nx, py = y - h + 12 + j * (h - 8) / ny, s = far ? 5 : 9;
+		rect(q < .3 ? "#2a3462" : [
+			"#ffd27a",
+			"#ffbf5e",
+			"#ffe6a8",
+			"#ff9f6a",
+			"#9fd8ff"
+		][q * 97 % 5 | 0], px - s / 2, py - s / 2, s, far ? 6 : 11, 1);
+		if (!far && q > .86) tiLampSmall(px, py + 7, 3);
+		else if (!far && q > .3 && q < .36) tiFu(px, py, 4.6);
+	}
+};
+var townSet = {
+	sky: [
+		"#0c1440",
+		"#2b2468",
+		"#6a3478",
+		"#cf5a68",
+		"#ffa06a"
+	],
+	head: 216,
+	top: -84,
+	lamp: [
+		143,
+		-150,
+		128
+	],
+	room: [
+		"#fff6d8",
+		"#ffd07a",
+		"#f08a4a"
+	],
+	far(L, hw) {
+		for (let i = Math.floor(-hw / 58) - 1; i <= hw / 58 + 1; i++) twTower(i * 58 + 14 * hash(i, 1), 0, 44 + 10 * hash(i, 2), 180 + 90 * hash(i, 3), "#43407c", "#393470", i + 50, true);
+		for (let i = Math.floor(-hw / 104) - 1; i <= hw / 104 + 1; i++) twTower(i * 104 + 20 * hash(i, 5) + 40, 0, 82, 128 + 70 * hash(i, 6), i % 2 ? "#7a5684" : "#5f5a92", i % 2 ? "#694a76" : "#524e84", i + 90, false);
+	},
+	gate(hw, tall) {
+		const T = this.top;
+		for (const d of [-1, 1]) {
+			const a = 112, w = Math.max(20, hw - a + 8), x0 = d > 0 ? a : -a - w;
+			for (let i = 0; i < w / 17 + 1; i++) circ(x0 + i * 17, T + 24 + 5 * hash(i, 7), 19, i % 2 ? "#1f5f57" : "#27705f");
+			rect("#1f5f57", x0, T + 24, w, 40);
+			for (let i = 0; i < w / 17 + 1; i++) snowOn(x0 + i * 17 - 12, x0 + i * 17 + 12, () => T + 11 + 5 * hash(i, 7), 7, i + 3);
+			for (let i = 0; i < w / 8; i++) {
+				const c = [
+					"#ffdf5e",
+					"#ff6a55",
+					"#7fe6d4",
+					"#ffb0e0"
+				][i % 4], y = T + 32 + 7 * Math.sin(i * .7);
+				circ(x0 + i * 8, y, 4.6, c + "44");
+				circ(x0 + i * 8, y, 1.9, c);
+			}
+			rect("#a9553f", x0, -40, w, 40);
+			for (let j = 0; j < 4; j++) line("#8c4232", 1.1, x0, -40 + j * 10, x0 + w, -40 + j * 10);
+			for (let i = 0; i < w / 16; i++) for (let j = 0; j < 4; j++) line("#8c4232", 1.1, x0 + i * 16 + j % 2 * 8, -40 + j * 10, x0 + i * 16 + j % 2 * 8, -30 + j * 10);
+			rect("#e6d3bb", x0, -46, w, 8, 1);
+			snowOn(x0, x0 + w, () => -45, 7, d + 9);
+			for (let i = 0; i < 6; i++) {
+				const x = d * (216 + i * 120);
+				if (Math.abs(x) < hw + 20) tiFu(x, -20, 14);
+			}
+			if (tall) line("#2b2f4a", 3, d * 110, -152, d * 130, -152);
+			else {
+				line("#2b2f4a", 4, d * 166, 0, d * 166, -160);
+				line("#2b2f4a", 3, d * 166, -158, d * 148, -152);
+			}
+		}
+		for (const d of [-1, 1]) {
+			rect("#8c4232", d * 88 - 26, -190, 52, 190, 1);
+			rect("#b9604a", d * 88 - 24, -190, 48, 190, 1);
+			for (let j = 0; j < 19; j++) line("#9d4d3a", 1.1, d * 88 - 24, -188 + j * 10, d * 88 + 24, -188 + j * 10);
+			rect("#e6d3bb", d * 88 - 30, -198, 60, 12, 2);
+			rect("#e6d3bb", d * 88 - 28, -12, 56, 12, 1);
+			snowOn(d * 88 - 30, d * 88 + 30, () => -196, 9, 14 + d);
+			tiLampGlow(d * 88, -218, 58, .6);
+			circ(d * 88, -217, 12, "#ffe9b0");
+			circ(d * 88 - 3, -220, 4.5, "#fffbe8");
+			tiDui(DUI[d > 0 ? 0 : 1], d * 88, -168, 25, 148);
+		}
+		rect("#5d0d14", -66, -214, 132, 38, 5);
+		rect("#c61f27", -63, -211, 126, 32, 4);
+		for (let i = 0; i <= 16; i++) for (const y of [-212, -178]) circ(-64 + i * 8, y, 2.1, i % 2 ? "#fff3b8" : "#ffcf4a");
+		tiLampGlow(0, -195, 90, .35);
+		tiKai("幸福小区", 0, -194.4, 27, "#fff0b0");
+		snowOn(-68, 68, () => -213, 8, 33);
+		rect("#3a2c58", -62, -176, 124, 176);
+		tiLampGlow(0, -60, 90, .8);
+		rect("#ffcf7a", -20, -92, 40, 86, 2);
+		rect("#fff0c0", -15, -86, 30, 80, 1);
+		rect("#a33a34", -30, -104, 60, 13, 2);
+		tiKai("三单元", 0, -97, 11, "#ffe9a0");
+	},
+	leaf(d) {
+		const x0 = d > 0 ? 0 : -56;
+		g.strokeStyle = "#1c3d3a";
+		g.lineWidth = 5;
+		g.strokeRect(x0 + 2.5, -149, 51, 147);
+		for (let i = 1; i < 6; i++) line("#28524d", 3, x0 + i * 9.4, -147, x0 + i * 9.4, -4);
+		rect("#1c3d3a", x0, -62, 56, 5);
+		rect("#1c3d3a", x0, -30, 56, 4);
+		for (let i = 0; i < 5; i++) poly(GOLD, x0 + 6 + i * 10, -152, x0 + 9 + i * 10, -162, x0 + 12 + i * 10, -152);
+		swirl(GOLD, 2, d * 18, -44, 7, d);
+		swirl(GOLD, 2, d * 40, -44, 7, -d);
+		tiFu(d * 28, -117, 25);
+	},
+	floor(L, hw, down) {
+		tiSnowField(hw, down, "#8c8fcb", "#dbe2f8", "rgba(255,196,120,.66)");
+		poly("#4b4d78", -62, 0, 62, 0, 62 + down * 1.1, down + 4, -62 - down * 1.1, down + 4);
+		g.save();
+		g.beginPath();
+		g.moveTo(-62, 0);
+		g.lineTo(62, 0);
+		g.lineTo(62 + down * 1.1, down + 4);
+		g.lineTo(-62 - down * 1.1, down + 4);
+		g.clip();
+		g.scale(1, .42);
+		const r = g.createRadialGradient(0, 30, 8, 0, 60, 260);
+		r.addColorStop(0, "rgba(255,190,110,.75)");
+		r.addColorStop(1, "rgba(255,170,90,0)");
+		g.fillStyle = r;
+		g.fillRect(-270, 0, 540, 400);
+		g.restore();
+		for (let i = 0; i < 6; i++) {
+			const y = 10 + i * i * 7, w = 3 + i * 1.6;
+			poly("#ffe9b8", -w, y, w, y, w * 1.25, y + 6 + i * 4, -w * 1.25, y + 6 + i * 4);
+		}
+		for (const d of [-1, 1]) for (let i = 0; i < 12; i++) {
+			const y = i * i * 1.9;
+			if (y > down) break;
+			ell(d * (66 + y * 1.1), y + 3, 9 + y * .16, 4 + y * .05, "#f1f5ff");
+		}
+	},
+	front(L, hw, down) {
+		tiScrap(hw * .7, down, 70);
+		const x = L.m === "tall" ? hw * .62 : Math.min(hw - 58, 196), y = 48;
+		ell(x, y + 5, 72, 8, "#26285a77");
+		g.fillStyle = "#d23b34";
+		g.beginPath();
+		g.moveTo(x - 66, y - 4);
+		g.quadraticCurveTo(x - 70, y - 26, x - 46, y - 28);
+		g.quadraticCurveTo(x - 30, y - 52, x - 2, y - 52);
+		g.quadraticCurveTo(x + 30, y - 52, x + 42, y - 28);
+		g.quadraticCurveTo(x + 68, y - 26, x + 66, y - 4);
+		g.fill();
+		poly("#ffd58a", x - 38, y - 29, x - 24, y - 46, x - 4, y - 47, x - 4, y - 29);
+		poly("#bfe3f2", x + 1, y - 29, x + 1, y - 47, x + 18, y - 45, x + 34, y - 29);
+		rect("#a82a28", x - 66, y - 12, 132, 5, 2);
+		circ(x - 60, y - 19, 4.6, "#fff3b8");
+		tiLampGlow(x - 60, y - 19, 30, .5);
+		for (const d of [-38, 38]) {
+			circ(x + d, y - 3, 12.5, "#20203a");
+			circ(x + d, y - 3, 6, "#c9cfe4");
+		}
+		for (let i = 0; i < 7; i++) {
+			const t = i / 7 * TAU;
+			circ(x - 48 + Math.cos(t) * 6, y - 30 + Math.sin(t) * 5, 4.4, i % 2 ? "#ff5a58" : "#ffd35e");
+		}
+		circ(x - 48, y - 30, 3.6, RED);
+		snowOn(x - 28, x + 24, () => y - 51, 9, 71);
+		snowOn(x + 38, x + 62, () => y - 26, 5, 72);
+	}
+};
+var TI_SETS = {
+	"": yardSet,
+	water: waterSet,
+	town: townSet
+};
+var tiSet = (m) => TI_SETS[m] || yardSet;
+var inGate = (L, fn) => {
+	g.save();
+	g.translate(L.gx, L.gy);
+	g.scale(L.k, L.k);
+	fn(Math.max(L.gx, L.w - L.gx) / L.k, (L.h - L.gy) / L.k);
+	g.restore();
+};
+function tiBackArt(L, m) {
+	const s = tiSet(m), l = g.createLinearGradient(0, 0, 0, L.gy);
+	s.sky.forEach((c, i) => l.addColorStop([
+		0,
+		.34,
+		.6,
+		.82,
+		1
+	][i], c));
+	g.fillStyle = l;
+	g.fillRect(0, 0, L.w, L.h);
+	for (let i = 0; i < L.w * L.h / 6500; i++) {
+		const y = hash(i, 82) ** 1.6 * L.gy * .7;
+		g.globalAlpha = .35 + .65 * hash(i, 84);
+		circ(hash(i, 81) * L.w, y, .5 + .9 * hash(i, 83) ** 3, "#fff3d0");
+	}
+	g.globalAlpha = 1;
+	inGate(L, (hw) => s.far(L, hw));
+	const f = g.createLinearGradient(0, L.gy - 190 * L.k, 0, L.gy);
+	f.addColorStop(0, "rgba(255,140,90,0)");
+	f.addColorStop(1, "rgba(255,150,96,.42)");
+	g.fillStyle = f;
+	g.fillRect(0, 0, L.w, L.h);
+}
+function tiFrontArt(L, m) {
+	const s = tiSet(m);
+	inGate(L, (hw, down) => {
+		s.floor(L, hw, down);
+		s.gate(hw, L.m === "tall");
+		s.leaf(-1);
+		s.leaf(1);
+		line("#00000066", 1.6, 0, -150, 0, -1);
+		s.front(L, hw, down);
+		g.globalCompositeOperation = "source-atop";
+		const n = g.createRadialGradient(0, -70, 120, 0, -70, Math.max(330, hw * 1.05));
+		n.addColorStop(0, "rgba(14,16,58,0)");
+		n.addColorStop(1, "rgba(14,16,58,.62)");
+		g.fillStyle = n;
+		g.fillRect(-hw - 5, -330, hw * 2 + 10, 340 + down);
+		for (const d of [-1, 1]) tiLampGlow(d * s.lamp[L.m === "tall" ? 2 : 0], s.lamp[1] + 44, 120, .42);
+		g.globalCompositeOperation = "source-over";
+	});
+	if (L.w > 200) {
+		const k = clamp(Math.min(L.w, L.h) / 420, .75, 1.9);
+		if (m === "") tiPlum(L.w + 6, L.h * (L.m === "tall" ? .2 : L.m === "flat" ? .2 : .11), k, 1);
+		else if (m === "town") tiString(L.w * .72, -8, L.w + 20, L.h * .12, 18 * k, 5, 7 * k);
+		else tiWillow(L.w, k);
+	}
+}
+function tiWillow(w, k) {
+	for (let i = 0; i < 13; i++) {
+		const x = w + 8 - i * 13 * k, h = (60 + 110 * hash(i, 91)) * k * (1 - i * .045), b = 9 * k * (hash(i, 92) - .3);
+		g.strokeStyle = "#14293a";
+		g.lineWidth = 1.6 * k;
+		g.beginPath();
+		g.moveTo(x, -4);
+		g.quadraticCurveTo(x + b, h * .5, x - b, h);
+		g.stroke();
+		for (let y = 8 * k; y < h; y += 8 * k) {
+			const u = y / h, px = x * (1 - u) ** 2 + 2 * u * (1 - u) * (x + b) + u * u * (x - b), f = y / 8 / k & 1 ? 1 : -1;
+			ell(px + f * 4 * k, y, 5 * k, 1.5 * k, y / 8 / k % 3 < 1 ? "#e9f2ff" : "#2f6a5e", f * .9);
+		}
+	}
+}
+function tiRoomArt(m) {
+	const c = tiSet(m).room, l = g.createRadialGradient(0, -60, 4, 0, -60, 120);
+	c.forEach((v, i) => l.addColorStop(i / (c.length - 1), v));
+	g.fillStyle = l;
+	g.fillRect(-56, -152, 112, 152);
+}
+var TI_WORDS = "年兽来了福春岁平安小桥流水幸区三单元守" + DUI.join("");
+function tiTitleArt(rows, z, dpr) {
+	const pad = z * .24, step = z * .98, n = Math.max(...rows.map((r) => r.length)), w = n * step + pad * 2 + (rows.length > 1 ? z * .5 : 0), h = rows.length * z * .98 + pad * 2, mk = () => {
+		const c = document.createElement("canvas");
+		c.width = Math.ceil(w * dpr);
+		c.height = Math.ceil(h * dpr);
+		const x = c.getContext("2d");
+		x.scale(dpr, dpr);
+		x.font = `400 ${z}px "Ma Shan Zheng",KaiTi,STKaiti,serif`;
+		x.textAlign = "center";
+		x.textBaseline = "middle";
+		x.lineJoin = "round";
+		return {
+			c,
+			x
+		};
+	}, each = (x, fn, dy = 0) => {
+		let q = 0;
+		rows.forEach((r, j) => [...r].forEach((s, i) => {
+			x.save();
+			x.translate(pad + (i + .5) * step + (j ? z * .5 : 0), pad + (j + .5) * z * .98 + (rows.length > 1 ? 0 : i % 2 * z * .07));
+			x.rotate([
+				-.07,
+				.05,
+				-.04,
+				.07
+			][q++ % 4]);
+			x.translate(0, dy);
+			fn(s);
+			x.restore();
+		}));
+	}, out = mk(), rim = mk(), x = out.x;
+	each(x, (s) => {
+		x.strokeStyle = x.fillStyle = "rgba(20,8,40,.55)";
+		x.lineWidth = z * .2;
+		x.strokeText(s, 0, 0);
+	}, z * .06);
+	each(x, (s) => {
+		x.strokeStyle = PAPER;
+		x.lineWidth = z * .17;
+		x.strokeText(s, 0, 0);
+	});
+	each(x, (s) => {
+		const l = x.createLinearGradient(0, -z * .5, 0, z * .5);
+		l.addColorStop(0, "#f2453a");
+		l.addColorStop(.55, "#cf1f28");
+		l.addColorStop(1, "#96101c");
+		x.fillStyle = l;
+		x.strokeStyle = l;
+		x.lineWidth = z * .03;
+		x.strokeText(s, 0, 0);
+		x.fillText(s, 0, 0);
+	});
+	each(rim.x, (s) => {
+		rim.x.fillStyle = rim.x.strokeStyle = "#fff";
+		rim.x.lineWidth = z * .03;
+		rim.x.strokeText(s, 0, 0);
+		rim.x.fillText(s, 0, 0);
+	});
+	rim.x.globalCompositeOperation = "destination-out";
+	each(rim.x, (s) => {
+		rim.x.lineWidth = z * .03;
+		rim.x.strokeText(s, 0, 0);
+		rim.x.fillText(s, 0, 0);
+	}, z * .045);
+	x.drawImage(rim.c, 0, 0, w, h);
+	rim.c.width = 0;
+	return {
+		c: out.c,
+		w,
+		h
+	};
+}
+
+// src/title-draw.ts
+var TI_GO = .62, TI_OUT = .22;
+function tiLayFor(w, h, foot, map = "") {
+	const m = w > h && h <= 520 ? "flat" : w < 760 || w < h * .95 ? "tall" : "wide";
+	if (m === "tall") {
+		const hy = foot, gy = hy - Math.min(40, h * .045), k = Math.min((gy - 58 - w * .29) / tiSet(map).head, w / 352);
+		return {
+			w,
+			h,
+			m,
+			gx: w / 2,
+			gy,
+			k,
+			hy,
+			hh: 140 * k,
+			nx: Math.min(204, w / 2 / k - 16),
+			ns: 116
+		};
+	}
+	const left = m === "flat" ? w * .42 : Math.min(500, w * .37), hy = foot, gy = hy - h * .055, gx = Math.max(left + (w - left) * .42, m === "wide" ? 680 : 0), k = Math.min((gy - h * .03) / 290, (w - left) / 400, (w - gx) / 222, 2.6);
+	return {
+		w,
+		h,
+		m,
+		gx,
+		gy,
+		k,
+		hy,
+		hh: 141 * k,
+		nx: Math.min(232, (w - gx) / k - (m === "wide" ? 40 : 52)),
+		ns: 136
+	};
+}
+var tiTex = null, tiOld = null, tiOldAt = -9;
+var tiLay = () => tiTex?.L || null;
+var tiHeld = () => !!tiTex;
+function tiFree() {
+	if (tiTex) {
+		const x = tiTex;
+		for (const c of [
+			x.back,
+			x.front,
+			x.title?.c,
+			x.hero,
+			x.zo,
+			x.nian,
+			x.lamp,
+			x.glow,
+			x.room,
+			...x.leaf
+		]) bigFree(c);
+		tiTex = null;
+	}
+	bigFree(tiOld);
+	tiOld = null;
+}
+function tiBake(s, w, h, dpr, foot) {
+	const key = [
+		w,
+		h,
+		dpr,
+		foot,
+		s.map,
+		fontIn(TI_WORDS)
+	].join();
+	let fresh = false;
+	if (tiTex?.key !== key) {
+		fresh = true;
+		if (tiTex && tiTex.L.w === w && tiTex.L.h === h && !calm) {
+			bigFree(tiOld);
+			tiOld = bigCv(main.canvas.width / 2, main.canvas.height / 2);
+			tiOld.getContext("2d").drawImage(main.canvas, 0, 0, tiOld.width, tiOld.height);
+			tiOldAt = s.t;
+		}
+		const old = tiOld;
+		tiOld = null;
+		tiFree();
+		tiOld = old;
+		const L = tiLayFor(w, h, foot, s.map), z = L.m === "wide" ? Math.min(168, h * .2, w * .135) : L.m === "flat" ? Math.min(74, w * .088) : Math.min(116, w * .212);
+		tiTex = {
+			key,
+			heroKey: "",
+			zoKey: "",
+			L,
+			dpr,
+			back: bigOn(w, h, 1, () => tiBackArt(L, s.map)),
+			front: bigOn(w, h, dpr, () => tiFrontArt(L, s.map)),
+			title: tiTitleArt(L.m === "wide" ? ["年兽", "来了"] : ["年兽来了"], z, dpr),
+			hero: null,
+			zo: null,
+			nian: bigArt(SP.boss, L.ns * L.k * dpr),
+			lamp: bigArt(SP.lantern, 58 * L.k * dpr),
+			glow: bigOn(64, 64, 2, () => {
+				const l = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+				l.addColorStop(0, "rgba(255,186,90,.75)");
+				l.addColorStop(.45, "rgba(255,150,66,.25)");
+				l.addColorStop(1, "rgba(255,130,50,0)");
+				g.fillStyle = l;
+				g.fillRect(0, 0, 64, 64);
+			}),
+			leaf: [],
+			room: null
+		};
+	}
+	const x = tiTex, hk = s.ch + s.shade;
+	if (x.heroKey !== hk) {
+		bigFree(x.hero);
+		const a = SP[s.ch];
+		x.hero = bigArt(Array.isArray(a) ? a[0] : a, x.L.hh * dpr, s.shade ? "#2a1f49" : "");
+		x.heroKey = hk;
+	}
+	if (x.zoKey !== s.zo) {
+		bigFree(x.zo);
+		x.zo = s.zo ? bigArt(SP["zd_" + s.zo], x.L.hh * .3 * dpr) : null;
+		x.zoKey = s.zo;
+	}
+	if (s.go >= 0 && !x.leaf.length) {
+		const z = x.L.k * dpr, part = (dx, fn, w2 = 58) => bigOn(w2, 166, z, () => {
+			g.translate(dx, 164);
+			fn();
+		});
+		x.leaf = [part(57, () => tiSet(s.map).leaf(-1)), part(1, () => tiSet(s.map).leaf(1))];
+		x.room = part(57, () => tiRoomArt(s.map), 114);
+	}
+	return fresh;
+}
+var blit = (c, x, y, h, flip = 1, rot = 0, sx = 1, sy = 1) => {
+	const w = h * c.width / c.height;
+	g.save();
+	g.translate(x, y);
+	if (rot) g.rotate(rot);
+	g.scale(flip * sx, sy);
+	g.drawImage(c, -w / 2, -h, w, h);
+	g.restore();
+};
+var tiPeek = (s) => {
+	if (calm) return 1;
+	const c = s.t % 13, q = c > 10.6 ? clamp(1 - (c - 10.6) * 5, 0, 1) + clamp((c - 11.9) * 1.6, 0, 1) : 1, b = s.t - s.boo;
+	return Math.min(q, b < 0 || b > 2.4 ? 1 : b < 1.5 ? clamp(1 - b * 8, 0, 1) : clamp((b - 1.5) * 1.6, 0, 1));
+};
+var tiNianAt = (s) => {
+	const L = tiTex.L, up = tiPeek(s), h = L.ns * L.k, top = tiSet(s.map).top * L.k;
+	return [
+		L.gx + L.nx * L.k,
+		L.gy + top + h * (1.02 - .62 * up) + (calm ? 0 : Math.sin(s.t * 1.7) * h * .012),
+		h
+	];
+};
+function tiNian(s) {
+	const x = tiTex, [cx, by, h] = tiNianAt(s), k = h / 160;
+	if (tiPeek(s) <= 0) return;
+	g.save();
+	g.translate(cx, by);
+	g.rotate(calm ? 0 : Math.sin(s.t * .9) * .035);
+	const w = h * x.nian.width / x.nian.height;
+	g.drawImage(x.nian, -w / 2, -h, w, h);
+	g.scale(k, k);
+	g.translate(0, -80);
+	const tx = s.px >= 0 ? s.px : x.L.gx, ty = s.px >= 0 ? s.py : x.L.hy - x.L.hh * .6, a = Math.atan2(ty - (by - h * .55), tx - cx), c = s.t % 4.3, shut = !calm && (c < .13 || c > .32 && c < .42), wide = s.t - s.boo < .4 && s.t > s.boo;
+	for (const d of [-1, 1]) {
+		if (shut) {
+			circ(d * 20, -8, 12.6, "#8f3ba6");
+			line("#4a1a58", 3.4, d * 20 - 9, -7, d * 20, -3.5, d * 20 + 9, -7);
+			continue;
+		}
+		circ(d * 20, -8, wide ? 14 : 12, "#fff");
+		circ(d * 20 + Math.cos(a) * 5, -8 + Math.sin(a) * 5, wide ? 3.4 : 6, RED);
+		circ(d * 20 + Math.cos(a) * 5 - 1.8, -10 + Math.sin(a) * 5, wide ? 1 : 1.9, "#fff");
+	}
+	g.restore();
+}
+function tiPaws(s) {
+	const up = tiPeek(s);
+	if (up < .35) return;
+	const L = tiTex.L, [cx, , h] = tiNianAt(s), y = L.gy + tiSet(s.map).top * L.k, r = h * .075;
+	for (const d of [-1, 1]) {
+		const px = cx + d * h * .33;
+		ell(px, y + r * .25, r * 1.55, r * 1.3, "#fff3da");
+		ell(px, y + r * .25, r * 1.32, r * 1.08, "#7a2f8f");
+		for (const i of [
+			-1,
+			0,
+			1
+		]) {
+			ell(px + i * r * .78, y + r * .95, r * .42, r * .5, "#8f3ba6");
+			ell(px + i * r * .78, y + r * 1.28, r * .17, r * .24, "#fff3da");
+		}
+	}
+}
+var tiGap = 1.9;
+function tiBursts(s) {
+	const L = tiTex.L, out = [];
+	if (calm || s.lv >= 2) return out;
+	const n = Math.floor(s.t / tiGap);
+	for (let i = Math.max(0, n - 1); i <= n + 1; i++) {
+		const t = s.t - i * tiGap - .6 * hash(i, 61);
+		if (t < -.45 || t > 1.9) continue;
+		const u = hash(i, 62);
+		out.push({
+			x: L.m === "tall" ? L.w * (.1 + .8 * u) : L.w * (.4 + .58 * u),
+			y: L.gy * (L.m === "tall" ? .3 : .1) + L.gy * .24 * hash(i, 63),
+			t,
+			c: i % 4,
+			r: Math.min(L.w, L.h) * (.12 + .1 * hash(i, 64)),
+			w: i % 3,
+			s: i
+		});
+	}
+	return out;
+}
+function tiSnow(s) {
+	const L = tiTex.L, n = s.lv >= 1 ? 24 : L.m === "wide" ? 80 : 40;
+	for (let q = 0; q < 2; q++) {
+		g.fillStyle = q ? "#ffffffe0" : "#dfe8ff99";
+		g.beginPath();
+		for (let i = q; i < n; i += 2) {
+			const v = q ? 34 + 26 * hash(i, 51) : 16 + 14 * hash(i, 51), y = (hash(i, 52) * L.h + s.t * v) % (L.h + 20) - 10, x = hash(i, 53) * (L.w + 60) - 30 + Math.sin(s.t * .7 + i) * 14, r = q ? 1.6 + 1.9 * hash(i, 54) : .9 + hash(i, 54);
+			g.moveTo(x + r, y);
+			g.arc(x, y, r, 0, TAU);
+		}
+		g.fill();
+	}
+}
+function tiLamps(s) {
+	const L = tiTex.L, [aw, ay, at] = tiSet(s.map).lamp, ax = L.m === "tall" ? at : aw;
+	for (const d of [-1, 1]) {
+		const x = L.gx + d * ax * L.k, y = L.gy + ay * L.k, h = 58 * L.k, a = calm ? 0 : Math.sin(s.t * 1.5 + d) * .09 + Math.sin(s.t * .63) * .04;
+		g.save();
+		g.translate(x, y);
+		g.rotate(a);
+		line("#2a1020", 1.6 * L.k, 0, 0, 0, 14 * L.k);
+		g.globalAlpha = .75 + (calm ? 0 : .12 * Math.sin(s.t * 5.3 + d * 2));
+		g.drawImage(tiTex.glow, -h * 1.5, h * .62 - h * 1.5, h * 3, h * 3);
+		g.globalAlpha = 1;
+		const w = h * tiTex.lamp.width / tiTex.lamp.height;
+		g.drawImage(tiTex.lamp, -w / 2, 6 * L.k, w, h);
+		g.restore();
+	}
+}
+function tiHero(s, go) {
+	const L = tiTex.L, q = calm ? 1 : clamp((s.t - s.at) / .32, 0, 1), e = 1 - (1 - q) ** 3, x = L.gx + s.from * (1 - e) * L.hh * .7, y = L.hy + (L.gy + 4 - L.hy) * go, h = L.hh * (1 - .42 * go), hop = calm ? 0 : Math.sin(q * Math.PI) * L.hh * .09 + (go > 0 ? Math.abs(Math.sin(go * 9)) * L.hh * .05 : 0), br = calm || go ? 0 : Math.sin(s.t * 2.1) * .012, land = q > .75 && q < 1 ? Math.sin((q - .75) / .25 * Math.PI) * .05 : 0;
+	ell(x, y - h * .045, h * .27, h * .05, "#1d1a4a66");
+	g.globalAlpha = e;
+	blit(tiTex.hero, x, y - hop, h, 1, s.from * (1 - e) * .2, 1 - br + land, 1 + br - land);
+	if (tiTex.zo && !go) {
+		const zx = x + L.hh * .45, zh = L.hh * .3, up = calm ? 0 : Math.abs(Math.sin(s.t * 1.6)) * zh * .07;
+		ell(zx, y - zh * .02, zh * .36, zh * .08, "#1d1a4a55");
+		blit(tiTex.zo, zx, y - up, zh, 1, calm ? 0 : Math.sin(s.t * 1.6) * .05);
+	}
+	g.globalAlpha = 1;
+}
+function tiDraw(s, w, h, foot) {
+	const dpr = main.canvas.width / w;
+	setG(main);
+	tiBake(s, w, h, dpr, foot);
+	const x = tiTex, L = x.L, go = s.go < 0 ? 0 : clamp(s.go / TI_GO, 0, 1), in3 = go * go * go, zoom = calm ? 1 : 1 + 2.6 * in3, fx = L.gx, fy = L.gy - 62 * L.k;
+	g.setTransform(dpr, 0, 0, dpr, 0, 0);
+	g.globalAlpha = 1;
+	g.globalCompositeOperation = "source-over";
+	const cam = (z) => g.setTransform(dpr * z, 0, 0, dpr * z, dpr * fx * (1 - z), dpr * fy * (1 - z));
+	if (go) cam(1 + (zoom - 1) * .35);
+	g.drawImage(x.back, 0, 0, L.w, L.h);
+	const b = tiBursts(s);
+	if (b.length) fwDraw(b);
+	if (go) cam(zoom);
+	tiNian(s);
+	g.drawImage(x.front, 0, 0, L.w, L.h);
+	tiPaws(s);
+	if (go) {
+		const open = calm ? 1 : 1 - (1 - clamp(go * 1.7, 0, 1)) ** 2, k = L.k, dh = 166 * k;
+		g.drawImage(x.room, L.gx - 57 * k, L.gy - 164 * k, 114 * k, dh);
+		for (const d of [-1, 1]) {
+			const c = Math.max(.12, Math.cos(open * 1.42));
+			g.save();
+			g.translate(L.gx + d * 56 * k, L.gy - 164 * k);
+			g.scale(c, 1);
+			g.drawImage(x.leaf[d > 0 ? 1 : 0], d > 0 ? -57 * k : -k, 0, 58 * k, dh);
+			g.restore();
+		}
+		g.globalAlpha = .5 * open;
+		g.globalCompositeOperation = "lighter";
+		g.drawImage(x.glow, L.gx - 200 * k * open, L.gy - 60 * k - 200 * k * open, 400 * k * open, 400 * k * open);
+		g.globalCompositeOperation = "source-over";
+		g.globalAlpha = 1;
+	}
+	tiLamps(s);
+	tiHero(s, calm ? 0 : go);
+	if (go) g.setTransform(dpr, 0, 0, dpr, 0, 0);
+	if (s.lv < 2 || !calm) tiSnow(s);
+	const T = x.title, tx = L.m === "wide" ? Math.max(20, L.w * .026) : L.m === "flat" ? 12 : (L.w - T.w) / 2, ty = L.m === "wide" ? Math.max(16, L.h * .055) : L.m === "flat" ? 2 : 50;
+	if (go < .6) {
+		g.globalAlpha = 1 - go / .6;
+		g.drawImage(T.c, tx, ty - go * 30, T.w, T.h);
+		g.globalAlpha = 1;
+	}
+	if (tiOld) {
+		const q = (s.t - tiOldAt) / .4;
+		if (q >= 1) {
+			bigFree(tiOld);
+			tiOld = null;
+		} else {
+			g.globalAlpha = 1 - q;
+			g.drawImage(tiOld, 0, 0, L.w, L.h);
+			g.globalAlpha = 1;
+		}
+	}
+	if (go > .55) tiFlash((go - .55) / .45);
+}
+function tiFlash(a) {
+	setG(main);
+	g.save();
+	g.setTransform(1, 0, 0, 1, 0, 0);
+	g.globalAlpha = clamp(a, 0, 1);
+	g.fillStyle = "#ffe3a6";
+	g.fillRect(0, 0, main.canvas.width, main.canvas.height);
+	g.restore();
+}
+var tiThumbs = {};
+function tiThumb(m) {
+	const key = m + fontIn(TI_WORDS);
+	if (tiThumbs[key]) return tiThumbs[key];
+	const w = 176, h = 108, L = {
+		w,
+		h,
+		m: "wide",
+		gx: w / 2,
+		gy: h * .86,
+		k: .33,
+		hy: h * .9,
+		hh: 0,
+		nx: 0,
+		ns: 0
+	}, c = bigOn(w, h, 2, () => tiBackArt(L, m)), f = bigOn(w, h, 2, () => tiFrontArt(L, m));
+	c.getContext("2d").setTransform(1, 0, 0, 1, 0, 0);
+	c.getContext("2d").drawImage(f, 0, 0);
+	bigFree(f);
+	tiThumbs[key] = c.toDataURL("image/jpeg", .86);
+	bigFree(c);
+	return tiThumbs[key];
+}
+
+// src/title.ts
+var TI = {
+	t: 0,
+	map: "",
+	ch: "lion",
+	shade: false,
+	zo: "",
+	from: 0,
+	at: -9,
+	boo: -9,
+	px: -1,
+	py: 0,
+	go: -1,
+	lv: 0
+};
+var tiSee = "", tiDrop = "", tiKey = "", tiLast = 0, tiDirty = true, tiFoot = 0, tiGlow = 0;
+var tiHid = (k) => CH[k].hide && !M.own[k];
+var tiSeen = () => CH[tiSee] ? tiSee : M.ch;
+var tiHome = () => mode === "menu" && String($("panel").className).includes("home");
+var titleBusy = () => TI.go >= 0;
+var titleDirty = () => {
+	tiDirty = true;
+};
+function tiWho() {
+	const k = tiSeen(), c = CH[k], hid = tiHid(k), own = M.own[k], gap = Math.ceil(c.cost - M.money);
+	const buy = own || hid ? "" : `<button type="button" class="tibuy" data-ch="${k}" ${gap > 0 ? "disabled" : ""}>${gap > 0 ? `${c.cost} 压岁钱解锁，还差 ${gap}` : `花 ${c.cost} 压岁钱解锁`}</button>`;
+	return `<div class="tiwho"><button type="button" class="tiar" data-see="-1" aria-label="上一个角色"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div class="tinm" aria-live="polite"><b>${hid ? "？？？" : c.n}</b><p class="cd">${hid ? c.hide : c.d}</p>${buy}</div><button type="button" class="tiar" data-see="1" aria-label="下一个角色"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><div class="chs">${Object.keys(CH).map((q) => `<button type="button" data-see="${q}" class="${q === k ? "on" : ""} ${tiHid(q) ? "hid" : M.own[q] ? "" : "lk"}" aria-label="${tiHid(q) ? "？？？" : CH[q].n + (M.own[q] ? "" : "，还没解锁")}"><img alt="" src="${icon(q)}"></button>`).join("")}</div></div>`;
+}
+function tiPick(map, df, zo) {
+	const m = mapNorm(M.map), z = zdNorm(M.zo), chip = (k, t, n, img) => `<button type="button" class="tichip" data-drop="${k}" aria-expanded="${tiDrop === k}" aria-label="${t}：${n}，点开可以换">${img}<span><small>${t}</small><b>${n}</b></span></button>`, drop = (k, h) => `<div class="tidrop" data-box="${k}" ${tiDrop === k ? "" : "hidden"}>${h}</div>`;
+	return `<div class="tipick">${chip("map", "地图", MAP_N[m], `<i class="tith" data-th="${m}"></i>`)}${chip("df", "难度", DF[M.df].n, "<i class=\"tidf\">" + "<u></u>".repeat(M.df + 1) + "</i>")}${zdOpen() ? chip("zo", "生肖", z ? ZOO[z].n : "不带", z ? `<img alt="" src="${icon(zdIcon(z))}">` : "<i class=\"tino\"></i>") : ""}${drop("map", map)}${drop("df", df)}${zdOpen() ? drop("zo", zo) : ""}</div>`;
+}
+function tiDress() {
+	const all = Array.from($("acts").children), nav = document.createElement("div"), box = document.createElement("div"), more = document.createElement("button");
+	nav.className = "tinav";
+	box.className = "timore";
+	box.hidden = tiDrop !== "more";
+	for (const b of all.slice(1)) (b.dataset.more ? box : nav).append(b);
+	more.textContent = "更多";
+	more.type = "button";
+	more.className = "sub tim";
+	more.setAttribute("aria-expanded", String(tiDrop === "more"));
+	more.dataset.drop = "more";
+	more.onclick = () => tiOpen("more");
+	nav.append(more);
+	$("acts").append(nav, box);
+	tiShow();
+	tiFit();
+	for (const p of document.querySelectorAll(".tith")) {
+		const m = p.dataset.th;
+		setTimeout(() => {
+			if (p.isConnected) p.style.backgroundImage = `url(${tiThumb(m)})`;
+		}, 30);
+	}
+	if (tiKey) $("card").querySelector(tiKey)?.focus?.({ preventScroll: true });
+	tiKey = "";
+	tiDirty = true;
+}
+function tiFit() {
+	const L = tiLayFor(innerWidth, innerHeight, innerHeight * .8);
+	$("panel").dataset.ti = L.m;
+	$("card").style.setProperty?.("--gx", String(L.gx / L.w * 100));
+}
+function tiShow() {
+	const k = tiSeen();
+	if (k !== TI.ch) TI.at = TI.t;
+	TI.ch = k;
+	TI.shade = !M.own[k];
+	TI.map = mapNorm(M.map);
+	TI.zo = zdOpen() ? zdNorm(M.zo) : "";
+}
+function tiOpen(k) {
+	tiDrop = tiDrop === k ? "" : k;
+	for (const b of document.querySelectorAll(".tidrop")) b.hidden = b.dataset.box !== tiDrop;
+	for (const b of document.querySelectorAll("[data-drop]")) b.setAttribute("aria-expanded", String(b.dataset.drop === tiDrop));
+	const q = document.querySelector(".timore");
+	if (q) q.hidden = tiDrop !== "more";
+}
+function tiMark(d) {
+	for (const k of [
+		"see",
+		"drop",
+		"map",
+		"df",
+		"zo",
+		"ch"
+	]) if (d[k] !== undefined) tiKey = `[data-${k}="${d[k]}"]`;
+}
+var tiReset = () => {
+	tiSee = tiDrop = "";
+};
+function tiTurn(v) {
+	const L = Object.keys(CH), i = L.indexOf(tiSeen()), j = v === "1" || v === "-1" ? (i + +v + L.length) % L.length : L.indexOf(v);
+	if (j < 0) return "";
+	TI.from = v === "1" || v === "-1" ? +v : Math.sign(j - i);
+	tiSee = L[j];
+	return M.own[tiSee] ? tiSee : "";
+}
+function tiClick(d) {
+	if (d.drop) {
+		tiOpen(d.drop);
+		return true;
+	}
+	return false;
+}
+function titleLeave() {
+	if (mode !== "menu") return;
+	tiReset();
+	TI.go = 0;
+	document.body.classList.toggle("tigo", true);
+}
+var tiSkip = (e) => {
+	if (TI.go < 0 || !tiHeld()) return;
+	TI.go = TI_GO;
+	e.stopPropagation();
+	e.preventDefault();
+};
+addEventListener("keydown", tiSkip, true);
+addEventListener("pointerdown", tiSkip, true);
+var tiOn = false;
+function tiSwitch(v) {
+	if (tiOn === v) return;
+	tiOn = v;
+	document.body.classList.toggle("ti", v);
+	if (!v) tiFree();
+	else {
+		tiLast = 0;
+		tiDirty = true;
+		document.fonts?.load("40px \"Ma Shan Zheng\"", TI_WORDS).then(titleDirty, () => {});
+	}
+}
+function titleFrame(now) {
+	if (mode !== "menu" && TI.go < 0) {
+		tiSwitch(false);
+		return false;
+	}
+	tiSwitch(true);
+	const home = tiHome(), lv = qualNow(), gap = lv >= 2 ? 48 : 31, dt = Math.min(.1, (now - tiLast) / 1e3);
+	if (TI.go >= 0) {
+		if (tiLast) TI.go += dt;
+		if (TI.go >= TI_GO || !tiHeld()) {
+			TI.go = -1;
+			tiGlow = calm ? 0 : TI_OUT;
+			document.body.classList.toggle("tigo", false);
+			if (mode !== "menu") {
+				tiSwitch(false);
+				return false;
+			}
+		}
+	} else if (tiLast && !tiDirty && (!home || calm || now - tiLast < gap)) return true;
+	tiLast = now;
+	tiDirty = false;
+	if (home || TI.go >= 0) TI.t += dt;
+	TI.lv = lv;
+	const w = innerWidth, h = innerHeight, r = home && document.querySelector(".tiwho")?.getBoundingClientRect();
+	if (r?.height) tiFoot = Math.round(r.top) - (h <= 520 ? 2 : 8);
+	if (!(tiFoot > h * .3 && tiFoot < h)) tiFoot = Math.round(h * .8);
+	tiDraw(TI, w, h, tiFoot);
+	return true;
+}
+function titleGlow(dt) {
+	if (tiGlow <= 0) return;
+	tiFlash(tiGlow / TI_OUT);
+	tiGlow -= dt;
+}
+addEventListener("resize", () => {
+	tiFit();
+	tiDirty = true;
+});
+addEventListener("keydown", (e) => {
+	if (!tiHome() || TI.go >= 0 || e.target?.closest?.("input, textarea")) return;
+	const at = document.activeElement, inBox = at?.closest?.(".tidrop, .timore");
+	if (e.code === "Escape" && tiDrop) {
+		const k = tiDrop;
+		tiOpen(k);
+		$("card").querySelector(`[data-drop="${k}"]`)?.focus();
+		e.stopImmediatePropagation();
+	} else if (!inBox && (e.code === "ArrowLeft" || e.code === "ArrowRight")) {
+		e.preventDefault();
+		$("card").querySelector(`.tiar[data-see="${e.code === "ArrowLeft" ? -1 : 1}"]`)?.click();
+	} else if (e.code === "Enter" && !e.repeat && (!at || at === document.body)) $("acts").children[0]?.click();
+});
+$("panel").addEventListener("pointermove", (e) => {
+	TI.px = e.clientX;
+	TI.py = e.clientY;
+});
+$("panel").addEventListener("pointerdown", (e) => {
+	if (!tiHome()) return;
+	const el = e.target;
+	if (tiDrop && !el.closest(".tidrop, .timore, [data-drop], #acts > button")) tiOpen(tiDrop);
+	if (el.closest("button, .tidrop, .timore") || !tiHeld()) return;
+	const [x, y, h] = tiNianAt(TI);
+	if (Math.abs(e.clientX - x) < h * .5 && e.clientY > y - h && e.clientY < y - h * .3 && TI.t - TI.boo > 2.4) {
+		TI.boo = TI.t;
+		sfx("pop");
+		tiDirty = true;
+	}
+});
+var tiState = () => ({
+	...TI,
+	see: tiSeen(),
+	drop: tiDrop,
+	held: tiHeld(),
+	cw: main.canvas?.width
+});
+
+// src/gallery-data.ts
+var galGod1;
+var galUse = (o) => {
+	galGod1 = o;
+};
+var GAL_TABS = [
+	["foe", "妖怪"],
+	["boss", "Boss"],
+	["god", "神明"],
+	["role", "角色"],
+	["wp", "武器"],
+	["etc", "其他"],
+	["ach", "成就"]
+];
+var TALK = {
+	nian: ["年兽家的小辈，成群结队来凑热闹。个头不大，衣服倒是一人一身。", "传说年兽怕红、怕火、怕响，所以过年贴红纸、点灯笼、放鞭炮。"],
+	bat: ["从房梁上剪下来的，翅膀一扇就飘过来，院墙拦不住它。", "“蝠”和“福”同音，老年画里常画五只蝙蝠，叫五福临门。"],
+	ghost: ["挂了一年没人摘的灯笼，自己下来找你了。嘴张着，是它先被你吓了一跳。"],
+	stone: ["山里来的馋猴子，一条腿蹦着走，手里抱着刚偷来的东西，挨打也不肯放。", "《荆楚岁时记》说，正月初一鸡一叫就起来，在院子里放爆竹，为的就是赶走山臊。"],
+	bomber: ["一脸不高兴的爆竹，走到你跟前就要炸，谁劝都不听。", "最早的爆竹真是竹子：把竹节扔进火里烧，“啪”一声爆开。"],
+	coward: ["胆子比米粒还小，被追急了蹲下抱头。可你要是背过身去，它马上就觉得自己又行了。"],
+	jinx: ["它也不想的。走到哪儿，哪儿就掉瓦片。"],
+	dice: ["临走还要跟你赌最后一把。", "骰子上的一点和四点，按老规矩是涂成红色的。"],
+	drunk: ["从年夜饭桌上晃出来，怀里还抱着没喝完的那坛。"],
+	sleepy: ["守岁守到一半就不行了，走着走着能睡着，还把旁边的人一起带困。", "除夕夜一家人不睡觉，等着新年到，就叫守岁。"],
+	miser: ["一个铜板都舍不得掉。跑起来钱袋子叮当响，比它自己还慌。"],
+	jiang: ["讲究礼数的僵尸，跳过来就是一个大礼，震得地都抖。", "拱手作揖是老式的拜年礼。"],
+	gao: ["软乎乎的，一巴掌下去变三个，个个都想粘着你。", "“年糕”听着像“年高”，吃了图个一年比一年高。"],
+	gao2: ["年糕怪散开的小块，跑得比大的快，照样粘人。", "“年糕”听着像“年高”，吃了图个一年比一年高。"],
+	brat: ["亲戚家的孩子，兜里永远有鞭炮，扔的时候从来不看人。"],
+	jing: ["一面成了精的老铜镜，照见谁就变成谁，学得还挺像。", "古人相信镜子能照出妖怪的原形，照妖镜就是这么来的。"],
+	xi: ["一只眼的大块头，横冲直撞，年夜里头一个上门捣乱的。", "民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。"],
+	king: ["黑乎乎胖墩墩，披着小花被，专挑除夕夜来摸小孩的头。其实它怕铜钱。", "压岁钱早先有个说法叫“压祟钱”：枕头边放几枚铜钱，祟就不敢来了。"],
+	boss: ["村里人怕了它一辈子。红灯笼、铜锣、长鞭炮都能吓掉它一层纸，撕到最后，里头就是个穿肚兜的胖娃娃。", "传说年兽怕红、怕火、怕响，贴春联、放鞭炮都是用来吓它的。"],
+	boss2: ["换了一身真家伙回来的年兽，更凶，也更爱面子。撕开看看，它还有别的衣裳。"],
+	guanyin: ["一片柳叶，一点清水，身上的伤就好了大半。"],
+	shengshang: ["专捉小鬼的大胡子，妖怪见了他的像都绕着走。", "传说唐玄宗梦见钟馗捉鬼，醒来叫吴道子照着画了一张，后来家家都贴。"],
+	zuzong: ["太爷爷太奶奶都在天上看着呢，谁敢欺负自家孩子。", "不少人家除夕要摆供，请祖宗回家一起过年。"],
+	mazu: ["海上的人都信她，掉进浪里也有她伸手拉一把。", "妈祖本名林默，传说是福建湄洲岛人，农历三月二十三是她的生日。"],
+	laotian: ["抬头三尺有神明，老天爷今晚站在你这边。", "闽南和台湾，正月初九要拜天公。"],
+	huang: ["圣旨一到，闲杂妖等退下。将军带着官兵把你围在中间护着。", "明清的圣旨，开头常写“奉天承运皇帝诏曰”。"],
+	caishen: ["推门就笑，进门就给，哪家都抢着接。", "好多地方正月初五放鞭炮，迎财神。"],
+	yuelao: ["手里一团红线，见谁都想牵一对，连妖怪也不放过。", "唐代故事《定婚店》里，月下老人用红绳拴住两个人的脚，他俩就成了一家。"],
+	menshen: ["一个白脸使锏，一个黑脸使鞭，往门口一站，谁也别想进。", "秦叔宝和尉迟恭是唐太宗的大将，传说替他守过夜，后来就被画在了门上。"],
+	nezha: ["两个丸子头，一对风火轮，跑到哪儿烧到哪儿。", "《封神演义》里，哪吒的身子是用莲花重新做的。"],
+	erlang: ["额头上那只眼睛一睁，什么都藏不住。哮天犬先扑上去了。", "戏台和小说里的二郎神，多半有第三只眼，身边跟着哮天犬。"],
+	wukong: ["吹口气，变成你手里的家伙，照着妖怪就是一下大的。", "《西游记》里，金箍棒原是东海龙宫的定海神针。"],
+	mengpo: ["“喝了吧，趁热。”喝完就忘掉一样本事，好重新挑。", "传说人走过奈何桥，喝一碗孟婆汤，前世的事就都忘了。"],
+	yanwang: ["翻了翻生死簿，叹口气：先别来，再给你一会儿工夫。", "民间说，谁能活多久都记在阎王的生死簿上。"],
+	laojun: ["炉子一开，丹香满院，你手里的家伙自己就长了本事。", "《西游记》里，孙悟空偷吃过他的金丹，还在他的炼丹炉里被烧了四十九天。"],
+	leigong: ["一个敲，一个照，配合了几千年，从来没劈歪过。", "民间说雷公管打雷，电母拿着镜子照出闪电。"],
+	longwang: ["打个喷嚏就是一场雨。大年三十被请出来，还有点不好意思。", "从前天旱，各地的人会去龙王庙求雨。"],
+	tudi: ["矮个子老头，拐杖往地上一戳，哪儿埋着宝贝他全知道。", "不少地方在农历二月二给土地公过生日。"],
+	fulushou: ["三位一块儿来，福气、官运、长寿一样不落。", "福星管福气，禄星管官运，寿星管长寿；大脑门、捧着仙桃的就是寿星。"],
+	lion: ["顶着狮头满院子跑，人小胆子大，红灯笼底下就数他最精神。", "采青是南狮的拿手戏：狮子把生菜叼下来再吐出去，图个“生财”。"],
+	dragon: ["一个人就敢舞一条龙。龙是吃出来的，越吃越长。", "舞龙的龙身，节数多半是单数。"],
+	stilts: ["站得高，看得远，脚底下的小妖怪够都够不着。", "踩高跷在北方的庙会和秧歌队里最常见。"],
+	smith: ["话不多，手里一勺铁水泼出去，半个天都亮了。", "打铁花是河南确山一带的老手艺，已经是国家级的非物质文化遗产。"],
+	chef: ["妖怪来了也得等他把这锅炒完。年夜饭，天大的事。", "年夜饭上的鱼常常要留一点，图个年年有余。"],
+	cub: ["年兽家最小的那个。不想吓人，只想挤进来一起看灯笼。"],
+	cracker: ["过年头一样要备的东西，见谁炸谁。", "最早的爆竹真是竹子，扔进火里烧，“啪”一声爆开。"],
+	lantern: ["绕着你转的几团红火，靠近的都烫一下。"],
+	gong: ["一声震出老远，妖怪最怕这个响。", "年兽的传说里，敲锣打鼓就是用来吓它的。"],
+	thunder: ["一张黄纸画几笔，天上就劈下来。"],
+	scissors: ["剪窗花的那把，剪起妖怪来也利索。", "不少地方有正月里不动剪刀的老讲究。"],
+	firework: ["抬头看，好看；底下的妖怪可不这么想。", "南宋的临安城，过节就已经有人放烟火了。"],
+	ironI: ["一勺滚烫的铁水，泼出去满天开花。", "打铁花是河南确山一带的老手艺。"],
+	censer: ["烟慢悠悠的，走过的地方谁也别想好好待着。", "过年抢着烧新年第一炷香，叫烧头香。"],
+	skewer: ["一签子出去串上一串，酸的甜的都有，还有几个嗷嗷叫的。"],
+	dumpling: ["刚出锅，小心烫。", "饺子包得像元宝，吃了图个招财。"],
+	laba: ["熬了一早上，稠得能立住勺子。", "腊月初八喝腊八粥，喝完就算进了年关。"],
+	wine: ["一口下去浑身是劲，就是路有点歪。", "古人正月初一喝屠苏酒，从年纪最小的先喝。"],
+	cake: ["粘牙，也粘妖怪。", "“年糕”听着像“年高”，吃了图个一年比一年高。"],
+	packet: ["红纸包着，捏一捏，厚的。"]
+};
+var SKIN_NAME = {
+	nian: [
+		"原样",
+		"虎头帽",
+		"红围巾",
+		"顶小鞭炮",
+		"瓜皮帽",
+		"提小灯笼",
+		"举福字"
+	],
+	bat: [
+		"原样",
+		"梅花",
+		"铜钱",
+		"祥云",
+		"回纹",
+		"倒贴福"
+	],
+	ghost: [
+		"原样",
+		"宫灯",
+		"鲤鱼灯",
+		"兔子灯",
+		"莲花灯",
+		"冬瓜灯"
+	],
+	stone: [
+		"抱盐罐",
+		"抱鲤鱼",
+		"戴瓜皮帽",
+		"拿糖葫芦",
+		"抱元宝",
+		"抱腊肠"
+	],
+	bomber: [
+		"原样",
+		"二踢脚",
+		"窜天猴",
+		"贴春字",
+		"麻雷子",
+		"挂小鞭"
+	]
+};
+var FOE_LOOK = {
+	coward: () => [
+		{
+			n: "原样",
+			s: SP.coward
+		},
+		{
+			n: "蹲下抱头",
+			s: SP.cowardCower
+		},
+		{
+			n: "又行了",
+			s: SP.cowardBrave
+		}
+	],
+	miser: () => [{
+		n: "原样",
+		s: SP.miser
+	}, {
+		n: "抱着钱跑",
+		s: SP.miserRun
+	}],
+	boss: () => nianLooks("boss", "原样", ["青花瓷", "大花袄"], "红肚兜"),
+	boss2: () => nianLooks("boss2", "真身", ["锦鲤", "虎头帽"], "绿肚兜")
+};
+var nianLooks = (k, first, mid, last) => [
+	{
+		n: first,
+		s: SP[k]
+	},
+	...NIAN_SP[k].lay.flatMap((o, i) => [{
+		n: mid[i],
+		s: o.idle
+	}, {
+		n: mid[i] + "，抱头跑",
+		s: o.run
+	}]),
+	{
+		n: last,
+		s: NIAN_SP[k].bare
+	}
+];
+var foeLooks = (k) => {
+	if (FOE_LOOK[k]) return FOE_LOOK[k]();
+	const L = SKIN[k];
+	if (!L) return [{
+		n: "原样",
+		s: SP[k]
+	}];
+	return [...L.map((s, i) => ({
+		n: SKIN_NAME[k]?.[i] || `第 ${i + 1} 款`,
+		s
+	})), {
+		n: "少见的金款",
+		s: SKIN_RARE[k]
+	}];
+};
+var GOD_LOOK = {
+	huang: () => [{
+		n: "将军",
+		s: SP.general
+	}, {
+		n: "官兵",
+		s: SP.guard
+	}],
+	yuelao: () => [{
+		n: "月老",
+		s: galGod1.yueMan
+	}],
+	menshen: () => [
+		{
+			n: "秦叔宝",
+			s: galGod1.menMen[0][0]
+		},
+		{
+			n: "秦叔宝挥锏",
+			s: galGod1.menMen[0]
+		},
+		{
+			n: "尉迟恭",
+			s: galGod1.menMen[1][0]
+		},
+		{
+			n: "尉迟恭挥鞭",
+			s: galGod1.menMen[1]
+		}
+	],
+	nezha: () => [{
+		n: "哪吒",
+		s: galGod1.nezKid
+	}],
+	erlang: () => [{
+		n: "二郎神",
+		s: galGod1.erMan
+	}, {
+		n: "哮天犬",
+		s: galGod1.erDog
+	}],
+	wukong: () => [{
+		n: "孙悟空",
+		s: SP.g2wk
+	}],
+	mengpo: () => [{
+		n: "孟婆",
+		s: SP.g2mp
+	}],
+	yanwang: () => [{
+		n: "阎王",
+		s: SP.g2yw
+	}],
+	laojun: () => [{
+		n: "太上老君",
+		s: SP.g2lj
+	}, {
+		n: "炼丹炉",
+		s: SP.g2lu
+	}],
+	leigong: () => [{
+		n: "雷公",
+		s: SP.g3Lei
+	}, {
+		n: "电母",
+		s: SP.g3Dian
+	}],
+	longwang: () => [{
+		n: "龙王",
+		s: SP.g3Long
+	}],
+	tudi: () => [{
+		n: "土地公",
+		s: SP.g3Tu
+	}],
+	fulushou: () => [
+		{
+			n: "福星",
+			s: SP.g3Fu
+		},
+		{
+			n: "禄星",
+			s: SP.g3Lu
+		},
+		{
+			n: "寿星",
+			s: SP.g3Shou
+		}
+	]
+};
+var roleLooks = (k) => [
+	{
+		n: "平时",
+		s: SP[k]
+	},
+	...k === "cub" ? [{
+		n: "吓一跳",
+		s: SP.cubJ
+	}] : [],
+	...k === "lion" ? [{
+		n: "变身：" + MORPH.lion.n,
+		s: SP.lion2
+	}, {
+		n: "狮王飞扑",
+		s: SP.lionLeap
+	}] : [],
+	...k === "dragon" ? [{
+		n: "化成金龙",
+		s: SP.dragon2
+	}] : [],
+	...k !== "lion" && MORPH[k] ? [{
+		n: "变身：" + MORPH[k].n,
+		s: SP[k + "2"]
+	}] : []
+];
+function galItems(all) {
+	const S = M.seen, out = [], foeD = {
+		...FOES,
+		...FOE_EXTRA
+	}, add = (g, sec, k, n, d, ok, how, look, count = true) => out.push({
+		id: `${g}.${k}`,
+		g,
+		sec,
+		n,
+		d,
+		folk: "",
+		ok: !!(all || ok),
+		how,
+		look,
+		count
+	});
+	for (const k of Object.keys(ENAME)) {
+		const big = [
+			"xi",
+			"king",
+			"boss",
+			"boss2"
+		].includes(k);
+		add(big ? "boss" : "foe", "", k, ENAME[k], foeD[k]?.d || "", S[k], k === "boss2" ? "噩梦难度打败年兽后现身" : "遇到一次就点亮", foeLooks(k));
+	}
+	for (const k of Object.keys(GOD)) add("god", "", k, GOD[k].n, GOD[k].d, M.god[k], "请神明时选它一次", [...GOD_LOOK[k]?.() || [], {
+		n: "印章",
+		s: SP[k]
+	}]);
+	for (const k of Object.keys(CH)) {
+		const hid = CH[k].hide && !M.own[k], more = k === "dragon" || k === "chef" || k === "cub";
+		add("role", "", k, CH[k].n, more ? `${roleDex(k)}。生命 ${CH[k].hp}` : `${CH[k].d}。${roleDex(k)}`, !hid, CH[k].hide || "", hid && !all ? [{
+			n: "",
+			s: SP[k]
+		}] : roleLooks(k));
+	}
+	for (const k of Object.keys(WP)) {
+		const w = WP[k];
+		add("wp", "", k, w.n, `${w.d}。配${PS[w.pair].n}进化成${w.ev}${w.ev2 ? `或${w.ev2}` : ""}`, S[k], "拿到一次就点亮", [{
+			n: "",
+			s: SP[k]
+		}]);
+	}
+	for (const k of zdKeys) add("etc", "生肖（开局选一个，大招多一招）", k, `${ZOO[k].n} · ${ZOO[k].s}`, `${ZOO[k].d(0)}。平时：${ZOO[k].p()}`, 1, "", [{
+		n: "",
+		s: SP[zdIcon(k)]
+	}], false);
+	const met = M.hap?.met || {};
+	for (const [k, v] of Object.entries(HAPS)) add("etc", "年俗见闻", "hap_" + k, v.n, v.d, met[k], "还没碰上", [{
+		n: "",
+		s: SP[v.icon]
+	}]);
+	for (const [k, v] of Object.entries({
+		...FOOD,
+		...ITEM
+	})) add("etc", "补给和道具", k, v[1], v[2], S[k], "吃到或捡到一次就点亮", [{
+		n: "",
+		s: SP[k]
+	}]);
+	for (const [t, o, f] of [
+		[
+			"上联",
+			CP_U,
+			(k) => cpTextU(k, 1, "")
+		],
+		[
+			"下联",
+			CP_L,
+			(k) => cpTextL(k, 1)
+		],
+		[
+			"横批",
+			CP_B,
+			(k) => CP_B[k].d()
+		]
+	]) for (const k of Object.keys(o)) {
+		const s = SP[(t === "上联" ? "cp_u_" : t === "下联" ? "cp_l_" : "cp_") + k];
+		add("etc", "春联（捡红纸，自己配）", t + k, o[k].s, `${t}：${f(k)}`, 1, "", [{
+			n: "",
+			s: s || SP.couplet
+		}], false);
+	}
+	if (all) {
+		for (const k of Object.keys(PS)) add("etc", "宝物", "ps_" + k, PS[k].n, PS[k].d, 1, "", [{
+			n: "",
+			s: SP[k]
+		}], false);
+		for (const k of Object.keys(SK)) add("etc", "身手", "sk_" + k, SK[k].n, SK[k].d(0), 1, "", [{
+			n: "",
+			s: SP[k]
+		}], false);
+		for (const k of Object.keys(UP)) add("etc", "小属性", "up_" + k, UP[k].n, UP[k].d, 1, "", [{
+			n: "",
+			s: SP[k]
+		}], false);
+	}
+	return out;
+}
+var galTalk = (o) => {
+	const t = TALK[o.id.slice(o.id.indexOf(".") + 1)];
+	return [t?.[0] || "", t?.[1] || ""];
+};
+var galFront = (o) => {
+	const s = o.look[0].s;
+	return Array.isArray(s) ? s[0] : s;
+};
+
+// src/gallery-view.ts
+var GV_TONE = {
+	foe: [
+		"#17163f",
+		"#4b3c90",
+		"#8f7ae0",
+		"#2b2766"
+	],
+	boss: [
+		"#2c0714",
+		"#a3202a",
+		"#f2a63e",
+		"#560f1c"
+	],
+	god: [
+		"#6d0d16",
+		"#dd4632",
+		"#ffd569",
+		"#8f1720"
+	],
+	role: [
+		"#0b3f44",
+		"#22958a",
+		"#ffdc8f",
+		"#12585a"
+	],
+	wp: [
+		"#0f2d52",
+		"#2c7aa6",
+		"#ffcf70",
+		"#173f68"
+	],
+	etc: [
+		"#5b2410",
+		"#cf7a30",
+		"#ffe6ab",
+		"#7d3716"
+	]
+};
+var gv = null;
+var gvState = () => gv && {
+	id: gv.L[gv.i].id,
+	f: gv.f,
+	n: gv.L.length,
+	looks: gv.L[gv.i].look.length
+};
+var gvHalo = (c, bg) => {
+	for (let i = 0; i < 36; i++) {
+		const a = i / 36 * TAU, r = i % 2 ? 96 : 90;
+		g.globalAlpha = .5;
+		ell(Math.cos(a) * r, Math.sin(a) * r, i % 2 ? 7 : 4.6, 2.6, c, a);
+	}
+	g.globalAlpha = .34;
+	for (let i = 0; i < 24; i++) {
+		const a = i / 24 * TAU;
+		circ(Math.cos(a) * 78, Math.sin(a) * 78, 10.6, c);
+	}
+	circ(0, 0, 78, c);
+	g.globalAlpha = 1;
+	arc(bg, 1.6, 0, 0, 80, 0, TAU);
+	for (let i = 0; i < 12; i++) {
+		const a = i / 12 * TAU;
+		g.save();
+		g.rotate(a);
+		g.translate(0, -68);
+		g.globalAlpha = .85;
+		swirl(bg, 1.7, -5, 0, 5.4);
+		swirl(bg, 1.7, 5, 0, 5.4, -1);
+		line(bg, 1.7, 0, 5, 0, 10);
+		circ(0, -8, 1.7, bg);
+		g.restore();
+	}
+	g.globalAlpha = .55;
+	arc(bg, 1.2, 0, 0, 55, 0, TAU);
+	for (let i = 0; i < 24; i++) {
+		const a = (i + .5) / 24 * TAU;
+		ell(Math.cos(a) * 49, Math.sin(a) * 49, 4.6, 1.5, bg, a);
+	}
+	g.globalAlpha = 1;
+	const l = g.createRadialGradient(0, 0, 0, 0, 0, 60);
+	l.addColorStop(0, "#fffbe6f0");
+	l.addColorStop(.45, "#fff2c0a0");
+	l.addColorStop(1, "#fff2c000");
+	g.fillStyle = l;
+	g.fillRect(-60, -60, 120, 120);
+};
+var gvCloud = (x, y, k, c, e) => {
+	g.save();
+	g.translate(x, y);
+	g.scale(k, k);
+	for (const [a, b, r] of [
+		[
+			-54,
+			8,
+			20
+		],
+		[
+			-28,
+			-6,
+			26
+		],
+		[
+			6,
+			-14,
+			32
+		],
+		[
+			38,
+			-2,
+			25
+		],
+		[
+			62,
+			10,
+			18
+		]
+	]) circ(a, b, r, c);
+	g.fillStyle = c;
+	g.fillRect(-74, 6, 154, 60);
+	for (const [a, b, r, d] of [
+		[
+			-28,
+			-4,
+			15,
+			1
+		],
+		[
+			8,
+			-11,
+			20,
+			-1
+		],
+		[
+			40,
+			0,
+			14,
+			1
+		]
+	]) swirl(e, 2.2, a, b, r, d);
+	g.restore();
+};
+function gvLay(w, h) {
+	const r = gv.el.querySelector(".gv-txt").getBoundingClientRect(), side = r.width < w * .7;
+	const aw = side ? r.left : w, ah = side ? h : r.top;
+	return {
+		x: aw / 2,
+		y: ah * (side ? .5 : .53),
+		aw,
+		ah,
+		r: Math.min(aw * .46, ah * .44)
+	};
+}
+function gvArtFree() {
+	gv.art.forEach(bigFree);
+	gv.art = [];
+}
+function gvBake(w, h, z) {
+	const o = gv.L[gv.i], q = gvLay(w, h), size = [
+		w,
+		h,
+		z,
+		q.aw | 0,
+		q.ah | 0
+	].join(), key = [
+		size,
+		o.id,
+		gv.f,
+		o.ok
+	].join();
+	const tone = size + o.g;
+	if (gv.tone !== tone) {
+		gv.tone = tone;
+		bigFree(gv.halo);
+		bigFree(gv.back);
+		const [edge, mid, c, cl] = GV_TONE[o.g] || GV_TONE.etc, hr = Math.min(q.r * 1.28, 520);
+		gv.halo = bigOn(210, 210, hr * 2 * Math.min(z, 1.5) / 210, () => {
+			g.translate(105, 105);
+			gvHalo(c, mid);
+		});
+		gv.back = bigOn(w, h, Math.min(z, 1.5), () => {
+			const l = g.createRadialGradient(q.x, q.y, 10, q.x, q.y, Math.max(w, h) * .75);
+			l.addColorStop(0, mid);
+			l.addColorStop(1, edge);
+			g.fillStyle = l;
+			g.fillRect(0, 0, w, h);
+			g.save();
+			g.translate(q.x, q.y);
+			g.globalAlpha = .07;
+			g.fillStyle = c;
+			for (let i = 0; i < 20; i++) {
+				const a = i / 20 * TAU, R = Math.max(w, h) * 1.2;
+				g.beginPath();
+				g.moveTo(0, 0);
+				g.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+				g.lineTo(Math.cos(a + .13) * R, Math.sin(a + .13) * R);
+				g.fill();
+			}
+			g.restore();
+			for (let i = 0; i < w * h / 9e3; i++) {
+				g.globalAlpha = .18 + .4 * hash(i, 9);
+				g.save();
+				g.translate(hash(i, 1) * w, hash(i, 2) * h);
+				g.rotate(hash(i, 3) * TAU);
+				g.fillStyle = "#ffd98a";
+				g.fillRect(-2, -1.2, 2 + 4 * hash(i, 4), 2.4);
+				g.restore();
+			}
+			g.globalAlpha = 1;
+			const k = clamp(q.r / 170, .6, 1.7), fy = q.y + q.r * .98;
+			gvCloud(q.x - q.r * 1.02, fy + 6 * k, k * .95, cl, c + "88");
+			gvCloud(q.x + q.r * 1.02, fy + 12 * k, k * 1.05, cl, c + "88");
+			g.fillStyle = cl;
+			g.fillRect(0, fy + 40 * k, w, h);
+			if (w > 600 && h > 420) for (const [x, y, dx, dy] of [
+				[
+					16,
+					16,
+					1,
+					1
+				],
+				[
+					16,
+					h - 16,
+					1,
+					-1
+				],
+				[
+					w - 16,
+					16,
+					-1,
+					1
+				],
+				[
+					w - 16,
+					h - 16,
+					-1,
+					-1
+				]
+			]) line(GOLD, 2.4, x, y + dy * 46, x, y, x + dx * 46, y, x + dx * 46, y + dy * 20, x + dx * 20, y + dy * 20, x + dx * 20, y + dy * 32);
+		});
+	}
+	if (gv.key !== key) {
+		gvArtFree();
+		gv.key = key;
+		const s = o.look[gv.f].s, L = (Array.isArray(s) ? s : [s]).slice(0, o.ok ? 2 : 1), ph = Math.min(q.r * 1.72, q.r * 1.95 * L[0].h / L[0].w);
+		gv.art = L.map((a) => bigArt(a, Math.min(1500, ph * z), o.ok ? "" : "#1c1736"));
+	}
+	return q;
+}
+function gvDraw(now) {
+	if (!gv) return;
+	requestAnimationFrame(gvDraw);
+	const w = innerWidth, h = innerHeight, z = Math.min(2, devicePixelRatio || 1);
+	if (!gv.dirty && (calm || now - gv.last < 31)) return;
+	gv.t += gv.last ? Math.min(.1, (now - gv.last) / 1e3) : 0;
+	gv.last = now;
+	gv.dirty = false;
+	if (gv.cv.width !== Math.round(w * z) || gv.cv.height !== Math.round(h * z)) {
+		gv.cv.width = Math.round(w * z);
+		gv.cv.height = Math.round(h * z);
+	}
+	const old = g, o = gv.L[gv.i], q = gvBake(w, h, z);
+	setG(gv.cv.getContext("2d"));
+	try {
+		g.setTransform(z, 0, 0, z, 0, 0);
+		g.globalAlpha = 1;
+		g.drawImage(gv.back, 0, 0, w, h);
+		const R = Math.min(q.r * 1.28, 520), t = gv.t;
+		g.save();
+		g.translate(q.x, q.y);
+		g.rotate(calm ? 0 : t * .07);
+		g.globalAlpha = o.ok ? 1 : .4;
+		g.drawImage(gv.halo, -R, -R, R * 2, R * 2);
+		g.restore();
+		if (!calm) for (let i = 0; i < 16; i++) {
+			const u = (t * (.05 + .04 * hash(i, 21)) + hash(i, 22)) % 1;
+			g.globalAlpha = Math.sin(u * Math.PI) * .8;
+			circ(q.x + (hash(i, 23) - .5) * q.r * 2.6 + Math.sin(t + i) * 9, q.y + q.r * (1 - 2.1 * u), 1.4 + 2 * hash(i, 24), "#ffe6a0");
+		}
+		g.globalAlpha = 1;
+		const e = calm ? 1 : clamp((t - gv.at) / .34, 0, 1), pop = 1 - (1 - e) ** 3 * (1 - e * 1.6), j = calm ? 0 : clamp((t - gv.hop) / .5, 0, 1), up = Math.sin(j * Math.PI) * q.r * .24, br = calm ? 0 : Math.sin(t * 2) * .012, two = gv.art.length > 1 && !calm ? (t * 3.4 | 0) % 2 : 0, c = gv.art[two], ch = c.height / z, cw = c.width / z, foot = q.y + ch / 2;
+		ell(q.x, foot - ch * .015, cw * (.36 - up / q.r / 4), ch * .045, "#00000040");
+		g.save();
+		g.translate(q.x + gv.dir * (1 - e) ** 2 * q.r * .6, foot - up);
+		g.rotate(calm ? 0 : Math.sin(t * 1.1) * .018 + gv.dir * (1 - e) * .12);
+		g.scale((.7 + .3 * pop) * (1 - br), (.7 + .3 * pop) * (1 + br));
+		g.globalAlpha = clamp(e * 2, 0, 1);
+		g.drawImage(c, -cw / 2, -ch, cw, ch);
+		if (!o.ok) {
+			g.font = `400 ${ch * .42}px "Ma Shan Zheng",KaiTi,serif`;
+			g.textAlign = "center";
+			g.textBaseline = "middle";
+			g.fillStyle = "#ffe3a0";
+			g.fillText("？", 0, -ch * .48);
+			g.textBaseline = "alphabetic";
+		}
+		g.restore();
+		g.globalAlpha = 1;
+	} finally {
+		setG(old);
+	}
+}
+var gvEsc = (s) => s.replace(/</g, "&lt;");
+function gvText() {
+	const o = gv.L[gv.i], [say, folk] = o.ok ? galTalk(o) : ["", ""], box = gv.el.querySelector(".gv-txt"), tab = GAL_TABS.find((q) => q[0] === o.g)[1];
+	box.innerHTML = `<small>${tab}　${gv.i + 1} / ${gv.L.length}</small><h2>${o.ok ? gvEsc(o.n) : "？？？"}</h2>${o.ok && o.look.length > 1 ? `<div class="gv-looks" role="group" aria-label="换个样子看">${o.look.map((q, i) => `<button type="button" data-gf="${i}" class="${i === gv.f ? "on" : ""}" aria-pressed="${i === gv.f}" aria-label="${q.n}" title="${q.n}"><img alt="" src="${(Array.isArray(q.s) ? q.s[0] : q.s).url}"></button>`).join("")}</div><p class="gv-look" aria-live="polite">${o.look[gv.f].n}</p>` : ""}${o.ok ? `${say ? `<p class="gv-say">${say}</p>` : ""}${o.d ? `<p>${o.d}${/[。！？]$/.test(o.d) ? "" : "。"}</p>` : ""}${folk ? `<p class="gv-folk"><b>民俗</b>${folk}</p>` : ""}` : `<p class="gv-say">${o.how}</p>`}`;
+	box.scrollTop = 0;
+}
+function gvTurn(d) {
+	if (!gv) return;
+	gv.i = (gv.i + d + gv.L.length) % gv.L.length;
+	gv.f = 0;
+	gv.dir = d;
+	gv.at = gv.t;
+	gv.dirty = true;
+	gvText();
+	sfx("paper");
+}
+function gvLook(i) {
+	const L = gv?.L[gv.i].look;
+	if (!L?.[i] || !gv.L[gv.i].ok) return;
+	gv.f = i;
+	gv.dir = 0;
+	gv.at = gv.t;
+	gv.dirty = true;
+	for (const b of gv.el.querySelectorAll("[data-gf]")) {
+		b.classList.toggle("on", +b.dataset.gf === i);
+		b.setAttribute("aria-pressed", String(+b.dataset.gf === i));
+		if (+b.dataset.gf === i) b.scrollIntoView?.({
+			block: "nearest",
+			inline: "nearest"
+		});
+	}
+	const p = gv.el.querySelector(".gv-look");
+	if (p) p.textContent = L[i].n;
+}
+function gvClose() {
+	if (!gv) return;
+	const o = gv.L[gv.i];
+	gvArtFree();
+	bigFree(gv.halo);
+	bigFree(gv.back);
+	bigFree(gv.cv);
+	gv.el.remove();
+	gv = null;
+	$("panel").inert = false;
+	const c = document.querySelector(`[data-gi="${o.id}"]`);
+	c?.focus?.({ preventScroll: true });
+	c?.scrollIntoView?.({ block: "nearest" });
+}
+function gvOpen(L, o) {
+	gvClose();
+	const el = document.createElement("div"), cv = document.createElement("canvas"), txt = document.createElement("div"), btn = (cls, t, path, fn) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = cls;
+		b.setAttribute("aria-label", t);
+		b.title = t;
+		b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+		b.onclick = fn;
+		return b;
+	};
+	el.id = "gv";
+	el.setAttribute("role", "dialog");
+	el.setAttribute("aria-modal", "true");
+	el.setAttribute("aria-label", "图鉴大图");
+	txt.className = "gv-txt";
+	txt.onclick = (e) => {
+		const b = e.target.closest("[data-gf]");
+		if (b) gvLook(+b.dataset.gf);
+	};
+	const shut = btn("gv-x", "返回图鉴（Esc）", "M6 6l12 12M18 6L6 18", gvClose);
+	el.append(cv, btn("gv-l", "上一个", "M15 4l-8 8 8 8", () => gvTurn(-1)), btn("gv-r", "下一个", "M9 4l8 8-8 8", () => gvTurn(1)), txt, shut);
+	let down = null;
+	cv.addEventListener("pointerdown", (e) => down = {
+		x: e.clientX,
+		y: e.clientY
+	});
+	cv.addEventListener("pointerup", (e) => {
+		if (!down || !gv) return;
+		const dx = e.clientX - down.x, dy = e.clientY - down.y;
+		down = null;
+		if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) gvTurn(dx < 0 ? 1 : -1);
+		else if (Math.hypot(dx, dy) < 12 && gv.L[gv.i].ok) {
+			gv.hop = gv.t;
+			sfx("pop");
+		}
+	});
+	document.body.append(el);
+	$("panel").inert = true;
+	gv = {
+		el,
+		cv,
+		L,
+		i: Math.max(0, L.indexOf(o)),
+		f: 0,
+		t: 0,
+		at: 0,
+		dir: 0,
+		hop: -9,
+		art: [],
+		halo: null,
+		back: null,
+		tone: "",
+		key: "",
+		from: null,
+		last: 0,
+		dirty: true
+	};
+	gvText();
+	shut.focus();
+	requestAnimationFrame(gvDraw);
+}
+addEventListener("resize", () => {
+	if (gv) gv.dirty = true;
+});
+addEventListener("keydown", (e) => {
+	if (!gv) return;
+	if (e.code === "Escape") gvClose();
+	else if (e.code === "ArrowLeft") gvTurn(-1);
+	else if (e.code === "ArrowRight") gvTurn(1);
+	else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+		const n = gv.L[gv.i].look.length;
+		gvLook((gv.f + (e.code === "ArrowUp" ? n - 1 : 1)) % n);
+	} else {
+		if (![
+			"Tab",
+			"Enter",
+			"Space",
+			"KeyM",
+			"KeyF"
+		].includes(e.code)) e.stopImmediatePropagation();
+		return;
+	}
+	e.preventDefault();
+	e.stopImmediatePropagation();
+}, true);
+
+// src/gallery.ts
+var galTab = "foe", galAll = false, galList = [];
+var galAch = () => `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => {
+	const on = galAll || M.ach[k], hid = ACH[k][2] && !on;
+	return `<div class="${on ? "got" : "no"}"><b>${hid ? "？？？" : ACH[k][0]}</b><span>${hid ? "隐藏成就" : ACH[k][1]}</span></div>`;
+}).join("")}</div>`;
+var galSyn = () => `<h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map((s) => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join("")}</div>`;
+var galCard = (o) => `<button type="button" class="gc ${o.ok ? "" : "no"}" data-gi="${o.id}"><i class="ga"></i><b>${o.ok ? o.n : "？？？"}</b><span>${o.ok ? o.d || galTalk(o)[0] : o.how}</span></button>`;
+var galNum = (t) => {
+	if (t === "ach") return [Object.keys(ACH).filter((k) => galAll || M.ach[k]).length, Object.keys(ACH).length];
+	const L = galList.filter((o) => o.g === t && o.count);
+	return [L.filter((o) => t === "role" ? galAll || M.own[o.id.slice(5)] : o.ok).length, L.length];
+};
+function galHtml(all, ach = false) {
+	galAll = all;
+	galList = galItems(all);
+	galTab = ach ? "ach" : galTab === "ach" ? "foe" : galTab;
+	const num = GAL_TABS.map(([k]) => galNum(k)), a = num.slice(0, -1).reduce((n, q) => n + q[0], 0), b = num.slice(0, -1).reduce((n, q) => n + q[1], 0), body = (t) => {
+		if (t === "ach") return galAch();
+		const secs = [...new Set(galList.filter((o) => o.g === t).map((o) => o.sec))];
+		return secs.map((s) => `${s ? `<h2>${s.replace(/（(.*)）/, " <small>$1</small>")}</h2>` : ""}<div class="gl-grid">${galList.filter((o) => o.g === t && o.sec === s).map(galCard).join("")}</div>`).join("") + (t === "wp" ? galSyn() : "");
+	};
+	return `<div class="gl"><div class="gl-tabs" role="tablist">${GAL_TABS.map(([k, n], i) => `<button type="button" role="tab" data-gt="${k}" class="${k === galTab ? "on" : ""}" aria-selected="${k === galTab}">${n}<small>${num[i][0]}/${num[i][1]}</small></button>`).join("")}</div><div class="gl-list" tabindex="-1"><p class="gl-sum">${all ? "点一张看大图" : `已经收集 ${a}/${b}，点一张看大图`}</p>${GAL_TABS.map(([k]) => `<section data-gs="${k}" ${k === galTab ? "" : "hidden"}>${body(k)}</section>`).join("")}</div></div>`;
+}
+var galJob = 0;
+function galDress() {
+	const job = ++galJob, box = $("menu").querySelector(".gl-list");
+	if (!box?.isConnected) return;
+	document.querySelector("[data-gt].on")?.scrollIntoView?.({
+		block: "nearest",
+		inline: "center"
+	});
+	const todo = [];
+	for (const c of box.querySelectorAll(".gc")) {
+		const show = !c.closest("section").hidden, p = c.querySelector(".ga"), cv = p.firstChild;
+		if (show && !cv) todo.push(c);
+		else if (!show && cv) {
+			bigFree(cv);
+			cv.remove();
+		}
+	}
+	const z = Math.min(2, devicePixelRatio || 1), run = () => {
+		if (job !== galJob || !box.isConnected) return;
+		const end = performance.now() + 7;
+		while (todo.length && performance.now() < end) {
+			const c = todo.shift(), o = galList.find((q) => q.id === c.dataset.gi), s = galFront(o), p = c.querySelector(".ga"), h = Math.min(p.clientHeight, p.clientWidth * s.h / s.w), a = bigArt(s, h * z, o.ok ? "" : "#b9a58e");
+			a.style.height = h + "px";
+			p.append(a);
+		}
+		if (todo.length) requestAnimationFrame(run);
+	};
+	run();
+}
+function galGo(t) {
+	if (!GAL_TABS.some((q) => q[0] === t)) return;
+	galTab = t;
+	for (const b of document.querySelectorAll("[data-gt]")) {
+		b.classList.toggle("on", b.dataset.gt === t);
+		b.setAttribute("aria-selected", String(b.dataset.gt === t));
+	}
+	for (const s of document.querySelectorAll("[data-gs]")) s.hidden = s.dataset.gs !== t;
+	const l = document.querySelector(".gl-list");
+	if (l) l.scrollTop = 0;
+	galDress();
+}
+function galClick(b) {
+	const d = b.dataset;
+	if (d.gt) galGo(d.gt);
+	else if (d.gi) {
+		const o = galList.find((q) => q.id === d.gi);
+		if (o) gvOpen(galList.filter((q) => q.g === o.g), o);
+	} else return false;
+	return true;
+}
+addEventListener("keydown", (e) => {
+	const t = e.target;
+	if (!t?.dataset?.gt || !/^Arrow(Left|Right)$/.test(e.code)) return;
+	const i = GAL_TABS.findIndex((q) => q[0] === t.dataset.gt), n = GAL_TABS[(i + (e.code === "ArrowLeft" ? -1 : 1) + GAL_TABS.length) % GAL_TABS.length][0];
+	galGo(n);
+	document.querySelector(`[data-gt="${n}"]`)?.focus();
+});
 
 // src/quips.ts
 var QUIP_GAP = 20;
@@ -25651,9 +29339,11 @@ function labSetup() {
 }
 function labDex() {
 	panel("全图鉴", "这里全部显示，不影响正式图鉴", {
-		html: `<div class="lab-cfg">${dexHtml(true)}</div>`,
+		html: dexHtml(true),
+		back: labSetup,
 		acts: [["返回", labSetup]]
 	});
+	galDress();
 }
 function labToMenu() {
 	labExit();
@@ -26693,13 +30383,13 @@ function svInPage() {
 }
 
 // src/menu.ts
-var chHid = (k) => CH[k].hide && !M.own[k];
 var dayKey = () => {
 	const d = new Date();
 	return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
 };
 function begin(daily, card) {
 	audio();
+	titleLeave();
 	if (P && P.lab) labExit();
 	daily = daily === true;
 	const s = dayKey();
@@ -26749,44 +30439,7 @@ function begin(daily, card) {
 	]] });
 }
 var cost = (k) => 50 * ((M.up[k] || 0) + 1);
-function dexHtml(all) {
-	const it = (k, n, d, ok, tip = "") => `<div class="${ok ? "" : "no"}"><img alt="" src="${icon(k)}"><b>${ok ? n : "？？？"}</b><span>${ok ? d : tip}</span></div>`, how = (k) => k === "boss2" ? "噩梦难度打败年兽后现身" : ENAME[k] ? "遇到一次就点亮" : WP[k] ? "拿到一次就点亮" : "吃到或捡到一次就点亮", S = M.seen;
-	return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH).map((k) => {
-		const on = all || M.ach[k], hid = ACH[k][2];
-		return `<div class="${on ? "" : "no"}"><b>${hid && !on ? "？？？" : ACH[k][0]}</b><span>${hid && !on ? "隐藏成就" : ACH[k][1]}</span></div>`;
-	}).join("")}</div>
-    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map((s) => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join("")}</div>
-    <h2>春联（捡红纸，自己配）</h2><div class="dex a">${[
-		...Object.keys(CP_U).map((k) => [
-			"上联",
-			CP_U[k].s,
-			cpTextU(k, 1, "")
-		]),
-		...Object.keys(CP_L).map((k) => [
-			"下联",
-			CP_L[k].s,
-			cpTextL(k, 1)
-		]),
-		...Object.keys(CP_B).map((k) => [
-			"横批",
-			CP_B[k].s,
-			CP_B[k].d()
-		])
-	].map(([a, b, c]) => `<div><b>${b}</b><span>${a}：${c}</span></div>`).join("")}</div>
-    <h2>角色</h2><div class="dex a ch">${Object.keys(CH).map((k) => chHid(k) && !all ? `<div class="no"><img alt="" src="${icon(k)}"><b>？？？</b><span>${CH[k].hide}</span></div>` : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${k === "dragon" || k === "chef" || k === "cub" ? "" : `${CH[k].d}。`}${roleDex(k)}${k === "dragon" || k === "chef" || k === "cub" ? `。生命 ${CH[k].hp}` : ""}</span></div>`).join("")}</div>
-    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME).map((k) => it(k, ENAME[k], {
-		...FOES,
-		...FOE_EXTRA
-	}[k]?.d || "", all || S[k], how(k))).join("")}</div>
-    <h2>武器</h2><div class="dex">${Object.keys(WP).map((k) => it(k, WP[k].n, `配${PS[WP[k].pair].n}进化成${WP[k].ev}${WP[k].ev2 ? `或${WP[k].ev2}` : ""}`, all || S[k], how(k))).join("")}</div>
-    <h2>神明</h2><div class="dex">${Object.keys(GOD).map((k) => it(k, GOD[k].n, GOD[k].d, all || M.god[k], "请神明时选它一次")).join("")}</div>
-    <h2>生肖（开局选一个，大招多一招）</h2><div class="dex a zd">${zdKeys.map((k) => `<div><img alt="" src="${icon(zdIcon(k))}"><b>${ZOO[k].n} · ${ZOO[k].s}</b><span>${ZOO[k].d(0)}。平时：${ZOO[k].p()}</span></div>`).join("")}</div>
-    ${happenDex(all)}
-    <h2>补给和道具</h2><div class="dex">${Object.entries({
-		...FOOD,
-		...ITEM
-	}).map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k))).join("")}</div>${all ? `<h2>宝物</h2><div class="dex">${Object.keys(PS).map((k) => it(k, PS[k].n, PS[k].d, 1)).join("")}</div><h2>身手</h2><div class="dex">${Object.keys(SK).map((k) => it(k, SK[k].n, SK[k].d(0), 1)).join("")}</div><h2>小属性</h2><div class="dex">${Object.keys(UP).map((k) => it(k, UP[k].n, UP[k].d, 1)).join("")}</div>` : ""}`;
-}
+var dexHtml = (all) => galHtml(all);
 function zdPick() {
 	if (!zdOpen()) return "";
 	const z = zdNorm(M.zo), btn = (k, img, n) => `<button type="button" data-zo="${k}" class="${z === k ? "on" : ""}" aria-label="生肖：${n}">${img}<b>${n}</b></button>`;
@@ -26794,7 +30447,7 @@ function zdPick() {
 }
 function mapPick() {
 	const m = mapNorm(M.map);
-	return `<div class="seg maps" role="group" aria-label="选地图">${Object.keys(MAP_N).map((k) => `<button type="button" data-map="${k}" class="${m === k ? "on" : ""}">${MAP_N[k]}</button>`).join("")}</div>${m ? `<p class="zdd">${MAP_TIP[m]}</p>` : ""}`;
+	return `<div class="maps" role="group" aria-label="选地图">${Object.keys(MAP_N).map((k) => `<button type="button" data-map="${k}" class="${m === k ? "on" : ""}"><i class="tith" data-th="${k}"></i><b>${MAP_N[k]}</b></button>`).join("")}</div>${m ? `<p class="zdd">${MAP_TIP[m]}</p>` : ""}`;
 }
 function menu(pg = "main") {
 	if (hasLabSnap()) labExit();
@@ -26802,54 +30455,95 @@ function menu(pg = "main") {
 	setOpts([]);
 	let h = "";
 	if (pg === "main") {
-		const c = CH[M.ch], nw = hadSave && M.logVer !== "3.9.2";
-		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.9.2"}${nw ? "<i class=\"new\">新</i>" : ""}</button><div class="chs">${Object.keys(CH).map((k) => `<button data-ch="${k}" class="${M.ch === k ? "on" : ""} ${chHid(k) ? "hid" : M.own[k] ? "" : "lk"}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? "？？？" : CH[k].n}</b><small>${M.own[k] || chHid(k) ? "" : CH[k].cost + " 压岁钱"}</small></button>`).join("")}</div><p class="cd">${c.d}</p>
-    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>${mapPick()}${zdPick()}`;
-		const b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "";
+		const nw = hadSave && M.logVer !== "3.9.2", see = tiSeen(), b = M.best[M.df], dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : "", df = `<div class="seg" role="group" aria-label="选难度">${DF.map((d, i) => `<button type="button" data-df="${i}" class="${M.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>`;
+		h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${"3.9.2"}${nw ? "<i class=\"new\">新</i>" : ""}</button>${tiWho()}${tiPick(mapPick(), df, zdPick())}`;
 		panel("年兽来了", touch ? handTip() : "WASD 移动，空格翻滚，Q 放大招" + (canFs ? "，F 全屏" : ""), {
 			html: h,
-			info: [["压岁钱", M.money | 0], ...b ? [[DF[M.df].n + "最好成绩", `${clock(b.t)}，击退 ${b.k}${b.w ? `，通关 ${b.w} 次` : ""}`]] : []],
+			home: true,
+			info: [["压岁钱", M.money | 0], ...b ? [[DF[M.df].n + "最好成绩", `${clock(b.t)}，击退\u00a0${b.k}${b.w ? `，通关\u00a0${b.w}\u00a0次` : ""}`]] : []],
 			acts: [
-				["开始守岁", begin],
+				[M.own[see] ? "开始守岁" : `用${CH[M.ch].n}开始`, begin],
 				[
-					"每日一局" + (dd ? "（" + dd + "）" : ""),
+					"每日一局",
 					() => begin(true),
-					1
+					1,
+					{
+						i: "clock",
+						s: dd
+					}
+				],
+				[
+					"图鉴",
+					() => menu("dex"),
+					1,
+					{ i: "papercut" }
 				],
 				[
 					"庙会商店",
 					() => menu("shop"),
-					1
-				],
-				[
-					"图鉴成就",
-					() => menu("dex"),
-					1
+					1,
+					{ i: "stall" }
 				],
 				[
 					"练功房",
 					() => labSetup(),
-					1
+					1,
+					{ i: "gong" }
 				],
-				...flagEntry(() => menu("flag")),
+				[
+					"成就",
+					() => menu("ach"),
+					1,
+					{
+						i: "hbBang",
+						more: 1
+					}
+				],
+				...flagEntry(() => menu("flag")).map((a) => [...a, {
+					i: "fctag",
+					more: 1
+				}]),
 				[
 					"收拜年帖",
 					() => menu("card"),
-					1
+					1,
+					{
+						i: "hongbao",
+						more: 1
+					}
 				],
 				[
 					"存档备份",
 					() => menu("save"),
-					1
+					1,
+					{
+						i: "lock",
+						more: 1
+					}
 				],
-				...touch ? [[
+				[
 					"操作设置",
 					() => menu("ctl"),
-					1
-				]] : []
+					1,
+					{
+						i: "wind",
+						more: 1
+					}
+				],
+				[
+					"更新日志",
+					() => menu("log"),
+					1,
+					{
+						i: "acct",
+						more: 1,
+						s: nw ? "有新的" : ""
+					}
+				]
 			]
 		});
-	}
+		tiDress();
+	} else tiReset();
 	if (pg === "shop") {
 		h = `<div class="lst">${Object.keys(META).map((k) => {
 			const L = M.up[k] || 0, m = L >= 5;
@@ -26867,18 +30561,20 @@ function menu(pg = "main") {
 		back: () => menu(),
 		acts: [["返回", () => menu()]]
 	});
-	if (pg === "ctl") panel("操作设置", "按住画面任何地方拖动都能走，哪只手都行", {
+	if (pg === "ctl") panel("操作设置", touch ? "按住画面任何地方拖动都能走，哪只手都行" : "WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停", {
 		html: ctlHtml() + turnHtml() + qualHtml(),
 		back: () => menu(),
 		acts: [["返回", () => menu()]]
 	});
 	if (pg === "card") cardPage();
 	if (pg === "save") svPage();
-	if (pg === "dex") panel("图鉴成就", "", {
-		html: dexHtml(),
-		back: () => menu(),
-		acts: [["返回", () => menu()]]
-	});
+	if (pg === "dex" || pg === "ach") {
+		panel(pg === "ach" ? "成就" : "图鉴", "", {
+			html: galHtml(false, pg === "ach"),
+			back: () => menu()
+		});
+		galDress();
+	}
 	if (pg === "log") {
 		if (M.logVer !== "3.9.2") {
 			M.logVer = "3.9.2";
@@ -26897,6 +30593,8 @@ $("menu").onclick = (e) => {
 	if (!b || b.disabled) return;
 	const d = b.dataset;
 	if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn) return;
+	if (galClick(b) || tiClick(d)) return;
+	tiMark(d);
 	if (d.copy) {
 		cardCopy(b);
 		return;
@@ -26913,8 +30611,15 @@ $("menu").onclick = (e) => {
 	}
 	syncSave();
 	if (d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up)) || d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)) return menu("shop");
+	if (d.see) {
+		const k = tiTurn(d.see);
+		if (!k || k === M.ch) return menu();
+		M.ch = k;
+		P.ch = k;
+		roleNew(k);
+	}
 	if (d.ch) {
-		if (chHid(d.ch)) {
+		if (tiHid(d.ch)) {
 			$("menu").querySelector(".cd").textContent = CH[d.ch].hide;
 			return;
 		}
@@ -32733,10 +36438,11 @@ function slots() {
 
 // src/panel.ts
 var opened = 0, pid = 0, after = null;
-function panel(t, l, { info = [], acts = [], html = "", back = null } = {}) {
+function panel(t, l, { info = [], acts = [], html = "", back = null, home = false } = {}) {
 	pid++;
 	$("shut").hidden = !back;
 	$("shut").onclick = back;
+	$("panel").classList.toggle("home", !!home);
 	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle || !!P.show?.done);
 	$("title").textContent = t;
 	$("lead").textContent = l;
@@ -32744,10 +36450,22 @@ function panel(t, l, { info = [], acts = [], html = "", back = null } = {}) {
 	$("menu").innerHTML = html;
 	$("info").innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join("");
 	$("acts").innerHTML = "";
-	for (const [n, f, sub] of acts) {
+	for (const [n, f, sub, x] of acts) {
 		const b = document.createElement("button");
 		b.textContent = n;
 		if (sub) b.className = "sub";
+		if (x) {
+			const i = document.createElement("img");
+			i.alt = "";
+			i.src = icon(x.i);
+			b.append(i);
+			if (x.s) {
+				const s = document.createElement("small");
+				s.textContent = x.s;
+				b.append(s);
+			}
+			if (x.more) b.dataset.more = "1";
+		}
 		b.onclick = f;
 		$("acts").append(b);
 	}
@@ -41739,8 +45457,10 @@ $("pause").onclick = (e) => {
 };
 var setMute = () => {
 	$("mute").classList.toggle("off", muted);
+	$("snd").classList.toggle("off", muted);
 	if (master) master.gain.value = muted ? 0 : .45;
 };
+$("snd").onclick = () => $("mute").click();
 $("mute").onclick = (e) => {
 	setMuted(M.mute = !muted);
 	saveMute();
@@ -41827,6 +45547,13 @@ function paceTick(q, raw, since, play, run) {
 
 // src/main.ts
 if (!CH[M.ch] || CH[M.ch].hide && !M.own[M.ch]) M.ch = "lion";
+galUse({
+	yueMan,
+	menMen,
+	nezKid,
+	erMan,
+	erDog
+});
 resize();
 reset();
 for (const [k, x, y] of [
@@ -41892,16 +45619,19 @@ function frame(now) {
 	if (ql !== qSeen) {
 		qSeen = ql;
 		resize();
+		titleDirty();
 	}
-	for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === "play"; i--) {
+	for (let i = P.winT > 0 || pcBusy() || lfOn() ? 1 : fast; i > 0 && mode === "play" && !titleBusy(); i--) {
 		const show = P.winT > 0;
 		step(dt);
 		if (!show && P.winT > 0) break;
 	}
-	if (mode === "menu") for (const e of E) e.t += dt;
 	music();
-	draw();
-	hud();
+	if (!titleFrame(now)) {
+		draw();
+		hud();
+		titleGlow(dt);
+	}
 	requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

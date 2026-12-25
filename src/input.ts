@@ -122,8 +122,10 @@ $('pause').onclick = e => {
 };
 export const setMute = () => {
   $('mute').classList.toggle('off', muted);
+  $('snd').classList.toggle('off', muted);
   if (master) master.gain.value = muted ? 0 : 0.45;
 };
+$('snd').onclick = () => $('mute').click(); // 主界面上的那个
 $('mute').onclick = e => {
   setMuted((M.mute = !muted));
   saveMute();

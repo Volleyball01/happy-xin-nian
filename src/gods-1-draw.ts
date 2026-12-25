@@ -27,7 +27,7 @@ const yueHeart = sprite(
   },
   1.5,
 );
-const yueMan = sprite(72, 92, () => {
+export const yueMan = sprite(72, 92, () => {
   body(0, '#d22c33', '#a31622');
   face('#ffd9bb');
   // 笑眯眯的白眉、长白胡子
@@ -140,10 +140,10 @@ const menArt = (dark: boolean, down: boolean) => {
   line(GOLD, 2.4, 0, -27, 0, -33);
   circ(0, -36, 5, RED);
 };
-const menMen = [false, true].map(dark => [false, true].map(down => sprite(92, 96, () => menArt(dark, down))));
+export const menMen = [false, true].map(dark => [false, true].map(down => sprite(92, 96, () => menArt(dark, down))));
 
 // 哪吒：两个丸子头、红肚兜、混天绫、乾坤圈
-const nezKid = sprite(72, 80, () => {
+export const nezKid = sprite(72, 80, () => {
   line('#ff5a4e', 5, -28, 22, -24, 2, -13, 9, 0, 13, 13, 9, 24, 0, 30, -16);
   line('#27323a', 6, -5, 22, -8, 30);
   line('#27323a', 6, 5, 22, 8, 30);
@@ -198,7 +198,7 @@ const nezFlame = [0, 1].map(f =>
 );
 
 // 二郎神：三山帽、额头竖眼、银甲、三尖两刃刀
-const erMan = sprite(80, 100, () => {
+export const erMan = sprite(80, 100, () => {
   line('#8a5a2b', 3.4, 23, 34, 23, -26);
   poly('#cfdbe8', 23, -46, 27, -34, 25, -26, 21, -26, 19, -34);
   poly('#cfdbe8', 21, -24, 13, -30, 11, -42, 16, -34, 22, -30);
@@ -222,7 +222,7 @@ const erMan = sprite(80, 100, () => {
   circ(0, -25, 3.4, RED);
 });
 // 哮天犬：白色细犬，长嘴长腿、尾巴卷起，两帧跑动
-const erDog = [0, 1].map(f =>
+export const erDog = [0, 1].map(f =>
   sprite(54, 40, () => {
     const k = f ? 4 : -2;
     for (const [x, d] of [

@@ -811,16 +811,7 @@ export function riddleBar(on: string, off: string) {
   ).join('；')}</small></div>`;
 }
 
-// ---------- 图鉴和练功房 ----------
-export function happenDex(all?: any) {
-  const met = M.hap?.met || {};
-  return `<h2>年俗见闻</h2><div class="dex">${Object.entries(HAPS)
-    .map(([k, v]) => {
-      const on = all || met[k];
-      return `<div class="${on ? '' : 'no'}"><img alt="" src="${icon(v.icon)}"><b>${on ? v.n : '？？？'}</b><span>${on ? v.d : '还没碰上'}</span></div>`;
-    })
-    .join('')}</div>`;
-}
+// ---------- 练功房 ----------
 export const happenButtons = () =>
   Object.entries(HAPS)
     .map(

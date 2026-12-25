@@ -1,13 +1,14 @@
 // 开局和主菜单
-import { FOES, FOE_EXTRA } from './foes-data';
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
 import { handTip, ctlHtml, turnHtml } from './controls';
+import { tiClick, tiDress, tiHid, tiMark, tiPick, tiReset, tiSeen, tiTurn, tiWho, titleLeave } from './title';
+import { galHtml, galClick, galDress } from './gallery';
 import { qualHtml } from './quality-ui';
 import { clock } from './util';
 import { icon } from './sprites';
-import { WP, PS, SK, UP, SY } from './data-gear';
-import { FOOD, ITEM, GOD, CH, DF, META, ACH, ENAME } from './data-world';
+import { WP } from './data-gear';
+import { CH, DF, META } from './data-world';
 import { audio } from './audio';
 import { save, savePart, syncSave, saveFlag, mul, shuf, hasLabSnap } from './save';
 import { reset, note } from './stats';
@@ -16,18 +17,13 @@ import { slots } from './hud';
 import { panel, close, take, ask } from './panel';
 import { wOpt, haveW } from './upgrades';
 import { labSetup, labExit } from './lab';
-import { CP_B, CP_L, CP_U, cpTextL, cpTextU } from './couplet';
-import { happenDex } from './happen';
 import { ZOO, zdIcon, zdKeys, zdNorm, zdOpen } from './zodiac';
 import { flagBegin, flagEntry, flagLead, flagPage } from './flag';
 import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
-import { roleNew, roleDex } from './roles';
+import { roleNew } from './roles';
 import { svPage } from './savecode';
 import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
-
-// 还没解锁的隐藏角色：只给一句提示
-const chHid = (k: string) => CH[k].hide && !M.own[k];
 
 export const dayKey = () => {
   const d = new Date();
@@ -35,6 +31,7 @@ export const dayKey = () => {
 };
 export function begin(daily, card?: { w: string; g: string }) {
   audio();
+  titleLeave();
   if (P && P.lab) labExit();
   daily = daily === true;
   const s = dayKey();
@@ -98,78 +95,7 @@ export function begin(daily, card?: { w: string; g: string }) {
 }
 export const cost = k => 50 * ((M.up[k] || 0) + 1);
 // 图鉴内容；all 为真时不管有没有见过都显示（练功房的全图鉴）
-export function dexHtml(all?) {
-  const it = (k, n, d, ok, tip = '') =>
-      `<div class="${ok ? '' : 'no'}"><img alt="" src="${icon(k)}"><b>${ok ? n : '？？？'}</b><span>${ok ? d : tip}</span></div>`,
-    how = k =>
-      k === 'boss2'
-        ? '噩梦难度打败年兽后现身'
-        : ENAME[k]
-          ? '遇到一次就点亮'
-          : WP[k]
-            ? '拿到一次就点亮'
-            : '吃到或捡到一次就点亮',
-    S = M.seen;
-  return `<h2>成就（每个奖 100 压岁钱）</h2><div class="dex a">${Object.keys(ACH)
-    .map(k => {
-      const on = all || M.ach[k],
-        hid = ACH[k][2];
-      return `<div class="${on ? '' : 'no'}"><b>${hid && !on ? '？？？' : ACH[k][0]}</b><span>${hid && !on ? '隐藏成就' : ACH[k][1]}</span></div>`;
-    })
-    .join('')}</div>
-    <h2>连携（两件武器都到 3 级）</h2><div class="dex a">${SY.map(s => `<div><b>${s[2]}</b><span>${WP[s[0]].n} + ${WP[s[1]].n}：${s[3]}</span></div>`).join('')}</div>
-    <h2>春联（捡红纸，自己配）</h2><div class="dex a">${[
-      ...Object.keys(CP_U).map(k => ['上联', CP_U[k].s, cpTextU(k, 1, '')]),
-      ...Object.keys(CP_L).map(k => ['下联', CP_L[k].s, cpTextL(k, 1)]),
-      ...Object.keys(CP_B).map(k => ['横批', CP_B[k].s, CP_B[k].d()]),
-    ]
-      .map(([a, b, c]) => `<div><b>${b}</b><span>${a}：${c}</span></div>`)
-      .join('')}</div>
-    <h2>角色</h2><div class="dex a ch">${Object.keys(CH)
-      .map(k =>
-        chHid(k) && !all
-          ? `<div class="no"><img alt="" src="${icon(k)}"><b>？？？</b><span>${CH[k].hide}</span></div>`
-          : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${k === 'dragon' || k === 'chef' || k === 'cub' ? '' : `${CH[k].d}。`}${roleDex(k)}${k === 'dragon' || k === 'chef' || k === 'cub' ? `。生命 ${CH[k].hp}` : ''}</span></div>`,
-      )
-      .join('')}</div>
-    <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
-      .map(k => it(k, ENAME[k], ({ ...FOES, ...FOE_EXTRA } as any)[k]?.d || '', all || S[k], how(k)))
-      .join('')}</div>
-    <h2>武器</h2><div class="dex">${Object.keys(WP)
-      .map(k =>
-        it(
-          k,
-          WP[k].n,
-          `配${PS[WP[k].pair].n}进化成${WP[k].ev}${WP[k].ev2 ? `或${WP[k].ev2}` : ''}`,
-          all || S[k],
-          how(k),
-        ),
-      )
-      .join('')}</div>
-    <h2>神明</h2><div class="dex">${Object.keys(GOD)
-      .map(k => it(k, GOD[k].n, GOD[k].d, all || M.god[k], '请神明时选它一次'))
-      .join('')}</div>
-    <h2>生肖（开局选一个，大招多一招）</h2><div class="dex a zd">${zdKeys
-      .map(
-        k =>
-          `<div><img alt="" src="${icon(zdIcon(k))}"><b>${ZOO[k].n} · ${ZOO[k].s}</b><span>${ZOO[k].d(0)}。平时：${ZOO[k].p()}</span></div>`,
-      )
-      .join('')}</div>
-    ${happenDex(all)}
-    <h2>补给和道具</h2><div class="dex">${Object.entries({ ...FOOD, ...ITEM })
-      .map(([k, v]) => it(k, v[1], v[2], all || S[k], how(k)))
-      .join('')}</div>${
-      all
-        ? `<h2>宝物</h2><div class="dex">${Object.keys(PS)
-            .map(k => it(k, PS[k].n, PS[k].d, 1))
-            .join('')}</div><h2>身手</h2><div class="dex">${Object.keys(SK)
-            .map(k => it(k, SK[k].n, SK[k].d(0), 1))
-            .join('')}</div><h2>小属性</h2><div class="dex">${Object.keys(UP)
-            .map(k => it(k, UP[k].n, UP[k].d, 1))
-            .join('')}</div>`
-        : ''
-    }`;
-}
+export const dexHtml = (all?) => galHtml(all);
 // 主菜单上的一排生肖：打完过一局才出现，记住上次选的，直接点开始就行
 function zdPick() {
   if (!zdOpen()) return '';
@@ -185,8 +111,11 @@ function zdPick() {
 // 选地图：三张都直接能玩，记住上次选的
 function mapPick() {
   const m = mapNorm(M.map);
-  return `<div class="seg maps" role="group" aria-label="选地图">${Object.keys(MAP_N)
-    .map(k => `<button type="button" data-map="${k}" class="${m === k ? 'on' : ''}">${MAP_N[k]}</button>`)
+  return `<div class="maps" role="group" aria-label="选地图">${Object.keys(MAP_N)
+    .map(
+      k =>
+        `<button type="button" data-map="${k}" class="${m === k ? 'on' : ''}"><i class="tith" data-th="${k}"></i><b>${MAP_N[k]}</b></button>`,
+    )
     .join('')}</div>${m ? `<p class="zdd">${MAP_TIP[m]}</p>` : ''}`;
 }
 export function menu(pg = 'main') {
@@ -195,38 +124,38 @@ export function menu(pg = 'main') {
   setOpts([]);
   let h = '';
   if (pg === 'main') {
-    const c = CH[M.ch],
-      nw = hadSave && M.logVer !== __GAME_VER__;
-    h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${__GAME_VER__}${nw ? '<i class="new">新</i>' : ''}</button><div class="chs">${Object.keys(
-      CH,
-    )
-      .map(
-        k =>
-          `<button data-ch="${k}" class="${M.ch === k ? 'on' : ''} ${chHid(k) ? 'hid' : M.own[k] ? '' : 'lk'}"><img alt="" src="${icon(k)}"><b>${chHid(k) ? '？？？' : CH[k].n}</b><small>${M.own[k] || chHid(k) ? '' : CH[k].cost + ' 压岁钱'}</small></button>`,
-      )
-      .join('')}</div><p class="cd">${c.d}</p>
-    <div class="seg">${DF.map((d, i) => `<button data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>${mapPick()}${zdPick()}`;
-    const b = M.best[M.df],
-      dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : '';
+    const nw = hadSave && M.logVer !== __GAME_VER__,
+      see = tiSeen(),
+      b = M.best[M.df],
+      dd = M.day.d === dayKey() ? `今日 ${M.day.s} 分` : '',
+      df = `<div class="seg" role="group" aria-label="选难度">${DF.map((d, i) => `<button type="button" data-df="${i}" class="${M.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>`;
+    h = `<button class="ver" data-log="1" type="button" aria-label="查看更新日志">v${__GAME_VER__}${nw ? '<i class="new">新</i>' : ''}</button>${tiWho()}${tiPick(mapPick(), df, zdPick())}`;
     panel('年兽来了', touch ? handTip() : 'WASD 移动，空格翻滚，Q 放大招' + (canFs ? '，F 全屏' : ''), {
       html: h,
+      home: true,
       info: [
         ['压岁钱', M.money | 0],
-        ...(b ? [[DF[M.df].n + '最好成绩', `${clock(b.t)}，击退 ${b.k}${b.w ? `，通关 ${b.w} 次` : ''}`]] : []),
+        ...(b
+          ? [[DF[M.df].n + '最好成绩', `${clock(b.t)}，击退\u00a0${b.k}${b.w ? `，通关\u00a0${b.w}\u00a0次` : ''}`]]
+          : []),
       ],
       acts: [
-        ['开始守岁', begin],
-        ['每日一局' + (dd ? '（' + dd + '）' : ''), () => begin(true), 1],
-        ['庙会商店', () => menu('shop'), 1],
-        ['图鉴成就', () => menu('dex'), 1],
-        ['练功房', () => labSetup(), 1],
-        ...flagEntry(() => menu('flag')),
-        ['收拜年帖', () => menu('card'), 1],
-        ['存档备份', () => menu('save'), 1],
-        ...(touch ? [['操作设置', () => menu('ctl'), 1]] : []),
+        // 正看着没解锁的角色时说清楚是谁上场
+        [M.own[see] ? '开始守岁' : `用${CH[M.ch].n}开始`, begin],
+        ['每日一局', () => begin(true), 1, { i: 'clock', s: dd }],
+        ['图鉴', () => menu('dex'), 1, { i: 'papercut' }],
+        ['庙会商店', () => menu('shop'), 1, { i: 'stall' }],
+        ['练功房', () => labSetup(), 1, { i: 'gong' }],
+        ['成就', () => menu('ach'), 1, { i: 'hbBang', more: 1 }],
+        ...flagEntry(() => menu('flag')).map(a => [...a, { i: 'fctag', more: 1 }]),
+        ['收拜年帖', () => menu('card'), 1, { i: 'hongbao', more: 1 }],
+        ['存档备份', () => menu('save'), 1, { i: 'lock', more: 1 }],
+        ['操作设置', () => menu('ctl'), 1, { i: 'wind', more: 1 }],
+        ['更新日志', () => menu('log'), 1, { i: 'acct', more: 1, s: nw ? '有新的' : '' }],
       ],
     });
-  }
+    tiDress();
+  } else tiReset();
   if (pg === 'shop') {
     h = `<div class="lst">${Object.keys(META)
       .map(k => {
@@ -255,14 +184,21 @@ export function menu(pg = 'main') {
       acts: [['返回', () => menu()]],
     });
   if (pg === 'ctl')
-    panel('操作设置', '按住画面任何地方拖动都能走，哪只手都行', {
-      html: ctlHtml() + turnHtml() + qualHtml(),
-      back: () => menu(),
-      acts: [['返回', () => menu()]],
-    });
+    panel(
+      '操作设置',
+      touch ? '按住画面任何地方拖动都能走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
+      {
+        html: ctlHtml() + turnHtml() + qualHtml(),
+        back: () => menu(),
+        acts: [['返回', () => menu()]],
+      },
+    );
   if (pg === 'card') cardPage();
   if (pg === 'save') svPage();
-  if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), back: () => menu(), acts: [['返回', () => menu()]] });
+  if (pg === 'dex' || pg === 'ach') {
+    panel(pg === 'ach' ? '成就' : '图鉴', '', { html: galHtml(false, pg === 'ach'), back: () => menu() });
+    galDress();
+  }
   if (pg === 'log') {
     if (M.logVer !== __GAME_VER__) {
       M.logVer = __GAME_VER__;
@@ -277,6 +213,8 @@ $('menu').onclick = e => {
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn) return;
+  if (galClick(b) || tiClick(d)) return;
+  tiMark(d);
   if (d.copy) {
     cardCopy(b);
     return;
@@ -295,8 +233,16 @@ $('menu').onclick = e => {
   // 另一个标签页刚花过钱或已经买了：按最新的重画
   if ((d.up && ((M.up[d.up] || 0) >= 5 || M.money < cost(d.up))) || (d.wp && (M.wp[d.wp] || M.money < WP[d.wp].cost)))
     return menu('shop');
+  // 换角色：解锁过的直接选中，没解锁的只是看看
+  if (d.see) {
+    const k = tiTurn(d.see);
+    if (!k || k === M.ch) return menu();
+    M.ch = k;
+    P.ch = k;
+    roleNew(k);
+  }
   if (d.ch) {
-    if (chHid(d.ch)) {
+    if (tiHid(d.ch)) {
       $('menu').querySelector('.cd').textContent = CH[d.ch].hide;
       return;
     }

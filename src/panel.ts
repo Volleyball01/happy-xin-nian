@@ -10,10 +10,12 @@ export let opened = 0,
   pid = 0,
   after = null;
 // back：右上角一直看得见的关闭按钮，长页面不用拉到底才能返回；Esc 也走它
-export function panel(t, l, { info = [], acts = [], html = '', back = null } = {}) {
+export function panel(t, l, { info = [], acts = [], html = '', back = null, home = false }: any = {}) {
   pid++;
   $('shut').hidden = !back;
   $('shut').onclick = back;
+  // 全屏主界面和普通面板共用一套按钮，只是换了身打扮
+  $('panel').classList.toggle('home', !!home);
   $('panel').classList.toggle('dawn', t === END_TXT.dawnTitle || !!P.show?.done);
   $('title').textContent = t;
   $('lead').textContent = l;
@@ -21,10 +23,23 @@ export function panel(t, l, { info = [], acts = [], html = '', back = null } = {
   $('menu').innerHTML = html;
   $('info').innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join('');
   $('acts').innerHTML = '';
-  for (const [n, f, sub] of acts) {
+  for (const [n, f, sub, x] of acts) {
     const b = document.createElement('button');
     b.textContent = n;
     if (sub) b.className = 'sub';
+    if (x) {
+      // 主界面的入口：带图标，不常用的收进“更多”
+      const i = document.createElement('img');
+      i.alt = '';
+      i.src = icon(x.i);
+      b.append(i);
+      if (x.s) {
+        const s = document.createElement('small');
+        s.textContent = x.s;
+        b.append(s);
+      }
+      if (x.more) b.dataset.more = '1';
+    }
     b.onclick = f;
     $('acts').append(b);
   }
