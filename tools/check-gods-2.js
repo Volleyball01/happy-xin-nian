@@ -11,7 +11,7 @@ return[
     eq(G.x('P.gd.wukong.o.atk.k'),k,'变成的样子');run(G,1.8);
     ok(G.x('P.dmg.god')>0,k+' 没打到');ok(!G.x(`P.dmg['${k}']`),k+' 不该记到武器上');G.render()}
   const G=quiet();G.x("P.wp={cracker:1,gong:1};godStart('wukong');P.labGod=true");const seen=[];
-  for(let i=0;i<60*9;i++){G.x('step(1/60,[0,0])');const k=G.x('P.gd.wukong.o.atk&&P.gd.wukong.o.atk.k');if(k&&seen.at(-1)!==k)seen.push(k)}
+  for(let i=0;i<60*G.x('GD.wukong.every')*2.8;i++){G.x('step(1/60,[0,0])');const k=G.x('P.gd.wukong.o.atk&&P.gd.wukong.o.atk.k');if(k&&seen.at(-1)!==k)seen.push(k)}
   eq(seen.join(),'cracker,gong,cracker','轮流变');
 }],
 ['孟婆：忘掉宝物、身手、小属性按级数返还，效果撤掉、血不归零；没东西可忘就不出现',()=>{
@@ -31,7 +31,7 @@ return[
   const die=G=>G.x('P.inv=0;P.dash=0;ouch(1e9)');
   let G=make();die(G);eq(G.x('mode'),'play','先不判输');eq(G.x('yanOn()'),true,'借命中');eq(G.x('P.hp'),0,'血不是负的');eq(G.x('P.gk.yanwang'),1,'用掉一次');
   G.x("heal(999)");steps(G,.2);die(G);eq(G.x('P.gk.yanwang'),1,'借命中不会再触发');eq(G.x('yanOn()'),true,'回血解除不了');eq(G.x('P.hp'),0,'血条保持空');G.render();
-  G.x("const b=add('nian',P.x+400,P.y);b.boss=0;b.el=3;die(b);for(let i=0;i<"+(40-5-1)+";i++)die(add('nian',P.x+400,P.y))");steps(G,.1);eq(G.x('yanOn()'),true,'还差一只');
+  G.x("const b=add('nian',P.x+400,P.y);b.boss=0;b.el=3;die(b);for(let i=0;i<"+G.x('GD.yanwang.need-GD.yanwang.elite-1')+";i++)die(add('nian',P.x+400,P.y))");steps(G,.1);eq(G.x('yanOn()'),true,'还差一只');
   G.x("die(add('nian',P.x+400,P.y))");steps(G,.1);eq(G.x('yanOn()'),false,'还阳');ok(Math.abs(G.x('P.hp/P.mhp')-.4)<.02,'回血比例');ok(G.x('P.inv>2'),'给无敌');eq(G.x('mode'),'play','接着打');
   G=make();die(G);steps(G,10.2);eq(G.x('mode'),'over','时间到没打够');eq(G.x('P.hp'),0,'结算时血量');
   G=make();die(G);G.x("bossIn('boss');hurt(BS[0],1e12,'item')");for(let i=0;i<200&&G.x('mode')==='play';i++)G.x('step(1/60,[0,0])');ok(G.x('P.won'),'打赢年兽');ok(G.x('P.hp>0'),'打赢直接还阳');eq(G.x('yanOn()'),false,'不再倒数');

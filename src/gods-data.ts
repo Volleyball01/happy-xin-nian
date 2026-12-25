@@ -2,16 +2,16 @@
 // sec 有值的是限时神明；说明里的数字一律从这里取
 export const GD = {
   yuelao: { sec: 40, n: 8, r: 380, share: 0.5, bossShare: 0.35, bossCap: 0.012 }, // bossCap：每秒最多传给 Boss 多少比例的血
-  menshen: { sec: 35, gap: 74, r: 48, d: 46, tick: 0.5, push: 260 },
-  nezha: { sec: 22, sp: 0.25, every: 0.1, r: 40, d: 26, life: 2.2 },
-  erlang: { sec: 35, n: 3, weak: 1.5, dog: { d: 150, cd: 0.9, sp: 620 } },
-  wukong: { sec: 32, every: 3.2, mul: 2.2 },
+  menshen: { sec: 35, gap: 74, r: 54, d: 70, tick: 0.5, push: 260 },
+  nezha: { sec: 22, sp: 0.25, every: 0.1, r: 44, d: 45, life: 2.6 },
+  erlang: { sec: 35, n: 3, weak: 1.8, dog: { d: 220, cd: 0.9, sp: 620 } },
+  wukong: { sec: 32, every: 2.6, mul: 3.5 },
   mengpo: { more: 1 }, // 忘掉几级就重选几次，另外多送几次
-  yanwang: { sec: 10, need: 40, hp: 0.4, boss: 10, elite: 5, max: 2 }, // boss、elite：顶几只；max：宽限最多攒几次
+  yanwang: { sec: 10, need: 60, hp: 0.4, boss: 10, elite: 5, max: 2 }, // boss、elite：顶几只；max：宽限最多攒几次
   laojun: { up: 1 },
-  leigong: { sec: 30, every: 3, n: 8, r: 62, d: 80 },
-  longwang: { sec: 35, slow: 0.6, thunder: 1.5 },
-  tudi: { n: 8, gap: 0.55, trap: 0.18 },
+  leigong: { sec: 30, every: 3, n: 10, r: 70, d: 130 },
+  longwang: { sec: 35, slow: 0.5, thunder: 1.5 },
+  tudi: { n: 8, gap: 0.55, trap: 0.1 },
   fulushou: { luck: 0.25, money: 80, hp: 40 },
 };
 // 孙悟空变的各样家伙：t 开打时刻（秒），l 整段多长，r/len/w 打多大
