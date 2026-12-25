@@ -1,4 +1,5 @@
 // 每帧绘制
+import { foeRule, foeGround } from './foes';
 import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T, mode } from './state';
 import { leftDraw } from './leftover';
 import { main, calm } from './dom';
@@ -181,6 +182,7 @@ export function draw() {
     }
   }
   if (!pcBusy()) godGround();
+  if (!pcBusy()) foeGround();
   roleGround(sz, pcBusy());
   const L: any[] = E.filter(e => vis(e, 120));
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
@@ -271,20 +273,23 @@ export function draw() {
     }
     if (e.fin && nianPose(e)) continue;
     const skin = e.fin ? nianSkinOf(e) : skinOf(e),
-      face = P.x < e.x ? -1 : 1;
+      face = P.x < e.x ? -1 : 1,
+      rule = e.boss ? null : foeRule(e.k);
     if (e.wet > 0) {
       wetDraw(e, (face < 0 && skin.l) || skin, face);
       continue;
     }
-    put(
-      (face < 0 && skin.l) || skin,
-      e.x + scareShake(e),
-      e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
-      e.z * sq * (e.scare > 0 ? 0.92 : 1),
-      face,
-      e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
-      e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
-    );
+    if (!rule?.draw?.(e, face))
+      put(
+        (face < 0 && skin.l) || skin,
+        e.x + scareShake(e),
+        e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
+        e.z * sq * (e.scare > 0 ? 0.92 : 1),
+        face,
+        e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
+        e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
+      );
+    rule?.over?.(e);
     if (e.stun > 0)
       for (let i = 0; i < 3; i++) {
         const a = T * 6 + i * 2.1;

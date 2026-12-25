@@ -1,4 +1,5 @@
 // 数据表：补给、道具、神明、灯谜、角色、难度、成就、妖怪
+import { FOES, FOE_EXTRA } from './foes-data';
 import { P } from './state';
 import { BOSS_AT } from './util';
 import { heal } from './stats';
@@ -226,6 +227,7 @@ export const TYPE = {
   ghost: [26, 50, 8, 15, 2],
   stone: [95, 36, 13, 22, 4],
   bomber: [24, 84, 0, 14, 2],
+  ...Object.fromEntries(Object.entries({ ...FOES, ...FOE_EXTRA }).map(([k, o]) => [k, o.type])),
 };
 // 妖怪显示名
 export const ENAME = {
@@ -234,6 +236,7 @@ export const ENAME = {
   ghost: '灯笼鬼',
   stone: '石狮子',
   bomber: '爆竹精',
+  ...Object.fromEntries(Object.entries({ ...FOES, ...FOE_EXTRA }).map(([k, o]) => [k, o.n])),
   xi: '夕',
   king: '石狮王',
   boss: '年兽',
@@ -247,10 +250,13 @@ export const THREAT: [number, string][] = [
   [245, 'swarm'],
   [270, 'elite'],
   [312, 'ring'],
+  [330, 'gang'],
   [360, 'king'],
+  [420, 'night'],
   [430, 'swarm'],
   [450, 'elite'],
   [490, 'ring'],
+  [510, 'mirror'],
   [528, 'elite'],
   [565, 'swarm'],
   [BOSS_AT, 'boss'],

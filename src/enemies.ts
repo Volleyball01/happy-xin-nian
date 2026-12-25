@@ -1,4 +1,5 @@
 // 敌人和 Boss 的行动
+import { foeRule, foeFrame } from './foes';
 import { W, H, mode, P, E, setE, EB, HZ, T, grid } from './state';
 import { R, TAU } from './util';
 import { MOVE } from './data-world';
@@ -95,7 +96,9 @@ export function enemies(dt) {
     wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe(),
     pr = 13 * size(),
     ice = iceOn();
-  for (const e of E) {
+  foeFrame();
+  // 规则里会加新怪，先记住这一帧有谁
+  for (const e of [...E]) {
     if (e.hp <= 0) continue;
     e.t += dt;
     e.fl -= dt;
@@ -173,8 +176,11 @@ export function enemies(dt) {
           }
         }
         if (e.k === 'bat' && s) e.x += Math.sin(e.t * 5) * 22 * dt;
+        const rule = foeRule(e.k);
+        if (rule?.act && !fz && !(e.root > 0)) rule.act(e, dt, m);
         let sx = (dx / m) * s,
           sy = (dy / m) * s;
+        if (rule?.move) [sx, sy] = rule.move(e, dt, dx / m, dy / m, m, s);
         if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
         e.x += (sx + e.kx + e.wkx) * dt;
         e.y += (sy + e.ky + e.wky) * dt;

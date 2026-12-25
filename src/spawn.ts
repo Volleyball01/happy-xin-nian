@@ -1,4 +1,7 @@
 // 出怪与事件
+import { foeWeights, foeBorn } from './foes';
+import { foeGang } from './foes-1';
+import { foeNight, foeMirror } from './foes-2';
 import { W, H, mode, P, E, setE, BS, setBS, OB, setOB, T, rn, nextId, M } from './state';
 import { R, pick, TAU, pct } from './util';
 import { ACCT } from './happen4-data';
@@ -59,6 +62,7 @@ export function add(k, x, y, o: any = {}) {
     vy: o.vy,
   };
   E.push(e);
+  foeBorn(e);
   return e;
 }
 export function edge(): [number, number] {
@@ -77,6 +81,7 @@ export function choose() {
       ghost: [t > 130 ? 2 + t / 200 : 0],
       stone: [t > 210 ? (t - 150) / 130 : 0],
       bomber: [t > 300 ? 2.4 : 0],
+      ...foeWeights(),
     },
     rn.en,
   );
@@ -163,7 +168,10 @@ export function threat(k) {
   } else if (k === 'elite') {
     note('精英出现，打败它请神明');
     add(['stone', 'nian', 'ghost'][(rn.en() * 3) | 0], ...edge(), { el: T > 440 ? 15 : T > 240 ? 11 : 6, z: 2 });
-  } else bossIn(k);
+  } else if (k === 'gang') foeGang();
+  else if (k === 'night') foeNight();
+  else if (k === 'mirror') foeMirror();
+  else bossIn(k);
 }
 export function fortune(k) {
   if (k === 'snow') {

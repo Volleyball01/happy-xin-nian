@@ -1,4 +1,5 @@
 // 战斗：伤害、击退、掉落
+import { foeHurt, foeHit, foeDie } from './foes';
 import { mode, P, setEB, setHZ, FX, GEM, BS, setBS, T } from './state';
 import { R, pick, BOSS_AT } from './util';
 import { RED, GOLD, PAPER } from './gfx';
@@ -32,7 +33,7 @@ export const KB_BUILD = 0.5,
   KB_CAP = [140, 175, 220, 280, 360, 460];
 export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) return;
-  d *= pw() * R(0.9, 1.1) * zdHard(e) * roleLoud(src) * godHurt(e, src);
+  d *= pw() * R(0.9, 1.1) * zdHard(e) * roleLoud(src) * godHurt(e, src) * foeHurt(e, src);
   const cr = Math.random() < crit();
   if (cr) d *= 2;
   if (e.scare > 0) d *= MOOD.scareHurt;
@@ -93,6 +94,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
     }
   }
   godHit(e, real, src);
+  foeHit(e, real, src);
   if (e.hp <= 0) {
     yrKill(e, src);
     die(e);
@@ -117,6 +119,7 @@ export function die(e) {
   wfKill(e);
   roleKill(e);
   godKill(e);
+  foeDie(e);
   cpEvent('kill');
   if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
   else {

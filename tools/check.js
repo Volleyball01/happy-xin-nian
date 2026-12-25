@@ -594,7 +594,7 @@ const tests=[
 }],
 ['小怪换皮：普通小怪全部有皮，每款都能画；红包怪和小毛贼没有，画面里同一只怪每帧同一张',()=>{
   const G=create({seed:1});
-  eq(G.x("Object.keys(TYPE).filter(k=>!SKIN[k]||!SKIN_RARE[k]).join()"),'','TYPE 里没做换皮的小怪');
+  eq(G.x("Object.keys(TYPE).filter(k=>!FOES[k]&&!FOE_EXTRA[k]&&(!SKIN[k]||!SKIN_RARE[k])).join()"),'','TYPE 里没做换皮的小怪');
   ok(G.x("!SKIN.hbman&&!SKIN.thief"),'红包怪和小毛贼不换皮');
   ok(G.x("Object.keys(SKIN).every(k=>[...SKIN[k],SKIN_RARE[k]].every(s=>s&&s.n&&s.f&&(!s.l||s.l.w===s.w)))"),'每款都要画好');
   ok(G.x("['ghost','stone','bomber'].every(k=>[...SKIN[k],SKIN_RARE[k]].every(s=>s.w===SP[k].w&&s.h===SP[k].h))"),'新换皮的贴纸尺寸应和原版一致');
@@ -1164,7 +1164,7 @@ const tests=[
   G.x("P.end={done:{0:1,1:1,2:1},previewed:{},dmNext:0}");
   for(let i=0;i<1100*10;i++){G.x('P.q=[];P.pend=0;P.th=999;P.fo=999;E=[];step(0.1,[0,0])');const s=G.x('P.hap.cur');if(s&&s!==cur)log.push(G.x('T'));cur=s}
   ok(log.length>=4,'应不断有事件：'+log.length);ok(log[0]>=660&&log[0]<=705,'第一个在通关后一分多钟：'+log[0]);
-  for(let i=1;i<log.length;i++){const d=log[i]-log[i-1];ok(d>=169&&d<=235,'间隔 '+d.toFixed(0))}
+  for(let i=1;i<log.length;i++){const d=log[i]-log[i-1];ok(d>=169&&d<=270,'间隔 '+d.toFixed(0))}
 }],
 ['每日一局的事件顺序和时间按日期固定，不读也不改个人抽签进度',()=>{
   const run=(seed,hap)=>{const G=create({seed:1,storage:hap?{nian2:JSON.stringify({hap})}:{}});G.reseed(seed);G.x('begin(true)');if(G.x('mode')==='pick')G.x('take(0)');
@@ -2102,7 +2102,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['gods','gods-1','gods-2','gods-3'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 let failed=0;

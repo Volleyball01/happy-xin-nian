@@ -1,5 +1,4 @@
 // 开局与属性计算
-import { godLuck, godSpeed } from './gods';
 import {
   W,
   setW,
@@ -47,6 +46,9 @@ import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
 import { PARADE } from './parade-data';
 import { POT } from './happen4-data';
 import { roleNew, rolePw, roleSpeed } from './roles';
+// 这两行要放在最后：神明和新怪会引用很多模块，放前面会打乱初始化顺序
+import { foesNew, foeLuck, foeCd } from './foes';
+import { godLuck, godSpeed } from './gods';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
 export function resize() {
@@ -149,6 +151,7 @@ export function reset(daily?) {
   P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
     shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),
   );
+  foesNew(); // 这局会来哪几种小鬼，见 foes.ts
   P.cp = cpNew(daily); // 春联，见 couplet.ts
   P.door = doorNew();
   P.fu = fuNew();
@@ -175,9 +178,9 @@ export const pw = () =>
   P.rage *
   rolePw();
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
-  cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1); // 跟着庙会巡游队更快
+  cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd(); // 跟着庙会巡游队更快
 export const luck = () =>
-  1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0) + godLuck();
+  1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0) + godLuck() + foeLuck();
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
   160 *

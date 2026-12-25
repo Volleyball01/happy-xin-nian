@@ -1,4 +1,5 @@
 // 开局和主菜单
+import { FOES, FOE_EXTRA } from './foes-data';
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
 import { handTip, ctlHtml, turnHtml } from './controls';
@@ -128,7 +129,7 @@ export function dexHtml(all?) {
       )
       .join('')}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)
-      .map(k => it(k, ENAME[k], '', all || S[k], how(k)))
+      .map(k => it(k, ENAME[k], ({ ...FOES, ...FOE_EXTRA } as any)[k]?.d || '', all || S[k], how(k)))
       .join('')}</div>
     <h2>武器</h2><div class="dex">${Object.keys(WP)
       .map(k =>
