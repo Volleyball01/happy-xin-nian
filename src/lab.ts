@@ -55,7 +55,7 @@ import { yrLight, yrNew } from './yuanri';
 import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 import { roleNew, roleLabBtns, roleLabDo } from './roles';
 import { TOUR, tourGear, tourList } from './tour';
-import { MAP_N, mapNorm, mapStart } from './map';
+import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -562,7 +562,7 @@ function labSetupHtml() {
       k =>
         `<button type="button" data-lab="map" data-key="${k}" class="${c.map === k ? 'on' : ''}">${MAP_N[k]}</button>`,
     )
-    .join('')}</div>${c.map ? '<p class="cd">妖怪过不了河，要绕桥；你翻滚能跳过去。把小怪打进河里，把灯船打炸</p>' : ''}
+    .join('')}</div>${c.map ? `<p class="cd">${MAP_TIP[c.map]}</p>` : ''}
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>
 <h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10, 20, 30]
     .map(

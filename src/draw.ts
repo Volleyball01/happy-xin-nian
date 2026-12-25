@@ -193,6 +193,7 @@ export function draw() {
   roleGround(sz, pcBusy());
   const L: any[] = E.filter(e => vis(e, 120));
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
+  if (P.map) L.push(...(mapNow().list?.() || []));
   if (P.clone) L.push(P.clone);
   for (const l of lpList()) if (vis(l, 90)) L.push({ lp: l, y: l.y - 8 });
   L.sort((a, c) => a.y - c.y);
@@ -215,6 +216,10 @@ export function draw() {
   for (const e of L) {
     if (e.lp) {
       lpDraw(e.lp);
+      continue;
+    }
+    if (e.mapo) {
+      mapNow().put(e);
       continue;
     }
     if (e.gate) {

@@ -13,16 +13,16 @@ import { moodAdd, MOOD } from './night';
 import { hapSfx, hapAsk } from './happen';
 import { coinPop } from './happen2';
 import { runner } from './happen2-data';
-import { mapAt } from './map';
+import { mapAt, mapGo, mapOut, mapTurn } from './map';
 import { ACCT, POT, STOVE, HUAPAO, SNOWBALL, KIN, KIN_ASK } from './happen4-data';
 
 const h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
 // 在玩家周围摆一个点，别摆到画面外
-export function h4Spot(r: () => number, lo: number, hi: number, a = r() * TAU) {
+export function h4Spot(r: () => number, lo: number, hi: number, a = r() * TAU, pad = 34) {
   const d = lo + r() * (hi - lo),
     mx = Math.max(130, W / 2 - 75),
     my = Math.max(150, H / 2 - 130);
-  return mapAt({ x: P.x + clamp(Math.cos(a) * d, -mx, mx), y: P.y + clamp(Math.sin(a) * d, -my, my), a });
+  return mapAt({ x: P.x + clamp(Math.cos(a) * d, -mx, mx), y: P.y + clamp(Math.sin(a) * d, -my, my), a }, pad);
 }
 // 记一种吃过的东西，年夜饭攒菜用
 export const dishAdd = (k: string) => {
@@ -234,7 +234,7 @@ export function acctAsk(seed: number) {
 
 // ---------- 围炉火锅 ----------
 export function potStart(s) {
-  const q = h4Spot(s.r, 160, 230);
+  const q = h4Spot(s.r, 160, 230, undefined, 62);
   Object.assign(s, { x: q.x, y: q.y, wave: POT.first, stay: 0, gl: [], coins: 0, near: false });
   note('围炉火锅开锅啦！站过去回血，小心馋鬼', 28);
   hapSfx('get');
@@ -289,7 +289,7 @@ export function potEnd(s) {
 
 // ---------- 灶台火候 ----------
 export function stoveStart(s) {
-  const q = h4Spot(s.r, 170, 210);
+  const q = h4Spot(s.r, 170, 210, undefined, 62);
   Object.assign(s, { x: q.x, y: q.y, heat: 0, cook: 0, burn: 0, on: false, dish: (s.r() * 3) | 0, out: '', at: 0 });
   note('灶台生火啦！走近火旺，走远火小，停在绿圈里', 28);
   hapSfx('get');
@@ -357,7 +357,7 @@ function hpkAdd(s) {
 }
 export function hpkStart(s) {
   const q = h4Spot(s.r, 170, 240),
-    g = h4Spot(s.r, 220, 300, q.a + Math.PI + (s.r() - 0.5) * 1.2);
+    g = h4Spot(s.r, 220, 300, q.a + Math.PI + (s.r() - 0.5) * 1.2, HUAPAO.goal);
   Object.assign(s, { x: q.x, y: q.y, gx: g.x, gy: g.y, who: null, safe: 0, gl: [], wait: [], had: false, won: 0 });
   for (let i = 0; i < HUAPAO.n; i++) hpkAdd(s);
   note('花炮落下来啦！抢到手送进终点圈', 28);
@@ -410,8 +410,12 @@ export function hpkStep(s, dt: number) {
       m = Math.hypot(tx - e.x, ty - e.y) || 1,
       // 叼着的背着你跑，跑远了就停下喘气
       v = (hold ? (m < 250 && s.t % 3 < 2.2 ? -speed() * HUAPAO.flee : 0) : HUAPAO.sp) * (e.slow > 0 ? 0.5 : 1);
-    e.x += ((tx - e.x) / m) * v * dt;
-    e.y += ((ty - e.y) / m) * v * dt;
+    if (P.map && v > 0) mapGo(e, tx, ty, v, dt, s.who === P);
+    else {
+      const [vx, vy] = mapTurn(e, ((tx - e.x) / m) * v, ((ty - e.y) / m) * v);
+      e.x += vx * dt;
+      e.y += vy * dt;
+    }
     if (s.t < HUAPAO.drop || s.safe > 0) continue;
     if ((!s.who && h4Dist(e, s.x, s.y) < e.r + 12) || (s.who === P && P.dash <= 0 && m < e.r + 18)) {
       s.who = e;
@@ -465,6 +469,7 @@ export function sbStart(s) {
     n: 0,
     boom: 0,
   });
+  mapAt(s);
   note('下雪啦！推着雪球滚起来，越滚越大', 28);
   hapSfx('get');
 }
@@ -511,6 +516,11 @@ export function sbStep(s, dt: number) {
     s.vy *= f;
     s.x += s.vx * dt;
     s.y += s.vy * dt;
+  }
+  // 滚到水边、车边就停住，顺着边还能推
+  if (P.map && mapOut(s, s.R * 0.5, 9, 0)) {
+    s.vx *= 0.8;
+    s.vy *= 0.8;
   }
   const moved = Math.hypot(s.x - ox, s.y - oy);
   s.roll += moved;
@@ -596,13 +606,19 @@ export function kinStep(s, dt: number) {
       m = d || 1;
     if (k.happy) {
       // 高高兴兴往外走
-      k.x += ((k.x - P.x) / m) * 90 * dt;
-      k.y += ((k.y - P.y) / m) * 90 * dt;
+      if (P.map) mapGo(k, k.x * 2 - P.x, k.y * 2 - P.y, 90, dt);
+      else {
+        k.x += ((k.x - P.x) / m) * 90 * dt;
+        k.y += ((k.y - P.y) / m) * 90 * dt;
+      }
       continue;
     }
     if (d > 74 && s.t < KIN.sec) {
-      k.x += ((P.x - k.x) / m) * KIN.sp * dt;
-      k.y += ((P.y - k.y) / m) * KIN.sp * dt;
+      if (P.map) mapGo(k, P.x, P.y, KIN.sp, dt, true);
+      else {
+        k.x += ((P.x - k.x) / m) * KIN.sp * dt;
+        k.y += ((P.y - k.y) / m) * KIN.sp * dt;
+      }
     }
     if (roared && Math.abs(k.x - P.x) < W / 2 && Math.abs(k.y - P.y) < H / 2)
       kinPop(s, k, KIN.coin, '这嗓门，有福气！');

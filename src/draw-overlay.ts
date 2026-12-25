@@ -16,6 +16,7 @@ import { pcScreen } from './papercut-draw';
 import { fuEdge, fuSign, yrBanner } from './fu-draw';
 import { nfArrow } from './nianfight-draw';
 import { zdScreen } from './zodiac-draw';
+import { mapNow } from './map';
 
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
@@ -76,6 +77,7 @@ export function drawOverlay(cx: number, cy: number) {
     nianOverlay(sign);
     sealHint(cx, cy);
   }
+  if (P.map) mapNow().screen?.(cx, cy);
   happenScreen(cx, cy);
   pcScreen();
   zdScreen();

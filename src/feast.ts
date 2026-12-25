@@ -8,6 +8,7 @@ import { note, say, spark, pw, onScreen, heal } from './stats';
 import { die, hurt, lvD } from './combat';
 import { moodAdd, MOOD } from './night';
 import { coinPop } from './happen2';
+import { mapAt } from './map';
 import { runner } from './happen2-data';
 import { FEAST, FEAST_NAME } from './happen4-data';
 
@@ -33,6 +34,7 @@ export function feastStart(s) {
     done: 0,
     out: 0,
   });
+  mapAt(s, FEAST.R + 6);
   note('年夜饭开席啦！绕着圆桌跑，菜就甩出去', 32);
   sfx('full');
 }

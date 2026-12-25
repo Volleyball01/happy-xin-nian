@@ -10,6 +10,7 @@ import { SP } from './sprites';
 import { hapState, hapSfx } from './happen';
 import { coinPop } from './happen2';
 import { WF } from './happen3-data';
+import { mapFit } from './map';
 
 const wfScale = () => clamp(Math.min(W - 80, H - 240), 260, WF.size) / 100;
 // 点到折线的最近距离
@@ -56,7 +57,13 @@ function wfInk(s, i: number, v: number) {
   for (const [x, y] of WF.strokes[i]) spark(s.x + (x - 50) * s.z, s.y + (y - 50) * s.z, 5, [GOLD, RED], 130);
 }
 export function wfStart(s) {
-  Object.assign(s, { z: wfScale(), x: P.x, y: P.y, ink: WF.strokes.map(() => 0), full: 0 });
+  const z = wfScale(),
+    [x, y] = mapFit(
+      P.x,
+      P.y,
+      WF.strokes.flat().map(q => [(q[0] - 50) * z, (q[1] - 50) * z]),
+    );
+  Object.assign(s, { z, x, y, ink: WF.strokes.map(() => 0), full: 0 });
   note('满院写福：踩着笔画走，把福字写红', 28);
   hapSfx('get');
 }

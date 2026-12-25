@@ -8,6 +8,7 @@ import { note, say, spark, heal } from './stats';
 import { PARADE, PAR_LINE } from './parade-data';
 import { parMember } from './parade-draw';
 import { coinPop } from './happen2';
+import { mapNow, mapRow } from './map';
 
 const PAR_LEN = PAR_LINE[PAR_LINE.length - 1][1];
 
@@ -15,7 +16,7 @@ export function parStart(s) {
   const dir = s.r() < 0.5 ? 1 : -1;
   Object.assign(s, {
     dir,
-    y: P.y + (s.r() - 0.5) * 140,
+    y: mapRow(P.y + (s.r() - 0.5) * 140),
     x: P.x - dir * (W / 2 + 40),
     in: 0,
     near: false,
@@ -91,6 +92,8 @@ export function parGround(s) {
     b = s.x - s.dir * PAR_LEN,
     x0 = Math.min(a, b),
     x1 = Math.max(a, b);
+  g.globalAlpha = parFade(s);
+  if (P.map) mapNow().row?.(s.y, 36);
   g.save();
   g.globalAlpha = parFade(s) * (s.near ? 0.2 : 0.12);
   g.fillStyle = s.near ? '#ffd35e' : '#fff3da';

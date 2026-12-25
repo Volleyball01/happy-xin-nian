@@ -9,7 +9,7 @@ import { say, note, near, spark } from './stats';
 import { cpPair } from './couplet';
 import { nianBosses, fearAdd, FEAR } from './nianfight';
 import { zdStop } from './zodiac';
-import { mapAt, mapSd } from './map';
+import { mapAt, mapSd, mapStop } from './map';
 import { roleStop } from './roles';
 import { w2Stop } from './weapons2';
 
@@ -53,6 +53,7 @@ export function festClear() {
   zdStop();
   roleStop();
   godStop();
+  mapStop();
   w2Stop();
   const d = P.door;
   if (d) {

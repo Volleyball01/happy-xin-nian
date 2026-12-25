@@ -2891,3 +2891,23 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
     min-height: 38px;
   }
 }
+/* 现代小区：顶栏的警戒值 */
+#bfs .twbar {
+  display: inline-block;
+  width: 46px;
+  height: 7px;
+  border-radius: 4px;
+  background: #ffffff33;
+  overflow: hidden;
+}
+#bfs .twbar u {
+  display: block;
+  height: 100%;
+  background: #ffd35e;
+}
+#bfs .twhot {
+  background: #a8372ae6;
+}
+#bfs .twban {
+  background: #c9252d;
+}

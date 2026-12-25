@@ -2102,7 +2102,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 let failed=0;

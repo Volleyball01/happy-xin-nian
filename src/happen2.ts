@@ -12,7 +12,7 @@ import { add } from './spawn';
 import { ask } from './panel';
 import { gods } from './events';
 import { hapState, hapSfx } from './happen';
-import { mapAt } from './map';
+import { mapAt, mapGo, mapTurn } from './map';
 import { MJ, RUNNER, THIEF, SCRATCH, SCRATCH_MISS, scratchPrize, scratchTxt } from './happen2-data';
 
 // 铜钱当场到账，蹦出来的只是样子
@@ -165,8 +165,9 @@ function runnerFlee(q, v: number, dt: number) {
   if (e.stun > 0 || e.root > 0) return;
   const a = Math.atan2(e.y - P.y, e.x - P.x) + Math.sin(q.t * 1.7 + q.ph) * 0.8;
   if (e.slow > 0) v *= 0.5;
-  e.x += Math.cos(a) * v * dt;
-  e.y += Math.sin(a) * v * dt;
+  const [vx, vy] = mapTurn(e, Math.cos(a) * v, Math.sin(a) * v); // 有障碍的地图：顺着边跑，不顶在岸上
+  e.x += vx * dt;
+  e.y += vy * dt;
 }
 // 跑到画面边上就停下来等人
 const runnerFar = () => clamp(Math.min(W, H) / 2 - 70, 170, 300);
@@ -291,8 +292,11 @@ function thiefStep(h, dt: number) {
       runnerGone(e);
       h.thief = null;
     } else if (!(e.stun > 0 || e.root > 0)) {
-      e.x += (dx / m) * THIEF.sp * dt;
-      e.y += (dy / m) * THIEF.sp * dt;
+      if (P.map) mapGo(e, P.x, P.y, THIEF.sp, dt, true);
+      else {
+        e.x += (dx / m) * THIEF.sp * dt;
+        e.y += (dy / m) * THIEF.sp * dt;
+      }
     }
     return;
   }

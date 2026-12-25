@@ -8,6 +8,7 @@ import { sfx } from './audio';
 import { u, sk, syn, area, near, nearest, onScreen, spark } from './stats';
 import { hurt, boom, lvD } from './combat';
 import { qualNow } from './quality-ui';
+import { mapAt } from './map';
 
 // ---------- 糖葫芦串 ----------
 export function skewerFire(O, L: number, ev: number) {
@@ -333,12 +334,14 @@ function fcSpawn(dt: number) {
       m = 2 + ((hash(n, 4) * 2) | 0);
     for (let i = 0; i < m && list.filter(s => !s.lit).length < FCS.max; i++) {
       const q = a + 1.6 + (hash(n, 5 + i) - 0.5);
-      list.push({
-        x: cx + Math.cos(q) * (i - (m - 1) / 2) * 62,
-        y: cy + Math.sin(q) * (i - (m - 1) / 2) * 62,
-        a: (hash(n, 9 + i) - 0.5) * 1.2,
-        lit: 0,
-      });
+      list.push(
+        mapAt({
+          x: cx + Math.cos(q) * (i - (m - 1) / 2) * 62,
+          y: cy + Math.sin(q) * (i - (m - 1) / 2) * 62,
+          a: (hash(n, 9 + i) - 0.5) * 1.2,
+          lit: 0,
+        }),
+      );
     }
   }
   if (T >= (P.fcC || FCS.first)) {

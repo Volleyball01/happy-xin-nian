@@ -6,6 +6,7 @@ import { size, say, pw } from './stats';
 import { hurt } from './combat';
 import { edge } from './spawn';
 import { waterMap } from './map-water';
+import { townMap } from './map-town';
 
 export type MapDef = {
   n: string;
@@ -21,12 +22,28 @@ export type MapDef = {
   top: () => void;
   lights: (add: (x: number, y: number, r: number, a: number, red?: any) => void) => void;
   noLamp: (x: number, y: number, w: number) => boolean; // 院灯别立在这里
+  // 下面这些不是每张图都有
+  dry?: boolean; // 没有水：小怪被打退只会撞停，不会掉下去
+  hush?: (k: string) => boolean; // 这件武器现在不让开火
+  stop?: () => void; // 换场时把人和特效收走
+  chip?: (icon: (k: string) => string) => string; // 顶栏的小牌子
+  list?: () => any[]; // 和主角、妖怪一起按前后排着画的东西，每样带上 mapo: 1
+  put?: (o: any) => void;
+  screen?: (cx: number, cy: number) => void; // 屏幕层
+  row?: (y: number, half: number) => void; // 火车和巡游队横穿时，过不去的地方铺上板
 };
 // 加新地图：写好 MapDef，在这里登记，练功房会自动多一个按钮
-export const MAPS: Record<string, () => MapDef> = { water: () => waterMap };
-export const MAP_N = { '': '老家院子', water: '江南水乡（小样）' };
+export const MAPS: Record<string, () => MapDef> = { water: () => waterMap, town: () => townMap };
+export const MAP_N = { '': '老家院子', water: '江南水乡', town: '现代小区' };
+export const MAP_TIP = {
+  water: '妖怪过不了河，要绕桥；你翻滚能跳过去。把小怪打进河里，把灯船打炸',
+  town: '花坛和车挡妖怪，你翻滚能过去。炸响汽车能震晕妖怪，可爆竹烟花放多了，物业会来',
+};
 export const mapNorm = (k: any): string => (typeof k === 'string' && Object.hasOwn(MAPS, k) ? k : '');
 export const mapNow = (): MapDef => MAPS[P.map]();
+// 武器开火前问一次；老地图不走到这里
+export const mapHush = (k: string) => !!mapNow().hush?.(k);
+export const mapStop = () => P?.map && mapNow().stop?.();
 
 // 共用的数值
 export const MAPC = {
@@ -96,6 +113,40 @@ export function mapPut(x: number, y: number, pad = 18, own = 0.3): [number, numb
 export function mapAt<O extends { x: number; y: number }>(o: O, pad = 34): O {
   if (P.map) [o.x, o.y] = mapPut(o.x, o.y, pad);
   return o;
+}
+// 横穿整个画面的一条（铁轨、巡游队）：在附近挑一行最不碍事的
+export function mapRow(y: number, half = 20, span = 260) {
+  if (!P.map) return y;
+  const sd = mapNow().sd;
+  let best = 1e9,
+    at = y;
+  for (let o = 0; o <= span; o += 20)
+    for (const d of o ? [-1, 1] : [1]) {
+      let q = o * 0.012;
+      for (let x = P.x - W / 2 - 60; x <= P.x + W / 2 + 60; x += 40) if (sd(x, y + o * d) < half) q++;
+      if (q < best) {
+        best = q;
+        at = y + o * d;
+      }
+    }
+  return at;
+}
+// 摊开一大片的东西（满院写福）：挪一挪，让这些点尽量都踩得到
+export function mapFit(x: number, y: number, pts: number[][], span = 260): [number, number] {
+  if (!P.map) return [x, y];
+  const sd = mapNow().sd;
+  let best = 1e9,
+    at: [number, number] = [x, y];
+  for (let b = -span; b <= span; b += 40)
+    for (let a = -span; a <= span; a += 40) {
+      let q = Math.hypot(a, b) * 0.004;
+      for (const p of pts) if (sd(x + a + p[0], y + b + p[1]) < 12) q++;
+      if (q < best) {
+        best = q;
+        at = [x + a, y + b];
+      }
+    }
+  return at;
 }
 // 朝着能走的方向的单位向量
 const gOut = [0, 0];
@@ -380,8 +431,58 @@ export function mapSteer(e, dx: number, dy: number, m: number) {
   return steer;
 }
 
+// ---------- 自己走路的角色：物业、小毛贼、红包怪、亲戚 ----------
+// 前面挡住了就顺着边走；往哪边绕要记住一小会儿，不然会在墙前来回晃
+const turn = [0, 0];
+export function mapTurn(o, vx: number, vy: number) {
+  turn[0] = vx;
+  turn[1] = vy;
+  const v = Math.hypot(vx, vy);
+  if (!P.map || !v) return turn;
+  const sd = mapNow().sd,
+    x = o.x + (vx / v) * 14,
+    y = o.y + footOf(o) + (vy / v) * 14;
+  if (sd(x, y) >= 10) return turn;
+  const [nx, ny] = gradAt(sd, x, y);
+  if (vx * nx + vy * ny >= 0) return turn;
+  const side = Math.sign(vy * nx - vx * ny) || 1;
+  if (!(o.wt > T && o.wt < T + 1)) o.wd = side;
+  o.wt = T + 0.4;
+  turn[0] = -ny * o.wd * v;
+  turn[1] = nx * o.wd * v;
+  return turn;
+}
+// 朝 (x, y) 走一步；me 为真表示目标是玩家，跟妖怪一样按流场绕路
+export function mapGo(o, x: number, y: number, v: number, dt: number, me = false) {
+  let dx = x - o.x,
+    dy = y - o.y;
+  const m = Math.hypot(dx, dy) || 1,
+    k = Math.min(v * dt, m);
+  if (P.map) {
+    o.r ??= 24;
+    o.id ??= 1;
+    if (me) [dx, dy] = mapSteer(o, dx, dy, m);
+    [dx, dy] = mapTurn(o, dx, dy);
+  }
+  o.x += (dx / m) * k;
+  o.y += (dy / m) * k;
+  if (P.map) mapOut(o, 5, 300 * dt);
+}
+// 已经在走不过去的地方：往外推，一次最多 room 远
+export function mapOut(o, pad: number, room: number, f = footOf(o)) {
+  const sd = mapNow().sd,
+    s = sd(o.x, o.y + f);
+  if (s >= pad) return false;
+  const [nx, ny] = gradAt(sd, o.x, o.y + f),
+    k = Math.min(pad - s, room);
+  o.x += nx * k;
+  o.y += ny * k;
+  o.snag = T + 0.7;
+  return true;
+}
+
 // ---------- 妖怪和水 ----------
-const canFall = e => !(e.el > 2) && (e.k === 'nian' || e.k === 'stone' || e.k === 'bomber');
+const canFall = (d: MapDef, e) => !d.dry && !(e.el > 2) && (e.k === 'nian' || e.k === 'stone' || e.k === 'bomber');
 function wetStart(d: MapDef, e) {
   e.wet = MAPC.fallSec;
   e.wx0 = e.x;
@@ -455,7 +556,7 @@ export function mapEnemies(dt: number) {
       continue;
     }
     const [nx, ny] = gradAt(d.sd, e.x, e.y + fy);
-    if (canFall(e)) {
+    if (canFall(d, e)) {
       const v = -(e.kx * nx + e.ky * ny);
       if (s < -14 || (s < -MAPC.fallD && v > 0)) {
         wetStart(d, e);

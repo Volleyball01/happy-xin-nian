@@ -12,6 +12,7 @@ import { roleLabDo } from './roles';
 import { ult } from './items';
 import { M } from './state';
 import { wtTour } from './map-water';
+import { townTour } from './map-town';
 import { add } from './spawn';
 
 export type Stop = {
@@ -115,6 +116,18 @@ export const TOUR: [string, Stop[]][] = [
           P.y = P.lions[1].y + 75;
           for (let i = 0; i < 24; i++)
             add(i % 4 ? 'nian' : 'stone', P.x - 260 + (i % 12) * 46, P.y - 330 - (i >> 3) * 30);
+        },
+      },
+      {
+        k: 'town',
+        n: () => '现代小区',
+        tip: '爆竹烟花放多了，物业会来。炸响汽车能震晕妖怪',
+        icon: 'townGuard',
+        cfg: { map: 'town', startMin: 3.2, wp: { cracker: 5, firework: 3, gong: 3 } },
+        go: () => {
+          townTour();
+          for (let i = 0; i < 16; i++)
+            add(i % 5 === 4 ? 'stone' : 'nian', P.x - 260 + i * 34, P.y + 300 + (i % 3) * 40);
         },
       },
       { k: 'rival', n: () => '隔壁村的狮子', tip: '跟它抢青菜', icon: 'rival', go: () => void rivalForce('visit') },

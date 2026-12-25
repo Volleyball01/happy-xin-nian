@@ -1,5 +1,6 @@
 // 随机事件的绘制：红包雨、绿皮火车、红座机、灯谜小灯笼、回电卡片。静态部分先画成贴图。只看状态，不改玩法，不用随机数。
 import { W, H, P, OB, T } from './state';
+import { mapNow } from './map';
 import { TAU, clamp } from './util';
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, arc, put, sprite, texOf, stamp } from './gfx';
 import { SP } from './sprites';
@@ -224,6 +225,7 @@ export function trainGround(s) {
     x0 = P.x - W / 2 - 140,
     x1 = P.x + W / 2 + 140;
   g.globalAlpha = appear;
+  if (P.map) mapNow().row?.(s.y, TRAIN.half);
   for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) stamp(g, hapRailTex(), x + 60, s.y);
   if (!s.go) {
     // 危险带一闪一闪，越近闪得越快

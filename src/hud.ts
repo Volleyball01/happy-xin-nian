@@ -16,6 +16,7 @@ import { cpHud } from './couplet-draw';
 import { pcBusy } from './papercut';
 import { ZOO, zdIcon } from './zodiac';
 import { lfOn } from './lantern';
+import { mapNow } from './map';
 
 let moodS = '',
   ultS = '';
@@ -86,7 +87,8 @@ export function hud() {
       .map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`)
       .join('') +
     (P.clone ? `<span><img alt="" src="${icon('laotian')}">分身 ${Math.ceil(P.clone.t)}</span>` : '') +
-    (P.wx ? `<span>${P.wx.k === 'snow' ? '下雪' : '子时'} ${Math.ceil(P.wx.t)}</span>` : '');
+    (P.wx ? `<span>${P.wx.k === 'snow' ? '下雪' : '子时'} ${Math.ceil(P.wx.t)}</span>` : '') +
+    ((P.map && mapNow().chip?.(icon)) || '');
   if (s !== bfS) $('bfs').innerHTML = bfS = s;
 }
 export function slots() {

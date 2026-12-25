@@ -72,7 +72,7 @@ import {
 } from './happen4-draw';
 import { feastGround, feastTop, feastScreen } from './feast-draw';
 import { DUR } from './data-world';
-import { mapAt } from './map';
+import { mapAt, mapRow } from './map';
 
 // 数值都在这里
 export const HAP = {
@@ -222,7 +222,7 @@ export function hapSfx(k: string) {
 
 // ---------- 红包雨 ----------
 function rainDrop(s, x: number, y: number, kind: string, fall: number) {
-  s.drops.push({ x, y, k: kind, t: -fall, fall, a: (x * 7 + y * 3) % TAU });
+  s.drops.push(mapAt({ x, y, k: kind, t: -fall, fall, a: (x * 7 + y * 3) % TAU }, 18));
 }
 function rainStart(s) {
   Object.assign(s, { drops: [], thieves: [], next: 0, grab: 1.5 });
@@ -320,7 +320,7 @@ function rainStep(s, dt: number) {
 // ---------- 绿皮火车 ----------
 function trainStart(s) {
   Object.assign(s, {
-    y: P.y + (s.r() - 0.5) * 150,
+    y: mapRow(P.y + (s.r() - 0.5) * 150, 30),
     dir: s.r() < 0.5 ? 1 : -1,
     late: s.r() < TRAIN.late,
     why: TRAIN_LATE[(s.r() * TRAIN_LATE.length) | 0],

@@ -6,6 +6,7 @@ import { skewerFire, monkeyFire, fuseStep, netAdd, synLantern, synGong } from '.
 import { sfx } from './audio';
 import { u, area, cdr, near, nearest, onScreen } from './stats';
 import { hurt } from './combat';
+import { mapHush } from './map';
 
 // 雷符和烟花挑目标：每轮第一发打最近的，护住身边；其余在视野里随机
 export function aimAt(c, O, i: number) {
@@ -25,6 +26,7 @@ export function weapons(dt, O) {
   const mu = u('multi');
   for (const k in P.wp) {
     if (O.only && O.only !== k) continue; // 挂在龙身上的，一节只发一样
+    if (P.map && mapHush(k)) continue; // 小区里物业在旁边，火药不响
     const L = P.wp[k] - 1,
       w = WP[k],
       ev = P.evo[k],

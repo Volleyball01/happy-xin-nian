@@ -7,7 +7,7 @@ import { ac, tone, sfx } from './audio';
 import { WT } from './map-water-data';
 import { MAPC, mapDirty, mapSeen, mapWetAgain } from './map';
 import type { MapDef } from './map';
-import { wtGround, wtGlow, wtTop, wtLights, wtNoLamp } from './map-water-draw';
+import { wtGround, wtGlow, wtTop, wtLights, wtNoLamp, wtRow } from './map-water-draw';
 
 export type Bridge = { v: boolean; x: number; y: number; id: number };
 const fold = (q: number) => q * q * (3 - 2 * q);
@@ -340,4 +340,5 @@ export const waterMap: MapDef = {
   top: () => wtTop(),
   lights: add => wtLights(add),
   noLamp: (x, y, w) => wtNoLamp(x, y, w),
+  row: (y, half) => wtRow(y, half),
 };

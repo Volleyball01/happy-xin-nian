@@ -8,7 +8,7 @@ import { SP } from './sprites';
 import { skyAt } from './night';
 import { qualNow } from './quality-ui';
 import { WT } from './map-water-data';
-import { wtRiverY, wtCanalX, wtAt, wtRound, wtBridgeH, wtBridgeV, wtWater, wtBoatY } from './map-water';
+import { wtRiverY, wtCanalX, wtAt, wtRound, wtBridgeH, wtBridgeV, wtWater, wtBoatY, wtSd } from './map-water';
 import type { Bridge, Boat } from './map-water';
 import { MAPC, footOf } from './map';
 
@@ -947,6 +947,16 @@ export function wtLights(add: (x: number, y: number, r: number, a: number, red?:
   eachSeg(cx, cy, 150, (j, k) => {
     for (const p of propsAt(j, k)) if (p.k === 'GABLE' || p.k === 'ROW') add(p.x, p.y, 135, 0.7, 1);
   });
+}
+
+// 火车和巡游队从水面上过：搭一排木板，底下露着桩子
+export function wtRow(y: number, half: number) {
+  for (let x = Math.floor((P.x - W / 2 - 80) / 20) * 20; x < P.x + W / 2 + 80; x += 20) {
+    if (wtSd(x + 10, y) > 8 && wtSd(x + 10, y - half) > 0 && wtSd(x + 10, y + half) > 0) continue;
+    rect('#3f2a1e', x + 6, y + half - 4, 7, 18, 1);
+    rect(Math.abs(Math.round(x / 20)) % 2 ? '#a8784c' : '#94673f', x, y - half - 4, 18.5, half * 2 + 8, 2);
+    line('#c79a68', 1.4, x + 3, y - half, x + 3, y + half);
+  }
 }
 
 // ---------- 水花 ----------
