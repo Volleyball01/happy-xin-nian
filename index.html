@@ -4083,6 +4083,707 @@ body.tigo #panel {
 .home #info li * {
   word-break: keep-all;
 }
+/* 剪纸年味皮肤：只改样子，不改版式。颜色和尺寸集中在下面这组变量里 */
+:root {
+  --sk-red: #c9252d;
+  --sk-red-hi: #e2434a;
+  --sk-red-lo: #8e1620;
+  --sk-gold: #f0b429;
+  --sk-gold-hi: #ffdf8a;
+  --sk-gold-lo: #d29a3c;
+  --sk-paper: #fff6e2;
+  --sk-paper-lo: #ffebc2;
+  --sk-ink: #3a1416;
+  --sk-wine: #5a1218;
+  --sk-btn: 44px;
+  --sk-radius: 14px;
+  --sk-scallop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%238e1620' stroke='%238e1620' stroke-width='4'%3E%3Ccircle cx='92.0' cy='50.0' r='6.5'/%3E%3Ccircle cx='89.9' cy='63.0' r='6.5'/%3E%3Ccircle cx='84.0' cy='74.7' r='6.5'/%3E%3Ccircle cx='74.7' cy='84.0' r='6.5'/%3E%3Ccircle cx='63.0' cy='89.9' r='6.5'/%3E%3Ccircle cx='50.0' cy='92.0' r='6.5'/%3E%3Ccircle cx='37.0' cy='89.9' r='6.5'/%3E%3Ccircle cx='25.3' cy='84.0' r='6.5'/%3E%3Ccircle cx='16.0' cy='74.7' r='6.5'/%3E%3Ccircle cx='10.1' cy='63.0' r='6.5'/%3E%3Ccircle cx='8.0' cy='50.0' r='6.5'/%3E%3Ccircle cx='10.1' cy='37.0' r='6.5'/%3E%3Ccircle cx='16.0' cy='25.3' r='6.5'/%3E%3Ccircle cx='25.3' cy='16.0' r='6.5'/%3E%3Ccircle cx='37.0' cy='10.1' r='6.5'/%3E%3Ccircle cx='50.0' cy='8.0' r='6.5'/%3E%3Ccircle cx='63.0' cy='10.1' r='6.5'/%3E%3Ccircle cx='74.7' cy='16.0' r='6.5'/%3E%3Ccircle cx='84.0' cy='25.3' r='6.5'/%3E%3Ccircle cx='89.9' cy='37.0' r='6.5'/%3E%3Ccircle cx='50' cy='50' r='42'/%3E%3C/g%3E%3Cg fill='%23fff6e2'%3E%3Ccircle cx='92.0' cy='50.0' r='6.5'/%3E%3Ccircle cx='89.9' cy='63.0' r='6.5'/%3E%3Ccircle cx='84.0' cy='74.7' r='6.5'/%3E%3Ccircle cx='74.7' cy='84.0' r='6.5'/%3E%3Ccircle cx='63.0' cy='89.9' r='6.5'/%3E%3Ccircle cx='50.0' cy='92.0' r='6.5'/%3E%3Ccircle cx='37.0' cy='89.9' r='6.5'/%3E%3Ccircle cx='25.3' cy='84.0' r='6.5'/%3E%3Ccircle cx='16.0' cy='74.7' r='6.5'/%3E%3Ccircle cx='10.1' cy='63.0' r='6.5'/%3E%3Ccircle cx='8.0' cy='50.0' r='6.5'/%3E%3Ccircle cx='10.1' cy='37.0' r='6.5'/%3E%3Ccircle cx='16.0' cy='25.3' r='6.5'/%3E%3Ccircle cx='25.3' cy='16.0' r='6.5'/%3E%3Ccircle cx='37.0' cy='10.1' r='6.5'/%3E%3Ccircle cx='50.0' cy='8.0' r='6.5'/%3E%3Ccircle cx='63.0' cy='10.1' r='6.5'/%3E%3Ccircle cx='74.7' cy='16.0' r='6.5'/%3E%3Ccircle cx='84.0' cy='25.3' r='6.5'/%3E%3Ccircle cx='89.9' cy='37.0' r='6.5'/%3E%3Ccircle cx='50' cy='50' r='42'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23c9252d'%3E%3Cpath d='M0 0H40C36 3 33 4 29 4C32 8 29 13 24 12C24 8 20 7 18 9C19 4 14 2 11 4H4V11C2 14 4 19 9 18C7 20 8 24 12 24C13 29 8 32 4 29C4 33 3 36 0 40Z'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23f0b429'/%3E%3C/svg%3E");
+  --sk-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23c9252d'%3E%3Cg transform='rotate(90 20 20)'%3E%3Cpath d='M0 0H40C36 3 33 4 29 4C32 8 29 13 24 12C24 8 20 7 18 9C19 4 14 2 11 4H4V11C2 14 4 19 9 18C7 20 8 24 12 24C13 29 8 32 4 29C4 33 3 36 0 40Z'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23f0b429'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23c9252d'%3E%3Cg transform='rotate(180 20 20)'%3E%3Cpath d='M0 0H40C36 3 33 4 29 4C32 8 29 13 24 12C24 8 20 7 18 9C19 4 14 2 11 4H4V11C2 14 4 19 9 18C7 20 8 24 12 24C13 29 8 32 4 29C4 33 3 36 0 40Z'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23f0b429'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23c9252d'%3E%3Cg transform='rotate(270 20 20)'%3E%3Cpath d='M0 0H40C36 3 33 4 29 4C32 8 29 13 24 12C24 8 20 7 18 9C19 4 14 2 11 4H4V11C2 14 4 19 9 18C7 20 8 24 12 24C13 29 8 32 4 29C4 33 3 36 0 40Z'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23f0b429'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- 右下角的翻滚和大招：花边纸盘 + 里面的红圆心 ---------- */
+#dash,
+#ult {
+  border: 0;
+  background: none;
+  padding: 0;
+  overflow: visible;
+  opacity: 1;
+  color: #fff;
+  font-weight: 800;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+#dash::before,
+#ult::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sk-scallop) center / 100% 100% no-repeat;
+}
+.sk-well {
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--sk-gold);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sk-red);
+  clip-path: circle(50%);
+}
+.sk-well i {
+  position: absolute;
+  inset: 0;
+}
+#dashz,
+#ultz {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 66px;
+  height: 62px;
+  margin: 0;
+  object-fit: contain;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#ultz {
+  top: 5px;
+  width: 58px;
+  height: 54px;
+}
+#dash b,
+#ult b {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  padding: 0 7px;
+  border: 1.5px solid var(--sk-gold);
+  border-radius: 8px;
+  background: var(--sk-red-lo);
+  color: #fff;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#ult.zd b {
+  font-size: 13px;
+  text-shadow: none;
+}
+#dashn,
+#ultn {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 34px;
+  border-radius: 9px;
+  background: var(--sk-ink);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#dashn:empty,
+#ultn:empty {
+  display: none;
+}
+#dashn {
+  top: 22px;
+  padding: 0 6px;
+  font-size: 21px;
+  line-height: 28px;
+  border: 2px solid var(--sk-paper);
+}
+#ultn {
+  top: -4px;
+  padding: 0 5px;
+  font-size: 13px;
+  line-height: 17px;
+  border: 1.5px solid var(--sk-gold-hi);
+}
+/* 翻滚：冷却时整盘发灰，金色从下往上灌回来 */
+#dashf {
+  background: #b4232b;
+  border-top: 2px solid var(--sk-gold-hi);
+}
+/* 充满时不画液面线 */
+#dash:not(.cd, .re) #dashf {
+  border-top: 0;
+}
+#dash.cd {
+  opacity: 1;
+}
+#dash.cd::before {
+  filter: grayscale(0.85) brightness(0.8);
+}
+#dash.cd .sk-well {
+  background: #3b3033;
+  border-color: #a8998c;
+}
+#dash.cd #dashf {
+  background: #7b5a3a;
+}
+#dash.cd #dashz {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+/* 剩余次数：盘子上沿的小灯珠 */
+#dashp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+#dashp i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--sk-paper);
+  border-radius: 50%;
+  background: var(--sk-ink);
+}
+#dashp i.on {
+  background: var(--sk-gold);
+}
+/* 大招：没满时暗，金浆慢慢涨；满了整盘亮起来 */
+#ult .sk-well {
+  background: #3a2326;
+}
+#ultf {
+  background: linear-gradient(#e8a531, #a8550f);
+  border-top: 2px solid var(--sk-gold-hi);
+  transform: translateY(100%);
+}
+#ultz {
+  filter: saturate(0.3) brightness(0.82);
+}
+#ult.full {
+  box-shadow: none;
+}
+#ult.full .sk-well {
+  background: var(--sk-red);
+  border-color: var(--sk-gold-hi);
+}
+#ult.full #ultf {
+  background: radial-gradient(circle at 50% 40%, #ff8a3c, var(--sk-red) 70%);
+  border: 0;
+}
+#ult.full #ultz {
+  filter: none;
+}
+#ult.full b {
+  color: var(--sk-gold-hi);
+}
+#ult.full {
+  animation: sk-ready 0.9s ease-in-out infinite;
+}
+#ult.full::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: -2;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--sk-gold) 0 12deg, #0000 12deg 30deg);
+  animation: sk-turn 6s linear infinite;
+}
+@keyframes sk-ready {
+  50% {
+    transform: scale(1.07);
+  }
+}
+@keyframes sk-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* 按下：缩一下 */
+#ult:active #ultf {
+  filter: brightness(0.7);
+}
+#dash:active,
+#ult:active {
+  animation: none;
+  transform: scale(0.9);
+}
+#ult:active .sk-well,
+#ult.full:active .sk-well {
+  background: var(--sk-red-lo);
+}
+#dash:active .sk-well,
+#dash:active #dashf {
+  background: var(--sk-red-lo);
+}
+#dash:disabled,
+#ult:disabled {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* ---------- 顶栏右边的小圆钮、练功台、下一段 ---------- */
+#right button {
+  width: var(--sk-btn);
+  height: var(--sk-btn);
+  border: 2px solid var(--sk-red);
+  background: var(--sk-paper);
+  color: var(--sk-red);
+  box-shadow:
+    inset 0 0 0 2px var(--sk-paper),
+    inset 0 0 0 3px var(--sk-gold),
+    0 3px 0 var(--sk-wine);
+  text-shadow: none;
+}
+#right svg {
+  stroke-width: 2.8;
+}
+#right #mute path:first-child {
+  fill: currentColor;
+}
+#right #mute.off {
+  background: #e8dcc6;
+  color: #6b5a52;
+  border-color: #6b5a52;
+}
+#right #pause svg {
+  stroke-width: 3.8;
+}
+#right #spd.fast {
+  background: var(--sk-red);
+  color: var(--sk-gold-hi);
+  border-color: var(--sk-paper);
+}
+#right button:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 2px var(--sk-paper),
+    inset 0 0 0 3px var(--sk-gold),
+    0 1px 0 var(--sk-wine);
+}
+#labbtn,
+#tourbtn {
+  border-radius: var(--sk-radius);
+  border: 2px solid var(--sk-red);
+  background: var(--sk-paper);
+  color: var(--sk-red);
+  box-shadow:
+    inset 0 0 0 2px var(--sk-paper),
+    inset 0 0 0 3px var(--sk-gold),
+    0 4px 0 var(--sk-wine);
+}
+#tourbtn {
+  border-color: var(--sk-paper);
+  background: var(--sk-red);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--sk-gold),
+    0 4px 0 var(--sk-wine);
+}
+#labbtn:active,
+#tourbtn:active {
+  transform: translateY(3px);
+}
+
+/* ---------- 顶栏 ---------- */
+#hud {
+  text-shadow: 0 1px 2px var(--sk-wine);
+}
+#xp {
+  background: var(--sk-wine);
+  box-shadow: 0 2px 0 var(--sk-paper);
+}
+#xp i {
+  background: linear-gradient(var(--sk-gold-hi), var(--sk-gold) 55%, #d98a12);
+}
+#lv {
+  display: inline-block;
+  padding: 0 10px;
+  border: 2px solid var(--sk-paper);
+  border-radius: 9px;
+  background: var(--sk-red);
+  color: #fff;
+}
+#hpb {
+  border: 2px solid var(--sk-paper);
+  border-radius: 11px;
+  background: var(--sk-wine);
+}
+#hpf {
+  background: linear-gradient(var(--sk-red-hi), var(--sk-red) 60%, #a81a22);
+}
+#slots span {
+  border: 1.5px solid var(--sk-gold);
+  background: #5a1218cc;
+}
+#slots .evo {
+  border: 2px solid var(--sk-gold-hi);
+  background: var(--sk-red);
+}
+#slots small {
+  color: #fff;
+  text-shadow:
+    1px 1px 0 var(--sk-ink),
+    -1px -1px 0 var(--sk-ink),
+    1px -1px 0 var(--sk-ink),
+    -1px 1px 0 var(--sk-ink);
+}
+/* 时间：一块小匾 */
+#time {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 14px;
+  border: 2px solid var(--sk-gold);
+  border-radius: 10px;
+  background: var(--sk-red);
+  box-shadow: 0 3px 0 var(--sk-wine);
+  color: var(--sk-paper);
+}
+#time.dm {
+  background: var(--sk-ink);
+}
+#mood {
+  width: max-content;
+  max-width: 100%;
+  margin: 5px auto 0;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: #5a1218b3;
+}
+#mood span {
+  width: 104px;
+  min-width: 56px;
+  border-color: var(--sk-paper);
+  background: var(--sk-wine);
+}
+#mood.full span {
+  border-color: var(--sk-gold-hi);
+}
+#kills,
+#cash {
+  width: max-content;
+  margin: 0 0 3px auto;
+  padding: 0 9px;
+  border: 1.5px solid var(--sk-gold);
+  border-radius: 20px;
+  background: #5a1218d9;
+  color: #fff;
+}
+#cash::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: linear-gradient(var(--sk-wine), var(--sk-wine)) center / 3px 3px no-repeat var(--sk-gold);
+  box-shadow: 0 0 0 1px var(--sk-gold-hi);
+}
+#bfs span {
+  border: 1.5px solid var(--sk-paper);
+  background: #5a1218e6;
+  color: #fff;
+}
+#bfs .twhot {
+  border-color: var(--sk-gold-hi);
+  background: #a8372a;
+}
+#bfs .twban {
+  background: var(--sk-red);
+}
+#bn {
+  display: inline-block;
+  margin-bottom: 2px;
+  padding: 0 14px;
+  border: 2px solid var(--sk-gold);
+  border-radius: 9px;
+  background: var(--sk-red-lo);
+  color: #fff;
+}
+#boss div {
+  height: 13px;
+  border: 2px solid var(--sk-gold);
+  background: var(--sk-wine);
+}
+#boss div i {
+  background: linear-gradient(var(--sk-red-hi), var(--sk-red));
+}
+#fear b,
+#fear small {
+  color: #fff;
+}
+#fear span {
+  border-color: var(--sk-paper);
+  background: var(--sk-wine);
+}
+
+/* ---------- 弹出面板：红框金边，四角剪纸 ---------- */
+#card {
+  border-radius: 20px;
+  background:
+    var(--sk-corner-tl) left 3px top 3px / 34px no-repeat,
+    var(--sk-corner-tr) right 3px top 3px / 34px no-repeat,
+    var(--sk-corner-bl) left 3px bottom 3px / 34px no-repeat,
+    var(--sk-corner-br) right 3px bottom 3px / 34px no-repeat,
+    var(--sk-paper);
+  box-shadow:
+    0 0 0 3px var(--sk-gold),
+    0 10px 0 3px #3a141655;
+}
+#panel {
+  background: #3a1416a6;
+}
+#panel.dawn {
+  background: linear-gradient(#ffd98acc, #fff0cc99);
+}
+
+/* 选择卡片和各种小卡片 */
+.opt,
+#menu .chs button,
+.chs button,
+.zds button,
+#menu .lst button,
+.pz-w,
+.pz-ps div,
+.pz-chip,
+.pz-sks span,
+.pz-cp,
+.lab-it,
+.labmsg,
+.cubcard {
+  border: 2px solid var(--sk-gold-lo);
+  background: linear-gradient(#fffdf7, var(--sk-paper-lo));
+  box-shadow: 0 3px 0 #d29a3c80;
+}
+.opt {
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 3px #fffdf7,
+    inset 0 0 0 4px #c9252d40,
+    0 4px 0 var(--sk-gold-lo);
+  transition: transform 0.12s;
+}
+@media (hover: hover) {
+  .opt:not(:disabled):hover {
+    border-color: var(--sk-red);
+    transform: translateY(-2px);
+  }
+}
+.opt:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.opt.evo,
+.pz-w.evo {
+  border-color: var(--sk-gold);
+  background: linear-gradient(var(--sk-red), #a81a22);
+  box-shadow:
+    inset 0 0 0 3px #a81a22,
+    inset 0 0 0 4px var(--sk-gold),
+    0 4px 0 var(--sk-red-lo);
+}
+.pz-chip.time {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+.pz-chip.time.bad {
+  border-color: var(--sk-ink);
+  background: var(--sk-ink);
+}
+.pz-chip.run,
+.pz-cp {
+  border-color: var(--sk-red);
+}
+#menu .chs .on,
+.chs .on,
+.zds .on,
+#menu .flag-lst button.on {
+  border-color: var(--sk-red);
+  background: linear-gradient(#fff6e2, #ffdca0);
+  box-shadow:
+    inset 0 0 0 2px var(--sk-red),
+    0 3px 0 var(--sk-red-lo);
+}
+#menu .pz h2::before {
+  content: '';
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  background: var(--sk-red);
+  border: 2px solid var(--sk-gold);
+  box-sizing: content-box;
+  transform: rotate(45deg);
+}
+.pz-hp {
+  border: 1.5px solid var(--sk-gold-lo);
+  line-height: 21px;
+}
+.pz-st div {
+  background: var(--sk-paper-lo);
+}
+
+/* 主按钮和次按钮 */
+#acts button,
+#shot button {
+  border: 2px solid var(--sk-red-lo);
+  border-radius: var(--sk-radius);
+  background: linear-gradient(var(--sk-red), #b01d26);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px var(--sk-gold),
+    0 4px 0 var(--sk-red-lo);
+}
+#acts button + button,
+#acts .sub {
+  border-color: var(--sk-red);
+  background: linear-gradient(#fffdf7, var(--sk-paper-lo));
+  color: var(--sk-red);
+  box-shadow: 0 4px 0 var(--sk-gold-lo);
+}
+#shot button.sub {
+  background: transparent;
+}
+#acts button:active,
+#shot button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sk-red-lo);
+}
+#acts {
+  padding-bottom: 5px;
+}
+
+/* 分段选择、标签页、练功房的按钮 */
+.seg {
+  border-radius: var(--sk-radius);
+  background: var(--sk-paper);
+  box-shadow: 0 3px 0 var(--sk-gold-lo);
+}
+.seg button + button {
+  border-left: 1px solid #c9252d55;
+}
+#menu .seg .on,
+.seg .on {
+  background: var(--sk-red);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--sk-gold);
+}
+.lab-tabs button,
+.lab-btns button,
+.lab-presets button,
+.lab-st button,
+#menu .lab-cfg .lab-custom button {
+  border: 2px solid var(--sk-gold-lo);
+  border-radius: 12px;
+  background: linear-gradient(#fffdf7, var(--sk-paper-lo));
+  box-shadow: 0 3px 0 #d29a3c80;
+}
+.lab-tabs button.on,
+.lab-btns button.on,
+.lab-presets button:hover,
+#menu .lab-cfg .lab-custom button {
+  border-color: var(--sk-red-lo);
+  background: var(--sk-red);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px var(--sk-gold),
+    0 3px 0 var(--sk-red-lo);
+}
+.lab-evo input {
+  border-color: var(--sk-gold-lo);
+  border-radius: 50%;
+}
+.lab-evo input:checked {
+  border-color: var(--sk-gold);
+}
+
+/* 关闭。全屏钮压在标题旁边，保持透明，按下才垫纸 */
+#full:active {
+  background: var(--sk-paper-lo);
+}
+#shut {
+  border: 2px solid var(--sk-red);
+  background: var(--sk-paper);
+  color: var(--sk-red);
+  box-shadow:
+    inset 0 0 0 2px var(--sk-paper),
+    inset 0 0 0 3px var(--sk-gold),
+    0 3px 0 var(--sk-gold-lo);
+}
+@media (hover: hover) {
+  #shut:hover {
+    background: var(--sk-red);
+    color: #fff;
+  }
+}
+
+/* 键盘焦点 */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--sk-gold);
+  outline-offset: 3px;
+}
+#panel button:focus-visible {
+  outline-color: var(--teal);
+}
+
+/* 手机和横屏：顶栏收紧，尺寸跟 style.css 一致 */
+@media (max-width: 620px) {
+  #time {
+    padding: 0 8px;
+  }
+  #lv {
+    padding: 0 5px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #kills,
+  #cash {
+    padding: 0 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #time {
+    border-width: 1.5px;
+    box-shadow: 0 2px 0 var(--sk-wine);
+    line-height: 1.1;
+  }
+  #boss {
+    top: 66px;
+  }
+  #bn {
+    margin: 0;
+    border-width: 1.5px;
+    line-height: 15px;
+  }
+  #boss div {
+    height: 11px;
+  }
+  #mood {
+    margin-top: 3px;
+  }
+  #kills,
+  #cash {
+    margin-bottom: 1px;
+  }
+  #card {
+    background-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ult.full,
+  #ult.full::after {
+    animation: none;
+  }
+  .opt {
+    transition: none;
+  }
+}
 /*$vite$:1*/</style>
 </head>
 <body>
@@ -4096,7 +4797,7 @@ body.tigo #panel {
   <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div><p id="fear" hidden><b id="feart">恐惧</b><span><i id="fearf"></i></span><small id="fearn"></small></p></div><div id="bfs"></div>
   <div id="cpl" class="cps" hidden><b></b><small></small></div><div id="cpr" class="cps" hidden><b></b><small></small><i></i></div>
 </div>
-<button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash">翻滚</button><button id="ult" aria-label="大招"><i id="ultf"></i><img id="ultz" alt="" hidden><b>大招</b></button>
+<button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash" aria-label="翻滚"><span class="sk-well"><i id="dashf"></i></span><img id="dashz" alt=""><b>翻滚</b><small id="dashn"></small><span id="dashp"></span></button><button id="ult" aria-label="大招"><span class="sk-well"><i id="ultf"></i></span><img id="ultz" alt=""><b>大招</b><small id="ultn"></small></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="snd" type="button" aria-label="声音开关" title="声音（M）"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button><div id="shutbar"><button id="shut" type="button" hidden aria-label="返回" title="返回（Esc）"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
 <section id="log" hidden><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
@@ -36369,8 +37070,67 @@ var godLeft = () => Object.keys(P.gd || {}).filter((k) => GD[k].sec && !P.gd[k].
 	P.gd[k].l
 ]);
 
+// src/skin-art.ts
+var FUR = "#fff6e2";
+function skinLionHead() {
+	for (const s of [-1, 1]) {
+		poly(GOLD, s * 13, -17, s * 25, -27, s * 22, -10);
+		circ(s * 23, -7, 7, "#2f9e8f");
+		circ(s * 23, -7, 3.5, FUR);
+	}
+	for (let i = 0; i < 14; i++) {
+		const a = i / 14 * Math.PI * 2;
+		circ(Math.cos(a) * 21, 2 + Math.sin(a) * 19, 6, i % 2 ? FUR : GOLD);
+	}
+	ell(0, 1, 22, 20, RED);
+	circ(0, -13, 6, GOLD);
+	circ(0, -13, 3, "#bfeee4");
+	circ(0, -24, 5, "#ff7a8a");
+	for (const s of [-1, 1]) {
+		circ(s * 10, -3, 8.5, GOLD);
+		circ(s * 10, -3, 7, "#fff");
+		circ(s * 9, -2, 4.4, INK);
+		circ(s * 9 + 1.6, -4, 1.7, "#fff");
+		line(FUR, 4, s * 4, -11, s * 11, -14, s * 19, -9);
+		swirl(GOLD, 1.8, s * 17, 7, 4.5, s);
+	}
+	rect("#7a0f18", -13, 11, 26, 11, 6);
+	rect("#fff", -11, 11, 22, 4, 2);
+	ell(0, 19, 7, 3, "#ff8f86");
+	ell(0, 7, 6.5, 4.5, GOLD);
+	circ(-2.4, 7, 1.2, INK);
+	circ(2.4, 7, 1.2, INK);
+}
+function skinRollLion() {
+	arc("#ffdf8a", 4, 3, 2, 26, 2.25, 3.95);
+	arc("#ffdf8a", 3, 3, 2, 32, 2.6, 3.55);
+	g.save();
+	g.translate(5, 2);
+	g.rotate(.5);
+	for (let i = 0; i < 12; i++) {
+		const a = i / 12 * Math.PI * 2;
+		circ(Math.cos(a) * 17, Math.sin(a) * 17, 6.5, i % 2 ? FUR : GOLD);
+	}
+	circ(0, 0, 18, RED);
+	for (const s of [-1, 1]) {
+		poly(GOLD, s * 8, -15, s * 17, -23, s * 16, -8);
+		arc(INK, 2.6, s * 7.5, -2, 4.2, Math.PI * 1.1, Math.PI * 1.9);
+		circ(s * 11, 4, 3.2, "#ff8f86");
+	}
+	circ(0, -12, 3.5, GOLD);
+	ell(0, 3, 4.5, 3, GOLD);
+	rect("#7a0f18", -6, 8, 12, 7, 4);
+	rect("#fff", -4.5, 8, 9, 2.6, 1);
+	g.restore();
+}
+var SKIN_ART = {
+	ult: sprite(62, 60, skinLionHead),
+	dash: sprite(66, 60, skinRollLion)
+};
+$("dashz").src = SKIN_ART.dash.url;
+
 // src/hud.ts
-var moodS = "", ultS = "";
+var moodS = "", ultS = null, ultN = -1, dashS = "", dashP = "";
 function moodHud() {
 	const n = Math.floor(P.mood), h = mode === "menu" ? "" : moodHint(), s = n + (P.moodOn ? "f" : "") + h;
 	if (s === moodS) return;
@@ -36380,6 +37140,33 @@ function moodHud() {
 	$("mood").setAttribute("aria-label", "年味 " + n);
 	$("moodh").hidden = !h;
 	$("moodh").textContent = h;
+}
+function skillHud() {
+	const max = maxChg(), cd = rollCd(), left = P.chg < max ? Math.max(0, P.dcd) : 0, fill = P.chg >= max ? 100 : Math.round((1 - left / cd) * 25) * 4, num = P.chg ? "" : left.toFixed(1), s = P.chg + "/" + max + " " + fill + " " + num;
+	if (s !== dashS) {
+		dashS = s;
+		$("dash").className = P.chg ? P.chg < max ? "re" : "" : "cd";
+		$("dashf").style.transform = `translateY(${clamp(100 - fill, 0, 100)}%)`;
+		$("dashn").textContent = num;
+		$("dash").setAttribute("aria-label", !P.chg ? "翻滚，冷却中" : max > 1 ? `翻滚，剩 ${P.chg} 次` : "翻滚");
+		const pips = max > 1 ? P.chg + "/" + max : "";
+		if (pips !== dashP) {
+			dashP = pips;
+			$("dashp").innerHTML = pips ? Array.from({ length: max }, (_, i) => i < P.chg ? "<i class=\"on\"></i>" : "<i></i>").join("") : "";
+		}
+	}
+	const u = Math.floor(clamp(P.ult, 0, 100)), full = P.ult >= 100;
+	$("ult").className = (full ? "full" : "") + (P.zo.k ? " zd" : "");
+	if (u !== ultN) {
+		ultN = u;
+		$("ultf").style.transform = `translateY(${100 - u}%)`;
+		$("ultn").textContent = u < 100 ? u + "%" : "";
+	}
+	if (ultS !== P.zo.k) {
+		ultS = P.zo.k;
+		$("ultz").src = ultS ? icon(zdIcon(ultS)) : SKIN_ART.ult.url;
+		$("ult").setAttribute("aria-label", ultS ? "大招：醒狮吼接" + ZOO[ultS].s : "大招");
+	}
 }
 var bfS = "";
 function hud() {
@@ -36397,16 +37184,7 @@ function hud() {
 	$("vig").className = P.sun > .5 ? "sun" : mode !== "menu" && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * .3 ? "low" : "";
 	document.body.classList.toggle("finale", P.winT > 0 || pcBusy());
 	document.body.classList.toggle("lantern", lfOn());
-	$("dash").className = P.chg ? "" : "cd";
-	$("ult").className = (P.ult >= 100 ? "full" : "") + (P.zo.k ? " zd" : "");
-	$("ultf").style.height = P.ult + "%";
-	if (ultS !== P.zo.k) {
-		ultS = P.zo.k;
-		const z = $("ultz");
-		z.hidden = !ultS;
-		if (ultS) z.src = icon(zdIcon(ultS));
-		$("ult").setAttribute("aria-label", ultS ? "大招：醒狮吼接" + ZOO[ultS].s : "大招");
-	}
+	skillHud();
 	const lt = $("labtag"), lb = $("labbtn");
 	if (lt) {
 		lt.hidden = !P.lab;

@@ -8,7 +8,7 @@ import { icon } from './sprites';
 import { WP, PS, SY } from './data-gear';
 import { BUFF } from './data-world';
 import { sfx } from './audio';
-import { syn, bf, note } from './stats';
+import { syn, bf, note, maxChg, rollCd } from './stats';
 import { END_TXT } from './endless';
 import { moodHint } from './night';
 import { fearHud } from './nianfight-draw';
@@ -17,9 +17,13 @@ import { pcBusy } from './papercut';
 import { ZOO, zdIcon } from './zodiac';
 import { lfOn } from './lantern';
 import { mapNow } from './map';
+import { SKIN_ART } from './skin-art';
 
 let moodS = '',
-  ultS = '';
+  ultS: string = null,
+  ultN = -1,
+  dashS = '',
+  dashP = '';
 // 年味条：只有变了才动页面
 function moodHud() {
   const n = Math.floor(P.mood),
@@ -32,6 +36,43 @@ function moodHud() {
   $('mood').setAttribute('aria-label', '年味 ' + n);
   $('moodh').hidden = !h;
   $('moodh').textContent = h;
+}
+// 翻滚和大招：都只在数值变了时才动页面
+function skillHud() {
+  const max = maxChg(),
+    cd = rollCd(),
+    left = P.chg < max ? Math.max(0, P.dcd) : 0,
+    fill = P.chg >= max ? 100 : Math.round((1 - left / cd) * 25) * 4,
+    num = P.chg ? '' : left.toFixed(1),
+    s = P.chg + '/' + max + ' ' + fill + ' ' + num;
+  if (s !== dashS) {
+    dashS = s;
+    $('dash').className = P.chg ? (P.chg < max ? 're' : '') : 'cd';
+    $('dashf').style.transform = `translateY(${clamp(100 - fill, 0, 100)}%)`;
+    $('dashn').textContent = num;
+    $('dash').setAttribute('aria-label', !P.chg ? '翻滚，冷却中' : max > 1 ? `翻滚，剩 ${P.chg} 次` : '翻滚');
+    const pips = max > 1 ? P.chg + '/' + max : '';
+    if (pips !== dashP) {
+      dashP = pips;
+      $('dashp').innerHTML = pips
+        ? Array.from({ length: max }, (_, i) => (i < P.chg ? '<i class="on"></i>' : '<i></i>')).join('')
+        : '';
+    }
+  }
+  const u = Math.floor(clamp(P.ult, 0, 100)),
+    full = P.ult >= 100;
+  $('ult').className = (full ? 'full' : '') + (P.zo.k ? ' zd' : '');
+  if (u !== ultN) {
+    ultN = u;
+    $('ultf').style.transform = `translateY(${100 - u}%)`;
+    $('ultn').textContent = u < 100 ? u + '%' : '';
+  }
+  // 大招按钮上印着当前生肖，没选生肖就是狮头
+  if (ultS !== P.zo.k) {
+    ultS = P.zo.k;
+    $('ultz').src = ultS ? icon(zdIcon(ultS)) : SKIN_ART.ult.url;
+    $('ult').setAttribute('aria-label', ultS ? '大招：醒狮吼接' + ZOO[ultS].s : '大招');
+  }
 }
 export let bfS = '';
 export function hud() {
@@ -52,17 +93,7 @@ export function hud() {
     P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * 0.3 ? 'low' : '';
   document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
   document.body.classList.toggle('lantern', lfOn()); // 逛灯会时只留声音和暂停
-  $('dash').className = P.chg ? '' : 'cd';
-  $('ult').className = (P.ult >= 100 ? 'full' : '') + (P.zo.k ? ' zd' : '');
-  $('ultf').style.height = P.ult + '%';
-  // 大招按钮上印着当前生肖
-  if (ultS !== P.zo.k) {
-    ultS = P.zo.k;
-    const z = $('ultz');
-    z.hidden = !ultS;
-    if (ultS) z.src = icon(zdIcon(ultS));
-    $('ult').setAttribute('aria-label', ultS ? '大招：醒狮吼接' + ZOO[ultS].s : '大招');
-  }
+  skillHud();
   const lt = $('labtag'),
     lb = $('labbtn');
   if (lt) {
