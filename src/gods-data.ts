@@ -7,13 +7,28 @@ export const GD = {
   erlang: { sec: 35, n: 3, weak: 1.5, dog: { d: 150, cd: 0.9, sp: 620 } },
   wukong: { sec: 32, every: 3.2, mul: 2.2 },
   mengpo: { more: 1 }, // 忘掉几级就重选几次，另外多送几次
-  yanwang: { sec: 10, need: 40, hp: 0.4 },
+  yanwang: { sec: 10, need: 40, hp: 0.4, boss: 10, elite: 5, max: 2 }, // boss、elite：顶几只；max：宽限最多攒几次
   laojun: { up: 1 },
   leigong: { sec: 30, every: 3, n: 8, r: 62, d: 80 },
   longwang: { sec: 35, slow: 0.6, thunder: 1.5 },
   tudi: { n: 8, gap: 0.55, trap: 0.18 },
   fulushou: { luck: 0.25, money: 80, hp: 40 },
 };
+// 孙悟空变的各样家伙：t 开打时刻（秒），l 整段多长，r/len/w 打多大
+export const WK = {
+  staff: { l: 0.9, r: 190 },
+  cracker: { l: 1.1, t: 0.65, r: 165 },
+  firework: { l: 1.3, t: 0.6, r: 190 },
+  gong: { l: 1.2, t: 0.35, gap: 0.2, r: [150, 220, 290] },
+  thunder: { l: 1.1, t: 0.55, r: 155 },
+  scissors: { l: 1.1, t: 0.55, len: 390, w: 80 },
+  lantern: { l: 1.4, t: 0.3, sec: 0.9, orbit: 135, r: 68 },
+  ironI: { l: 1.2, t: 0.5, r: 320, half: 1.1 },
+  censer: { l: 1.6, t: 0.5, gap: 0.3, n: 4, r: 165 },
+  skewer: { l: 1.1, t: 0.5, len: 440, w: 55 },
+};
+// 老君：pop 几秒出丹，fly 丹飞多久，l 整段
+export const LJ = { pop: 1, fly: 0.4, l: 1.8 };
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 type Info = { n: string; d: string; dur: string; seal: string };
 export const GOD2: Record<keyof typeof GD, Info> = {
@@ -43,19 +58,19 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   wukong: {
     n: '孙悟空来也',
-    d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器，放一记大的`,
+    d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒`,
     dur: `${GD.wukong.sec} 秒`,
     seal: '猴',
   },
   mengpo: {
     n: '孟婆端汤',
-    d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次`,
+    d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次；不想喝也白给 ${GD.mengpo.more} 次`,
     dur: '立即生效',
     seal: '汤',
   },
   yanwang: {
     n: '阎王宽限',
-    d: `倒下时先不收你，${GD.yanwang.sec} 秒内打跑 ${GD.yanwang.need} 只就还阳，回 ${pc(GD.yanwang.hp)} 的血`,
+    d: `倒下时先不收你，${GD.yanwang.sec} 秒内打跑 ${GD.yanwang.need} 只就还阳，回 ${pc(GD.yanwang.hp)} 的血（Boss 算 ${GD.yanwang.boss} 只，精英算 ${GD.yanwang.elite} 只；最多攒 ${GD.yanwang.max} 次）`,
     dur: '用掉才没',
     seal: '阎',
   },
@@ -67,7 +82,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   leigong: {
     n: '雷公电母',
-    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道`,
+    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼`,
     dur: `${GD.leigong.sec} 秒`,
     seal: '雷',
   },
@@ -77,10 +92,15 @@ export const GOD2: Record<keyof typeof GD, Info> = {
     dur: `${GD.longwang.sec} 秒`,
     seal: '龙',
   },
-  tudi: { n: '土地公刨宝', d: `在你身边连刨 ${GD.tudi.n} 个坑，多半是宝贝，偶尔刨出妖怪`, dur: '立即生效', seal: '土' },
+  tudi: {
+    n: '土地公刨宝',
+    d: `在你身边连刨 ${GD.tudi.n} 个坑，多半是铜钱、吃的和小道具，偶尔刨出妖怪`,
+    dur: '立即生效',
+    seal: '土',
+  },
   fulushou: {
     n: '福禄寿到',
-    d: `得 ${GD.fulushou.money} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}`,
+    d: `得 ${GD.fulushou.money} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}；再请还能叠加`,
     dur: '整局',
     seal: '福',
   },

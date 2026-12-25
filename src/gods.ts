@@ -26,7 +26,8 @@ export const godOn = (k: string): GodSt | undefined => P.gd?.[k];
 export const godKeep = (k: string): number => P.gk?.[k] || 0;
 export const godCan = (k: string) => (k in GOD2 ? (book()[k].can?.() ?? true) : true);
 const each = (fn: (r: GodRule, s: GodSt, k: string) => void) => {
-  for (const k in P.gd) fn(book()[k], P.gd[k], k);
+  // 某一位在里面收了场（倒下结算）时，后面几位已经不在了
+  for (const k in P.gd) if (P.gd[k]) fn(book()[k], P.gd[k], k);
 };
 
 export function godStart(k: string) {
@@ -38,7 +39,7 @@ export function godStart(k: string) {
   if (old) {
     // 再请一次：时间补满，场上的东西留着
     old.l = old.t + l;
-    if (!(GD as any)[k].sec) r.start(old);
+    if (!(GD as any)[k].sec || GOD2[k].dur === '用掉才没') r.start(old); // 宽限这类再请一次要再记一笔
     return;
   }
   const s = { t: 0, l, o: {} };
@@ -83,5 +84,5 @@ export const godScreen = () => P.gd && each((r, s) => r.screen?.(s));
 // 顶栏和暂停面板：限时的神明还剩几秒
 export const godLeft = (): [string, string, number, number][] =>
   Object.keys(P.gd || {})
-    .filter(k => (GD as any)[k].sec)
+    .filter(k => (GD as any)[k].sec && !P.gd[k].o.show) // show：只是亮个相，不倒数
     .map(k => [k, GOD2[k].n, P.gd[k].l - P.gd[k].t, P.gd[k].l]);

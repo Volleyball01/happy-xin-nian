@@ -1,5 +1,6 @@
 // 顶部状态栏和武器格子
 import { godLeft } from './gods';
+import { yanOn } from './gods-2';
 import { mode, P, BS, T } from './state';
 import { $ } from './dom';
 import { clamp, clock } from './util';
@@ -46,7 +47,8 @@ export function hud() {
   cpHud();
   $('hpf').style.width = clamp((P.hp / P.mhp) * 100, 0, 100) + '%';
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(P.mhp) + (slim ? '' : kept);
-  $('vig').className = P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && P.hp < P.mhp * 0.3 ? 'low' : '';
+  $('vig').className =
+    P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * 0.3 ? 'low' : '';
   document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
   document.body.classList.toggle('lantern', lfOn()); // 逛灯会时只留声音和暂停
   $('dash').className = P.chg ? '' : 'cd';

@@ -34,6 +34,7 @@ import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
 import { godGround, godTop } from './gods';
+import { yanOn } from './gods-2';
 import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
 import { mapNow } from './map';
@@ -223,7 +224,7 @@ export function draw() {
         circ(P.x, P.y, 46 * sz, GOLD);
         g.globalAlpha = 1;
       }
-      hero(P, bf('mist') ? 0.45 : P.inv > 0 && P.dash <= 0 && Math.sin(T * 45) > 0.3 ? 0.35 : 1);
+      hero(P, bf('mist') || yanOn() ? 0.45 : P.inv > 0 && P.dash <= 0 && Math.sin(T * 45) > 0.3 ? 0.35 : 1);
       if (P.sh)
         for (let i = 0; i < P.sh; i++) {
           const a = T * 2 + (i / P.sh) * TAU;

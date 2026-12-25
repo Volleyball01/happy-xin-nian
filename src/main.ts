@@ -15,6 +15,7 @@ import './morph-chef-draw';
 import './morph-cub-draw';
 import './foes-1-draw';
 import './foes-2-draw';
+import './gods-3-draw';
 import './sprites-items';
 import './sprites-weapons';
 import './weapons2-draw';
