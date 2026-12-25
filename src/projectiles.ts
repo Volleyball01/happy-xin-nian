@@ -177,7 +177,7 @@ export function bullets(dt) {
     if (h.t >= h.l && !h.done) {
       h.done = true;
       if (h.d) {
-        FX.push({ k: 'boom', x: h.x, y: h.y, r: h.r, t: 0, l: 0.38, c: '#e8762c' });
+        FX.push({ k: h.hand ? 'suihand' : 'boom', x: h.x, y: h.y, r: h.r, t: 0, l: 0.38, c: '#e8762c' });
         sfx('boom');
         spark(h.x, h.y, 12, ['#e8762c', GOLD], 220);
         if (Math.hypot(h.x - P.x, h.y - P.y) < h.r + 8 * size()) ouch(h.d * P.df.dmg, 0, 'ring');

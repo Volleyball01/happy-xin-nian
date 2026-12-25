@@ -25,6 +25,7 @@ import { godHurt, godHit, godKill } from './gods';
 import { yanSave } from './gods-2';
 import { morphHit } from './morph';
 import { lootBurst } from './loot';
+import { SUI, shanSuiHit } from './shansui';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -95,6 +96,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   }
   godHit(e, real, src);
   foeHit(e, real, src);
+  shanSuiHit(e, src);
   if (e.hp <= 0) {
     yrKill(e, src);
     die(e);
@@ -153,6 +155,7 @@ export function die(e) {
       P.inv = 1.5;
       return;
     }
+    if (e.k === 'king') note(SUI.outNote, 30);
     const paper = finalWin ? null : cpLoot(e);
     if (e.ret) {
       lootBurst(e, 'nian', 'packet', paper);

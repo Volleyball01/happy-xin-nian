@@ -44,6 +44,8 @@ import { iceOn, iceMove } from './ice';
 import { roleStep, rollSec, rollV } from './roles';
 import { lootStep } from './loot';
 import { mapStep } from './map';
+import { suiCoin, suiStep } from './shansui';
+import { lpStep } from './lionpet';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -65,6 +67,7 @@ export function pickups(dt) {
         if (!P.noLv) P.xp += q.v * xm;
         P.money += (q.v * 0.055 + (q.m || 0)) * (1 + 0.1 * (P.mu.coin || 0)) * zdMoney();
         if (!q.cp) cpEvent('coin');
+        suiCoin();
         sfx('coin');
         while (P.xp >= P.need) {
           P.xp -= P.need;
@@ -201,6 +204,8 @@ export function step(dt, mv = input()) {
   godStep(dt);
   roleStep(dt); // 舞龙、厨子、小年兽
   allies(dt);
+  lpStep(dt);
+  suiStep(dt);
   bullets(dt);
   if (mode !== 'play') return;
   enemies(dt);

@@ -1,6 +1,111 @@
 // 贴纸：主角大招形象、小怪、掉落物、武器和道具
 import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
 
+// 山臊：过年要用爆竹吓跑的山里小怪。一条腿、猴脸、毛茸茸，抱着偷来的东西。换皮只换毛色和赃物
+const shanLoot = {
+  salt: m => {
+    rect('#c87a45', -6, 3, 12, 5, 2);
+    ell(0, 14, 11, 9.5, '#b9673a');
+    ell(-5, 11, 2.2, 4, '#dc9560', 0.4);
+    poly(RED, -9, 4, 0, -1, 9, 4, 6, 6, -6, 6);
+    line(GOLD, 1.4, -6, 5.5, 6, 5.5);
+    poly('#fff3da', 0, 8, 7, 15, 0, 22, -7, 15);
+    g.save();
+    g.translate(0, 15);
+    g.scale(m, 1);
+    g.fillStyle = INK;
+    g.font = '700 9px KaiTi,serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('盐', 0, 0.5);
+    g.restore();
+  },
+  fish: () => {
+    poly('#e8703a', 8, 12, 19, 5, 17, 13, 19, 20);
+    ell(-2, 12, 13, 7.5, '#f59b4a');
+    for (const x of [-1, 4]) arc('#ffd27a', 1.4, x - 3, 12, 4.5, -1, 1);
+    circ(-9, 10, 2.4, '#fff');
+    circ(-9, 10, 1.2, INK);
+  },
+  tanghulu: () => {
+    line('#c8a06a', 2.4, -16, 22, 15, 2);
+    for (const [x, y] of [
+      [-7, 16],
+      [1, 11],
+      [9, 6],
+    ]) {
+      circ(x, y, 5.5, '#d8323c');
+      circ(x - 1.6, y - 2, 1.6, '#ffb3a8');
+    }
+  },
+  ingot: () => {
+    ell(0, 9, 7, 6, '#ffe57a');
+    poly('#ffc21e', -14, 8, -9, 19, 9, 19, 14, 8, 0, 13);
+    line('#c98a0c', 1.4, -9, 19, 9, 19);
+  },
+  sausage: () => {
+    line('#c8a06a', 1.4, -13, 5, 13, 5);
+    for (const x of [-8, 0, 8]) {
+      ell(x, 13, 3.8, 9, '#a8412f', x * 0.02);
+      line('#e8a88a', 1.2, x - 1, 8, x - 1.5, 15);
+    }
+  },
+};
+export type ShanLook = { fur: string; dark: string; face?: string; loot?: keyof typeof shanLoot; wear?: () => void };
+const shanArt = ({ fur, dark, face = '#ffd9b0', loot = 'salt', wear }: ShanLook, m: number) => {
+  // 卷尾巴、独脚
+  line(dark, 4.5, 9, 6, 20, 9, 24, -2, 19, -6, 17, -2);
+  rect(fur, -4.5, 6, 9, 17, 4);
+  ell(3, 23, 11.5, 4.5, face);
+  for (const x of [7, 11]) line(dark, 1.2, x, 21.5, x + 1.5, 24.5);
+  // 身子整个往上收一点，独脚才露得出来
+  g.save();
+  g.translate(0, -5);
+  g.scale(0.9, 0.9);
+  // 毛团团的身子和脑袋
+  const p = [];
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2,
+      r = i % 2 ? 19.5 : 16;
+    p.push(Math.cos(a) * r, -4 + Math.sin(a) * r);
+  }
+  poly(fur, ...p);
+  poly(dark, -6, -19, -8, -26, -1, -22, 2, -27, 4, -21, 9, -23, 6, -18);
+  for (const s of [-1, 1]) {
+    circ(s * 17, -10, 5.5, dark);
+    circ(s * 17, -10, 3, face);
+    circ(s * 5.5, -10, 7.5, face);
+  }
+  ell(0, -3, 11.5, 8, face);
+  for (const s of [-1, 1]) {
+    circ(s * 5.2, -9.5, 3.8, '#fff');
+    circ(s * 4.6, -9, 2.3, INK);
+    circ(s * 4.6 - 0.8, -10, 0.8, '#fff');
+    line(dark, 2, s * 2.5, -16.5, s * 8.5, -14.5);
+    circ(s * 1.7, -4.5, 0.9, dark);
+  }
+  g.fillStyle = INK;
+  g.beginPath();
+  g.moveTo(-7, -1.5);
+  g.quadraticCurveTo(0, 0, 7, -1.5);
+  g.quadraticCurveTo(0, 8, -7, -1.5);
+  g.fill();
+  rect('#fff', -3, -1, 3.2, 2.8, 0.5);
+  wear?.();
+  shanLoot[loot](m);
+  // 两只手抱紧赃物
+  for (const s of [-1, 1]) {
+    line(fur, 6, s * 15, 1, s * 14, 10, s * 9, 13);
+    circ(s * 9, 13, 3.6, face);
+  }
+  g.restore();
+};
+// 朝左时整张贴纸会翻过来，盐罐上的字另画一张反的
+export const shanSprite = (o: ShanLook) => ({
+  ...sprite(54, 54, () => shanArt(o, 1)),
+  l: sprite(54, 54, () => shanArt(o, -1)),
+});
+
 export const SP: Record<string, any> = {
   hero: [0, 1].map(f =>
     sprite(52, 60, () => {
@@ -66,23 +171,7 @@ export const SP: Record<string, any> = {
     circ(5, -5, 1.8, INK);
     ell(0, 2, 3, 3.6, INK);
   }),
-  stone: sprite(54, 54, () => {
-    rect('#6f7d83', -20, 10, 40, 14, 4);
-    rect('#8d9aa0', -17, -6, 34, 22, 9);
-    circ(0, -9, 17, '#a9b5b9');
-    for (let i = 0; i < 8; i++) {
-      const a = Math.PI + (i / 7) * Math.PI;
-      circ(Math.cos(a) * 17, -9 + Math.sin(a) * 15, 5, '#8d9aa0');
-    }
-    line('#59666b', 3.5, -11, -15, -4, -12);
-    line('#59666b', 3.5, 11, -15, 4, -12);
-    circ(-6, -8, 3, '#c9252d');
-    circ(6, -8, 3, '#c9252d');
-    rect('#59666b', -9, -1, 18, 6, 3);
-    poly('#fff', -6, -1, -3, 4, 0, -1, 3, 4, 6, -1);
-    swirl('#6f7d83', 2, -10, 9, 4);
-    swirl('#6f7d83', 2, 10, 9, 4, -1);
-  }),
+  stone: shanSprite({ fur: '#a5643c', dark: '#6e3d24' }),
   bomber: sprite(34, 48, () => {
     line('#7a5a3a', 2.5, 0, -14, 4, -21);
     circ(5, -22, 3.4, '#ffdf5e');

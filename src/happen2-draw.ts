@@ -244,7 +244,7 @@ const scratchArt = (word: string, c: string) =>
 SP.hs0 = scratchArt('稳', '#1f8a5b');
 SP.hs1 = scratchArt('试', '#d9772b');
 SP.hs2 = scratchArt('搏', '#c9252d');
-// 夕和石狮王掉的红包：比精英的多一圈金边和一个“刮”字
+// 夕和祟掉的红包：比精英的多一圈金边和一个“刮”字
 SP.scratch = sprite(30, 40, () => {
   rect(GOLD, -15, -19, 30, 38, 5);
   rect('#d92b2f', -12, -16, 24, 32, 3);

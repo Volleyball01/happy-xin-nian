@@ -84,6 +84,7 @@ export function bossAI(b, dt, dx, dy, m) {
           t: -i * 0.12,
           l: 1,
           d: endDmDmg(b.k === 'king' ? 18 : 24),
+          hand: b.k === 'king', // 祟的跺脚是白手从地里拍下来
         });
     if (k === 'bats') for (let i = 0; i < (b.k === 'xi' ? 6 : 9); i++) add('bat', b.x + R(-70, 70), b.y + R(-70, 70));
     if (k === 'stones') for (let i = 0; i < 4; i++) add('stone', b.x + R(-90, 90), b.y + R(-90, 90));

@@ -18,6 +18,7 @@ import { cardHp } from './card';
 import { rivalTick, rivalBeat } from './rival';
 import { pcTick, pcAsk } from './papercut';
 import { mapFlies, mapPut } from './map';
+import { SUI } from './shansui';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -89,7 +90,7 @@ export function choose() {
 export function bossIn(k, keep?) {
   const c = {
     xi: ['夕', 4500, 86, 15, 44],
-    king: ['石狮王', 24000, 62, 22, 54],
+    king: ['祟', 24000, 62, 22, 54],
     boss: ['年兽', 110000, 76, 26, 56],
     boss2: ['年兽真身', 70000, 98, 30, 56],
   }[k];
@@ -136,7 +137,7 @@ export function bossIn(k, keep?) {
     (b as any).sweet = 1;
     b.hp = b.mhp = hp * (1 - ACCT.sweet);
     note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
-  } else note(c[0] + '来了！', 34);
+  } else note(k === 'king' ? SUI.inNote : c[0] + '来了！', 34);
   moodBossIn(b);
   sfx('roar');
   P.shake = 0.8;

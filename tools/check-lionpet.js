@@ -1,0 +1,33 @@
+// 检查：门口石狮子帮手、山臊怕爆竹、祟怕铜钱
+module.exports=h=>{const{ok,eq,quiet,steps}=h;
+const set=()=>{const G=quiet();G.x('P.wp={};P.labGod=true;P.need=1e12;GEM=[];T=100;step(1/60,[0,0])');return G};
+return[
+['门口石狮子：站近一秒活过来，帮 25 秒后回去蹲着，每只每局一次；会打小怪',()=>{
+  const G=set();eq(G.x('P.lions.length'),2,'一对');eq(G.x("P.lions.map(l=>l.st).join()"),'sit,sit','出生时够不着');
+  G.x('P.x=P.lions[0].x;P.y=P.lions[0].y+40');steps(G,.6);eq(G.x('P.lions[0].st'),'sit','没站够');steps(G,.6);eq(G.x('P.lions[0].st'),'help','摸醒');eq(G.x('P.lions[1].st'),'sit','另一只不动');
+  G.x("for(let i=0;i<8;i++){const e=add('nian',P.x+90+i*8,P.y+i*9);e.hp=e.mhp=1e9;e.sp=0;e.dmg=0}");steps(G,8);G.render();ok(G.x('P.dmg.lionpet')>100,'打到了');
+  G.x('P.x+=2000;P.y+=2000');steps(G,3);ok(G.x('Math.hypot(P.lions[0].x-P.x,P.lions[0].y-P.y)<LP.leash+1'),'跟得上');
+  steps(G,15);eq(G.x('P.lions[0].st'),'done','回去了');ok(G.x('P.lions[0].x===P.lions[0].hx&&P.lions[0].y===P.lions[0].hy'),'蹲回原位');
+  G.x('P.x=P.lions[0].x;P.y=P.lions[0].y+40');steps(G,2);eq(G.x('P.lions[0].st'),'done','一局一次');G.render();
+  G.x('begin(false)');eq(G.x('P.lions'),undefined,'新一局重新蹲好');
+}],
+['江南水乡：石狮子蹲在岸上',()=>{
+  const G=h.water();steps(G,.1);ok(G.x('P.lions.every(l=>mapSd(l.x,l.y)>=0)'),'在岸上');G.render();
+}],
+['山臊怕爆竹：挨到火药类变慢，有冷却；别的武器不吓；推不动、数值照旧',()=>{
+  const G=set();G.x("globalThis.__e=add('stone',P.x+200,P.y);__e.hp=__e.mhp=1e9");
+  eq(G.x('TYPE.stone.join()'),'95,36,13,22,4','数值');G.x("hurt(__e,1,'gong')");eq(G.x('__e.slow'),0,'铜锣不吓');
+  G.x("hurt(__e,1,'cracker')");eq(G.x('__e.slow'),G.x('SHAN.slow'),'爆竹吓一跳');G.x("__e.slow=0;hurt(__e,1,'firework')");eq(G.x('__e.slow'),0,'冷却中');
+  G.x("T+=SHAN.cd;hurt(__e,1,'string')");ok(G.x('__e.slow')>0,'鞭炮串');G.render();
+}],
+['祟怕铜钱：捡钱往后缩、变慢，有冷却和次数上限；掉一段血掉红绳铜钱；跺脚是白手',()=>{
+  const G=set();G.x("bossIn('king');BS[0].x=P.x+300;BS[0].y=P.y;BS[0].cd=1e9;globalThis.__b=BS[0]");eq(G.x('__b.n'),'祟','名字');ok(G.x("P.note.s.startsWith('祟来了')"),'登场');
+  const coin=()=>G.x("GEM.push({k:'coin',v:1,x:P.x,y:P.y});pickups(1/60)");
+  coin();eq(G.x('__b.coinN'),1,'吓到');ok(G.x('__b.slow')>0,'变慢');const d=G.x('__b.x-P.x');steps(G,.1);ok(G.x('__b.x-P.x')>d,'往后缩');G.render();
+  coin();eq(G.x('__b.coinN'),1,'冷却中');for(let i=0;i<30;i++){G.x('T+=SUI.coinCd');coin()}eq(G.x('__b.coinN'),G.x('SUI.coinMax'),'上限');
+  const n=()=>G.x('GEM.filter(q=>q.str).length');G.x("hurt(__b,__b.mhp*.1,'gong')");eq(n(),0,'没掉到一段');G.x("hurt(__b,__b.mhp*.2,'gong')");eq(n(),G.x('SUI.strings'),'一串');G.x("hurt(__b,1,'gong')");eq(n(),G.x('SUI.strings'),'同一段不重复');G.render();
+  G.x("__b.cd=0;MOVE.king={stomp:[1]};enemies(1/60)");ok(G.x('HZ.length&&HZ.every(h=>h.hand)'),'白手');for(let i=0;i<70;i++){G.x('bullets(1/60)');if(i%10===0)G.render()}
+  G.x("__b.cd=0;MOVE.king={stones:[1]};enemies(1/60)");ok(G.x("E.filter(e=>e.k==='stone').length===4"),'召山臊');
+  G.x("hurt(__b,1e12,'item')");ok(G.x("P.note.s.startsWith('祟裹紧')"),'倒下');
+}],
+]};

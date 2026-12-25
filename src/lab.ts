@@ -59,7 +59,7 @@ import { MAP_N, mapNorm, mapStart } from './map';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
-  ['king', '石狮王'],
+  ['king', '祟'],
   ['boss', '年兽'],
   ['boss2', '年兽真身'],
 ];
@@ -604,7 +604,7 @@ const labWhen = (): [string, [string, number, number?][]][] => [
       ['1:15 蝙蝠群', 75],
       ['3:00 夕', 180],
       ['5:12 小年兽包围', 312],
-      ['6:00 石狮王', 360],
+      ['6:00 祟', 360],
       ['8:00 月夜', 482],
       ['9:55 年兽前 5 秒', BOSS_AT - 5],
     ],

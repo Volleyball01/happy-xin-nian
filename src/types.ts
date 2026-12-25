@@ -70,6 +70,7 @@ export interface Hazard {
   l: number;
   d: number;
   done?: boolean;
+  hand?: boolean; // 祟的白手
 }
 
 export interface Effect {

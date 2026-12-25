@@ -1,5 +1,6 @@
 // 快速体验：每段直接跳到有看头的地方，配好装备、开无敌、不弹升级。只在练功房里用，不动正式存档。
-import { P } from './state';
+import { P, GEM } from './state';
+import { lpNew, lpWake } from './lionpet';
 import { CH } from './data-world';
 import { HAPS, happenForce } from './happen';
 import { pcForce } from './papercut';
@@ -89,6 +90,31 @@ export const TOUR: [string, Stop[]][] = [
           wtTour();
           for (let i = 0; i < 16; i++)
             add(i % 5 === 4 ? 'stone' : 'nian', P.x - 260 + i * 34, P.y + 330 + (i % 3) * 40);
+        },
+      },
+      {
+        k: 'sui',
+        n: () => '打祟',
+        tip: '它怕铜钱：捡到铜钱，它就往后缩',
+        icon: 'king',
+        cfg: { startMin: 6 },
+        go: () => {
+          bossIn('king');
+          for (let i = 0; i < 16; i++)
+            GEM.push({ k: 'coin', v: 2, x: P.x - 150 + (i % 8) * 43, y: P.y + 70 + (i >> 3) * 60 });
+        },
+      },
+      {
+        k: 'lionpet',
+        n: () => '门口石狮子',
+        tip: '走到另一只石狮子边上站一下，它也下来帮忙',
+        icon: 'lionpet',
+        go: () => {
+          P.lions = lpNew();
+          lpWake(P.lions[0]);
+          P.y = P.lions[1].y + 75;
+          for (let i = 0; i < 24; i++)
+            add(i % 4 ? 'nian' : 'stone', P.x - 260 + (i % 12) * 46, P.y - 330 - (i >> 3) * 30);
         },
       },
       { k: 'rival', n: () => '隔壁村的狮子', tip: '跟它抢青菜', icon: 'rival', go: () => void rivalForce('visit') },

@@ -1,5 +1,5 @@
 // 贴纸：四个大 Boss
-import { RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, sprite, swirl } from './gfx';
+import { g, RED, GOLD, PAPER, INK, circ, ell, rect, poly, line, sprite, swirl } from './gfx';
 import { SP } from './sprites';
 
 Object.assign(SP, {
@@ -103,25 +103,70 @@ Object.assign(SP, {
     150,
     150,
     () => {
-      rect('#59666b', -56, 38, 112, 28, 8);
-      rect(GOLD, -56, 44, 112, 5);
-      rect('#8d9aa0', -44, 2, 88, 42, 18);
-      for (let i = 0; i < 12; i++) {
-        const a = Math.PI * 0.85 + (i / 11) * Math.PI * 1.3;
-        circ(Math.cos(a) * 48, -14 + Math.sin(a) * 44, 14, i % 2 ? '#7b888e' : '#98a5aa');
+      // 除夕夜来摸小孩头的祟：黑乎乎胖墩墩、白手、大圆眼，夜里冷，披着小花被
+      g.fillStyle = '#c9424a';
+      g.beginPath();
+      g.moveTo(-42, -44);
+      g.quadraticCurveTo(0, -78, 42, -44);
+      g.quadraticCurveTo(72, -4, 68, 52);
+      for (let i = 0; i < 8; i++) g.quadraticCurveTo(59.5 - i * 17, 68, 51 - i * 17, 52);
+      g.quadraticCurveTo(-72, -4, -42, -44);
+      g.fill();
+      for (const [x, y] of [
+        [-57, 10],
+        [-52, 40],
+        [57, 10],
+        [52, 40],
+        [-38, -46],
+        [38, -46],
+      ]) {
+        for (let k = 0; k < 5; k++) circ(x + Math.cos(k * 1.257) * 5, y + Math.sin(k * 1.257) * 5, 3.6, '#ffe3a0');
+        circ(x, y, 3, '#3f9e8c');
       }
-      circ(0, -14, 43, '#b4bfc3');
-      line('#4b565b', 8, -30, -34, -8, -24);
-      line('#4b565b', 8, 30, -34, 8, -24);
-      circ(-17, -15, 8, '#ffdf5e');
-      circ(17, -15, 8, '#ffdf5e');
-      circ(-15, -14, 4, RED);
-      circ(19, -14, 4, RED);
-      ell(0, -1, 10, 6, '#7b888e');
-      rect('#3a4347', -26, 8, 52, 17, 8);
-      for (let i = 0; i < 5; i++) poly('#fff', -23 + i * 9.5, 8, -14 + i * 9.5, 8, -18 + i * 9.5, 18);
-      poly(GOLD, -22, -50, -26, -70, -10, -60, 0, -74, 10, -60, 26, -70, 22, -50);
-      circ(0, -57, 4, RED);
+      for (const s of [-1, 1]) ell(s * 22, 62, 17, 9, '#1d1726');
+      ell(0, 12, 49, 51, '#2b2436');
+      circ(0, -15, 37, '#2b2436');
+      ell(0, 34, 27, 22, '#3a3149');
+      // 被子边搭在头顶
+      g.strokeStyle = '#3f9e8c';
+      g.lineWidth = 10;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-44, -28);
+      g.quadraticCurveTo(-30, -60, 0, -58);
+      g.quadraticCurveTo(30, -60, 44, -28);
+      g.stroke();
+      for (const x of [-30, -15, 0, 15, 30]) circ(x, -56 + (x * x) / 55, 2.6, GOLD);
+      // 大圆眼和倒八字眉：想凶，看着憨
+      for (const s of [-1, 1]) {
+        circ(s * 17, -20, 15, '#fff');
+        circ(s * 14, -17, 7.5, INK);
+        circ(s * 14 - 3, -20, 2.8, '#fff');
+        line('#0f0c16', 7, s * 32, -41, s * 7, -34);
+        ell(s * 31, -1, 7, 4.5, '#ff7f8e');
+      }
+      g.fillStyle = '#7a1f34';
+      g.beginPath();
+      g.moveTo(-17, 2);
+      g.quadraticCurveTo(0, -3, 17, 2);
+      g.quadraticCurveTo(0, 26, -17, 2);
+      g.fill();
+      poly('#fff', -11, 1, -7, 9, -3, 0);
+      poly('#fff', 3, 0, 7, 9, 11, 1);
+      // 一双白手
+      for (const s of [-1, 1]) {
+        line('#2b2436', 17, s * 38, 6, s * 52, 22);
+        circ(s * 56, 26, 13, '#fff');
+        for (const [x, y] of [
+          [64, 16],
+          [69, 27],
+          [64, 38],
+          [46, 17],
+        ])
+          line('#fff', 8, s * 56, 26, s * x, y);
+        line('#b9b2c8', 1.6, s * 59, 22, s * 66, 20);
+        line('#b9b2c8', 1.6, s * 59, 30, s * 66, 33);
+      }
     },
     3.5,
   ),

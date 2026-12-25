@@ -39,6 +39,10 @@ import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
 import { mapNow } from './map';
 import { wetDraw } from './map-water-draw';
+import { shanHop, suiSquash } from './shansui';
+import { suiHandWarn, suiSlap } from './shansui-draw';
+import { lpList } from './lionpet';
+import { lpGround, lpDraw, lpFlat } from './lionpet-draw';
 
 // 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
 export const bigAlpha = (d: number) => 0.3 + 0.5 * clamp((d - 60) / 120, 0, 1);
@@ -112,6 +116,7 @@ export function draw() {
     }
   }
   nianGround();
+  lpGround();
   rivalGround();
   if (!pcBusy()) happenGround();
   pcGround();
@@ -127,6 +132,7 @@ export function draw() {
     circ(h.x, h.y, h.r * q, '#e23b1a');
     g.globalAlpha = 1;
     arc('#ffd9a0', 2.5, h.x, h.y, h.r, 0, 7);
+    if (h.hand) suiHandWarn(h, q);
   }
   for (const b of BS)
     if (b.st === 'aim') {
@@ -150,7 +156,7 @@ export function draw() {
         g.save();
         g.translate(0, -up);
       }
-      if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y, 1, lootSpin(q));
+      if (q.k === 'coin') put(q.str ? SP.coinStr : SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y, 1, lootSpin(q));
       else if (q.k === 'couplet') cpPaper(q);
       else if (q.k === 'fu') fuPaper(q);
       else {
@@ -188,6 +194,7 @@ export function draw() {
   const L: any[] = E.filter(e => vis(e, 120));
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
   if (P.clone) L.push(P.clone);
+  for (const l of lpList()) if (vis(l, 90)) L.push({ lp: l, y: l.y - 8 });
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
     g.globalAlpha = al;
@@ -206,6 +213,10 @@ export function draw() {
     g.globalAlpha = 1;
   };
   for (const e of L) {
+    if (e.lp) {
+      lpDraw(e.lp);
+      continue;
+    }
     if (e.gate) {
       doorDraw(e.gate);
       continue;
@@ -255,7 +266,12 @@ export function draw() {
       put(SP[who ? e.k + who : e.k], e.x, e.y - Math.abs(Math.sin(e.t * 9)) * 4, 1, 1, e.hit ? 0.5 : 0);
       continue;
     }
-    const by = e.k === 'bat' || e.k === 'ghost' ? Math.sin(e.t * 6) * 4 : -Math.abs(Math.sin(e.t * 7)) * 3,
+    const by =
+        e.k === 'bat' || e.k === 'ghost'
+          ? Math.sin(e.t * 6) * 4
+          : e.k === 'stone'
+            ? shanHop(e)
+            : -Math.abs(Math.sin(e.t * 7)) * 3,
       sq = e.k === 'bomber' && e.fuse ? 1 + Math.sin(e.t * 40) * 0.12 : 1;
     if (e.el > 2) {
       g.globalAlpha = 0.4;
@@ -280,16 +296,18 @@ export function draw() {
       wetDraw(e, (face < 0 && skin.l) || skin, face);
       continue;
     }
+    const flat = lpFlat(e);
     if (!rule?.draw?.(e, face))
       put(
         (face < 0 && skin.l) || skin,
         e.x + scareShake(e),
         e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0),
-        e.z * sq * (e.scare > 0 ? 0.92 : 1),
+        e.z * sq * (e.scare > 0 ? 0.92 : 1) * (e.k === 'king' ? suiSquash(e) : 1),
         face,
         e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
         e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
       );
+    if (flat) g.restore();
     rule?.over?.(e);
     if (e.stun > 0)
       for (let i = 0; i < 3; i++) {
@@ -353,6 +371,7 @@ export function draw() {
       }
       g.globalAlpha = 1;
     }
+    if (f.k === 'suihand') suiSlap(f);
     if (f.k === 'zap') {
       const p = f.s.flatMap((s, i) => [f.x + (i === 6 ? 0 : s), f.y - (6 - i) * 62]);
       g.globalAlpha = 1 - q;

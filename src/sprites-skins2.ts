@@ -1,6 +1,6 @@
-// 灯笼鬼、石狮子、爆竹精的换皮贴纸，和几种换皮共用的小画笔。只换样子，轮廓、大小和警示特征照原版
+// 灯笼鬼、山臊、爆竹精的换皮贴纸，和几种换皮共用的小画笔。只换样子，轮廓、大小和警示特征照原版
 import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
-import { SP } from './sprites';
+import { SP, shanSprite } from './sprites';
 
 // 朝左时整张贴纸会左右翻转，带字的款另画一张字先反过来的，翻完正好是正的
 export const withFu = (w, h, fn) => ({ ...sprite(w, h, () => fn(1)), l: sprite(w, h, () => fn(-1)) });
@@ -99,34 +99,6 @@ const palaceLamp = (wood, silk, side, trim, tassel) => {
   ghostFace(-5);
 };
 
-// ---------- 石狮子：和原版同一副底座、身子、鬃毛和凶眉毛 ----------
-const stoneBody = (dark, mid, light, deep, eye = '#c9252d') => {
-  rect(dark, -20, 10, 40, 14, 4);
-  rect(mid, -17, -6, 34, 22, 9);
-  circ(0, -9, 17, light);
-  for (let i = 0; i < 8; i++) {
-    const a = Math.PI + (i / 7) * Math.PI;
-    circ(Math.cos(a) * 17, -9 + Math.sin(a) * 15, 5, mid);
-  }
-  line(deep, 3.5, -11, -15, -4, -12);
-  line(deep, 3.5, 11, -15, 4, -12);
-  circ(-6, -8, 3, eye);
-  circ(6, -8, 3, eye);
-  rect(deep, -9, -1, 18, 6, 3);
-  poly('#fff', -6, -1, -3, 4, 0, -1, 3, 4, 6, -1);
-  swirl(dark, 2, -10, 9, 4);
-  swirl(dark, 2, 10, 9, 4, -1);
-};
-const greyStone = () => stoneBody('#6f7d83', '#8d9aa0', '#a9b5b9', '#59666b');
-const stoneSkin = fn => sprite(54, 54, fn);
-const silkBall = (x, y, r) => {
-  circ(x, y, r, '#e8453c');
-  arc(GOLD, 1.5, x - r, y, r * 1.15, -0.75, 0.75);
-  arc(GOLD, 1.5, x + r, y, r * 1.15, Math.PI - 0.75, Math.PI + 0.75);
-  arc('#59d6a0', 1.5, x, y - r, r * 1.15, 0.85, Math.PI - 0.85);
-  arc('#59d6a0', 1.5, x, y + r, r * 1.15, Math.PI + 0.85, -0.85);
-  circ(x, y, r * 0.25, '#fff3b0');
-};
 // 胸前的大红花和绸带
 const redSilk = () => {
   line(RED, 5.5, -17, 1, -9, 9, 0, 11, 9, 9, 17, 1);
@@ -242,48 +214,31 @@ export const SKIN2 = {
   ],
   stone: [
     SP.stone,
-    // 披红绸
-    stoneSkin(() => {
-      greyStone();
-      redSilk();
+    // 橘毛，偷了条鱼，披红绸
+    shanSprite({ fur: '#e08a35', dark: '#a0561c', loot: 'fish', wear: redSilk }),
+    // 灰蓝毛，戴瓜皮帽
+    shanSprite({
+      fur: '#6d829c',
+      dark: '#465873',
+      wear: () => {
+        g.save();
+        g.translate(0, -11);
+        melonCap();
+        g.restore();
+      },
     }),
-    // 爪子踩绣球
-    stoneSkin(() => {
-      stoneBody('#7a7368', '#a39a8a', '#c2b9a6', '#5e574c');
-      silkBall(10, 15, 10.5);
-      ell(12, 6.5, 8, 5, '#5e574c');
-      ell(12, 6, 7, 4.2, '#d8d0bd');
-      for (const x of [9, 12, 15]) line('#5e574c', 1.2, x, 7, x, 10);
+    // 紫毛，偷了串糖葫芦
+    shanSprite({ fur: '#7d5590', dark: '#53356a', loot: 'tanghulu' }),
+    // 白毛老山臊，抱着个元宝
+    shanSprite({
+      fur: '#e8e0d0',
+      dark: '#b3a58e',
+      face: '#ffc4b0',
+      loot: 'ingot',
+      wear: () => circ(0, -20, 2.6, '#3fbf8f'),
     }),
-    // 戴瓜皮帽，系红领结
-    stoneSkin(() => {
-      greyStone();
-      g.save();
-      g.translate(0, -10.5);
-      g.scale(1.25, 1);
-      melonCap();
-      g.restore();
-      poly(RED, 0, 10, -10, 5, -10, 16);
-      poly(RED, 0, 10, 10, 5, 10, 16);
-      circ(0, 10.5, 3, GOLD);
-    }),
-    // 汉白玉，嘴里叼元宝
-    stoneSkin(() => {
-      stoneBody('#c9bfae', '#e6ddcb', '#f8f2e4', '#a39682', '#d8323c');
-      skinIngot(0, 4, 1.15);
-      for (const s of [-1, 1]) circ(s * 12.5, -3, 2.6, '#ffb3a8');
-      circ(0, -23, 2.8, '#3fbf8f');
-    }),
-    // 青石，脖子上挂铜铃
-    stoneSkin(() => {
-      stoneBody('#3f6b63', '#568a7e', '#74a99a', '#2c4f49', '#ffd75e');
-      line(RED, 4, -15, 4, -8, 9, 0, 10, 8, 9, 15, 4);
-      ell(0, 14, 7, 6.5, GOLD);
-      rect(GOLD, -8, 17, 16, 4, 2);
-      line('#a86a10', 1.4, -6, 14, 6, 14);
-      circ(0, 22, 2.4, '#a86a10');
-      circ(-2.6, 12, 1.4, '#fff3b0');
-    }),
+    // 绿毛，偷了一挂腊肠
+    shanSprite({ fur: '#5f8f4e', dark: '#3d6432', loot: 'sausage' }),
   ],
   bomber: [
     SP.bomber,
@@ -361,13 +316,16 @@ export const SKIN_RARE2 = {
     skinTwinkle(15, -1, 4);
     skinTwinkle(11, 19, 3);
   }),
-  stone: stoneSkin(() => {
-    stoneBody('#c98a0c', '#f0b429', '#ffd23f', '#a86a10');
-    redSilk();
-    skinIngot(0, -24, 0.8);
-    skinTwinkle(-21, -16, 6);
-    skinTwinkle(21, -1, 4.5);
-    skinTwinkle(17, 19, 3.5);
+  stone: shanSprite({
+    fur: '#ffc928',
+    dark: '#c98a0c',
+    face: '#fff0c0',
+    loot: 'ingot',
+    wear: () => {
+      skinTwinkle(-20, -18, 6);
+      skinTwinkle(21, -1, 4.5);
+      skinTwinkle(17, 19, 3.5);
+    },
   }),
   bomber: boomSkin(() => {
     boomFuse();
