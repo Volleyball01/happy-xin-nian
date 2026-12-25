@@ -131,7 +131,8 @@ export function weapons(dt, O) {
           rot: 0,
           sc: 0,
           hit: new Set(),
-          z: (ev ? 2.1 : 1.15) * area(),
+          z: (ev ? 1.5 : 1.15) * area(), // 龙凤剪画得和判定一样大，再大就挡视野
+          big: !!ev,
         });
       }
     }

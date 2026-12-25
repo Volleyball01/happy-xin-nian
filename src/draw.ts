@@ -31,6 +31,8 @@ import { lfDraw } from './lantern-draw';
 import { heroKey, roleHop } from './roles';
 import { roleGround, roleTop, cubAwe } from './roles-draw';
 
+// 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
+export const bigAlpha = (d: number) => 0.3 + 0.5 * clamp((d - 60) / 120, 0, 1);
 export function draw() {
   if (pcFull()) return pcFullDraw(); // 剪好的窗花正在展开
   setG(main);
@@ -279,7 +281,11 @@ export function draw() {
   }
   if (!pcBusy()) w2Top();
   for (const q of B)
-    if (q.t >= 0 && q.k !== 'skewer' && vis(q)) put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+    if (q.t >= 0 && q.k !== 'skewer' && vis(q)) {
+      if (q.big) g.globalAlpha = bigAlpha(Math.hypot(q.x - P.x, q.y - P.y));
+      put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+      if (q.big) g.globalAlpha = 1;
+    }
   // 官兵的刀光画在妖怪上面，才看得见
   for (const a of AL)
     if (a.k === 'guard' && a.hit > 0) {

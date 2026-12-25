@@ -1954,6 +1954,11 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   for(const k of['shop','flag','ctl','card','save','dex','log']){G.x(`menu('${k}')`);ok(x(),k+' 有');ok(G.x('panelBack()'),k+' 能关');eq(G.els.title.textContent,'年兽来了',k+' 回主菜单')}
   G.x('svInPage();panelBack()');eq(G.els.title.textContent,'存档备份','导入页回上一层');G.x('begin(false)');ok(!x(),'选武器时没有');
 }],
+['龙凤剪不挡视野：画的不比判定大，靠近主角变淡，伤害和判定不变',()=>{
+  const G=quiet();G.x("P.wp={scissors:6};P.evo={scissors:1};P.cd={};const e=add('stone',P.x+200,P.y);e.sp=0;e.hp=e.mhp=1e7");steps(G,.5);
+  const b=G.x("B.filter(b=>b.k==='scissors')");eq(b.length,4,'把数');eq(b[0].d,150,'伤害');eq(b[0].r,36,'判定');ok(38*b[0].z/2<=b[0].r,'画得不超过判定');
+  ok(G.x('bigAlpha(0)')<=.35&&G.x('bigAlpha(300)')>=.7,'近淡远清楚');G.render();eq(G.x('g.globalAlpha'),1,'透明度还原');
+}],
 ];
 
 let failed=0;
