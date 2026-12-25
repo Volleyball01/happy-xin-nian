@@ -1,4 +1,5 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { godLeft, godKeep } from './gods';
 import { ACCT } from './happen4-data';
 import { rivalLine } from './rival';
 import { P, setP, T, AL } from './state';
@@ -76,6 +77,7 @@ function pzTimed() {
   const add = (icn, name, left, total, text, bad?) =>
     out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? 'time bad' : 'time', left / total));
   for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
+  for (const [k, n, t, l] of godLeft()) add(k, n, t, l, '还在帮你');
   if (P.clone) add('laotian', '分身', P.clone.t, DUR.clone, '陪你一起打');
   for (const [k, icn, name, text] of [
     ['villager', 'crowd', '街坊', '围着你放鞭炮'],
@@ -105,6 +107,7 @@ function pzKept() {
           )
         : '') +
       (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : '') +
+      (godKeep('yanwang') ? pzChip('yanwang', `阎王宽限 ${godKeep('yanwang')} 次`, '倒下时限时打够妖怪就还阳') : '') +
       (P.sweet ? pzChip('tanggua', '灶王爷的好话', `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ''),
     run = [
       P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,

@@ -1,7 +1,8 @@
 // 请神、年货摊、赌局、灯谜
 import { P, T, rn, M } from './state';
 import { WP } from './data-gear';
-import { GOD, RID, DUR } from './data-world';
+import { godCan } from './gods';
+import { GOD, GOD_ACH, RID, DUR } from './data-world';
 import { sfx } from './audio';
 import { shuf } from './save';
 import { note, ach } from './stats';
@@ -15,25 +16,29 @@ import { SP } from './sprites';
 import { dishAdd } from './happen4';
 
 export function gods() {
-  const o = shuf(
-    Object.keys(GOD).filter(k => !(k === 'mazu' && P.dm)),
+  const pool = shuf(
+    Object.keys(GOD).filter(k => !(k === 'mazu' && P.dm) && godCan(k)),
     rn.up,
-  )
-    .slice(0, 3)
-    .map(k => ({
-      k,
-      n: GOD[k].n,
-      tag: '神明',
-      d: GOD[k].d,
-      dur: GOD[k].dur,
-      go() {
-        M.god[k] = 1;
-        (P.gods ||= []).push(k); // flag、简报和拜年帖要用
-        GOD[k].go();
-        if (Object.keys(GOD).every(q => M.god[q])) ach('god');
-        sfx('evo');
-      },
-    }));
+  );
+  // 没请过的至少给一位，让人慢慢都见到。每日一局人人相同，不看个人进度
+  if (!P.daily && pool.slice(0, 3).every(k => M.god[k])) {
+    const i = pool.findIndex(k => !M.god[k]);
+    if (i > 0) pool.unshift(...pool.splice(i, 1));
+  }
+  const o = pool.slice(0, 3).map(k => ({
+    k,
+    n: GOD[k].n,
+    tag: '神明',
+    d: GOD[k].d,
+    dur: GOD[k].dur,
+    go() {
+      M.god[k] = 1;
+      (P.gods ||= []).push(k); // flag、简报和拜年帖要用
+      GOD[k].go();
+      if (Object.keys(GOD).filter(q => M.god[q]).length >= GOD_ACH) ach('god');
+      sfx('evo');
+    },
+  }));
   // 立了“一位都不请”的 flag，给一个不请的出口
   ask('请神明', '选一位保佑你', o, P.flag === 'nogod' && !P.gods ? { acts: [['不请了，守住 flag', close, 1]] } : {});
 }

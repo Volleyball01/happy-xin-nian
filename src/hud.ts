@@ -1,4 +1,5 @@
 // 顶部状态栏和武器格子
+import { godLeft } from './gods';
 import { mode, P, BS, T } from './state';
 import { $ } from './dom';
 import { clamp, clock } from './util';
@@ -78,6 +79,9 @@ export function hud() {
     Object.keys(P.bf)
       .filter(bf)
       .map(k => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`)
+      .join('') +
+    godLeft()
+      .map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`)
       .join('') +
     (P.clone ? `<span><img alt="" src="${icon('laotian')}">分身 ${Math.ceil(P.clone.t)}</span>` : '') +
     (P.wx ? `<span>${P.wx.k === 'snow' ? '下雪' : '子时'} ${Math.ceil(P.wx.t)}</span>` : '');

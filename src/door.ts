@@ -1,5 +1,6 @@
 // 春联贴出来：身边落一道挡妖怪的门框；年兽在场时多一处“空门框”，贴上对联把它定住。
 // 这里只有数值和逻辑，绘制在 door-draw.ts。全部不用随机数。
+import { godStop } from './gods';
 import { W, P, E, BS, T, M } from './state';
 import { hash } from './util';
 import { RED, GOLD } from './gfx';
@@ -51,6 +52,7 @@ export const doorNew = () => ({
 export function festClear() {
   zdStop();
   roleStop();
+  godStop();
   w2Stop();
   const d = P.door;
   if (d) {

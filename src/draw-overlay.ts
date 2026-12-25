@@ -1,4 +1,5 @@
 // 屏幕层：天气、屏幕外指示、大字提示和摇杆
+import { godScreen } from './gods';
 import { noteSec } from './stats';
 import { W, H, mode, P, BS, OB, T, joy, M } from './state';
 import { clamp, TAU } from './util';
@@ -25,6 +26,7 @@ export function drawOverlay(cx: number, cy: number) {
     g.fillStyle = l;
     g.fillRect(0, 0, W, H);
   }
+  godScreen();
   if (P.wx?.k === 'snow') {
     g.fillStyle = '#fff';
     for (const [x, y, r, o] of SNOW) {

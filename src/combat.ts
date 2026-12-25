@@ -20,6 +20,8 @@ import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
 import { zdHard } from './zodiac';
 import { roleKill, roleLoud } from './roles';
+import { godHurt, godHit, godKill } from './gods';
+import { yanSave } from './gods-2';
 import { morphHit } from './morph';
 import { lootBurst } from './loot';
 
@@ -30,7 +32,7 @@ export const KB_BUILD = 0.5,
   KB_CAP = [140, 175, 220, 280, 360, 460];
 export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.hp <= 0) return;
-  d *= pw() * R(0.9, 1.1) * zdHard(e) * roleLoud(src);
+  d *= pw() * R(0.9, 1.1) * zdHard(e) * roleLoud(src) * godHurt(e, src);
   const cr = Math.random() < crit();
   if (cr) d *= 2;
   if (e.scare > 0) d *= MOOD.scareHurt;
@@ -39,6 +41,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   morphHit(src);
   e.fl = 0.09;
   P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
+  const real = Math.min(d, e.hp);
   e.hp -= d;
   if (!e.boss) {
     const k = (e.el > 2 || e.k === 'stone' ? 0.25 : 1) * (1 + 0.2 * u('kb'));
@@ -89,6 +92,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
       if (z && Math.random() < [0.03, 0.05, 0.08][z - 1]) e.stun = 1;
     }
   }
+  godHit(e, real, src);
   if (e.hp <= 0) {
     yrKill(e, src);
     die(e);
@@ -112,6 +116,7 @@ export function die(e) {
   moodKill(e);
   wfKill(e);
   roleKill(e);
+  godKill(e);
   cpEvent('kill');
   if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
   else {
@@ -226,6 +231,7 @@ export function ouch(d, bullet?, by?: string) {
   spark(P.x, P.y, 10, [RED, '#fff']);
   say('-' + Math.round(d), P.x, P.y - 40, '#ff9d94', 20);
   if (P.hp <= 0 && phoneSave()) return; // 没打完的电话先于妈祖
+  if (P.hp <= 0 && !P.rev && yanSave()) return; // 阎王宽限，排在妈祖后面
   if (P.hp <= 0) {
     if (P.rev > 0 && !P.dm) {
       P.rev--;

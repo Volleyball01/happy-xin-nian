@@ -32,6 +32,7 @@ import { heroKey, roleHop, rollSec } from './roles';
 import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
+import { godGround, godTop } from './gods';
 import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
 import { mapNow } from './map';
@@ -179,6 +180,7 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
+  if (!pcBusy()) godGround();
   roleGround(sz, pcBusy());
   const L: any[] = E.filter(e => vis(e, 120));
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
@@ -373,6 +375,7 @@ export function draw() {
   sealTop();
   zdTop();
   if (P.map) mapNow().top();
+  if (!pcBusy()) godTop();
   roleTop(sz, pcBusy());
   fuDizzy();
   for (const q of EB)

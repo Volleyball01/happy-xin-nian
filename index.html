@@ -4016,6 +4016,253 @@ function setMuted(v) {
 	muted = v;
 }
 
+// src/gods-data.ts
+var GD = {
+	yuelao: {
+		sec: 40,
+		n: 8,
+		r: 380,
+		share: .5,
+		bossShare: .35,
+		bossCap: .012
+	},
+	menshen: {
+		sec: 35,
+		gap: 74,
+		r: 48,
+		d: 46,
+		tick: .5,
+		push: 260
+	},
+	nezha: {
+		sec: 22,
+		sp: .25,
+		every: .1,
+		r: 40,
+		d: 26,
+		life: 2.2
+	},
+	erlang: {
+		sec: 35,
+		n: 3,
+		weak: 1.5,
+		dog: {
+			d: 150,
+			cd: .9,
+			sp: 620
+		}
+	},
+	wukong: {
+		sec: 32,
+		every: 3.2,
+		mul: 2.2
+	},
+	mengpo: { more: 1 },
+	yanwang: {
+		sec: 10,
+		need: 40,
+		hp: .4
+	},
+	laojun: { up: 1 },
+	leigong: {
+		sec: 30,
+		every: 3,
+		n: 8,
+		r: 62,
+		d: 80
+	},
+	longwang: {
+		sec: 35,
+		slow: .6,
+		thunder: 1.5
+	},
+	tudi: {
+		n: 8,
+		gap: .55,
+		trap: .18
+	},
+	fulushou: {
+		luck: .25,
+		money: 80,
+		hp: 40
+	}
+};
+var pc = (x) => `${Math.round(x * 100)}%`;
+var GOD2 = {
+	yuelao: {
+		n: "月老牵线",
+		d: `${GD.yuelao.sec} 秒内红线拴住最多 ${GD.yuelao.n} 只妖怪，打一只，其他的也疼；有 Boss 就把它和小妖拴一起`,
+		dur: `${GD.yuelao.sec} 秒`,
+		seal: "月"
+	},
+	menshen: {
+		n: "门神守护",
+		d: `秦叔宝、尉迟恭一左一右护着你 ${GD.menshen.sec} 秒，挡住小怪和子弹`,
+		dur: `${GD.menshen.sec} 秒`,
+		seal: "门"
+	},
+	nezha: {
+		n: "哪吒借轮",
+		d: `踩上风火轮 ${GD.nezha.sec} 秒，跑得快 ${pc(GD.nezha.sp)}，跑过的地方一路着火`,
+		dur: `${GD.nezha.sec} 秒`,
+		seal: "哪"
+	},
+	erlang: {
+		n: "二郎神开眼",
+		d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬`,
+		dur: `${GD.erlang.sec} 秒`,
+		seal: "郎"
+	},
+	wukong: {
+		n: "孙悟空来也",
+		d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器，放一记大的`,
+		dur: `${GD.wukong.sec} 秒`,
+		seal: "猴"
+	},
+	mengpo: {
+		n: "孟婆端汤",
+		d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次`,
+		dur: "立即生效",
+		seal: "汤"
+	},
+	yanwang: {
+		n: "阎王宽限",
+		d: `倒下时先不收你，${GD.yanwang.sec} 秒内打跑 ${GD.yanwang.need} 只就还阳，回 ${pc(GD.yanwang.hp)} 的血`,
+		dur: "用掉才没",
+		seal: "阎"
+	},
+	laojun: {
+		n: "老君开炉",
+		d: `随机一件武器直接升 ${GD.laojun.up} 级，满级又有搭档的直接进化`,
+		dur: "立即生效",
+		seal: "丹"
+	},
+	leigong: {
+		n: "雷公电母",
+		d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道`,
+		dur: `${GD.leigong.sec} 秒`,
+		seal: "雷"
+	},
+	longwang: {
+		n: "龙王布雨",
+		d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}`,
+		dur: `${GD.longwang.sec} 秒`,
+		seal: "龙"
+	},
+	tudi: {
+		n: "土地公刨宝",
+		d: `在你身边连刨 ${GD.tudi.n} 个坑，多半是宝贝，偶尔刨出妖怪`,
+		dur: "立即生效",
+		seal: "土"
+	},
+	fulushou: {
+		n: "福禄寿到",
+		d: `得 ${GD.fulushou.money} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}`,
+		dur: "整局",
+		seal: "福"
+	}
+};
+
+// src/gods-1.ts
+var gods1 = () => ({
+	yuelao: { start: () => {} },
+	menshen: { start: () => {} },
+	nezha: { start: () => {} },
+	erlang: { start: () => {} }
+});
+
+// src/gods-2.ts
+var yanSave = () => false;
+var gods2 = () => ({
+	wukong: { start: () => {} },
+	mengpo: { start: () => {} },
+	yanwang: {
+		can: () => !P.dm,
+		sec: GD.yanwang.sec,
+		start: () => {}
+	},
+	laojun: { start: () => {} }
+});
+
+// src/gods-3.ts
+var gods3 = () => ({
+	leigong: { start: () => {} },
+	longwang: { start: () => {} },
+	tudi: { start: () => {} },
+	fulushou: { start: () => {} }
+});
+
+// src/gods.ts
+var ruleBook = null;
+var book = () => ruleBook ||= {
+	...gods1(),
+	...gods2(),
+	...gods3()
+};
+var godOn = (k) => P.gd?.[k];
+var godKeep = (k) => P.gk?.[k] || 0;
+var godCan = (k) => k in GOD2 ? book()[k].can?.() ?? true : true;
+var each = (fn) => {
+	for (const k in P.gd) fn(book()[k], P.gd[k], k);
+};
+function godStart(k) {
+	P.gd ||= {};
+	P.gk ||= {};
+	const r = book()[k], l = GD[k].sec && GOD2[k].dur !== "用掉才没" ? GD[k].sec : r.sec || 0, old = P.gd[k];
+	if (old) {
+		old.l = old.t + l;
+		if (!GD[k].sec) r.start(old);
+		return;
+	}
+	const s = {
+		t: 0,
+		l,
+		o: {}
+	};
+	if (l) P.gd[k] = s;
+	r.start(s);
+}
+function godStep(dt) {
+	if (!P.gd) return;
+	each((r, s, k) => {
+		s.t += dt;
+		r.step?.(s, dt);
+		if (s.t >= s.l && P.gd[k] === s) {
+			delete P.gd[k];
+			r.end?.(s);
+		}
+	});
+}
+function godStop() {
+	if (!P?.gd) return;
+	const old = P.gd;
+	P.gd = {};
+	for (const k in old) book()[k].end?.(old[k]);
+}
+function godHurt(e, src) {
+	let q = 1;
+	if (P.gd) each((r, s) => q *= r.hurt?.(s, e, src) ?? 1);
+	return q;
+}
+function godHit(e, d, src) {
+	if (P.gd && src !== "god") each((r, s) => r.hit?.(s, e, d, src));
+}
+function godKill(e) {
+	if (P.gd) each((r, s) => r.kill?.(s, e));
+}
+var godSpeed = () => P.gd?.nezha ? 1 + GD.nezha.sp : 1;
+var godFoe = () => P.gd?.longwang ? GD.longwang.slow : 1;
+var godLuck = () => GD.fulushou.luck * godKeep("fulushou");
+var godGround = () => P.gd && each((r, s) => r.ground?.(s));
+var godTop = () => P.gd && each((r, s) => r.top?.(s));
+var godScreen = () => P.gd && each((r, s) => r.screen?.(s));
+var godLeft = () => Object.keys(P.gd || {}).filter((k) => GD[k].sec).map((k) => [
+	k,
+	GOD2[k].n,
+	P.gd[k].l - P.gd[k].t,
+	P.gd[k].l
+]);
+
 // src/data-gear.ts
 var WP = {
 	cracker: {
@@ -18809,6 +19056,7 @@ var doorNew = () => ({
 function festClear() {
 	zdStop();
 	roleStop();
+	godStop();
 	w2Stop();
 	const d = P.door;
 	if (d) {
@@ -19067,6 +19315,7 @@ function pzTimed() {
 	const out = [];
 	const add = (icn, name, left, total, text, bad) => out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? "time bad" : "time", left / total));
 	for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
+	for (const [k, n, t, l] of godLeft()) add(k, n, t, l, "还在帮你");
 	if (P.clone) add("laotian", "分身", P.clone.t, DUR.clone, "陪你一起打");
 	for (const [k, icn, name, text] of [[
 		"villager",
@@ -19087,7 +19336,7 @@ function pzTimed() {
 	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
 }
 function pzKept() {
-	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : "") + (P.sweet ? pzChip("tanggua", "灶王爷的好话", `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ""), run = [
+	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖保佑 ${P.rev} 次`, "倒下时复活，回复一半生命") : "") + (godKeep("yanwang") ? pzChip("yanwang", `阎王宽限 ${godKeep("yanwang")} 次`, "倒下时限时打够妖怪就还阳") : "") + (P.sweet ? pzChip("tanggua", "灶王爷的好话", `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ""), run = [
 		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
 		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
 		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
@@ -19768,7 +20017,7 @@ function bossAI(b, dt, dx, dy, m) {
 	}
 }
 function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1), pr = 13 * size(), ice = iceOn();
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe(), pr = 13 * size(), ice = iceOn();
 	for (const e of E) {
 		if (e.hp <= 0) continue;
 		e.t += dt;
@@ -20501,6 +20750,7 @@ function step(dt, mv = input()) {
 	P.lan = [];
 	weapons(dt, P);
 	if (P.clone) weapons(dt, P.clone);
+	godStep(dt);
 	roleStep(dt);
 	allies(dt);
 	bullets(dt);
@@ -23301,7 +23551,8 @@ var CARD_G = [
 	"mazu",
 	"laotian",
 	"huang",
-	"caishen"
+	"caishen",
+	...Object.keys(GOD2)
 ];
 var CARD_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var CARD_P = CARD_ABC.length;
@@ -28379,7 +28630,7 @@ function hud() {
 		$("bn").textContent = b.n;
 		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
 	}
-	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "");
+	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + godLeft().map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "");
 	if (s !== bfS) $("bfs").innerHTML = bfS = s;
 }
 function slots() {
@@ -28452,7 +28703,12 @@ var ask = (t, l, o, x) => {
 
 // src/events.ts
 function gods() {
-	const o = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm)), rn.up).slice(0, 3).map((k) => ({
+	const pool = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm) && godCan(k)), rn.up);
+	if (!P.daily && pool.slice(0, 3).every((k) => M.god[k])) {
+		const i = pool.findIndex((k) => !M.god[k]);
+		if (i > 0) pool.unshift(...pool.splice(i, 1));
+	}
+	const o = pool.slice(0, 3).map((k) => ({
 		k,
 		n: GOD[k].n,
 		tag: "神明",
@@ -28462,7 +28718,7 @@ function gods() {
 			M.god[k] = 1;
 			(P.gods ||= []).push(k);
 			GOD[k].go();
-			if (Object.keys(GOD).every((q) => M.god[q])) ach("god");
+			if (Object.keys(GOD).filter((q) => M.god[q]).length >= GOD_ACH) ach("god");
 			sfx("evo");
 		}
 	}));
@@ -28987,7 +29243,7 @@ var KB_BUILD = .5, KB_GAP = .35, KB_STAND_T = [
 ];
 function hurt(e, d, src, kx = 0, ky = 0, sub) {
 	if (e.hp <= 0) return;
-	d *= pw() * R(.9, 1.1) * zdHard(e) * roleLoud(src);
+	d *= pw() * R(.9, 1.1) * zdHard(e) * roleLoud(src) * godHurt(e, src);
 	const cr = Math.random() < crit();
 	if (cr) d *= 2;
 	if (e.scare > 0) d *= MOOD.scareHurt;
@@ -28996,6 +29252,7 @@ function hurt(e, d, src, kx = 0, ky = 0, sub) {
 	morphHit(src);
 	e.fl = .09;
 	P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
+	const real = Math.min(d, e.hp);
 	e.hp -= d;
 	if (!e.boss) {
 		const k = (e.el > 2 || e.k === "stone" ? .25 : 1) * (1 + .2 * u("kb"));
@@ -29053,6 +29310,7 @@ function hurt(e, d, src, kx = 0, ky = 0, sub) {
 			][z - 1]) e.stun = 1;
 		}
 	}
+	godHit(e, real, src);
 	if (e.hp <= 0) {
 		yrKill(e, src);
 		die(e);
@@ -29074,6 +29332,7 @@ function die(e) {
 	moodKill(e);
 	wfKill(e);
 	roleKill(e);
+	godKill(e);
 	cpEvent("kill");
 	if (T - (P.qkt ?? -9) <= 1.5) P.qk = (P.qk || 0) + 1;
 	else {
@@ -29202,6 +29461,7 @@ function ouch(d, bullet, by) {
 	spark(P.x, P.y, 10, [RED, "#fff"]);
 	say("-" + Math.round(d), P.x, P.y - 40, "#ff9d94", 20);
 	if (P.hp <= 0 && phoneSave()) return;
+	if (P.hp <= 0 && !P.rev && yanSave()) return;
 	if (P.hp <= 0) {
 		if (P.rev > 0 && !P.dm) {
 			P.rev--;
@@ -29530,6 +29790,7 @@ var BUFF = {
 	zuzong: "祖宗保佑"
 };
 var GOD_SH = 2;
+var GOD_ACH = 7;
 var GOD = {
 	guanyin: {
 		n: "菩萨保佑",
@@ -29597,7 +29858,13 @@ var GOD = {
 			P.money += 60;
 			P.pend++;
 		}
-	}
+	},
+	...Object.fromEntries(Object.entries(GOD2).map(([k, o]) => [k, {
+		n: o.n,
+		d: o.d,
+		dur: o.dur,
+		go: () => godStart(k)
+	}]))
 };
 var RID = [
 	[
@@ -29771,7 +30038,7 @@ var ACH = {
 	rid: ["灯谜状元", "累计猜对 10 个灯谜"],
 	kill: ["横扫满院", "一局击退 10000 个"],
 	evo: ["神兵齐备", "一局进化 4 件武器"],
-	god: ["诸神庇佑", "7 位神明都请过一次"],
+	god: ["诸神庇佑", `请过 ${GOD_ACH} 位不同的神明`],
 	dawn: ["守岁到天明", "撑到 30 分钟"],
 	win2: [
 		"年年有今日",
@@ -29932,6 +30199,7 @@ var SRC = {
 	chef: "颠勺和出锅的菜",
 	cub: "跟班",
 	morph: "变身",
+	god: "神明",
 	couplet: "春联",
 	string: "鞭炮串",
 	papercut: "窗花",
@@ -30029,6 +30297,8 @@ function reset(daily) {
 		moodOn: false,
 		moodN: 0,
 		moodHit: -1e9,
+		gd: {},
+		gk: {},
 		map: ""
 	});
 	P.bag = shuf([
@@ -30062,9 +30332,9 @@ var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
 var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * (P.warm ? POT.atk : 1) * P.rage * rolePw();
 var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1);
-var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0);
+var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0) + godLuck();
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");
-var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed();
+var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed() * godSpeed();
 var ultRate = () => (1 + .08 * ps("wind")) * zdCharge(), pickMul = () => 1 + .3 * ps("bowl"), xpMul = () => (1 + .08 * ps("bowl")) * (bf("zuzong") ? 1.6 : 1), regen = () => .3 * ps("dump") + (bf("laba") ? P.mhp * .035 : 0);
 var size = () => 1 + .12 * (u("big") - u("small"));
 var maxChg = () => 1 + sk("roll2"), rollCd = () => 1.8 * (1 - .12 * sk("rollcd")) * (1 - .08 * ps("wind")) * zdRoll();
@@ -32386,6 +32656,7 @@ for (const [k, t, c] of [
 	["laotian", "天"],
 	["huang", "皇"],
 	["caishen", "财"],
+	...Object.entries(GOD2).map(([k, o]) => [k, o.seal]),
 	["mi", "谜"],
 	[
 		"curse",
@@ -33243,6 +33514,7 @@ function drawOverlay(cx, cy) {
 		g.fillStyle = l;
 		g.fillRect(0, 0, W, H);
 	}
+	godScreen();
 	if (P.wx?.k === "snow") {
 		g.fillStyle = "#fff";
 		for (const [x, y, r, o] of SNOW) {
@@ -33462,6 +33734,7 @@ function draw() {
 			g.globalAlpha = 1;
 		}
 	}
+	if (!pcBusy()) godGround();
 	roleGround(sz, pcBusy());
 	const L = E.filter((e) => vis(e, 120));
 	L.push(P, ...AL, ...pcBusy() ? [] : [...rivalList(), ...parList()], ...doorItems());
@@ -33626,6 +33899,7 @@ function draw() {
 	sealTop();
 	zdTop();
 	if (P.map) mapNow().top();
+	if (!pcBusy()) godTop();
 	roleTop(sz, pcBusy());
 	fuDizzy();
 	for (const q of EB) if (vis(q)) {

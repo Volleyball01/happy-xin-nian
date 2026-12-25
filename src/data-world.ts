@@ -4,6 +4,8 @@ import { BOSS_AT } from './util';
 import { heal } from './stats';
 import { edict } from './items';
 import { DRG, CHEF, CUB } from './roles-data';
+import { GOD2 } from './gods-data';
+import { godStart } from './gods';
 
 // 限时效果的总时长（秒）
 export const DUR = {
@@ -65,8 +67,10 @@ export const BUFF = {
 };
 // 菩萨给几层护盾
 export const GOD_SH = 2;
+// 请过几位不同的神明算“诸神庇佑”
+export const GOD_ACH = 7;
 // 神明：名称、说明和效果 go()
-export const GOD = {
+export const GOD: Record<string, { n: string; d: string; dur: string; go: () => void }> = {
   guanyin: {
     n: '菩萨保佑',
     d: `回复 70% 生命，${DUR.laba} 秒内继续回血，护盾挡 ${GOD_SH} 次伤害`,
@@ -126,6 +130,10 @@ export const GOD = {
       P.pend++;
     },
   },
+  // 后加的 12 位，见 gods-data.ts
+  ...Object.fromEntries(
+    Object.entries(GOD2).map(([k, o]) => [k, { n: o.n, d: o.d, dur: o.dur, go: () => godStart(k) }]),
+  ),
 };
 // 灯谜：[谜面, 正确答案, 错误项, 错误项]
 export const RID = [
@@ -198,7 +206,7 @@ export const ACH: Record<string, [string, string, number?]> = {
   rid: ['灯谜状元', '累计猜对 10 个灯谜'],
   kill: ['横扫满院', '一局击退 10000 个'],
   evo: ['神兵齐备', '一局进化 4 件武器'],
-  god: ['诸神庇佑', '7 位神明都请过一次'],
+  god: ['诸神庇佑', `请过 ${GOD_ACH} 位不同的神明`],
   dawn: ['守岁到天明', '撑到 30 分钟'],
   win2: ['年年有今日', '连续两局通关', 1],
   boom30: ['你管这叫鞭炮？', '一次爆炸击退 30 个', 1],
@@ -267,6 +275,7 @@ export const SRC = {
   chef: '颠勺和出锅的菜',
   cub: '跟班',
   morph: '变身',
+  god: '神明',
   couplet: '春联',
   string: '鞭炮串',
   papercut: '窗花',

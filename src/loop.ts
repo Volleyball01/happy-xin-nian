@@ -39,6 +39,7 @@ import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
 import { zdHot, zdMoney, zdStep } from './zodiac';
 import { lfOn, lfStep } from './lantern';
+import { godStep } from './gods';
 import { iceOn, iceMove } from './ice';
 import { roleStep, rollSec, rollV } from './roles';
 import { lootStep } from './loot';
@@ -197,6 +198,7 @@ export function step(dt, mv = input()) {
   P.lan = [];
   weapons(dt, P);
   if (P.clone) weapons(dt, P.clone);
+  godStep(dt);
   roleStep(dt); // 舞龙、厨子、小年兽
   allies(dt);
   bullets(dt);

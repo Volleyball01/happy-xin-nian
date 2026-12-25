@@ -4,6 +4,7 @@ import { P, M, T } from './state';
 import { $ } from './dom';
 import { WP } from './data-gear';
 import { GOD } from './data-world';
+import { GOD2 } from './gods-data';
 import { sfx } from './audio';
 import { panel } from './panel';
 import { begin, menu } from './menu';
@@ -12,7 +13,17 @@ import { flagChosen } from './flag';
 export const CARD = { hp: 1.1, len: 6 }; // 年兽血量倍数
 // 只能在末尾添加，改了顺序旧口令就对不上了
 export const CARD_W = ['cracker', 'lantern', 'gong', 'thunder', 'scissors', 'firework', 'ironI', 'censer', 'skewer'];
-export const CARD_G = ['', 'guanyin', 'shengshang', 'zuzong', 'mazu', 'laotian', 'huang', 'caishen'];
+export const CARD_G = [
+  '',
+  'guanyin',
+  'shengshang',
+  'zuzong',
+  'mazu',
+  'laotian',
+  'huang',
+  'caishen',
+  ...Object.keys(GOD2),
+];
 const CARD_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 个，去掉了容易看错的 I L O 0 1
 const CARD_P = CARD_ABC.length;
 

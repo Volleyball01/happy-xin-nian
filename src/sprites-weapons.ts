@@ -1,4 +1,5 @@
 // 贴纸：武器、宝物和印章图标
+import { GOD2 } from './gods-data';
 import { g, RED, GOLD, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
 import { SP } from './sprites';
 
@@ -140,6 +141,7 @@ for (const [k, t, c] of [
   ['laotian', '天'],
   ['huang', '皇'],
   ['caishen', '财'],
+  ...Object.entries(GOD2).map(([k, o]) => [k, o.seal]),
   ['mi', '谜'],
   ['curse', '赌', '#3a1416'],
 ])

@@ -10,6 +10,7 @@ import { ouch, KB_BUILD, KB_GAP, KB_STAND_T } from './combat';
 import { endDmDmg } from './endless';
 import { MOOD } from './night';
 import { iceOn, iceFoe } from './ice';
+import { godFoe } from './gods';
 import { nianAct } from './nianfight';
 import { mapEnemies, mapSteer } from './map';
 
@@ -91,7 +92,7 @@ export function enemies(dt) {
   const far = Math.hypot(W, H) / 2 + 260,
     mist = bf('mist'),
     cake = bf('cake'),
-    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1),
+    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe(),
     pr = 13 * size(),
     ice = iceOn();
   for (const e of E) {

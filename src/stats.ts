@@ -1,4 +1,5 @@
 // 开局与属性计算
+import { godLuck, godSpeed } from './gods';
 import {
   W,
   setW,
@@ -141,6 +142,8 @@ export function reset(daily?) {
     moodOn: false,
     moodN: 0,
     moodHit: -1e9,
+    gd: {}, // 场上的神明，见 gods.ts
+    gk: {},
     map: '', // 当前地图，空串是老家院子，见 map.ts
   });
   P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
@@ -173,14 +176,16 @@ export const pw = () =>
   rolePw();
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
   cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1); // 跟着庙会巡游队更快
-export const luck = () => 1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0);
+export const luck = () =>
+  1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0) + godLuck();
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');
 export const speed = () =>
   160 *
   CH[P.ch].sp *
   (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) *
   (bf('candy') ? 1.4 : 1) *
-  roleSpeed();
+  roleSpeed() *
+  godSpeed();
 // 以下几项由宝物和神明决定，拾取、掉血回复和大招充能共用
 export const ultRate = () => (1 + 0.08 * ps('wind')) * zdCharge(),
   pickMul = () => 1 + 0.3 * ps('bowl'),
