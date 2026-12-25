@@ -2,7 +2,7 @@
 // 粘贴进来的文字不可信：只认下面 SV_READ 列出的字段，类型和范围都重新检查，其余一律丢掉。
 // SaveData 加了新字段，这里也要加一条，不然导出时会漏（tools/check.js 会对照）。
 import { mapNorm } from './map';
-import { M } from './state';
+import { M, SAVE_KEY, fullOn } from './state';
 import { $ } from './dom';
 import { WP } from './data-gear';
 import { CH, DF, META, ACH, GOD } from './data-world';
@@ -14,7 +14,7 @@ import { menu } from './menu';
 import { zdNorm } from './zodiac';
 import { cutUnpack } from './papercut-gen';
 
-const SV_BAK = 'nian2bak'; // 上次导入前的存档，点错了能换回来
+const SV_BAK = fullOn ? 'nian2fullbak' : 'nian2bak'; // 上次导入前的存档，点错了能换回来
 const svObj = (v: any) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const svNum = (v: any, hi = 1e9) => (typeof v === 'number' && v > 0 ? Math.min(hi, v) : 0);
 const svWord = (v: any) => (typeof v === 'string' && /^[a-zA-Z]\w{0,23}$/.test(v) ? v : '');
@@ -113,7 +113,7 @@ export function svApply(d: Record<string, any>) {
   for (const k of SV_HERE) if ((M as any)[k] !== undefined) next[k] = (M as any)[k];
   try {
     localStorage.setItem(SV_BAK, old);
-    localStorage.setItem('nian2', JSON.stringify(next));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(next));
   } catch {
     return false;
   }

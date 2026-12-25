@@ -119,6 +119,7 @@ import './leftover';
 import './brief';
 import './card';
 import './savecode';
+import { fullStart } from './fullsave';
 import './input';
 import './visits';
 import { W, H, mode, M, P } from './state';
@@ -157,6 +158,7 @@ for (const [k, x, y] of [
   ['nian', 360, -120],
 ] as [string, number, number][])
   add(k, (x * W) / 900, (y * H) / 700);
+fullStart();
 menu();
 let last = performance.now();
 let qLast = 0,

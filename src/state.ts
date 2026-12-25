@@ -133,9 +133,23 @@ export const M: SaveData = {
   ramSum: 0,
   plays: { d: 0, n: 0 },
 };
+// 全满试玩（见 fullsave.ts）：只有本机打开的版本才认，另存一份，不碰正式存档
+export const FULL_KEY = 'nian2full';
+export const fullLocal =
+  typeof location !== 'undefined' &&
+  (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+const isFull = () => {
+  try {
+    return fullLocal && localStorage.getItem(FULL_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+export const fullOn = isFull();
+export const SAVE_KEY = fullOn ? 'nian2fulldata' : 'nian2';
 export let hadSave = false;
 try {
-  const raw = localStorage.getItem('nian2'),
+  const raw = localStorage.getItem(SAVE_KEY),
     d = raw ? JSON.parse(raw) : null;
   if (d && typeof d === 'object') {
     hadSave = true;

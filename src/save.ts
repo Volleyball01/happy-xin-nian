@@ -1,5 +1,5 @@
 // 存档与随机工具（存档对象 M 和随机序列 rn 在 state.ts）
-import { M, P } from './state';
+import { M, P, SAVE_KEY } from './state';
 
 let labSnap: any = null;
 export const setLabSnap = (v: any) => {
@@ -9,7 +9,7 @@ export const hasLabSnap = () => labSnap !== null;
 // 磁盘上的正式存档：另一个标签页可能刚写过，以它为准
 const diskSave = () => {
   try {
-    return JSON.parse(localStorage.getItem('nian2')) || {};
+    return JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
   } catch {
     return {};
   }
@@ -23,7 +23,7 @@ export const restoreLabSnap = () => {
 // 这个页面上次读到或写下的内容。磁盘上变了，说明另一个标签页存过
 const rawSave = () => {
   try {
-    return localStorage.getItem('nian2');
+    return localStorage.getItem(SAVE_KEY);
   } catch {
     return null;
   }
@@ -51,7 +51,7 @@ export const syncSave = () => {
 export const save = () => {
   if (P && P.lab) return;
   try {
-    localStorage.setItem('nian2', JSON.stringify(M));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(M));
     lastRaw = rawSave();
     ramBase = M.ramSum || 0;
   } catch {}
@@ -62,7 +62,7 @@ const saveOne = (k: string) => {
   if (labSnap !== null) labSnap[k] = v;
   try {
     const same = rawSave() === lastRaw;
-    localStorage.setItem('nian2', JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...(labSnap ?? M), ...diskSave(), [k]: v }));
     if (same) lastRaw = rawSave();
   } catch {}
 };

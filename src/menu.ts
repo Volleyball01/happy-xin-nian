@@ -1,4 +1,5 @@
 // 开局和主菜单
+import { fullEntry } from './fullsave';
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
 import { handTip, ctlHtml, turnHtml } from './controls';
@@ -152,6 +153,7 @@ export function menu(pg = 'main') {
         ['存档备份', () => menu('save'), 1, { i: 'lock', more: 1 }],
         ['操作设置', () => menu('ctl'), 1, { i: 'wind', more: 1 }],
         ['更新日志', () => menu('log'), 1, { i: 'acct', more: 1, s: nw ? '有新的' : '' }],
+        ...fullEntry(),
       ],
     });
     tiDress();
