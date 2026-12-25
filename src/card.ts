@@ -98,6 +98,7 @@ let cardLast = ''; // 只记在内存里，重新开一局不用再抄一遍
 export function cardPage() {
   panel('收拜年帖', '填入朋友发来的口令，带上帖里的东西守一局普通局。', {
     html: `<div class="card-in"><input id="cardin" maxlength="60" placeholder="口令，比如 ABC-DEF" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="拜年帖口令"><p id="cardmsg" aria-live="polite">${cardHint()}</p></div>`,
+    back: () => menu(),
     acts: [
       [
         '带着它开局',

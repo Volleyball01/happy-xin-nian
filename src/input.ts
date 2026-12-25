@@ -7,7 +7,7 @@ import { labToggleKey, labEscape, tourNext } from './lab';
 import { resize } from './stats';
 import { ult } from './items';
 import { K, dash } from './loop';
-import { take } from './panel';
+import { take, panelBack } from './panel';
 import { pause } from './results';
 import { finaleSkip } from './finale';
 import { lfSkip } from './lantern';
@@ -57,6 +57,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
   // 有的浏览器退出全屏的那次 Esc 也会传进来，别让它把刚补的暂停又取消
   if (e.code === 'Escape' && performance.now() - fsLeftAt < 300) return;
+  if (e.code === 'Escape' && mode === 'menu' && panelBack()) return;
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (!labEscape()) pause();
   }

@@ -546,6 +546,45 @@ button:focus-visible {
 #full[hidden] {
   display: none;
 }
+/* 子页面右上角的关闭：跟着滚动，一直看得见 */
+#shutbar {
+  position: sticky;
+  top: 2px;
+  z-index: 2;
+  height: 0;
+}
+#shut {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--red);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  #shut:hover {
+    background: var(--red);
+    color: #fff;
+  }
+}
+#shut[hidden] {
+  display: none;
+}
+#shut svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
 .ver {
   position: absolute;
   top: 6px;
@@ -584,7 +623,7 @@ button:focus-visible {
 }
 #menu .log-list {
   margin: 6px 0 0;
-  padding-left: 1.25em;
+  padding: 0 24px 0 1.25em;
   text-align: left;
   font-size: 16px;
   line-height: 1.65;
@@ -2715,6 +2754,10 @@ body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #
   #full {
     top: 6px;
     left: 6px;
+  }
+  /* 横屏时返回按钮本来就一直在右边 */
+  #shutbar {
+    display: none;
   }
   #lead {
     margin-top: 2px;

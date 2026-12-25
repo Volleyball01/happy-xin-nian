@@ -9,8 +9,11 @@ import { END_TXT } from './endless';
 export let opened = 0,
   pid = 0,
   after = null;
-export function panel(t, l, { info = [], acts = [], html = '' } = {}) {
+// back：右上角一直看得见的关闭按钮，长页面不用拉到底才能返回；Esc 也走它
+export function panel(t, l, { info = [], acts = [], html = '', back = null } = {}) {
   pid++;
+  $('shut').hidden = !back;
+  $('shut').onclick = back;
   $('panel').classList.toggle('dawn', t === END_TXT.dawnTitle || !!P.show?.done);
   $('title').textContent = t;
   $('lead').textContent = l;
@@ -38,6 +41,11 @@ export function panel(t, l, { info = [], acts = [], html = '' } = {}) {
   setJoy(null);
   P.dbuf = 0;
 }
+export const panelBack = () => {
+  if ($('panel').hidden || $('shut').hidden || !$('shut').onclick) return false;
+  $('shut').onclick();
+  return true;
+};
 export const close = () => {
   setMode('play');
   setOpts([]);

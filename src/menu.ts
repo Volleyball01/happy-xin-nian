@@ -230,28 +230,34 @@ export function menu(pg = 'main') {
           `<button data-wp="${k}" ${M.wp[k] || M.money < WP[k].cost ? 'disabled' : ''}><b>武器：${WP[k].n}</b><span>${WP[k].d}</span><em>${M.wp[k] ? '已解锁' : WP[k].cost + ' 压岁钱'}</em></button>`,
       )
       .join('')}</div>`;
-    panel('庙会商店', `你有 ${M.money | 0} 压岁钱，每局打完都会攒`, { html: h, acts: [['返回', () => menu()]] });
+    panel('庙会商店', `你有 ${M.money | 0} 压岁钱，每局打完都会攒`, {
+      html: h,
+      back: () => menu(),
+      acts: [['返回', () => menu()]],
+    });
   }
   if (pg === 'flag')
     panel('立个 flag', '挑一个目标：做到了多拿压岁钱，没做到不扣。每日一局不算', {
       html: flagPage(DF[M.df].coin),
+      back: () => menu(),
       acts: [['返回', () => menu()]],
     });
   if (pg === 'ctl')
     panel('操作设置', '按住画面任何地方拖动都能走，哪只手都行', {
       html: ctlHtml() + turnHtml() + qualHtml(),
+      back: () => menu(),
       acts: [['返回', () => menu()]],
     });
   if (pg === 'card') cardPage();
   if (pg === 'save') svPage();
-  if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), acts: [['返回', () => menu()]] });
+  if (pg === 'dex') panel('图鉴成就', '', { html: dexHtml(), back: () => menu(), acts: [['返回', () => menu()]] });
   if (pg === 'log') {
     if (M.logVer !== __GAME_VER__) {
       M.logVer = __GAME_VER__;
       savePart('logVer');
     }
     const lg = $('log');
-    panel('更新日志', '', { html: lg ? lg.innerHTML : '', acts: [['返回', () => menu()]] });
+    panel('更新日志', '', { html: lg ? lg.innerHTML : '', back: () => menu(), acts: [['返回', () => menu()]] });
   }
 }
 $('menu').onclick = e => {

@@ -166,6 +166,7 @@ export function svPage(msg = '') {
   const bak = svBak();
   panel('存档备份', '存档只在这个浏览器里。复制整段文字，到另一台设备导入就能接着玩。', {
     html: `<div class="sv"><textarea id="svout" readonly rows="4" aria-label="存档文字">《年兽来了》存档，在主菜单“存档备份”里导入：\n${svCode()}</textarea><p id="svmsg" aria-live="polite">${msg || `现在：${svWhat(svClean(M))}。`}</p></div>`,
+    back: () => menu(),
     acts: [
       ['复制存档', svCopy],
       ['导入存档', () => svInPage(), 1],
@@ -177,6 +178,7 @@ export function svPage(msg = '') {
 function svInPage() {
   panel('导入存档', '粘贴从另一台设备复制来的整段文字。', {
     html: `<div class="sv"><textarea id="svin" rows="4" placeholder="在这里粘贴" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="粘贴存档文字"></textarea><p id="svmsg" aria-live="polite">导入会换掉这台设备上的进度，两边不会相加。换错了可以换回来。</p></div>`,
+    back: () => svPage(),
     acts: [
       [
         '换成这份存档',

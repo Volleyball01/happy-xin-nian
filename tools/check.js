@@ -1949,6 +1949,11 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   put(B,s);const e=JSON.parse(B.store.nian2);ok(!/[<>]|junk|proto|nope/.test(B.store.nian2),'脏东西进不来');eq(e.money,0,'钱');eq(e.ch,'lion','没有的角色');eq(e.df,2,'难度');eq(e.up.hp,5,'强化封顶');eq(e.best[0].w,0,'通关');B.x("menu();menu('dex');menu('shop');begin(false)");
   const r2=A.store.nian2,m0=JSON.stringify(A.x('M'));A.x("globalThis.__s=localStorage.setItem;localStorage.setItem=()=>{throw Error('满了')}");put(A,s);eq(A.store.nian2,r2,'存档没动');eq(JSON.stringify(A.x('M')),m0,'内存也没动');ok(A.els.svmsg.textContent.includes('没有动'),'说清楚');
 }],
+['子页面右上角有关闭：主菜单和开局没有，点了回主菜单，导入页回上一层',()=>{
+  const G=create({seed:1}),x=()=>!G.els.shut.hidden;G.x('menu()');ok(!x(),'主菜单没有');ok(!G.x('panelBack()'),'主菜单按 Esc 没事');
+  for(const k of['shop','flag','ctl','card','save','dex','log']){G.x(`menu('${k}')`);ok(x(),k+' 有');ok(G.x('panelBack()'),k+' 能关');eq(G.els.title.textContent,'年兽来了',k+' 回主菜单')}
+  G.x('svInPage();panelBack()');eq(G.els.title.textContent,'存档备份','导入页回上一层');G.x('begin(false)');ok(!x(),'选武器时没有');
+}],
 ];
 
 let failed=0;
