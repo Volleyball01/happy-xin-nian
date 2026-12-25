@@ -335,20 +335,23 @@ export function cpStep(dt: number) {
 const cpRand = (tag: number) => mul((P.cp.seed + tag * 7919) | 0);
 export function cpDrop(x: number, y: number) {
   P.cp.drops++;
-  GEM.push({ k: 'couplet', x, y });
+  const q = { k: 'couplet', x, y };
+  GEM.push(q);
   sfx('paper');
+  return q;
 }
 function cpGift(i: number) {
   const a = cpRand(5000 + i)() * TAU;
   cpDrop(P.x + Math.cos(a) * CPS.near, P.y + Math.sin(a) * CPS.near);
   note('红纸飘来了，捡起来贴春联', 28);
 }
-// 精英怪和 Boss 被打倒时掉不掉
+// 精英怪和 Boss 被打倒时掉不掉，掉了就返回那张纸，由 loot.ts 炸出去
 export function cpLoot(e) {
   const c = P.cp;
-  if (!P.won && c.drops + c.gave.filter(g => !g).length >= CPS.cap) return; // 留出保证掉的那两张
+  if (!P.won && c.drops + c.gave.filter(g => !g).length >= CPS.cap) return null; // 留出保证掉的那两张
   const r = cpRand(9000 + c.rolls++)();
-  if (r < (P.won ? CPS.late : e.boss ? CPS.boss : CPS.elite)) cpDrop(e.x + 30, e.y + 12);
+  if (r < (P.won ? CPS.late : e.boss ? CPS.boss : CPS.elite)) return cpDrop(e.x, e.y);
+  return null;
 }
 
 // 练功房：直接配好一副。配置是 { u, ul, l, ll, b }，不认识的键当没有

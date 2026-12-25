@@ -7,6 +7,7 @@ import { SP } from './sprites';
 import { body, face } from './sprites-hero';
 import { qualNow } from './quality-ui';
 import { SMM } from './morph-smith';
+import { treeSparks } from './sparks';
 import type { Morph } from './morph';
 
 // 火树的枝杈：[起点, 拐点, 枝头]，左右各一份；枝头的位置画面里还要点亮
@@ -18,6 +19,10 @@ const SMT_BR = [
   [17, -26, 10, -36, 10, -50],
   [18, -34, 26, -42, 27, -51],
 ];
+const SMT_TIP = SMT_BR.flatMap(([, , , , x, y]) => [
+  [x, y],
+  [-x, y],
+]);
 const smithTree = () => {
   for (const [c, w] of [
     ['#a8481a', 5],
@@ -52,15 +57,17 @@ const smithTree = () => {
 const smithArt = (k: number) => {
   smithTree();
   body(k, '#8f2a1c', '#5a1a16', '#2a1c1a');
-  // 围裙上烧红的裂纹
+  // 围裙正中绣一朵炸开的铁花
   rect('#2b1a18', -9, 9, 18, 19, 3);
-  for (const [c, w] of [
-    ['#ff5a1e', 2.6],
-    ['#ffd35e', 1.1],
-  ] as [string, number][]) {
-    line(c, w, -6, 12, -2, 16, -5, 21, -1, 26);
-    line(c, w, -2, 16, 3, 14, 6, 18, 4, 24);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU - Math.PI / 2,
+      r = i % 2 ? 4.8 : 7.2,
+      x = Math.cos(a) * r,
+      y = 19 + Math.sin(a) * r;
+    line(i % 2 ? '#ff7a1e' : '#ffc04a', 1.5, Math.cos(a) * 2.4, 19 + Math.sin(a) * 2.4, x, y);
+    circ(x, y, i % 2 ? 0.9 : 1.3, '#fff0a0');
   }
+  circ(0, 19, 2, '#fff3b8');
   rect(GOLD, -11, 7.6, 22, 2.6, 1);
   // 通红的长柄大勺，扛在右手
   line('#5a2a1c', 5, 14, 27 + k, 27, -20 + k);
@@ -83,12 +90,6 @@ const smithArt = (k: number) => {
   line('#ffd35e', 3, -25, -9, 25, -9);
   circ(0, -30, 4, GOLD);
   circ(-1, -31, 1.4, '#fff6c8');
-  // 笠沿滴下的火星
-  [-22, -14, 14, 22].forEach((x, i) => {
-    const y = -3 + ((i * 5 + (k > 0 ? 3 : 0)) % 8);
-    line('#ff8a2e', 2.4, x, y - 3, x, y);
-    circ(x, y + 0.6, 1.5, '#fff0a0');
-  });
 };
 SP.smith2 = [0, 1].map(f => sprite(96, 124, () => smithArt(f ? 3 : -3), 1.8));
 
@@ -299,25 +300,10 @@ export function smithGround(m: Morph, sz: number) {
 }
 export function smithTop(m: Morph, sz: number) {
   const low = qualNow() >= 2;
+  // 枝头一直往外迸火星
+  if (!calm) treeSparks(SMT_TIP, P.y, sz, P.dash <= 0);
   if (!calm && P.dash <= 0) {
-    // 笠沿往下滴火星
     const by = P.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0);
-    g.lineCap = 'round';
-    g.beginPath();
-    for (let i = 0; i < 9; i++) {
-      const q = (T * 1.5 + i * 0.37) % 1,
-        x = P.x + (i - 4) * 5.8 * sz + Math.sin(i * 9 + Math.floor(T * 1.5 + i * 0.37)) * 3,
-        y = by + (-7 + q * q * 36) * sz;
-      if (Math.abs(i - 4) < 2) continue; // 不滴在脸上
-      g.moveTo(x, y);
-      g.lineTo(x, y - (2 + 5 * q) * sz);
-    }
-    g.strokeStyle = '#e8661a';
-    g.lineWidth = 3.4;
-    g.stroke();
-    g.strokeStyle = '#ffe48a';
-    g.lineWidth = 1.5;
-    g.stroke();
     // 枝头轮流闪
     if (!low) {
       g.beginPath();

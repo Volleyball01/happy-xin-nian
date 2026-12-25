@@ -46,6 +46,7 @@
 - 有专门玩法的角色：`roles.ts`（别的模块只从这里接入）、`roles-data.ts`（数值）、`dragon.ts`（舞龙接龙）、`chef.ts`（厨子）、`cub.ts`（隐藏角色小年兽和解锁）、`roles-draw.ts`、`sprites-roles.ts`
 - 变身：`morph.ts`（总管：攒进度、变身那一下、面板和图鉴文字，接入走 `roles.ts`）、`morph-data.ts`（条件，`need` 调的是几分钟变身，目标普通玩家 5 分钟左右）、`morph-draw.ts`；每个角色的招数在 `morph-角色.ts`，画面在 `morph-角色-draw.ts`。舞龙的金龙在 `dragon.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
+- 掉落：`loot.ts`（精英怪和 Boss 倒下时四散炸开，数值在 `LOOT`）；火星的画法 `sparks.ts`（铁花武器和火树枝头共用）
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）

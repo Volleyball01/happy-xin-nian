@@ -39,12 +39,14 @@ import { fuTurn, fuStep, fuTake } from './fu';
 import { yrStep } from './yuanri';
 import { zdHot, zdMoney, zdStep } from './zodiac';
 import { lfOn, lfStep } from './lantern';
-import { roleStep } from './roles';
+import { roleStep, rollSec, rollV } from './roles';
+import { lootStep } from './loot';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
     xm = xpMul() * (P.wx?.k === 'mid' ? 2 : 1);
   for (const q of GEM) {
+    if (lootStep(q, dt)) continue;
     const dx = P.x - q.x,
       dy = P.y - q.y,
       m = Math.hypot(dx, dy) || 1;
@@ -101,7 +103,7 @@ export function dash() {
     P.dbuf = 0;
     if (P.chg === maxChg()) P.dcd = rollCd();
     P.chg--;
-    P.dash = 0.22;
+    P.dash = rollSec();
     P.rolls++;
     cpEvent('roll');
     P.rh = new Set();
@@ -140,10 +142,11 @@ export function step(dt, mv = input()) {
   const snow = P.wx?.k === 'snow',
     v = speed();
   if (P.dash > 0) {
-    const q = 660 * (snow ? 1.4 : 1);
+    const q = rollV() * (snow ? 1.4 : 1);
     P.x += P.dx * q * dt;
     P.y += P.dy * q * dt;
-    if (PT.length < 240) PT.push({ x: P.x, y: P.y + 8, vx: 0, vy: 0, r: 7, c: GOLD, t: 0, l: 0.3, a: 0 });
+    if (PT.length < 240 && rollSec() < 0.3)
+      PT.push({ x: P.x, y: P.y + 8, vx: 0, vy: 0, r: 7, c: GOLD, t: 0, l: 0.3, a: 0 });
     P.vx = P.dx * v;
     P.vy = P.dy * v;
     if (sk('ram'))

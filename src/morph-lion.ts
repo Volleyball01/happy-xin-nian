@@ -9,11 +9,11 @@ import { calm } from './dom';
 import type { Morph } from './morph';
 
 export const LIONM = {
-  pounce: { r: 150, d: 100, push: 170, sec: 0.75 }, // 狮扑：落地震一圈；sec 是画面停留
-  mane: { cd: 6, r: 200, arc: 2.2, d: 210, push: 110, sec: 0.42 }, // 甩金鬃
+  pounce: { air: 0.4, v: 500, high: 62, r: 150, d: 100, push: 170, sec: 0.75 }, // 狮扑：腾空多久、多快、多高，落地震一圈；sec 是画面停留
+  mane: { cd: 6, r: 200, arc: 2.4, d: 210, push: 110, back: 0.24, whip: 0.3, sec: 0.86 }, // 甩金鬃：先往后仰 back 秒，再用 whip 秒扫过去，扫到谁打谁
 };
 export function lionStart(m: Morph) {
-  m.o = { rolls: P.rolls, fly: 0, land: [] as any[], cd: 1.5, mane: null as any };
+  m.o = { rolls: P.rolls, fly: 0, leap: 9, land: [] as any[], cd: 1.5, mane: null as any };
 }
 function lionPounce(m: Morph) {
   const c = LIONM.pounce;
@@ -26,7 +26,6 @@ function lionPounce(m: Morph) {
   if (!calm) P.shake = Math.max(P.shake, 0.14);
   sfx('boom');
 }
-const lionOff = (e, a: number) => Math.abs(((Math.atan2(e.y - P.y, e.x - P.x) - a + TAU * 1.5) % TAU) - Math.PI);
 function lionMane(m: Morph) {
   const c = LIONM.mane,
     q = nearest(P.x, P.y, c.r),
@@ -34,29 +33,52 @@ function lionMane(m: Morph) {
     to = q || boss;
   // 玩家多半在跑，前面常常没有妖怪，所以朝最近的甩；一只都没有就先憋着
   if (!to) return;
-  const a = Math.atan2(to.y - P.y, to.x - P.x),
-    hit = [];
-  near(P.x, P.y, c.r, e => {
-    if (lionOff(e, a) < c.arc / 2) hit.push(e);
-  });
+  const a = Math.atan2(to.y - P.y, to.x - P.x);
   m.o.cd = c.cd;
-  m.o.mane = { a, t: 0, d: Math.cos(a) < 0 ? -1 : 1 };
-  for (const e of hit) {
-    const b = Math.atan2(e.y - P.y, e.x - P.x);
-    hurt(e, c.d * lvD(), 'morph', Math.cos(b) * c.push, Math.sin(b) * c.push, 1);
+  m.o.mane = { a, t: 0, d: Math.cos(a) < 0 ? -1 : 1, hit: new Set(), go: 0 };
+}
+// 扫到哪了：0 到 1，先慢后快再收住
+export const lionSweep = (t: number) => {
+  const q = Math.min(1, Math.max(0, (t - LIONM.mane.back) / LIONM.mane.whip));
+  return q * q * (3 - 2 * q);
+};
+function lionWhip(w, dt: number) {
+  const c = LIONM.mane,
+    was = w.t;
+  w.t += dt;
+  if (w.t < c.back || was > c.back + c.whip) return;
+  if (was < c.back) {
+    // 仰头这一会儿妖怪又走近了，出手前再瞄一次
+    const to = nearest(P.x, P.y, c.r);
+    if (to) w.a = Math.atan2(to.y - P.y, to.x - P.x);
+    sfx('swish');
   }
-  sfx('swish');
+  w.go = lionSweep(w.t);
+  near(P.x, P.y, c.r, e => {
+    if (w.hit.has(e)) return;
+    const b = Math.atan2(e.y - P.y, e.x - P.x),
+      off = (((((b - w.a) * w.d + Math.PI) % TAU) + TAU) % TAU) - Math.PI + c.arc / 2;
+    if (off < 0 || off > c.arc * w.go) return;
+    w.hit.add(e);
+    hurt(e, c.d * lvD(), 'morph', Math.cos(b) * c.push, Math.sin(b) * c.push, 1);
+    spark(e.x, e.y, 3, [GOLD, '#fff3da'], 200);
+  });
 }
 export function lionStep(m: Morph, dt: number) {
   const o = m.o;
   for (const q of o.land) q.t += dt;
   o.land = o.land.filter(q => q.t < LIONM.pounce.sec);
-  if (o.mane && (o.mane.t += dt) > LIONM.mane.sec) o.mane = null;
+  o.leap += dt;
+  if (o.mane) {
+    lionWhip(o.mane, dt);
+    if (o.mane.t > LIONM.mane.sec) o.mane = null;
+  }
   if (P.rolls !== o.rolls) {
     // 连着翻时上一扑也要落地
     if (o.fly) lionPounce(m);
     o.rolls = P.rolls;
     o.fly = 1;
+    o.leap = 0;
   }
   if (o.fly && P.dash <= 0) {
     o.fly = 0;
@@ -68,7 +90,8 @@ export function lionStop(m: Morph) {
   m.o.land = [];
   m.o.mane = null;
   m.o.fly = 0;
+  m.o.leap = 9;
   m.o.rolls = P.rolls;
 }
 export const lionTip = () =>
-  `翻滚变成狮扑，落地震开身边一圈妖怪；每 ${LIONM.mane.cd} 秒朝最近的妖怪甩一次金鬃，扫开一片`;
+  `翻滚变成狮扑，腾空扑出去，落地震开身边一圈妖怪；每 ${LIONM.mane.cd} 秒朝最近的妖怪猛甩一次鬃毛，扫到的都受伤、被掀开`;

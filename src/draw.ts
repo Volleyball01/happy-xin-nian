@@ -28,7 +28,10 @@ import { zdGround, zdTop } from './zodiac-draw';
 import { parList, parDraw } from './parade';
 import { lfOn } from './lantern';
 import { lfDraw } from './lantern-draw';
-import { heroKey, roleHop } from './roles';
+import { heroKey, roleHop, rollSec } from './roles';
+import { morphHero } from './morph-draw';
+import { lootHigh, lootSpin } from './loot';
+import { ironSparks } from './sparks';
 import { roleGround, roleTop, cubAwe } from './roles-draw';
 
 // 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
@@ -134,7 +137,13 @@ export function draw() {
   }
   for (const q of GEM)
     if (vis(q)) {
-      if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y);
+      const up = q.air ? lootHigh(q) : 0;
+      if (up) {
+        ell(q.x, q.y + 10, 10, 4, '#0f4f4966');
+        g.save();
+        g.translate(0, -up);
+      }
+      if (q.k === 'coin') put(SP.coin[q.v >= 8 ? 2 : q.v >= 2 ? 1 : 0], q.x, q.y, 1, lootSpin(q));
       else if (q.k === 'couplet') cpPaper(q);
       else if (q.k === 'fu') fuPaper(q);
       else {
@@ -144,6 +153,7 @@ export function draw() {
         g.globalAlpha = 1;
         put(SP[q.k], q.x, y, 1.1);
       }
+      if (up) g.restore();
     }
   leftDraw();
   if (!pcBusy()) w2Ground();
@@ -170,13 +180,17 @@ export function draw() {
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
     g.globalAlpha = al;
+    if (morphHero(o, sz)) {
+      g.globalAlpha = 1;
+      return;
+    }
     put(
       SP[heroKey()][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
       o.x,
       o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0) + roleHop(),
       sz,
       P.face,
-      P.dash > 0 ? P.face * (1 - P.dash / 0.22) * TAU : 0,
+      P.dash > 0 ? P.face * (1 - P.dash / rollSec()) * TAU : 0,
     );
     g.globalAlpha = 1;
   };
@@ -280,8 +294,9 @@ export function draw() {
     put(SP.lantern, x, y);
   }
   if (!pcBusy()) w2Top();
+  ironSparks(B.filter(q => q.k === 'iron' && q.t >= 0 && vis(q)));
   for (const q of B)
-    if (q.t >= 0 && q.k !== 'skewer' && vis(q)) {
+    if (q.t >= 0 && q.k !== 'skewer' && q.k !== 'iron' && vis(q)) {
       if (q.big) g.globalAlpha = bigAlpha(Math.hypot(q.x - P.x, q.y - P.y));
       put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
       if (q.big) g.globalAlpha = 1;

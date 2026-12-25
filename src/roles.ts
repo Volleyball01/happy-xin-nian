@@ -1,4 +1,5 @@
 // 三个有专门玩法的角色共用的入口：别的模块只认这里，具体规则在 dragon.ts、chef.ts、cub.ts。
+import { LIONM } from './morph-lion';
 import { P } from './state';
 import { WP } from './data-gear';
 import { DRG, CHEF, CUB } from './roles-data';
@@ -40,6 +41,9 @@ export const roleSpeed = () => (P.cub?.jump > 0 ? CUB.jump.sp : 1);
 export const roleLoud = (src: string) => (P.cub && CUB.loud.includes(src) ? CUB.loudMul : 1);
 // 现在该画哪张主角贴纸
 export const heroKey = () => (P.drg?.gold ? 'dragon2' : morphSp() || (P.cub?.jump > 0 ? 'cubJ' : P.ch));
+// 翻滚多久、多快：金狮王的狮扑飞得更久更远
+export const rollSec = () => (P.mph?.on && P.mph.k === 'lion' ? LIONM.pounce.air : 0.22);
+export const rollV = () => (P.mph?.on && P.mph.k === 'lion' ? LIONM.pounce.v : 660);
 export const roleHop = () => (P.cub?.jump > 0 ? -Math.sin((1 - P.cub.jump / CUB.jump.sec) * Math.PI) * 16 : 0);
 
 const rolePct = (x: number) => `${Math.round(x * 100)}%`;

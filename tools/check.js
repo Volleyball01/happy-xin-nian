@@ -1997,6 +1997,21 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   G=go('chef');G.x("morphDish('meat');morphDish('meat')");eq(G.x('P.mph.v'),2+G.x('MORPH_GAIN.newDish'),'新菜多算');
   G=go('cub');G.x('morphPal()');eq(G.x('P.mph.v'),G.x('MORPH_GAIN.pal'),'收跟班')
 }],
+['炸开掉落：红包和红纸分两边落、落地前捡不到；越厉害炸得越多；手机上不炸出屏幕，地上道具不会越堆越多',()=>{
+  const n={};
+  for(const t of['elite','boss','nian']){const G=quiet();G.x(`GEM.length=0;P.wp={};globalThis.__p=cpDrop(P.x,P.y);lootBurst({x:P.x,y:P.y},'${t}','packet',__p)`);
+    n[t]=G.x('GEM.length');eq(G.x("GEM.filter(q=>q.k==='packet').length"),1,'一个红包');steps(G,.1);ok(G.x("GEM.filter(q=>q.air).length>GEM.length*.8&&GEM.length==="+n[t]),'飞着的捡不到');
+    G.x('for(let i=0;i<60;i++){P.x+=1e4;lootStep;for(const q of GEM)lootStep(q,1/40);P.x-=1e4}');ok(G.x('GEM.every(q=>!q.air)'),'都落地');
+    ok(G.x("(()=>{const a=GEM.find(q=>q.k==='packet');return Math.hypot(a.x-__p.x,a.y-__p.y)})()")>200,'分得开');ok(G.x('GEM.every(q=>Math.hypot(q.x-P.x,q.y-P.y)<=Math.min(W,H)*.42+1)'),'不出屏幕');G.render()}
+  ok(n.elite<n.boss&&n.boss<n.nian,'越厉害越多');
+  const G=quiet();G.x("GEM.length=0;for(let i=0;i<30;i++)lootBurst({x:P.x+900,y:P.y},'boss','scratch',null)");ok(G.x("GEM.filter(q=>ITEM[q.k]||FOOD[q.k]).length")<=G.x('LOOT.full'),'道具有上限');
+}],
+['金狮王：翻滚是腾空扑出去，落地才打；甩鬃先仰头再扫，每只只挨一下，身后的不挨',()=>{
+  const G=quiet();G.x("P.ch='lion';P.mph=morphNew('lion');morphNow();P.wp={};P.mph.o.cd=99;P.dx=1;P.dy=0;P.chg=1;globalThis.__x0=P.x;dash()");
+  const d=G.x("(()=>{const e=add('stone',P.x+260,P.y);e.sp=0;e.hp=e.mhp=1e7;globalThis.__e=e;return e.hp})()");steps(G,.2);ok(G.x('P.dash>0&&P.mph.o.fly===1'),'还在空中');eq(G.x('__e.hp'),d,'没落地不打');steps(G,.3);ok(G.x('__e.hp')<d,'落地打到');ok(G.x('P.x-__x0')>150,'扑得远');G.render();
+  G.x("E.length=0;globalThis.__a=[0,1,2].map(i=>{const e=add('stone',P.x+110,P.y-50+i*50);e.sp=0;e.hp=e.mhp=1e7;return e});globalThis.__b=add('stone',P.x-170,P.y);__b.sp=0;__b.hp=__b.mhp=1e7;P.dmg.morph=0;P.mph.o.cd=0");
+  steps(G,.15);ok(G.x('!!P.mph.o.mane&&__a.every(e=>e.hp===1e7)'),'仰头时不打');G.render();steps(G,.9);ok(G.x('__a.every(e=>e.hp<1e7)'),'扫到都受伤');eq(G.x('__b.hp'),1e7,'身后的没事');ok(G.x('P.dmg.morph')<=3*G.x('LIONM.mane.d*lvD()*pw()')*2.3,'每只只挨一下');ok(G.x('!P.mph.o.mane'),'收住');
+}],
 ];
 
 let failed=0;

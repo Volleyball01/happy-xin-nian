@@ -21,6 +21,7 @@ import { yrKill } from './yuanri';
 import { zdHard } from './zodiac';
 import { roleKill, roleLoud } from './roles';
 import { morphHit } from './morph';
+import { lootBurst } from './loot';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -144,9 +145,9 @@ export function die(e) {
       P.inv = 1.5;
       return;
     }
-    if (!finalWin) cpLoot(e);
+    const paper = finalWin ? null : cpLoot(e);
     if (e.ret) {
-      GEM.push({ k: 'packet', x: e.x, y: e.y });
+      lootBurst(e, 'nian', 'packet', paper);
       P.money += 100;
       P.pend += 2;
       P.retK = (P.retK || 0) + 1;
@@ -170,13 +171,12 @@ export function die(e) {
       quipTrigger('win');
       return;
     }
-    GEM.push({ k: e.fin ? 'packet' : 'scratch', x: e.x, y: e.y });
+    lootBurst(e, e.fin ? 'nian' : 'boss', e.fin ? 'packet' : 'scratch', paper);
     P.money += 40;
     return;
   }
   if (e.el > 2) {
-    cpLoot(e);
-    GEM.push({ k: 'packet', x: e.x, y: e.y });
+    lootBurst(e, 'elite', 'packet', cpLoot(e));
     P.money += 15;
     return;
   }
