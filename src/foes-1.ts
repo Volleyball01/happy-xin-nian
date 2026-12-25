@@ -320,6 +320,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
       spark(e.x, e.y - e.r, 8, ['#7b8496', '#aab2bf', '#dfe4ec'], 130);
       if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
     },
+    draw: f1DrawHooks.jinx,
     ground: f1DrawHooks.jinxGround,
   },
   dice: {

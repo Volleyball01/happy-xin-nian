@@ -34237,6 +34237,11 @@ var f1DrawHooks = {
 			g.globalAlpha = 1;
 		}
 	},
+	jinx(e, face) {
+		const s = e.id % 3 ? SP.jinx : SP.jinxB, by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
+		put(face < 0 && s.l || s, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
+		return true;
+	},
 	jinxGround(e) {
 		g.globalAlpha = .06;
 		circ(e.x, e.y, FOES.jinx.r, "#5c6470");
@@ -34605,6 +34610,7 @@ var foes1 = () => ({
 			], 130);
 			if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
 		},
+		draw: f1DrawHooks.jinx,
 		ground: f1DrawHooks.jinxGround
 	},
 	dice: {
@@ -37863,69 +37869,98 @@ var faBrave = () => {
 	}
 	g.restore();
 };
-var faJinx = (m) => {
-	const skin = "#8493b4", dark = "#56628a";
-	rect(INK, -13, 25, 11, 6, 3);
-	ell(8, 28, 6, 3.4, skin);
-	for (const s of [-1, 1]) faBlob(dark, s * 10, -5, s * 20, -8, s * 26, 2, s * 23, 12, s * 18, 8, s * 14, 5, s * 10, 4);
-	faBlob(skin, 0, -13, 11, -13, 15, -4, 15, 3, 23, 12, 23, 29, 0, 28, -23, 29, -23, 12, -15, 3, -15, -4, -11, -13, 0, -13);
-	for (const x of [-6, 7]) {
-		circ(x, -1, 4.6, "#fff");
-		circ(x, .4, 2.2, INK);
-		g.fillStyle = dark;
-		g.beginPath();
-		g.arc(x, -1, 4.9, Math.PI * 1.02, Math.PI * 1.98);
-		g.fill();
-		arc(dark, 1.4, x, 1.5, 5.4, .7, 2.4);
-	}
-	line(INK, 1.8, -11, -6, -3, -9);
-	line(INK, 1.8, 12, -6, 4, -9);
-	arc(INK, 2, .5, 12, 4.5, 3.6, 5.8);
-	circ(9, -11, 4.6, "#ef7f7f");
+var faPuppy = (x, y, r) => {
+	circ(x, y, r, INK);
+	circ(x - r * .3, y - r * .36, r * .4, "#fff");
+	circ(x + r * .34, y + r * .34, r * .2, "#fff");
+	arc("#bfeaff", 1.3, x, y, r * .72, .9, 2.2);
+};
+var faFu = (x, y, k, rot, m) => {
 	g.save();
-	g.translate(9, -12);
-	g.rotate(.7);
-	rect("#f5d9a8", -5, -1.8, 10, 3.6, 1.6);
-	rect("#d9ae72", -1.8, -1.8, 3.6, 3.6);
+	g.translate(x, y);
+	g.rotate(rot);
+	poly(RED, 0, -k, k, 0, 0, k, -k, 0);
+	line(GOLD, 1, 0, -k + 2.4, k - 2.4, 0, 0, k - 2.4, -k + 2.4, 0, 0, -k + 2.4);
 	g.restore();
-	g.save();
-	g.translate(-3, 18);
-	g.rotate(-.34);
-	poly(RED, 0, -10, 10, 0, 0, 10, -10, 0);
-	poly("#ffd9a0", 10, 0, 5.5, -4.5, 4.5, 1);
-	g.restore();
-	faText("福", -3.4, 18.4, 11, "#ffe08a", m, -.34 * m);
-	circ(-17, 14, 4.2, skin);
-	circ(17, 14, 4.2, skin);
-	poly("#ffd23e", -8, -23, -15, -13, -10.5, -14, -14, -5, -3, -18, -8, -17.5, -4, -23);
-	for (const [x, y, r] of [
+	faText("福", x, y, k * 1.05, "#ffe9a8", m, rot * m);
+};
+var faCloud = (x, y, c, hi, sleep) => {
+	for (const [dx, dy, r] of [
 		[
-			-13,
-			-24,
-			7
+			-11,
+			2,
+			6.5
 		],
 		[
 			-4,
-			-28,
-			9
+			-3,
+			8.5
 		],
 		[
-			7,
-			-27,
+			6,
+			-2,
 			8
 		],
 		[
-			15,
-			-23,
-			6
+			12,
+			3,
+			5.5
 		]
-	]) circ(x, y, r, "#4b4f66");
-	rect("#4b4f66", -15, -24, 32, 7, 3.5);
-	arc("#7c819c", 2, -4, -28, 6, 3.5, 5.2);
-	arc("#7c819c", 2, 8, -27, 5, 3.9, 5.5);
-	faDrop(-20, -13, 2);
-	faDrop(2, -17, 1.5);
-	faDrop(20, -10, 1.8);
+	]) circ(x + dx, y + dy, r, c);
+	rect(c, x - 14, y + 1, 29, 8, 4);
+	arc(hi, 2.2, x - 4, y - 3, 5.6, 3.5, 5);
+	for (const s of [-1, 1]) {
+		if (sleep) arc(INK, 1.4, x + s * 4.5, y + 1, 2.2, .3, 2.85);
+		else circ(x + s * 4.5, y + 1.5, 1.6, INK);
+		ell(x + s * 8.5, y + 4.5, 2.2, 1.4, "#ff9fb4");
+	}
+	arc(INK, 1.3, x, y + 6, 2, 3.6, 5.8);
+};
+var faJinx = (m) => {
+	const skin = "#93ddd3", dark = "#4aa59f";
+	for (const s of [-1, 1]) ell(s * 9, 27, 7, 4, dark);
+	for (const s of [-1, 1]) {
+		ell(s * 18, -10, 4.2, 7, "#ffe6b0", s * .75);
+	}
+	faBlob(skin, 0, -15, 16, -15, 23, -2, 23, 10, 23, 25, 13, 28, 0, 28, -13, 28, -23, 25, -23, 10, -23, -2, -16, -15, 0, -15);
+	ell(0, 19, 13, 8, "#d9f6ee");
+	faPuppy(-8.5, -1, 5.6);
+	faPuppy(8.5, -1, 5.6);
+	line(dark, 1.6, -13, -8, -7, -10.5);
+	line(dark, 1.6, 13, -8, 7, -10.5);
+	arc(INK, 1.8, 0, 11, 3, 3.7, 5.72);
+	for (const s of [-1, 1]) ell(s * 15, 6, 4.2, 2.6, "#ff9fb4");
+	faFu(.5, 19, 9.5, -.24, m);
+	for (const s of [-1, 1]) {
+		circ(s * 11, 18, 4.6, skin);
+		arc(dark, 1.3, s * 11, 18, 4.6, s > 0 ? 1.4 : -.6, s > 0 ? 3.8 : 1.8);
+	}
+	faCloud(1, -27, "#8e93bd", "#c3c7e6", false);
+	faDrop(-18, -10, 2.2);
+	faDrop(19, -13, 1.7);
+};
+var faJinxB = (m) => {
+	const skin = "#ffe096", dark = "#d99a3e";
+	for (const s of [-1, 1]) ell(s * 9, 27, 7.5, 4, dark);
+	faBlob(skin, 0, -14, 13, -14, 20, -6, 20, 4, 20, 10, 14, 13, 13, 14, 19, 19, 18, 29, 0, 28, -18, 29, -19, 19, -13, 14, -14, 13, -20, 10, -20, 4, -20, -6, -13, -14, 0, -14);
+	for (const s of [-1, 1]) {
+		ell(s * 21, 2, 5.5, 12, dark, -s * .45);
+		ell(s * 21, 3, 2.8, 8, "#ffc0a8", -s * .45);
+	}
+	faPuppy(-7.5, -1, 5.4);
+	faPuppy(7.5, -1, 5.4);
+	circ(-5.6, -3.4, 1.2, "#fff");
+	circ(9.4, -3.4, 1.2, "#fff");
+	ell(0, 8, 2, 2.3, INK);
+	circ(-.6, 7.3, .7, "#ff9c8c");
+	for (const s of [-1, 1]) ell(s * 13, 5, 4, 2.5, "#ff9c8c");
+	faFu(-1, 19.5, 8.5, .28, m);
+	circ(-12, 17, 4.2, skin);
+	circ(11, 18, 4.2, skin);
+	arc(dark, 1.3, -12, 17, 4.2, -.6, 1.8);
+	arc(dark, 1.3, 11, 18, 4.2, 1.4, 3.8);
+	faCloud(2, -22, "#a9a4cf", "#dcd8f2", true);
+	faDrop(20, -12, 2.4);
 };
 var faDice = () => {
 	const skin = "#35b873", dark = "#1f7f52";
@@ -38183,7 +38218,8 @@ Object.assign(SP, {
 	coward: sprite(56, 58, faFit(0, -3, .98, faCoward)),
 	cowardCower: sprite(56, 58, faFit(0, -3, .98, faCower)),
 	cowardBrave: sprite(56, 58, faFit(3, 5, .98, faBrave)),
-	jinx: faTwo(48, 62, faFit(0, 3, .9, faJinx)),
+	jinx: faTwo(54, 62, faFit(0, 2.5, .92, faJinx)),
+	jinxB: faTwo(54, 62, faFit(0, 1, .96, faJinxB)),
 	dice: sprite(54, 62, faFit(2, 2, .93, faDice)),
 	drunk: sprite(54, 62, faFit(2.5, 1.5, .92, faDrunk)),
 	sleepy: faTwo(54, 62, faFit(-2, 2.5, .92, faSleepy)),

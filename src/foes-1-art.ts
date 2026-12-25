@@ -259,92 +259,163 @@ const faBrave = () => {
   g.restore();
 };
 
-// ---------- 倒霉鬼：灰蓝色，头顶自带一朵乌云 ----------
+// ---------- 倒霉鬼：让人想抱抱的小可怜，头顶跟着一朵小乌云 ----------
+// 水汪汪的大眼睛
+const faPuppy = (x: number, y: number, r: number) => {
+  circ(x, y, r, INK);
+  circ(x - r * 0.3, y - r * 0.36, r * 0.4, '#fff');
+  circ(x + r * 0.34, y + r * 0.34, r * 0.2, '#fff');
+  arc('#bfeaff', 1.3, x, y, r * 0.72, 0.9, 2.2);
+};
+// 贴歪的福
+const faFu = (x: number, y: number, k: number, rot: number, m: number) => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  poly(RED, 0, -k, k, 0, 0, k, -k, 0);
+  line(GOLD, 1, 0, -k + 2.4, k - 2.4, 0, 0, k - 2.4, -k + 2.4, 0, 0, -k + 2.4);
+  g.restore();
+  faText('福', x, y, k * 1.05, '#ffe9a8', m, rot * m);
+};
+// 圆滚滚的云，带一张小脸
+const faCloud = (x: number, y: number, c: string, hi: string, sleep: boolean) => {
+  for (const [dx, dy, r] of [
+    [-11, 2, 6.5],
+    [-4, -3, 8.5],
+    [6, -2, 8],
+    [12, 3, 5.5],
+  ])
+    circ(x + dx, y + dy, r, c);
+  rect(c, x - 14, y + 1, 29, 8, 4);
+  arc(hi, 2.2, x - 4, y - 3, 5.6, 3.5, 5);
+  for (const s of [-1, 1]) {
+    if (sleep) arc(INK, 1.4, x + s * 4.5, y + 1, 2.2, 0.3, 2.85);
+    else circ(x + s * 4.5, y + 1.5, 1.6, INK);
+    ell(x + s * 8.5, y + 4.5, 2.2, 1.4, '#ff9fb4');
+  }
+  arc(INK, 1.3, x, y + 6, 2, 3.6, 5.8);
+};
+// 甲：青瓷色的圆团子，两只手把福字抱在怀里
 const faJinx = (m: number) => {
-  const skin = '#8493b4',
-    dark = '#56628a';
-  // 脚：一只穿鞋一只光着
-  rect(INK, -13, 25, 11, 6, 3);
-  ell(8, 28, 6, 3.4, skin);
-  // 耷拉的长耳朵
-  for (const s of [-1, 1]) faBlob(dark, s * 10, -5, s * 20, -8, s * 26, 2, s * 23, 12, s * 18, 8, s * 14, 5, s * 10, 4);
-  // 驼背的梨形身子
+  const skin = '#93ddd3',
+    dark = '#4aa59f';
+  for (const s of [-1, 1]) ell(s * 9, 27, 7, 4, dark);
+  // 小圆角
+  for (const s of [-1, 1]) {
+    ell(s * 18, -10, 4.2, 7, '#ffe6b0', s * 0.75);
+  }
   faBlob(
     skin,
     0,
-    -13,
-    11,
-    -13,
-    15,
-    -4,
-    15,
-    3,
+    -15,
+    16,
+    -15,
     23,
-    12,
+    -2,
     23,
+    10,
+    23,
+    25,
+    13,
+    28,
+    0,
+    28,
+    -13,
+    28,
+    -23,
+    25,
+    -23,
+    10,
+    -23,
+    -2,
+    -16,
+    -15,
+    0,
+    -15,
+  );
+  ell(0, 19, 13, 8, '#d9f6ee');
+  faPuppy(-8.5, -1, 5.6);
+  faPuppy(8.5, -1, 5.6);
+  // 委屈的眉毛和小嘴
+  line(dark, 1.6, -13, -8, -7, -10.5);
+  line(dark, 1.6, 13, -8, 7, -10.5);
+  arc(INK, 1.8, 0, 11, 3, 3.7, 5.72);
+  for (const s of [-1, 1]) ell(s * 15, 6, 4.2, 2.6, '#ff9fb4');
+  faFu(0.5, 19, 9.5, -0.24, m);
+  for (const s of [-1, 1]) {
+    circ(s * 11, 18, 4.6, skin);
+    arc(dark, 1.3, s * 11, 18, 4.6, s > 0 ? 1.4 : -0.6, s > 0 ? 3.8 : 1.8);
+  }
+  faCloud(1, -27, '#8e93bd', '#c3c7e6', false);
+  faDrop(-18, -10, 2.2);
+  faDrop(19, -13, 1.7);
+};
+// 乙：奶黄色的垂耳小鬼，乌云像宠物一样趴在头上打盹，他抬眼望着
+const faJinxB = (m: number) => {
+  const skin = '#ffe096',
+    dark = '#d99a3e';
+  for (const s of [-1, 1]) ell(s * 9, 27, 7.5, 4, dark);
+  faBlob(
+    skin,
+    0,
+    -14,
+    13,
+    -14,
+    20,
+    -6,
+    20,
+    4,
+    20,
+    10,
+    14,
+    13,
+    13,
+    14,
+    19,
+    19,
+    18,
     29,
     0,
     28,
-    -23,
+    -18,
     29,
-    -23,
-    12,
-    -15,
-    3,
-    -15,
-    -4,
-    -11,
+    -19,
+    19,
     -13,
+    14,
+    -14,
+    13,
+    -20,
+    10,
+    -20,
+    4,
+    -20,
+    -6,
+    -13,
+    -14,
     0,
-    -13,
+    -14,
   );
-  // 没精打采的眼睛
-  for (const x of [-6, 7]) {
-    circ(x, -1, 4.6, '#fff');
-    circ(x, 0.4, 2.2, INK);
-    g.fillStyle = dark;
-    g.beginPath();
-    g.arc(x, -1, 4.9, Math.PI * 1.02, Math.PI * 1.98);
-    g.fill();
-    arc(dark, 1.4, x, 1.5, 5.4, 0.7, 2.4);
+  // 软软的垂耳朵
+  for (const s of [-1, 1]) {
+    ell(s * 21, 2, 5.5, 12, dark, -s * 0.45);
+    ell(s * 21, 3, 2.8, 8, '#ffc0a8', -s * 0.45);
   }
-  line(INK, 1.8, -11, -6, -3, -9);
-  line(INK, 1.8, 12, -6, 4, -9);
-  arc(INK, 2, 0.5, 12, 4.5, 3.6, 5.8);
-  // 脑门上的包贴着膏药
-  circ(9, -11, 4.6, '#ef7f7f');
-  g.save();
-  g.translate(9, -12);
-  g.rotate(0.7);
-  rect('#f5d9a8', -5, -1.8, 10, 3.6, 1.6);
-  rect('#d9ae72', -1.8, -1.8, 3.6, 3.6);
-  g.restore();
-  // 贴歪的福字，一个角翘起来
-  g.save();
-  g.translate(-3, 18);
-  g.rotate(-0.34);
-  poly(RED, 0, -10, 10, 0, 0, 10, -10, 0);
-  poly('#ffd9a0', 10, 0, 5.5, -4.5, 4.5, 1);
-  g.restore();
-  faText('福', -3.4, 18.4, 11, '#ffe08a', m, -0.34 * m);
-  // 手
-  circ(-17, 14, 4.2, skin);
-  circ(17, 14, 4.2, skin);
-  // 乌云、小闪电和雨点
-  poly('#ffd23e', -8, -23, -15, -13, -10.5, -14, -14, -5, -3, -18, -8, -17.5, -4, -23);
-  for (const [x, y, r] of [
-    [-13, -24, 7],
-    [-4, -28, 9],
-    [7, -27, 8],
-    [15, -23, 6],
-  ])
-    circ(x, y, r, '#4b4f66');
-  rect('#4b4f66', -15, -24, 32, 7, 3.5);
-  arc('#7c819c', 2, -4, -28, 6, 3.5, 5.2);
-  arc('#7c819c', 2, 8, -27, 5, 3.9, 5.5);
-  faDrop(-20, -13, 2);
-  faDrop(2, -17, 1.5);
-  faDrop(20, -10, 1.8);
+  faPuppy(-7.5, -1, 5.4);
+  faPuppy(7.5, -1, 5.4);
+  circ(-5.6, -3.4, 1.2, '#fff');
+  circ(9.4, -3.4, 1.2, '#fff');
+  // 抿着的波浪小嘴
+  ell(0, 8, 2, 2.3, INK);
+  circ(-0.6, 7.3, 0.7, '#ff9c8c');
+  for (const s of [-1, 1]) ell(s * 13, 5, 4, 2.5, '#ff9c8c');
+  faFu(-1, 19.5, 8.5, 0.28, m);
+  circ(-12, 17, 4.2, skin);
+  circ(11, 18, 4.2, skin);
+  arc(dark, 1.3, -12, 17, 4.2, -0.6, 1.8);
+  arc(dark, 1.3, 11, 18, 4.2, 1.4, 3.8);
+  faCloud(2, -22, '#a9a4cf', '#dcd8f2', true);
+  faDrop(20, -12, 2.4);
 };
 
 // ---------- 赌鬼：翠绿小鬼抱着大骰子 ----------
@@ -721,7 +792,8 @@ Object.assign(SP, {
   coward: sprite(56, 58, faFit(0, -3, 0.98, faCoward)),
   cowardCower: sprite(56, 58, faFit(0, -3, 0.98, faCower)),
   cowardBrave: sprite(56, 58, faFit(3, 5, 0.98, faBrave)),
-  jinx: faTwo(48, 62, faFit(0, 3, 0.9, faJinx)),
+  jinx: faTwo(54, 62, faFit(0, 2.5, 0.92, faJinx)),
+  jinxB: faTwo(54, 62, faFit(0, 1, 0.96, faJinxB)),
   dice: sprite(54, 62, faFit(2, 2, 0.93, faDice)),
   drunk: sprite(54, 62, faFit(2.5, 1.5, 0.92, faDrunk)),
   sleepy: faTwo(54, 62, faFit(-2, 2.5, 0.92, faSleepy)),

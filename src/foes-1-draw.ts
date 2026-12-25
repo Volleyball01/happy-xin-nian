@@ -94,6 +94,14 @@ export const f1DrawHooks = {
       g.globalAlpha = 1;
     }
   },
+  // 倒霉鬼有两个长相，按编号挑，三只里有一只是垂耳朵的
+  jinx(e, face) {
+    const s = e.id % 3 ? SP.jinx : SP.jinxB,
+      by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3,
+      rot = e.stun > 0 ? 0.18 : calm ? 0 : Math.sin(e.t * 7) * 0.06;
+    put((face < 0 && s.l) || s, e.x, e.y + by, e.z * (e.scare > 0 ? 0.92 : 1), face, rot, e.fl > 0);
+    return true;
+  },
   jinxGround(e) {
     g.globalAlpha = 0.06;
     circ(e.x, e.y, FOES.jinx.r, '#5c6470');
