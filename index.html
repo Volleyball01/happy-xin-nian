@@ -5744,7 +5744,7 @@ var pc = (x) => `${Math.round(x * 100)}%`;
 var GOD2 = {
 	yuelao: {
 		n: "月老牵线",
-		d: `${GD.yuelao.sec} 秒内红线拴住最多 ${GD.yuelao.n} 只妖怪，打一只，其他的也疼；有 Boss 就把它和小妖拴一起`,
+		d: `${GD.yuelao.sec} 秒内红线拴住最多 ${GD.yuelao.n} 只，打一只，其他掉 ${pc(GD.yuelao.share)}；有 Boss 就和小妖拴一起，打小妖它掉 ${pc(GD.yuelao.bossShare)}`,
 		dur: `${GD.yuelao.sec} 秒`,
 		seal: "月"
 	},
@@ -5817,11 +5817,243 @@ var GOD2 = {
 };
 
 // src/gods-1.ts
+var godK1;
+function gods1Use(k) {
+	godK1 = k;
+}
+var godAlive = (e) => e.hp > 0 && E.includes(e);
+function yueTie(o) {
+	const c = GD.yuelao, boss = BS.find((b) => b.hp > 0) || null;
+	if (boss !== o.boss) {
+		o.boss = boss;
+		o.ties = [];
+		o.bud = 0;
+	}
+	o.ties = o.ties.filter((e) => godAlive(e) && (e.boss || Math.hypot(e.x - P.x, e.y - P.y) < c.r * 1.4));
+	const want = boss ? 2 : c.n;
+	if (boss && !o.ties.includes(boss)) o.ties.unshift(boss);
+	if (o.ties.length >= want) return;
+	const best = [], room = want - o.ties.length;
+	for (const e of E) {
+		if (e.boss || e.hp <= 0 || !godK1.onScreen(e) || o.ties.includes(e)) continue;
+		const d = Math.hypot(e.x - P.x, e.y - P.y);
+		if (!boss && d > c.r) continue;
+		const q = d - (!boss && e.el > 2 ? 1e4 : 0);
+		if (best.length >= room && q >= best[room - 1][0]) continue;
+		let i = best.length;
+		while (i > 0 && best[i - 1][0] > q) i--;
+		best.splice(i, 0, [q, e]);
+		if (best.length > room) best.pop();
+	}
+	for (const [, e] of best) o.ties.push(e);
+}
+function yuePass(s, e, d) {
+	const o = s.o, c = GD.yuelao;
+	if (!o.ties.includes(e)) return;
+	o.pulse = .25;
+	for (const t of [...o.ties]) {
+		if (t === e || t.hp <= 0) continue;
+		if (t.boss) {
+			if (o.bud <= 0) continue;
+			const was = t.hp;
+			godK1.hurt(t, Math.min(d * c.bossShare, o.bud) / godK1.pw(), "god", 0, 0, 1);
+			o.bud -= was - Math.max(0, t.hp);
+		} else godK1.hurt(t, d * c.share / godK1.pw(), "god", 0, 0, 1);
+	}
+}
+function menStep(s, dt) {
+	const c = GD.menshen, o = s.o;
+	for (const q of o.g) {
+		const to = godK1.mapAt({
+			x: P.x + q.side * c.gap,
+			y: P.y
+		}), k = Math.min(1, dt * 12);
+		q.x += (to.x - q.x) * k;
+		q.y += (to.y - q.y) * k;
+		q.swing = Math.max(0, q.swing - dt);
+		for (const e of E) {
+			if (e.hp <= 0 || e.mgT > T) continue;
+			const dx = e.x - q.x, dy = e.y - q.y, r = c.r + e.r;
+			if (dx * dx + dy * dy > r * r) continue;
+			e.mgT = T + c.tick;
+			const a = Math.atan2(e.y - P.y, e.x - P.x), f = e.boss || e.el > 2 ? 0 : c.push;
+			godK1.hurt(e, c.d * godK1.lvD(), "god", Math.cos(a) * f, Math.sin(a) * f, 1);
+			menDang(o, q, (q.x + e.x) / 2, (q.y + e.y) / 2);
+		}
+		for (const b of EB) {
+			if (b.own || b.t >= 90 || (b.x - q.x) ** 2 + (b.y - q.y) ** 2 > (c.r + b.r) ** 2) continue;
+			b.t = 99;
+			menDang(o, q, b.x, b.y);
+		}
+	}
+	for (const d of o.dang) d.t += dt;
+	o.dang = o.dang.filter((d) => d.t < .25);
+}
+function menDang(o, q, x, y) {
+	if (q.swing < .06) q.swing = .22;
+	if (o.dang.length < 8) o.dang.push({
+		x,
+		y,
+		t: 0
+	});
+	if (T - (o.snd ?? -9) > .7) {
+		o.snd = T;
+		godK1.sfx("shield");
+	}
+}
+var NEZ_MAX = 24;
+function nezStep(s, dt) {
+	const c = GD.nezha, o = s.o;
+	for (const z of o.fires) {
+		z.t += dt;
+		if ((z.tk -= dt) > 0) continue;
+		z.tk = .4;
+		godK1.near(z.x, z.y, c.r, (e) => godK1.hurt(e, c.d * godK1.lvD(), "god", 0, 0, 1));
+	}
+	o.fires = o.fires.filter((z) => z.t < c.life);
+	o.cd -= dt;
+	if (o.cd > 0 || !P.walk || P.mp?.hop || o.fires.length >= NEZ_MAX) return;
+	o.cd = c.every;
+	const at = godK1.mapAt({
+		x: P.x - (P.dx || P.face) * 14,
+		y: P.y + 27 * godK1.size()
+	}, 10);
+	o.fires.push({
+		x: at.x,
+		y: at.y,
+		t: 0,
+		tk: 0
+	});
+}
+function erPick(o) {
+	const n = GD.erlang.n, best = [];
+	for (const e of E) {
+		if (e.hp <= 0 || !e.boss && !godK1.onScreen(e)) continue;
+		const q = (e.boss ? 2e12 : e.el > 2 ? 1e12 : 0) + (o.marks.includes(e) ? e.mhp * 2 : e.hp);
+		if (best.length >= n && q <= best[n - 1][0]) continue;
+		let i = best.length;
+		while (i > 0 && best[i - 1][0] < q) i--;
+		best.splice(i, 0, [q, e]);
+		if (best.length > n) best.pop();
+	}
+	o.marks = best.map((b) => b[1]);
+}
+function erStep(s, dt) {
+	const c = GD.erlang, o = s.o, dog = o.dog;
+	o.cd -= dt;
+	if (o.cd <= 0 || o.marks.some((e) => e.hp <= 0)) {
+		o.cd = .3;
+		o.marks = o.marks.filter(godAlive);
+		erPick(o);
+	}
+	dog.cd -= dt;
+	dog.bite = Math.max(0, dog.bite - dt);
+	const t = o.marks.length ? o.marks[o.i % o.marks.length] : null, tx = t ? t.x : P.x - P.face * 46, ty = t ? t.y : P.y + 22, m = Math.hypot(tx - dog.x, ty - dog.y), reach = t ? t.r + 14 : 4;
+	if (dog.bite > .1) return;
+	if (m > reach) {
+		const v = Math.min(m - reach, c.dog.sp * dt);
+		dog.x += (tx - dog.x) / m * v;
+		dog.y += (ty - dog.y) / m * v;
+		if (Math.abs(tx - dog.x) > 4) dog.face = Math.sign(tx - dog.x);
+		dog.run += dt;
+	}
+	if (t && m <= reach + 6 && dog.cd <= 0) {
+		dog.cd = c.dog.cd;
+		dog.bite = .25;
+		dog.bx = t.x;
+		dog.by = t.y;
+		o.i++;
+		godK1.hurt(t, c.dog.d * godK1.lvD(), "god", 0, 0, 1);
+		godK1.sfx("pop");
+	}
+}
 var gods1 = () => ({
-	yuelao: { start: () => {} },
-	menshen: { start: () => {} },
-	nezha: { start: () => {} },
-	erlang: { start: () => {} }
+	yuelao: {
+		start: (s) => {
+			s.o = {
+				ties: [],
+				boss: null,
+				bud: 0,
+				cd: 0,
+				pulse: 0
+			};
+			yueTie(s.o);
+			godK1.note("月老牵线，一个都跑不掉！");
+		},
+		step: (s, dt) => {
+			const o = s.o;
+			o.pulse = Math.max(0, o.pulse - dt);
+			if (o.boss) {
+				const cap = o.boss.mhp * GD.yuelao.bossCap;
+				o.bud = Math.min(cap, o.bud + cap * dt);
+			}
+			o.cd -= dt;
+			if (o.cd <= 0 || o.ties.some((e) => e.hp <= 0)) {
+				o.cd = .2;
+				yueTie(o);
+			}
+		},
+		hit: (s, e, d) => yuePass(s, e, d),
+		end: (s) => s.o.ties = [],
+		top: (s) => godK1.art.yue(s)
+	},
+	menshen: {
+		start: (s) => {
+			const g = [-1, 1].map((side) => ({
+				side,
+				...godK1.mapAt({
+					x: P.x + side * GD.menshen.gap,
+					y: P.y
+				}),
+				swing: .3
+			}));
+			s.o = {
+				g,
+				dang: []
+			};
+			godK1.note("门神到，小鬼莫近！");
+		},
+		step: menStep,
+		end: (s) => s.o.dang = [],
+		top: (s) => godK1.art.men(s)
+	},
+	nezha: {
+		start: (s) => {
+			s.o = {
+				cd: 0,
+				fires: []
+			};
+			godK1.note("哪吒借你风火轮，快跑！");
+		},
+		step: nezStep,
+		end: (s) => s.o.fires = [],
+		ground: (s) => godK1.art.nezGround(s),
+		top: (s) => godK1.art.nezTop(s)
+	},
+	erlang: {
+		start: (s) => {
+			s.o = {
+				marks: [],
+				cd: 0,
+				i: 0,
+				dog: {
+					x: P.x - 40,
+					y: P.y + 22,
+					cd: .6,
+					bite: 0,
+					face: 1,
+					run: 0
+				}
+			};
+			erPick(s.o);
+			godK1.note("二郎神开天眼，哮天犬上！");
+		},
+		step: erStep,
+		hurt: (s, e) => s.o.marks.includes(e) ? GD.erlang.weak : 1,
+		end: (s) => s.o.marks = [],
+		ground: (s) => godK1.art.erGround(s),
+		top: (s) => godK1.art.erTop(s)
+	}
 });
 
 // src/rival.ts
@@ -34367,6 +34599,380 @@ Object.assign(g3Hook, {
 	tuGround: g3TuGround,
 	tuTop: g3TuTop,
 	fuTop: g3FuTop
+});
+
+// src/gods-1-draw.ts
+var godStill = () => calm || qualNow() >= 2;
+var yueHeart = sprite(16, 15, () => {
+	circ(-3, -2, 4, RED);
+	circ(3, -2, 4, RED);
+	poly(RED, -6.8, -.6, 6.8, -.6, 0, 7);
+	circ(-3.6, -3.2, 1.3, "#ffc9cf");
+}, 1.5);
+var yueMan = sprite(72, 92, () => {
+	body(0, "#d22c33", "#a31622");
+	face("#ffd9bb");
+	line("#fff", 3.2, -10, -7, -5, -10, -2, -7);
+	line("#fff", 3.2, 10, -7, 5, -10, 2, -7);
+	poly("#fff", -11, 2, -5, 0, 0, 3, 5, 0, 11, 2, 9, 13, 3, 23, 0, 27, -3, 23, -9, 13);
+	line("#d8d2c8", 1, -4, 8, -2, 22);
+	line("#d8d2c8", 1, 4, 8, 2, 22);
+	ell(0, 3.4, 3.6, 2, "#c0564a");
+	circ(-11, -13, 5, "#fff");
+	circ(11, -13, 5, "#fff");
+	ell(0, -16, 12, 6, "#fff");
+	circ(0, -23, 7, "#fff");
+	line(RED, 3, -6, -19, 6, -19);
+	circ(0, -33, 6.5, GOLD);
+	circ(3, -35, 5.6, "#a31622");
+	circ(-21, 19, 8.5, "#e8343c");
+	arc("#ffb0b0", 1.2, -21, 19, 5.5, .4, 2.8);
+	arc("#ffb0b0", 1.2, -23, 17, 6, -.6, 1.4);
+	arc("#8f1119", 1.2, -20, 21, 6, 2.6, 5);
+	line("#e8343c", 1.6, -15, 24, -10, 30, -16, 35);
+	rect("#2f6f8f", 14, 8, 17, 21, 2);
+	rect("#fff3da", 17, 10, 6, 17, 1);
+	for (const y of [
+		13,
+		17,
+		21
+	]) line(INK, 1.2, 18.5, y, 21.5, y);
+	line(GOLD, 1.6, 28, 9, 28, 28);
+});
+var menFlags = (c) => {
+	for (const f of [-1, 1]) {
+		line("#8a5a2b", 2.4, f * 6, 6, f * 25, -36);
+		poly(c, f * 25, -37, f * 36, -16, f * 14, -18);
+		line(GOLD, 2, f * 25, -37, f * 36, -16, f * 14, -18);
+		circ(f * 25, -39, 2.6, GOLD);
+	}
+};
+var menArm = (dark, f, down) => {
+	g.save();
+	g.translate(f * 17, 17);
+	g.rotate(f * (down ? 1.95 : .55));
+	rect(GOLD, -2.6, -3, 5.2, 10, 2);
+	rect(RED, -5.5, -6, 11, 4, 1);
+	if (dark) {
+		line("#4d5866", 4, 0, -7, 0, -34);
+		for (let i = 0; i < 5; i++) ell(0, -10 - i * 5.4, 4.6, 2.6, i % 2 ? "#8d9aab" : "#6b7787");
+		circ(0, -36, 2.6, "#c9d3df");
+	} else {
+		rect("#d99a1e", -4, -36, 8, 30, 1);
+		rect("#ffe28a", -2.8, -35, 2.6, 28, 1);
+		poly("#d99a1e", -4, -35, 0, -42, 4, -35);
+		for (const y of [-14, -23]) line("#8a5a10", 1.2, -4, y, 4, y);
+	}
+	g.restore();
+	circ(f * 17, 17, 4, dark ? "#6e4a3e" : "#f7d2b4");
+};
+var menArt = (dark, down) => {
+	const armor = dark ? "#1f6e5c" : "#c9252d", trim = dark ? "#c9252d" : "#1f8a70", skin = dark ? "#5b382f" : "#fbe4d4";
+	menFlags(trim);
+	poly(trim, -13, 8, 13, 8, 23, 30, 0, 27, -23, 30);
+	line("#27323a", 8, -6, 23, -7, 33);
+	line("#27323a", 8, 6, 23, 7, 33);
+	rect(INK, -14, 31, 13, 6, 2);
+	rect(INK, 1, 31, 13, 6, 2);
+	rect(armor, -14, 6, 28, 22, 7);
+	for (let y = 10; y < 26; y += 5) for (let x = -9; x <= 9; x += 6) arc(GOLD, 1.1, x + (y % 2 ? 3 : 0), y, 3, .2, 2.9);
+	rect(GOLD, -14, 19, 28, 4.5, 1);
+	circ(0, 21, 4.2, "#ffe28a");
+	circ(-13, 9, 6, GOLD);
+	circ(13, 9, 6, GOLD);
+	line(armor, 6.5, -13, 11, -17, 17);
+	line(armor, 6.5, 13, 11, 17, 17);
+	menArm(dark, -1, down);
+	menArm(dark, 1, down);
+	circ(0, -4, 13, skin);
+	if (dark) {
+		circ(-5, -4, 3.4, "#fff");
+		circ(5, -4, 3.4, "#fff");
+		circ(-4.6, -3.6, 1.9, INK);
+		circ(4.6, -3.6, 1.9, INK);
+		line("#111", 3, -10, -9, -2, -8);
+		line("#111", 3, 10, -9, 2, -8);
+		poly("#111", -13, -1, -7, 3, 0, 1, 7, 3, 13, -1, 11, 12, 6, 9, 3, 15, 0, 10, -3, 15, -6, 9, -11, 12);
+		ell(0, 4, 3.6, 1.8, "#e2554a");
+	} else {
+		ell(-8, 0, 3.4, 2.4, "#f6a593");
+		ell(8, 0, 3.4, 2.4, "#f6a593");
+		line(INK, 2.6, -9, -9, -2, -6.5);
+		line(INK, 2.6, 9, -9, 2, -6.5);
+		circ(-5, -3, 2, INK);
+		circ(5, -3, 2, INK);
+		line(INK, 2.2, -2, 3, -10, 5, -12, 14);
+		line(INK, 2.2, 2, 3, 10, 5, 12, 14);
+		line(INK, 3, 0, 6, 0, 17);
+		ell(0, 3, 3, 1.4, "#c0564a");
+	}
+	poly(GOLD, -15, -11, -12, -22, 0, -27, 12, -22, 15, -11);
+	rect(armor, -15, -13, 30, 4.5, 2);
+	circ(0, -17, 3.6, trim);
+	circ(-15, -10, 3.6, trim);
+	circ(15, -10, 3.6, trim);
+	line(GOLD, 2.4, 0, -27, 0, -33);
+	circ(0, -36, 5, RED);
+};
+var menMen = [false, true].map((dark) => [false, true].map((down) => sprite(92, 96, () => menArt(dark, down))));
+var nezKid = sprite(72, 80, () => {
+	line("#ff5a4e", 5, -28, 22, -24, 2, -13, 9, 0, 13, 13, 9, 24, 0, 30, -16);
+	line("#27323a", 6, -5, 22, -8, 30);
+	line("#27323a", 6, 5, 22, 8, 30);
+	rect("#f7cfa8", -10, 6, 20, 19, 7);
+	poly(RED, -10, 10, 0, 7, 10, 10, 8, 22, 0, 28, -8, 22);
+	for (const a of [
+		-.7,
+		0,
+		.7
+	]) ell(Math.sin(a) * 5, 18 - Math.cos(a) * 3, 2.2, 4.4, "#ffb6c8", a);
+	line("#f7cfa8", 5, -10, 11, -17, 17);
+	line("#f7cfa8", 5, 10, 11, 17, 8);
+	arc(GOLD, 3.6, 19, 2, 7.5, 0, TAU);
+	face("#ffdcc0");
+	circ(0, -12, 2, RED);
+	g.fillStyle = INK;
+	g.beginPath();
+	g.arc(0, -7, 14, Math.PI * 1.05, Math.PI * 1.95);
+	g.fill();
+	for (const f of [-1, 1]) {
+		circ(f * 12, -21, 7.5, INK);
+		line(RED, 3, f * 7, -16, f * 15, -16);
+		line(RED, 2.4, f * 14, -16, f * 20, -10);
+		circ(f * 9, -16, 2.4, GOLD);
+	}
+});
+var nezWheel = sprite(26, 26, () => {
+	arc("#e8561a", 4.6, 0, 0, 9.5, 0, TAU);
+	arc(GOLD, 2.2, 0, 0, 9.5, 0, TAU);
+	for (let i = 0; i < 6; i++) {
+		const a = i / 6 * TAU;
+		line(GOLD, 1.8, 0, 0, Math.cos(a) * 9, Math.sin(a) * 9);
+		circ(Math.cos(a + .5) * 11, Math.sin(a + .5) * 11, 1.8, "#ffe28a");
+	}
+	circ(0, 0, 3, RED);
+}, 1.2);
+var nezFlame = [0, 1].map((f) => sprite(24, 32, () => {
+	const s = f ? 1 : -1;
+	poly("#f0561c", -9, 10, -10, 0, -4, -4, s * 4, -15, 3, -3, 9, -6, 10, 6, 6, 12, 0, 14, -6, 13);
+	poly("#ffb22e", -5, 10, -5, 3, s * 2, -6, 3, 3, 6, 2, 5, 10, 0, 13);
+	ell(0, 8, 3, 4.5, "#fff0a0");
+}, 0));
+var erMan = sprite(80, 100, () => {
+	line("#8a5a2b", 3.4, 23, 34, 23, -26);
+	poly("#cfdbe8", 23, -46, 27, -34, 25, -26, 21, -26, 19, -34);
+	poly("#cfdbe8", 21, -24, 13, -30, 11, -42, 16, -34, 22, -30);
+	poly("#cfdbe8", 25, -24, 33, -30, 35, -42, 30, -34, 24, -30);
+	line("#fff", 1.4, 23, -43, 23, -28);
+	rect(GOLD, 18, -26, 10, 4, 1);
+	line(RED, 4, 23, -20, 28, -12);
+	body(0, "#dfe8f2", "#2f5f9e");
+	for (const y of [11, 23]) line("#8fa6c2", 1.4, -8, y, 0, y + 3, 8, y);
+	face();
+	line(INK, 2.6, -10, -8, -2, -7);
+	line(INK, 2.6, 10, -8, 2, -7);
+	ell(0, -10.5, 3.2, 5.4, GOLD);
+	ell(0, -10.5, 1.9, 4, "#fff");
+	ell(0, -10.5, 1, 2.6, RED);
+	poly("#2f5f9e", -15, -14, -18, -28, -8, -22, 0, -36, 8, -22, 18, -28, 15, -14);
+	line(GOLD, 2.6, -15, -15, -18, -28, -8, -22, 0, -36, 8, -22, 18, -28, 15, -15);
+	line(GOLD, 3.4, -13, -16, 13, -16);
+	circ(0, -25, 3.4, RED);
+});
+var erDog = [0, 1].map((f) => sprite(54, 40, () => {
+	const k = f ? 4 : -2;
+	for (const [x, d] of [
+		[-12, -k],
+		[-7, k],
+		[8, -k],
+		[13, k]
+	]) line("#e4e0da", 3.6, x, 4, x + d, 16);
+	line("#fff", 3.4, -15, -1, -23, -7, -20, -15, -15, -13);
+	ell(-1, 1, 17, 7.5, "#fff");
+	ell(7, 2, 9, 9, "#fff");
+	line("#fff", 7, 10, -2, 15, -10);
+	circ(16, -11, 7, "#fff");
+	poly("#fff", 18, -15, 28, -9, 18, -6);
+	circ(27.4, -9.4, 2, INK);
+	poly("#e8c9a0", 11, -15, 9, -24, 17, -16);
+	circ(18, -12.5, 1.7, INK);
+	line(RED, 3.2, 9, -7, 16, -3);
+	circ(14, -2.5, 2.4, GOLD);
+}));
+var erEye = sprite(34, 28, () => {
+	for (const a of [
+		-.9,
+		0,
+		.9
+	]) line(GOLD, 2, Math.sin(a) * 8, -Math.cos(a) * 8, Math.sin(a) * 12, -Math.cos(a) * 12);
+	g.fillStyle = GOLD;
+	g.beginPath();
+	g.moveTo(-14, 0);
+	g.quadraticCurveTo(0, -13, 14, 0);
+	g.quadraticCurveTo(0, 13, -14, 0);
+	g.fill();
+	ell(0, 0, 8.5, 5, "#fff");
+	circ(0, 0, 4, RED);
+	circ(0, 0, 1.8, INK);
+	circ(-1.4, -1.4, 1.1, "#fff");
+}, 1.5);
+var GOD_IN = .9, GOD_Y = 112;
+function godShow(t, spr, k = 1.5) {
+	if (t >= GOD_IN) return;
+	const u = clamp(t / .22, 0, 1), pop = calm ? 1 : 1 + Math.sin(u * Math.PI) * .22, y = P.y + GOD_Y + (calm ? 0 : Math.max(0, t - .65) * 120);
+	g.globalAlpha = .45 * Math.min(u, (GOD_IN - t) * 4);
+	circ(P.x, y, 44 * u, "#ffe9a8");
+	g.globalAlpha = clamp((GOD_IN - t) * 4, 0, 1);
+	put(spr, P.x, y, k * pop * (.4 + .6 * u));
+	g.globalAlpha = 1;
+}
+function yueDraw(s) {
+	const o = s.o, a = o.ties.filter((e) => e.hp > 0);
+	godShow(s.t, yueMan);
+	if (a.length < 2) return;
+	let cx = 0, cy = 0;
+	for (const e of a) {
+		cx += e.x / a.length;
+		cy += e.y / a.length;
+	}
+	a.sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
+	const n = a.length > 2 ? a.length : 1, mid = [], grow = clamp(s.t / .35, 0, 1), fade = s.l - s.t < 2 && Math.sin(s.t * 14) < 0 && !calm ? .45 : 1;
+	g.save();
+	g.lineCap = "round";
+	g.beginPath();
+	for (let i = 0; i < n; i++) {
+		const p = a[i], q = a[(i + 1) % a.length], d = Math.hypot(q.x - p.x, q.y - p.y), sag = Math.min(46, 10 + d * .16) + (godStill() ? 0 : Math.sin(T * 3 + i * 1.7) * 5), mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2 + sag;
+		g.moveTo(p.x, p.y);
+		g.quadraticCurveTo(p.x + (mx - p.x) * grow, p.y + (my - p.y) * grow, p.x + (q.x - p.x) * grow, p.y + (q.y - p.y) * grow);
+		mid.push(mx, (p.y + q.y) / 2 + sag / 2);
+	}
+	g.globalAlpha = .85 * fade;
+	g.strokeStyle = "#fff3da";
+	g.lineWidth = 5;
+	g.stroke();
+	g.strokeStyle = o.pulse > 0 ? "#ff6a72" : "#d61f2c";
+	g.lineWidth = o.pulse > 0 ? 3.6 : 2.6;
+	g.stroke();
+	g.globalAlpha = fade;
+	if (grow >= 1) for (let i = 0; i < mid.length; i += 2) put(yueHeart, mid[i], mid[i + 1], 1 + o.pulse * 1.6);
+	for (const e of a) {
+		circ(e.x, e.y, 4.4, "#d61f2c");
+		line("#d61f2c", 2.2, e.x - 8, e.y - 5, e.x, e.y, e.x + 8, e.y - 5);
+		line("#d61f2c", 2.2, e.x - 4, e.y + 9, e.x, e.y, e.x + 4, e.y + 9);
+		circ(e.x, e.y, 1.6, "#ff9aa0");
+	}
+	if (o.boss) for (const e of a) for (let i = 0; i < 3; i++) {
+		const u = calm ? i / 3 : (T * .7 + i / 3) % 1;
+		g.globalAlpha = (1 - u) * fade;
+		put(yueHeart, e.x + Math.sin(u * 5 + i * 2) * 12, e.y - e.r - 10 - u * 36, (e.boss ? 1.7 : 1) * (.7 + u * .5));
+	}
+	g.restore();
+}
+function menDraw(s) {
+	const o = s.o, fade = s.l - s.t < 2 && Math.sin(s.t * 14) < 0 && !calm ? .5 : 1, drop = calm ? 0 : Math.max(0, 1 - s.t / .3) * 90;
+	o.g.forEach((q, i) => {
+		const y = q.y - 4 - drop + (P.walk && !calm ? -Math.abs(Math.sin(P.walk * 11 + i * 1.6)) * 4 : 0);
+		g.globalAlpha = .3;
+		ell(q.x, q.y + 36, 24, 8, "#0f4f49");
+		if (s.t < GOD_IN) {
+			g.globalAlpha = .5 * (1 - s.t / GOD_IN);
+			circ(q.x, y - 4, 40 + s.t * 30, "#ffe9a8");
+		}
+		g.globalAlpha = .95 * fade;
+		const k = s.t < GOD_IN && !calm ? 1.05 + Math.sin(s.t / GOD_IN * Math.PI) * .25 : 1.05;
+		put(menMen[i][q.swing > .06 ? 1 : 0], q.x, y, k, 1, q.swing > 0 && !calm ? q.side * q.swing * .7 : 0);
+	});
+	g.globalAlpha = 1;
+	for (const d of o.dang) {
+		const u = d.t / .25, r = 8 + u * 14;
+		g.globalAlpha = 1 - u;
+		for (let i = 0; i < 6; i++) {
+			const a = i / 6 * TAU + d.x;
+			line("#fff3b0", 3, d.x + Math.cos(a) * r * .4, d.y + Math.sin(a) * r * .4, d.x + Math.cos(a) * r, d.y + Math.sin(a) * r);
+		}
+		circ(d.x, d.y, 5 * (1 - u), "#fff");
+	}
+	g.globalAlpha = 1;
+}
+function nezGround(s) {
+	const still = godStill(), life = GD.nezha.life;
+	for (const z of s.o.fires) {
+		const q = Math.min(1, z.t * 6, (life - z.t) * 1.6, (s.l - s.t) * 2), f = still ? 0 : (T * 9 + z.x | 0) & 1;
+		g.globalAlpha = .2 * q;
+		ell(z.x, z.y + 3, GD.nezha.r * .7, GD.nezha.r * .38, "#ff8a2a");
+		g.globalAlpha = .85 * q;
+		put(nezFlame[f], z.x, z.y - 6, .65 + .35 * q + hash(z.x, z.y) * .25);
+	}
+	g.globalAlpha = 1;
+}
+function nezTop(s) {
+	const sz = size(), y = P.y + 33 * sz, still = godStill(), fade = s.l - s.t < 2 && Math.sin(s.t * 14) < 0 && !calm ? .45 : 1, rot = calm ? 0 : T * (P.walk ? 14 : 5) * (P.face || 1);
+	for (const f of [-1, 1]) {
+		const x = P.x + f * 13 * sz;
+		g.globalAlpha = .9 * fade;
+		put(nezFlame[still ? 0 : (T * 10 + f | 0) & 1], x - (P.walk ? (P.face || 1) * 9 : 0), y - 5, .6 * sz, 1, P.walk ? -(P.face || 1) * 1.1 : 0);
+		g.globalAlpha = fade;
+		put(nezWheel, x, y + 1, .95 * sz, 1, rot);
+	}
+	g.globalAlpha = 1;
+	godShow(s.t, nezKid);
+}
+function erGround(s) {
+	g.save();
+	g.globalAlpha = .75;
+	for (const e of s.o.marks) if (e.hp > 0) {
+		g.strokeStyle = GOLD;
+		g.lineWidth = 3;
+		g.beginPath();
+		g.ellipse(e.x, e.y + e.r * .85, e.r * 1.25, e.r * .5, 0, 0, TAU);
+		g.stroke();
+	}
+	g.restore();
+}
+function erTop(s) {
+	const o = s.o, dog = o.dog, sz = size();
+	if (s.t < GOD_IN) {
+		g.save();
+		g.lineCap = "round";
+		g.globalAlpha = .5 * clamp((GOD_IN - s.t) * 3, 0, 1) * clamp((s.t - .2) * 6, 0, 1);
+		for (const e of o.marks) line("#ffe27a", 5, P.x, P.y + GOD_Y - 16, e.x, e.y);
+		g.restore();
+	}
+	for (const e of o.marks) if (e.hp > 0) put(erEye, e.x, e.y - e.r - 20 + (calm ? 0 : Math.sin(T * 5 + e.x) * 2), e.boss ? 1.5 : 1.05);
+	const running = dog.bite <= 0 && !calm, hop = dog.bite > 0 ? Math.sin(dog.bite / .25 * Math.PI) * 14 : 0;
+	g.globalAlpha = .3;
+	ell(dog.x, dog.y + 16 * sz, 18, 5, "#0f4f49");
+	g.globalAlpha = 1;
+	put(erDog[running ? (dog.run * 12 | 0) & 1 : 0], dog.x, dog.y - hop, 1.05, dog.face, dog.bite > 0 ? -.25 * dog.face : 0);
+	if (dog.bite > 0) {
+		const u = dog.bite / .25;
+		g.globalAlpha = u;
+		for (const f of [-1, 1]) {
+			const y = dog.by + f * (5 + u * 12);
+			for (let i = -1; i <= 1; i++) poly("#fff", dog.bx + i * 9 - 4, y, dog.bx + i * 9 + 4, y, dog.bx + i * 9, y - f * 8);
+		}
+		g.globalAlpha = 1;
+	}
+	godShow(s.t, erMan);
+}
+gods1Use({
+	hurt,
+	lvD,
+	pw,
+	onScreen,
+	near,
+	note,
+	size,
+	sfx,
+	mapAt,
+	art: {
+		yue: yueDraw,
+		men: menDraw,
+		nezGround,
+		nezTop,
+		erGround,
+		erTop
+	}
 });
 
 // src/sprites-items.ts

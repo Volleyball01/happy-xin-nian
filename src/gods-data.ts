@@ -34,7 +34,7 @@ type Info = { n: string; d: string; dur: string; seal: string };
 export const GOD2: Record<keyof typeof GD, Info> = {
   yuelao: {
     n: '月老牵线',
-    d: `${GD.yuelao.sec} 秒内红线拴住最多 ${GD.yuelao.n} 只妖怪，打一只，其他的也疼；有 Boss 就把它和小妖拴一起`,
+    d: `${GD.yuelao.sec} 秒内红线拴住最多 ${GD.yuelao.n} 只，打一只，其他掉 ${pc(GD.yuelao.share)}；有 Boss 就和小妖拴一起，打小妖它掉 ${pc(GD.yuelao.bossShare)}`,
     dur: `${GD.yuelao.sec} 秒`,
     seal: '月',
   },
