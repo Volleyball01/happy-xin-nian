@@ -29,7 +29,7 @@ return[
   const G=old();G.x('menu();globalThis.n0=0');ok(G.x('titleFrame(1e6)'),'菜单里归它画');ok(G.x('tiHeld()'),'贴图备好');G.click('开始守岁');ok(G.x('titleBusy()'),'开门');
   let t=1e6,n=0;while(G.x(`titleFrame(${t+=50})`)&&n<60)n++;ok(n>=5&&n*50<=1000,'一秒以内：'+n*50);ok(!G.x('titleBusy()')&&!G.x('tiHeld()'),'贴图放掉');
   G.x('take(0)');for(let i=0;i<5;i++)ok(!G.x(`titleFrame(${t+=50})`),'对局里不画');ok(!G.x('tiHeld()'),'也不再备');
-  G.x('reset();menu()');ok(G.x(`titleFrame(${t+=50})`)&&G.x('tiHeld()'),'回主界面又画');
+  G.x('reset();menu()');ok(G.x(`titleFrame(${t+=50})`)&&G.x('tiHeld()'),'回主界面又画');G.x("$('panel').className='home'");G.x(`titleFrame(${t+=7})`);{const t0=G.x('TI.t');for(let i=0;i<10;i++){const b=G.x('TI.t');G.x(`titleFrame(${t+=7})`);ok(G.x('TI.t')>b,'高刷屏每帧都画')}ok(Math.abs(G.x('TI.t')-t0-.07)<.001,'快慢不变')}
 }],
 ['图鉴：页签和进度对得上；没见过的只给怎么点亮，见过的给名字；全图鉴都看得到',()=>{
   const G=old({seen:{nian:1,boss:1,gong:1},god:{yuelao:1}});const L=items(G),by=t=>L.filter(o=>o.g===t);

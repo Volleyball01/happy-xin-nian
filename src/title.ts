@@ -193,8 +193,8 @@ export function titleFrame(now: number) {
   tiSwitch(true);
   const home = tiHome(),
     lv = qualNow(),
-    // 主界面每秒 30 帧就够看，省电档 20 帧；减少动态时只有变了才画；盖着别的面板时一帧不画
-    gap = lv >= 2 ? 48 : 31,
+    // 平时跟着屏幕刷新率画，省电一档约 60 帧，二档约 30 帧；减少动态时只有变了才画；盖着别的面板时一帧不画
+    gap = lv >= 2 ? 31 : lv ? 14 : 0,
     dt = Math.min(0.1, (now - tiLast) / 1000);
   if (TI.go >= 0) {
     if (tiLast) TI.go += dt;

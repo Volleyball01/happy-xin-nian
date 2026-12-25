@@ -25406,7 +25406,7 @@ function titleFrame(now) {
 		return false;
 	}
 	tiSwitch(true);
-	const home = tiHome(), lv = qualNow(), gap = lv >= 2 ? 48 : 31, dt = Math.min(.1, (now - tiLast) / 1e3);
+	const home = tiHome(), lv = qualNow(), gap = lv >= 2 ? 31 : lv ? 14 : 0, dt = Math.min(.1, (now - tiLast) / 1e3);
 	if (TI.go >= 0) {
 		if (tiLast) TI.go += dt;
 		if (TI.go >= TI_GO || !tiHeld()) {
