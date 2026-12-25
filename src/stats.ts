@@ -47,7 +47,7 @@ import { PARADE } from './parade-data';
 import { POT } from './happen4-data';
 import { roleNew, rolePw, roleSpeed } from './roles';
 // 这两行要放在最后：神明和新怪会引用很多模块，放前面会打乱初始化顺序
-import { foesNew, foeLuck, foeCd } from './foes';
+import { foesNew, foeLuck, foeCd, foeSpeed } from './foes';
 import { godLuck, godSpeed } from './gods';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
@@ -188,7 +188,8 @@ export const speed = () =>
   (1 + 0.1 * ps('shoes') + 0.03 * u('spd') + 0.02 * (P.mu.spd || 0)) *
   (bf('candy') ? 1.4 : 1) *
   roleSpeed() *
-  godSpeed();
+  godSpeed() *
+  foeSpeed();
 // 以下几项由宝物和神明决定，拾取、掉血回复和大招充能共用
 export const ultRate = () => (1 + 0.08 * ps('wind')) * zdCharge(),
   pickMul = () => 1 + 0.3 * ps('bowl'),

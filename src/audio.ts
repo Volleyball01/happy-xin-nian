@@ -43,6 +43,9 @@ export function sfx(k) {
     tone(293, t, 0.6, 0.06);
   }
   if (k === 'zap') tone(1500, t, 0.14, 0.05, 'sawtooth', 120);
+  // 碎镜子：几个又高又脆的音错开
+  if (k === 'glass')
+    [3100, 4300, 2500, 3700, 2000].forEach((f, i) => tone(f, t + i * 0.035, 0.18, 0.07, 'square', f * 0.6));
   if (k === 'coin') tone(1100 + Math.random() * 250, t, 0.08, 0.035, 'sine', 1700);
   if (k === 'hurt') tone(210, t, 0.25, 0.2, 'square', 70);
   if (k === 'dash') tone(300, t, 0.2, 0.08, 'triangle', 900);

@@ -1,5 +1,5 @@
 // 每帧绘制
-import { foeRule, foeGround } from './foes';
+import { foeRule, foeGround, foeTop } from './foes';
 import { W, H, S, P, E, B, EB, HZ, FX, GEM, PT, TX, BS, ZN, AL, OB, T, mode } from './state';
 import { leftDraw } from './leftover';
 import { main, calm } from './dom';
@@ -409,6 +409,7 @@ export function draw() {
       circ(q.x, q.y, q.r, q.own ? '#3d7fc4' : '#e23b1a');
       circ(q.x - 1.5, q.y - 1.5, q.r * 0.45, '#ffd75e');
     }
+  if (!pcBusy()) foeTop();
   for (const p of PT) {
     const s = p.r * (1 - p.t / p.l);
     g.fillStyle = p.c;

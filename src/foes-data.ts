@@ -12,23 +12,37 @@ export const FOES = {
     d: '一跳一跳过来磕头拜年，震出一圈波',
     type: [60, 60, 11, 17, 3],
     w: 2,
-    bow: { cd: 3.4, near: 190, r: 120, d: 15 },
+    bow: { cd: 3.4, near: 150, r: 110, d: 14, warn: 0.7, rest: 0.6, hop: 0.45, gap: 0.7 },
   },
-  gao: { n: '年糕怪', d: '打散了变成几块小年糕，还粘人', type: [64, 40, 9, 20, 2], w: 2, split: 3 },
+  gao: {
+    n: '年糕怪',
+    d: '打散了变成几块小年糕，还粘人',
+    type: [64, 40, 9, 20, 2],
+    w: 2,
+    split: 3,
+    stick: { sec: 0.8, sp: 0.65 },
+  },
   brat: {
     n: '熊孩子',
     d: '到处乱扔鞭炮，连妖怪一起炸',
     type: [36, 74, 6, 14, 3],
     w: 1.6,
-    toss: { cd: 2.6, near: 330, r: 74, d: 15, foe: 90 },
+    toss: { cd: 2.8, near: 330, r: 70, d: 14, foe: 90, warn: 0.7 },
   },
 };
 // 不进普通抽签的：小年糕由年糕怪散开，镜妖当精英
 export const FOE_EXTRA = {
   gao2: { n: '小年糕', type: [14, 78, 6, 10, 1] },
-  mirror: { n: '镜妖', d: '照出一个你，用你最强的武器打你', type: [170, 70, 10, 17, 6] },
+  jing: {
+    n: '镜妖',
+    d: '照出一个你，用你最强的武器打你',
+    type: [60, 70, 10, 24, 6],
+    atk: { cd: 2.8, aim: 0.7, d: 13, see: 460, daze: 260 },
+  },
 };
 export const FOE = {
   pick: 4, // 每局抽几种
   from: [270, 270, 345, 345], // 抽中的第几种从第几秒开始出
 };
+// 7:00 百鬼夜行：rows 排、隔 every 秒进一排、速度 v、排内间距 lane、蜿蜒幅度 amp 和波长 len、走满 sec 秒没走完就散开；wing 是镜妖两翼每边几只
+export const PARADE_Q = { rows: 28, every: 0.75, v: 95, lane: 40, amp: 60, len: 520, sec: 38, wing: 7 };

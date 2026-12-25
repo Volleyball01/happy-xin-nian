@@ -4018,6 +4018,13 @@ function sfx(k) {
 		tone(293, t, .6, .06);
 	}
 	if (k === "zap") tone(1500, t, .14, .05, "sawtooth", 120);
+	if (k === "glass") [
+		3100,
+		4300,
+		2500,
+		3700,
+		2e3
+	].forEach((f, i) => tone(f, t + i * .035, .18, .07, "square", f * .6));
 	if (k === "coin") tone(1100 + Math.random() * 250, t, .08, .035, "sine", 1700);
 	if (k === "hurt") tone(210, t, .25, .2, "square", 70);
 	if (k === "dash") tone(300, t, .2, .08, "triangle", 900);
@@ -4879,9 +4886,13 @@ var FOES = {
 		w: 2,
 		bow: {
 			cd: 3.4,
-			near: 190,
-			r: 120,
-			d: 15
+			near: 150,
+			r: 110,
+			d: 14,
+			warn: .7,
+			rest: .6,
+			hop: .45,
+			gap: .7
 		}
 	},
 	gao: {
@@ -4895,7 +4906,11 @@ var FOES = {
 			2
 		],
 		w: 2,
-		split: 3
+		split: 3,
+		stick: {
+			sec: .8,
+			sp: .65
+		}
 	},
 	brat: {
 		n: "熊孩子",
@@ -4909,11 +4924,12 @@ var FOES = {
 		],
 		w: 1.6,
 		toss: {
-			cd: 2.6,
+			cd: 2.8,
 			near: 330,
-			r: 74,
-			d: 15,
-			foe: 90
+			r: 70,
+			d: 14,
+			foe: 90,
+			warn: .7
 		}
 	}
 };
@@ -4928,16 +4944,23 @@ var FOE_EXTRA = {
 			1
 		]
 	},
-	mirror: {
+	jing: {
 		n: "镜妖",
 		d: "照出一个你，用你最强的武器打你",
 		type: [
-			170,
+			60,
 			70,
 			10,
-			17,
+			24,
 			6
-		]
+		],
+		atk: {
+			cd: 2.8,
+			aim: .7,
+			d: 13,
+			see: 460,
+			daze: 260
+		}
 	}
 };
 var FOE = {
@@ -4948,6 +4971,16 @@ var FOE = {
 		345,
 		345
 	]
+};
+var PARADE_Q = {
+	rows: 28,
+	every: .75,
+	v: 95,
+	lane: 40,
+	amp: 60,
+	len: 520,
+	sec: 38,
+	wing: 7
 };
 
 // src/save.ts
@@ -5057,37 +5090,167 @@ var wpick = (o, r = Math.random) => {
 var foes1 = () => ({});
 function foeGang() {}
 
-// src/foes-2.ts
-var foes2 = () => ({});
-function foeNight() {}
-function foeMirror() {}
-
-// src/foes.ts
-var foeBook = null;
-var book$1 = () => foeBook ||= {
-	...foes1(),
-	...foes2()
+// src/happen4-data.ts
+var ACCT = {
+	sec: 35,
+	touch: 58,
+	sweet: .18,
+	atk: 1,
+	money: 30,
+	hp: 10,
+	rr: 2,
+	mood: 15
 };
-var foeRule = (k) => book$1()[k];
-function foesNew() {
-	P.foes = shuf(Object.keys(FOES), rn.en).slice(0, FOE.pick);
-	P.foeFx = {
-		cd: 0,
-		luck: 0
-	};
-}
-var foeWeights = () => Object.fromEntries((P.foes || []).map((k, i) => [k, [T > FOE.from[i] ? FOES[k].w : 0]]));
-var foeBorn = (e) => book$1()[e.k]?.born?.(e);
-var foeDie = (e) => book$1()[e.k]?.die?.(e);
-var foeHurt = (e, src) => book$1()[e.k]?.hurt?.(e, src) ?? 1;
-var foeHit = (e, d, src) => book$1()[e.k]?.hit?.(e, d, src);
-var foeFrame = () => {
-	if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+var POT = {
+	sec: 28,
+	r: 92,
+	heal: .025,
+	atk: 1.2,
+	first: 1.5,
+	every: 5,
+	n: 7,
+	from: 330,
+	dmg: .6,
+	coinMax: 25,
+	full: 6
 };
-var foeCd = () => 1 + (P.foeFx?.cd || 0);
-var foeLuck = () => -(P.foeFx?.luck || 0);
-var foeGround = () => {
-	for (const e of E) if (e.hp > 0) book$1()[e.k]?.ground?.(e);
+var STOVE = {
+	sec: 32,
+	near: 60,
+	far: 240,
+	lo: .42,
+	hi: .72,
+	need: 6,
+	burn: 4,
+	meatHeal: .3,
+	fishCoin: 30,
+	riceP: 1,
+	rawCoin: 8,
+	smokeR: 290,
+	smokeStun: 3,
+	smokeD: 30,
+	smokeCoin: 10
+};
+var HUAPAO = {
+	sec: 35,
+	drop: 1.2,
+	touch: 34,
+	goal: 56,
+	n: 2,
+	hp: 5,
+	sp: 112,
+	flee: .55,
+	again: 5,
+	safe: 1.2,
+	coin: 35,
+	pend: 1,
+	heal: .15,
+	miss: 8
+};
+var SNOWBALL = {
+	sec: 20,
+	r0: 22,
+	r1: 64,
+	grow: .055,
+	dist: 1500,
+	hitR: 22,
+	d: 80,
+	elite: .25,
+	burst: 180,
+	coinMax: 20,
+	heal: .1,
+	wait: 2,
+	p: .55
+};
+var KIN = {
+	sec: 28,
+	near: 135,
+	gong: 1.6,
+	touch: 46,
+	sp: 46,
+	coin: 12,
+	reply: 16,
+	heal: .15
+};
+var KIN_ASK = [
+	[
+		"啥时候放假呀？",
+		"年兽放了我就放",
+		"您一发红包我就放",
+		"这孩子嘴真甜！"
+	],
+	[
+		"又长高啦？",
+		"是福气长高了",
+		"是您看我的眼光高了",
+		"哎哟，说得好！"
+	],
+	[
+		"吃了没呀？",
+		"就等您这顿呢",
+		"吃了，还能再吃三碗",
+		"能吃是福！"
+	],
+	[
+		"还认得我不？",
+		"认得！发红包最大方那位",
+		"认得，越活越年轻那位",
+		"哈哈哈算你认得！"
+	],
+	[
+		"穿这么少不冷啊？",
+		"心里热乎",
+		"院里打妖怪打热了",
+		"真精神！"
+	],
+	[
+		"春联贴了没？",
+		"贴了，可正了",
+		"就等您来夸呢",
+		"好好好，都好！"
+	]
+];
+var DUMP = {
+	sec: 30,
+	touch: 50,
+	swaps: 5,
+	show: 900,
+	gap: 460,
+	calmGap: 900,
+	coin: 40,
+	pend: 1,
+	heal: 30
+};
+var FEAST = {
+	need: 5,
+	from: 300,
+	to: 560,
+	sec: 22,
+	rise: 1.6,
+	dist: 155,
+	R: 96,
+	ring: 190,
+	base: .55,
+	gear: 3.6,
+	max: 7,
+	step: .62,
+	speed: 430,
+	life: .95,
+	d: 42,
+	elite: .25,
+	heal: .3,
+	coin: 25,
+	pend: 1
+};
+var FEAST_NAME = {
+	dumpling: "饺子",
+	laba: "腊八粥",
+	candy: "糖葫芦",
+	wine: "屠苏酒",
+	cake: "年糕",
+	pot: "火锅",
+	stove: "灶台菜",
+	chef: "拿手菜"
 };
 
 // src/quips.ts
@@ -5412,169 +5575,6 @@ function quipDraw(sz = 1) {
 	g.fillText(q.s, bx, base - h / 2 + 1);
 	g.restore();
 }
-
-// src/happen4-data.ts
-var ACCT = {
-	sec: 35,
-	touch: 58,
-	sweet: .18,
-	atk: 1,
-	money: 30,
-	hp: 10,
-	rr: 2,
-	mood: 15
-};
-var POT = {
-	sec: 28,
-	r: 92,
-	heal: .025,
-	atk: 1.2,
-	first: 1.5,
-	every: 5,
-	n: 7,
-	from: 330,
-	dmg: .6,
-	coinMax: 25,
-	full: 6
-};
-var STOVE = {
-	sec: 32,
-	near: 60,
-	far: 240,
-	lo: .42,
-	hi: .72,
-	need: 6,
-	burn: 4,
-	meatHeal: .3,
-	fishCoin: 30,
-	riceP: 1,
-	rawCoin: 8,
-	smokeR: 290,
-	smokeStun: 3,
-	smokeD: 30,
-	smokeCoin: 10
-};
-var HUAPAO = {
-	sec: 35,
-	drop: 1.2,
-	touch: 34,
-	goal: 56,
-	n: 2,
-	hp: 5,
-	sp: 112,
-	flee: .55,
-	again: 5,
-	safe: 1.2,
-	coin: 35,
-	pend: 1,
-	heal: .15,
-	miss: 8
-};
-var SNOWBALL = {
-	sec: 20,
-	r0: 22,
-	r1: 64,
-	grow: .055,
-	dist: 1500,
-	hitR: 22,
-	d: 80,
-	elite: .25,
-	burst: 180,
-	coinMax: 20,
-	heal: .1,
-	wait: 2,
-	p: .55
-};
-var KIN = {
-	sec: 28,
-	near: 135,
-	gong: 1.6,
-	touch: 46,
-	sp: 46,
-	coin: 12,
-	reply: 16,
-	heal: .15
-};
-var KIN_ASK = [
-	[
-		"啥时候放假呀？",
-		"年兽放了我就放",
-		"您一发红包我就放",
-		"这孩子嘴真甜！"
-	],
-	[
-		"又长高啦？",
-		"是福气长高了",
-		"是您看我的眼光高了",
-		"哎哟，说得好！"
-	],
-	[
-		"吃了没呀？",
-		"就等您这顿呢",
-		"吃了，还能再吃三碗",
-		"能吃是福！"
-	],
-	[
-		"还认得我不？",
-		"认得！发红包最大方那位",
-		"认得，越活越年轻那位",
-		"哈哈哈算你认得！"
-	],
-	[
-		"穿这么少不冷啊？",
-		"心里热乎",
-		"院里打妖怪打热了",
-		"真精神！"
-	],
-	[
-		"春联贴了没？",
-		"贴了，可正了",
-		"就等您来夸呢",
-		"好好好，都好！"
-	]
-];
-var DUMP = {
-	sec: 30,
-	touch: 50,
-	swaps: 5,
-	show: 900,
-	gap: 460,
-	calmGap: 900,
-	coin: 40,
-	pend: 1,
-	heal: 30
-};
-var FEAST = {
-	need: 5,
-	from: 300,
-	to: 560,
-	sec: 22,
-	rise: 1.6,
-	dist: 155,
-	R: 96,
-	ring: 190,
-	base: .55,
-	gear: 3.6,
-	max: 7,
-	step: .62,
-	speed: 430,
-	life: .95,
-	d: 42,
-	elite: .25,
-	heal: .3,
-	coin: 25,
-	pend: 1
-};
-var FEAST_NAME = {
-	dumpling: "饺子",
-	laba: "腊八粥",
-	candy: "糖葫芦",
-	wine: "屠苏酒",
-	cake: "年糕",
-	pot: "火锅",
-	stove: "灶台菜",
-	chef: "拿手菜"
-};
 
 // src/night.ts
 var MOOD = {
@@ -30882,21 +30882,21 @@ var gods3 = () => ({
 
 // src/gods.ts
 var ruleBook = null;
-var book = () => ruleBook ||= {
+var book$1 = () => ruleBook ||= {
 	...gods1(),
 	...gods2(),
 	...gods3()
 };
 var godOn = (k) => P.gd?.[k];
 var godKeep = (k) => P.gk?.[k] || 0;
-var godCan = (k) => k in GOD2 ? book()[k].can?.() ?? true : true;
+var godCan = (k) => k in GOD2 ? book$1()[k].can?.() ?? true : true;
 var each = (fn) => {
-	for (const k in P.gd) if (P.gd[k]) fn(book()[k], P.gd[k], k);
+	for (const k in P.gd) if (P.gd[k]) fn(book$1()[k], P.gd[k], k);
 };
 function godStart(k) {
 	P.gd ||= {};
 	P.gk ||= {};
-	const r = book()[k], l = GD[k].sec && GOD2[k].dur !== "用掉才没" ? GD[k].sec : r.sec || 0, old = P.gd[k];
+	const r = book$1()[k], l = GD[k].sec && GOD2[k].dur !== "用掉才没" ? GD[k].sec : r.sec || 0, old = P.gd[k];
 	if (old) {
 		old.l = old.t + l;
 		if (!GD[k].sec || GOD2[k].dur === "用掉才没") r.start(old);
@@ -30925,7 +30925,7 @@ function godStop() {
 	if (!P?.gd) return;
 	const old = P.gd;
 	P.gd = {};
-	for (const k in old) book()[k].end?.(old[k]);
+	for (const k in old) book$1()[k].end?.(old[k]);
 }
 function godHurt(e, src) {
 	let q = 1;
@@ -31369,8 +31369,8 @@ function threat(k) {
 			z: 2
 		});
 	} else if (k === "gang") /* @__PURE__ */ foeGang();
-	else if (k === "night") /* @__PURE__ */ foeNight();
-	else if (k === "mirror") /* @__PURE__ */ foeMirror();
+	else if (k === "night") foeNight();
+	else if (k === "mirror") foeMirror();
 	else bossIn(k);
 }
 function fortune(k) {
@@ -31479,6 +31479,717 @@ function director(dt) {
 	}
 	setOB(OB.filter((o) => !o.done && o.t < o.l));
 }
+
+// src/foes-2-draw.ts
+var text = (s, x, y, px, c) => {
+	g.fillStyle = c;
+	g.font = `700 ${px}px "Ma Shan Zheng",KaiTi,serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, x, y);
+};
+var jiangArt = (flip) => sprite(74, 66, () => {
+	g.save();
+	g.scale(flip, 1);
+	rect(INK, -13, 25, 11, 7, 3);
+	rect(INK, 2, 25, 11, 7, 3);
+	rect("#7a1220", 4, 0, 27, 8, 4);
+	circ(32, 4, 4.4, "#8fc9a8");
+	poly("#b01c30", -12, 1, 11, 1, 17, 27, -17, 27);
+	rect(GOLD, -17, 23, 34, 4, 1);
+	line("#f0b429", 1.6, 0, 8, 0, 23);
+	circ(-6, 15, 4.6, GOLD);
+	circ(-6, 15, 2.2, "#b01c30");
+	circ(0, -8, 13.5, "#bfe8c8");
+	circ(-3, -5, 3.2, "#f09a86");
+	circ(12, -5, 2.6, "#f09a86");
+	circ(3, -9, 2.6, INK);
+	circ(10, -9, 2.6, INK);
+	circ(3.8, -9.8, .9, "#fff");
+	circ(10.8, -9.8, .9, "#fff");
+	arc(INK, 1.6, 6, -4, 3.6, .3, 2.8);
+	rect("#fff", 4.5, -1.2, 3, 3.6, .8);
+	ell(0, -18, 19, 5, "#1d2a33");
+	g.fillStyle = "#27323a";
+	g.beginPath();
+	g.arc(0, -19, 12, Math.PI, 0);
+	g.fill();
+	rect("#b01c30", -12, -22, 24, 3.5, 1);
+	circ(0, -31, 3.8, RED);
+	line(RED, 2, 0, -30, -9, -26);
+	g.restore();
+	const px = -8 * flip;
+	rect("#e8352c", px - 5, -19, 10, 32, 1);
+	[..."恭喜发财"].forEach((c, i) => text(c, px, -15 + i * 7.8, 8, "#ffe08a"));
+	g.save();
+	g.scale(flip, 1);
+	rect("#d6303f", 3, 9, 27, 10, 4);
+	rect(GOLD, 26, 9, 5, 10, 1.5);
+	circ(34, 14, 4.8, "#bfe8c8");
+	g.restore();
+});
+var gaoArt = (s) => sprite(56 * s, 48 * s, () => {
+	g.scale(s, s);
+	const blob = (c, k) => {
+		g.fillStyle = c;
+		g.beginPath();
+		g.moveTo(-24 * k, 16 * k);
+		g.bezierCurveTo(-26 * k, -6 * k, -14 * k, -22 * k, 0, -21 * k);
+		g.bezierCurveTo(15 * k, -22 * k, 26 * k, -4 * k, 24 * k, 16 * k);
+		g.bezierCurveTo(16 * k, 23 * k, -16 * k, 23 * k, -24 * k, 16 * k);
+		g.fill();
+	};
+	blob("#9a7b55", 1.08);
+	blob("#fffdf4", 1);
+	ell(0, 14, 19, 5, "#eee0c2");
+	ell(-9, -12, 5, 3, "#fff", -.6);
+	for (const x of [-8, 8]) {
+		ell(x, -2, 4.4, 5.6, "#8e2a1e", x > 0 ? -.25 : .25);
+		circ(x - 1.4, -4, 1.4, "#ffd9c8");
+	}
+	ell(-15, 6, 3.6, 2.4, "#f6b3a4");
+	ell(15, 6, 3.6, 2.4, "#f6b3a4");
+	arc("#8e2a1e", 2, 0, 5, 4, .2, 2.9);
+	ell(3, -22, 7, 3.4, "#4f9a34", -.4);
+});
+var bratArt = () => sprite(46, 58, () => {
+	rect("#2456a6", -20, -1, 13, 20, 5);
+	rect("#3d7fd0", -19, 8, 8, 8, 2);
+	line("#f7cfa8", 5, -5, 18, -8, 25);
+	line("#f7cfa8", 5, 5, 18, 9, 24);
+	rect(INK, -13, 23, 10, 5, 2);
+	rect(INK, 4, 22, 10, 5, 2);
+	rect("#4a5a6a", -10, 12, 20, 9, 3);
+	rect("#3f9a4a", -11, 2, 22, 14, 6);
+	line("#2456a6", 3, -8, 3, -6, 14);
+	line("#3f9a4a", 6, 9, 7, 17, -1);
+	circ(18, -3, 3.6, "#f7cfa8");
+	circ(1, -8, 14, "#f7cfa8");
+	circ(-7, -3, 2.8, "#f09a86");
+	circ(12, -3, 2.8, "#f09a86");
+	circ(-1, -8, 2.2, INK);
+	line(INK, 2, 6, -8, 8.5, -9.5, 11, -8);
+	line(INK, 2, -5, -13, 1, -11);
+	line(INK, 2, 6, -11, 11, -13);
+	arc(INK, 1.8, 3, -4, 5, .3, 2.6);
+	line("#fff", 2, 7, 0, 16, 3);
+	circ(18, 4, 4.6, "#ff7aa2");
+	arc("#fff", 1.4, 18, 4, 2.4, 0, 4.5);
+	g.fillStyle = "#f28a1e";
+	g.beginPath();
+	g.arc(1, -14, 15, Math.PI, 0);
+	g.fill();
+	rect("#f28a1e", -14, -15, 30, 4, 2);
+	for (const x of [-11, 13]) {
+		circ(x, -25, 5.5, "#f28a1e");
+		circ(x, -25, 2.6, "#ffe0c0");
+	}
+	for (const x of [
+		-5,
+		1,
+		7
+	]) line(INK, 2.2, x, -28, x, -23);
+	circ(-3, -18, 2.6, "#fff");
+	circ(7, -18, 2.6, "#fff");
+	circ(-3, -18, 1.3, INK);
+	circ(7, -18, 1.3, INK);
+});
+var J = [jiangArt(1), jiangArt(-1)];
+SP.jiang = J[0];
+SP.gao = gaoArt(1);
+SP.gao2 = gaoArt(.6);
+SP.brat = bratArt();
+var mirrorArt = (hero) => sprite(64, 82, () => {
+	poly(RED, -4, -36, -22, -30, -17, -26, -26, -18, -8, -30);
+	poly(RED, 4, -36, 22, -30, 17, -26, 26, -18, 8, -30);
+	arc("#a8752e", 4, 0, -36, 5, 0, TAU);
+	circ(0, -10, 28, "#8a5a20");
+	circ(0, -10, 25, "#c8923c");
+	for (let i = 0; i < 12; i++) {
+		const a = i / 12 * TAU;
+		circ(Math.cos(a) * 22.5, -10 + Math.sin(a) * 22.5, 2.2, i % 2 ? "#3f8f7e" : "#ffe0a0");
+	}
+	circ(0, -10, 19.5, "#24545e");
+	const s = hero && SP[hero];
+	if (s) {
+		const f = Array.isArray(s) ? s[0] : s;
+		g.save();
+		g.beginPath();
+		g.arc(0, -10, 19.5, 0, TAU);
+		g.clip();
+		g.drawImage(f.n, -f.w * .36, -10 - f.h * .32, f.w * .72, f.h * .72);
+		g.fillStyle = "rgba(24,110,120,.5)";
+		g.fillRect(-20, -30, 40, 40);
+		g.restore();
+	}
+	line("rgba(255,255,255,.75)", 2.6, -14, -16, -6, -25);
+	line("rgba(255,255,255,.5)", 1.6, -15, -8, -13, -11);
+	rect("#8a5a20", -20, 16, 40, 19, 9);
+	rect("#c8923c", -17, 18, 34, 15, 7);
+	circ(-7, 23, 3.4, "#fff");
+	circ(7, 23, 3.4, "#fff");
+	circ(-6, 23.5, 1.8, INK);
+	circ(8, 23.5, 1.8, INK);
+	line("#6a4216", 2.2, -12, 18, -4, 20);
+	line("#6a4216", 2.2, 12, 18, 4, 20);
+	arc("#6a4216", 2, 0, 25, 5, .3, 2.8);
+	rect("#6a4216", -14, 34, 9, 6, 2);
+	rect("#6a4216", 5, 34, 9, 6, 2);
+});
+SP.jing = mirrorArt();
+var seen$1 = {};
+var mirrorOf = () => {
+	const k = heroKey();
+	return seen$1[k] ||= mirrorArt(k);
+};
+var still = (e) => e.stun > 0 || e.root > 0;
+var shake = (e) => e.stun > 0 ? .18 : 0;
+function jiangDraw(e, face) {
+	const hc = .45, bow = e.hz ? clamp(e.hz.t / e.hz.l, 0, 1) : 0;
+	let up = 0, rot = shake(e), drop = 0;
+	if (e.hz) {
+		const q = bow < .8 ? bow / .8 * .3 : .3 + (bow - .8) / .2 * .75;
+		rot = q * face;
+		drop = q * 9;
+	} else if (e.rest > 0) {
+		rot = .12 * face;
+	} else if (!still(e)) {
+		const ph = e.march ? (e.t + e.id * .17) % .7 : e.ph ?? 1;
+		if (ph < hc) up = Math.sin(ph / hc * Math.PI) * (calm ? 6 : 15);
+	}
+	put(J[face < 0 ? 1 : 0], e.x, e.y - 4 - up + drop, e.z, 1, rot, e.fl > 0);
+	return true;
+}
+function jiangGround(e) {
+	if (e.hz || e.march || still(e) || calm) return;
+	const q = ((e.ph ?? 1) - .45) / .16;
+	if (q < 0 || q > 1 || e.rest > 0) return;
+	g.globalAlpha = .6 * (1 - q);
+	for (const s of [-1, 1]) circ(e.x + s * (13 + q * 12), e.y + e.r + 6 - q * 4, 5 + q * 3, "#f3e6c8");
+	g.globalAlpha = 1;
+}
+function gaoDraw(e, face) {
+	const w = still(e) || calm ? 0 : Math.sin(e.t * 6 + e.id) * .11, s = SP[e.k], foot = e.y + e.r;
+	g.save();
+	g.translate(e.x, foot);
+	g.scale(1 + w, 1 - w);
+	put(s, 0, -e.r * (e.k === "gao" ? .95 : .8), e.z, face, shake(e), e.fl > 0);
+	g.restore();
+	return true;
+}
+function bratDraw(e, face) {
+	const since = T - (e.throwAt ?? -9), hop = still(e) ? 0 : Math.abs(Math.sin(e.t * 9)) * (calm ? 1 : 4);
+	put(SP.brat, e.x, e.y - 4 - hop, e.z, face, since < .25 ? .3 * face : shake(e), e.fl > 0);
+	return true;
+}
+function mirrorDraw(e) {
+	const daze = bf("mirror") && e.stun > 0, bob = still(e) ? 0 : Math.sin(e.t * 3) * (calm ? 1 : 4), k = e.el > 2 ? 1.12 : 1;
+	put(mirrorOf(), e.x, e.y - 14 + bob, k, 1, daze ? Math.sin(T * 30) * .12 : shake(e), e.fl > 0);
+	return true;
+}
+var AIM = {
+	cracker: [
+		-.2,
+		0,
+		.2
+	],
+	scissors: [-.12, .12],
+	ironI: [
+		-.42,
+		-.14,
+		.14,
+		.42
+	],
+	censer: [0],
+	skewer: [0]
+};
+function mirrorGround(e) {
+	if (!(e.aim > 0)) return;
+	const lines = AIM[e.mk];
+	if (lines) {
+		g.globalAlpha = .3;
+		for (const d of lines) {
+			const a = e.ma + d;
+			line("#e23b1a", e.mk === "skewer" ? 14 : 8, e.x, e.y, e.x + Math.cos(a) * 330, e.y + Math.sin(a) * 330);
+		}
+	} else {
+		g.globalAlpha = .5;
+		arc("#e23b1a", 3, e.x, e.y, 34 + e.aim * 40, 0, TAU);
+	}
+	g.globalAlpha = 1;
+}
+var icon2 = (k) => Array.isArray(SP[k]) ? SP[k][0] : SP[k];
+function foe2Lower() {
+	const st = P.f2;
+	if (!st) return;
+	for (const q of st.toss) if (q.smoke && q.h.t > 0) {
+		g.globalAlpha = .45 * clamp(q.h.t / q.h.l, 0, 1);
+		for (let i = 0; i < 4; i++) circ(q.h.x + Math.cos(i * 1.7) * 18, q.h.y + Math.sin(i * 1.7) * 14, 18, "#cfe0c8");
+		g.globalAlpha = 1;
+	}
+}
+var board = null, boardFont = -1;
+var signBoard = () => {
+	const f = fontIn("百鬼夜行");
+	if (!board || boardFont !== f) {
+		boardFont = f;
+		board = texOf(34, 98, 2, () => {
+			line("#8a4b2a", 4, 0, -34, 0, 48);
+			rect(GOLD, -15, -48, 30, 72, 5);
+			rect("#b01c30", -12, -45, 24, 66, 3);
+			[..."百鬼夜行"].forEach((c, i) => text(c, 0, -36 + i * 16, 15, "#ffe9a8"));
+		});
+	}
+	return board;
+};
+function foe2Upper() {
+	for (const e of E) if (e.sign && e.hp > 0) stamp(g, signBoard(), e.x, e.y - 46);
+	for (const e of E) if (e.k === "jing" && e.hp > 0 && e.mk) {
+		const y = e.y - 66 * (e.el > 2 ? 1.1 : 1) - 8, on = e.aim > 0;
+		g.globalAlpha = .85;
+		circ(e.x, y, on ? 19 : 13, on && Math.sin(T * 24) > 0 ? "#ffd75e" : "#1f6a75");
+		g.globalAlpha = 1;
+		const s = icon2(e.mk);
+		put(s, e.x, y, (on ? 30 : 20) / Math.max(s.w, s.h));
+	}
+	for (const b of EB) if (b.mk && !b.own) {
+		const s = icon2(b.mk), spin = b.mk === "scissors" ? b.t * 16 : Math.atan2(b.vy, b.vx) + Math.PI / 2;
+		arc("#2fb5c4", 2.5, b.x, b.y, b.r + 5, 0, TAU);
+		put(s, b.x, b.y, b.r * 2.8 / Math.max(s.w, s.h), 1, b.mk === "lantern" ? 0 : spin);
+	}
+	const st = P.f2;
+	if (!st || P.winT > 0) return;
+	for (const q of st.toss) {
+		if (!q.sp || q.h.t < 0) continue;
+		const h = q.h, u = clamp(h.t / h.l, 0, 1), x = q.sx + (h.x - q.sx) * u, y = q.sy + (h.y - q.sy) * u - Math.sin(u * Math.PI) * 90;
+		put(icon2(q.sp), x, y, q.sp === "cracker" ? 1.3 : .9, 1, u * 9);
+		circ(x + Math.sin(T * 40) * 3, y - 16, 3, "#ffdf5e");
+	}
+	for (const q of st.run) {
+		const t = T - q.t0, x = q.x + q.vx * t, y = q.y + q.vy * t;
+		g.globalAlpha = clamp((1.6 - t) * 2.5, 0, 1);
+		put(SP.brat, x, y - Math.abs(Math.sin(t * 16)) * 6, q.z, q.vx < 0 ? -1 : 1, .25 * Math.sign(q.vx || 1));
+		for (const s of [-1, 1]) ell(x + s * 16, y - 14 + t * 40 % 12, 2.4, 3.6, "#7db4ff");
+		g.font = "800 15px system-ui,\"Microsoft YaHei\",sans-serif";
+		g.textAlign = "center";
+		g.lineWidth = 3.5;
+		g.strokeStyle = INK;
+		g.strokeText(q.s, x, y - 42);
+		g.fillStyle = PAPER;
+		g.fillText(q.s, x, y - 42);
+		g.globalAlpha = 1;
+	}
+	for (const q of st.shard) {
+		const t = T - q.t0, x = q.x + q.vx * t, y = q.y + q.vy * t + 300 * t * t, a = q.a + t * 9;
+		g.globalAlpha = clamp((.8 - t) * 3, 0, 1);
+		const p = (d, r) => [x + Math.cos(a + d) * r, y + Math.sin(a + d) * r];
+		poly("#cfeef5", ...p(0, q.r), ...p(2.3, q.r * .7), ...p(4, q.r * .9));
+		line("#2f7f8a", 1.4, ...p(0, q.r), ...p(2.3, q.r * .7));
+		g.globalAlpha = 1;
+	}
+}
+
+// src/foes-2.ts
+var f2St = () => P.f2 ||= {
+	toss: [],
+	run: [],
+	shard: [],
+	gum: 0,
+	gumSay: 0,
+	par: null
+};
+var jc = FOES.jiang.bow, bt = FOES.brat.toss, gm = FOES.gao, mr = FOE_EXTRA.jing.atk;
+var JIANG_MAX = 3, TOSS_MAX = 5;
+var dist = (e) => Math.hypot(e.x - P.x, e.y - P.y);
+function jiangAct(e, dt, m) {
+	e.bowCd = (e.bowCd ?? R(.6, 2)) - dt;
+	if (e.rest > 0) e.rest -= dt;
+	if (e.hz) {
+		if ((e.bowT += dt) >= e.hz.l) {
+			FX.push({
+				k: "wave",
+				x: e.x,
+				y: e.y,
+				r: jc.r,
+				t: 0,
+				l: .35,
+				c: "#ffe08a"
+			});
+			e.hz = null;
+			e.rest = jc.rest;
+		}
+		return;
+	}
+	if (e.bowCd > 0 || m > jc.near || e.air || bf("mist")) return;
+	if (HZ.reduce((n, h) => n + (h.jg ? 1 : 0), 0) >= JIANG_MAX) return;
+	e.bowCd = jc.cd;
+	e.bowT = 0;
+	e.hz = {
+		x: e.x,
+		y: e.y,
+		r: jc.r,
+		t: 0,
+		l: jc.warn,
+		d: endDmDmg(jc.d),
+		jg: 1
+	};
+	HZ.push(e.hz);
+	if (Math.random() < .6) say("拜年啦", e.x, e.y - 40, "#ffe9a8", 16);
+}
+function jiangStop(e) {
+	if (e.hz) {
+		e.hz.done = true;
+		e.hz = null;
+	}
+}
+function jiangMove(e, dt, ux, uy, m, s) {
+	if (!s || e.hz || e.rest > 0) {
+		if (!s) jiangStop(e);
+		e.air = 0;
+		e.ph = jc.hop;
+		return [0, 0];
+	}
+	e.ph = ((e.ph ?? Math.random()) + dt) % jc.gap;
+	e.air = e.ph < jc.hop ? 1 : 0;
+	const v = e.air ? s * jc.gap / jc.hop : 0;
+	return [ux * v, uy * v];
+}
+function gaoAct(e, dt, m) {
+	const st = f2St();
+	if (m >= e.r + 13 * size() || P.dash > 0 || bf("mist")) return;
+	st.gum = T + gm.stick.sec;
+	if (T > st.gumSay) {
+		st.gumSay = T + 3;
+		say("粘脚啦", P.x, P.y - 58, "#fffaf0", 17);
+	}
+}
+function gaoDie(e) {
+	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5), n = E.length >= cap ? 0 : E.length > cap * .8 ? 1 : gm.split, a0 = R(0, TAU);
+	for (let i = 0; i < n; i++) {
+		const a = a0 + i / n * TAU, q = add("gao2", e.x + Math.cos(a) * 8, e.y + Math.sin(a) * 8);
+		q.kx = Math.cos(a) * 260;
+		q.ky = Math.sin(a) * 260;
+	}
+}
+function bratMove(e, dt, ux, uy, m, s) {
+	if (m > bt.near) return [ux * s, uy * s];
+	if (P.map) return m > 210 ? [ux * s, uy * s] : [0, 0];
+	const dir = e.id % 2 ? 1 : -1, k = Math.max(-1, Math.min(1, (m - 210) / 80)), x = -uy * dir + ux * k, y = ux * dir + uy * k, l = Math.hypot(x, y) || 1;
+	return [x / l * s, y / l * s];
+}
+function bratAct(e, dt, m) {
+	e.tc = (e.tc ?? R(1, 2.4)) - dt;
+	if (e.tc > 0 || m > bt.near || bf("mist")) return;
+	const st = f2St();
+	if (st.toss.filter((q) => q.foe).length >= TOSS_MAX) return;
+	e.tc = bt.cd;
+	e.throwAt = T;
+	const h = {
+		x: P.x + (P.vx || 0) * .3 + R(-55, 55),
+		y: P.y + (P.vy || 0) * .3 + R(-55, 55),
+		r: bt.r,
+		t: 0,
+		l: bt.warn,
+		d: 0
+	};
+	HZ.push(h);
+	st.toss.push({
+		h,
+		sx: e.x,
+		sy: e.y - 12,
+		sp: "cracker",
+		foe: bt.foe,
+		d: bt.d
+	});
+}
+var BRAT_CRY = [
+	"我告诉我妈！",
+	"你等着！",
+	"呜哇——",
+	"不跟你玩了！"
+];
+function bratDie(e) {
+	const run = f2St().run;
+	if (run.length >= 6) run.shift();
+	const a = Math.atan2(e.y - P.y, e.x - P.x);
+	run.push({
+		x: e.x,
+		y: e.y,
+		vx: Math.cos(a) * 210,
+		vy: Math.sin(a) * 210,
+		t0: T,
+		s: pick(BRAT_CRY),
+		z: e.z
+	});
+}
+function tossTick() {
+	const st = f2St();
+	st.toss = st.toss.filter((q) => {
+		const h = q.h;
+		if (!h.done) return HZ.includes(h);
+		if (q.zap) {
+			FX.push({
+				k: "zap",
+				x: h.x,
+				y: h.y,
+				r: h.r,
+				t: 0,
+				l: .28,
+				s: Array.from({ length: 7 }, () => R(-14, 14))
+			});
+			sfx("zap");
+		}
+		if (q.foe) {
+			boom(h.x, h.y, h.r, q.foe * lvD(), "item");
+			if (Math.hypot(h.x - P.x, h.y - P.y) < h.r + 8 * size()) ouch(endDmDmg(q.d) * P.df.dmg, 0, "ring");
+		}
+		return false;
+	});
+}
+var mirrorWeapon = () => Object.keys(P.wp).sort((a, b) => (P.dmg[b] || 0) - (P.dmg[a] || 0) || P.wp[b] - P.wp[a])[0] || "cracker";
+var eShot = (e, a, v, r, k) => {
+	shoot(e.x, e.y, a, v, mr.d * P.df.dmg, r);
+	EB[EB.length - 1].mk = k;
+};
+var eRing = (x, y, r, delay = 0) => {
+	const h = {
+		x,
+		y,
+		r,
+		t: -delay,
+		l: mr.aim,
+		d: endDmDmg(mr.d)
+	};
+	HZ.push(h);
+	return h;
+};
+function mirrorFire(e) {
+	const k = e.mk, a = e.ma, st = f2St();
+	if (k === "cracker") for (let i = -1; i <= 1; i++) eShot(e, a + i * .2, 250, 7, k);
+	if (k === "lantern") for (let i = 0; i < 10; i++) eShot(e, a + i / 10 * TAU, 130, 8, k);
+	if (k === "gong") eRing(e.x, e.y, 170);
+	if (k === "thunder") for (let i = 0; i < 3; i++) {
+		const h = eRing(P.x + (i ? R(-120, 120) : 0), P.y + (i ? R(-120, 120) : 0), 55, i * .15);
+		st.toss.push({
+			h,
+			zap: 1
+		});
+	}
+	if (k === "scissors") for (const i of [-.12, .12]) eShot(e, a + i, 300, 10, k);
+	if (k === "firework") for (let i = 0; i < 3; i++) {
+		const h = eRing(P.x + (i ? R(-140, 140) : 0), P.y + (i ? R(-140, 140) : 0), 68, i * .12);
+		st.toss.push({
+			h,
+			sx: e.x,
+			sy: e.y - 20,
+			sp: "firework"
+		});
+	}
+	if (k === "ironI") for (let i = 0; i < 7; i++) eShot(e, a + (i - 3) * .14 + R(-.05, .05), R(160, 260), 5, k);
+	if (k === "censer") for (let i = 0; i < 4; i++) {
+		const d = 80 + i * 85, h = eRing(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 46, i * .2);
+		st.toss.push({
+			h,
+			smoke: 1
+		});
+	}
+	if (k === "skewer") for (let i = 0; i < 5; i++) eShot(e, a, 270 + i * 22, 6, k);
+	sfx(k === "gong" ? "gong" : "shot");
+}
+function mirrorAct(e, dt, m) {
+	if (bf("mirror") && m < mr.daze) {
+		e.stun = Math.max(e.stun, .3);
+		e.aim = 0;
+		if (T > (e.dazeSay || 0)) {
+			e.dazeSay = T + 2;
+			say("照出原形了", e.x, e.y - 50, "#cfeef5", 17);
+		}
+		return;
+	}
+	e.mcd = (e.mcd ?? 1.6) - dt;
+	if (e.aim > 0) {
+		if ((e.aim -= dt) <= 0) mirrorFire(e);
+		return;
+	}
+	e.mk = mirrorWeapon();
+	if (e.mcd > 0 || m > mr.see || bf("mist")) return;
+	e.mcd = mr.cd;
+	e.aim = mr.aim;
+	e.ma = Math.atan2(P.y - e.y, P.x - e.x);
+}
+function mirrorMove(e, dt, ux, uy, m, s) {
+	if (e.aim > 0) return [0, 0];
+	if (m > 260) return [ux * s, uy * s];
+	return m < 170 && !P.map ? [-ux * s * .6, -uy * s * .6] : [0, 0];
+}
+function mirrorDie(e) {
+	sfx("glass");
+	P.shake = Math.max(P.shake, .4);
+	spark(e.x, e.y, 30, [
+		"#cfeef5",
+		"#7ab8c4",
+		"#fff"
+	], 320);
+	say("哗啦——", e.x, e.y - 30, "#cfeef5", 24);
+	const sh = f2St().shard;
+	for (let i = 0; i < (calm ? 6 : 14); i++) {
+		const a = R(0, TAU), v = R(60, 240);
+		sh.push({
+			x: e.x,
+			y: e.y,
+			vx: Math.cos(a) * v,
+			vy: Math.sin(a) * v - 120,
+			t0: T,
+			a,
+			r: R(6, 12)
+		});
+	}
+}
+var foes2 = () => ({
+	jiang: {
+		act: jiangAct,
+		move: jiangMove,
+		die: (e) => jiangStop(e),
+		draw: jiangDraw,
+		ground: jiangGround
+	},
+	gao: {
+		act: gaoAct,
+		die: gaoDie,
+		draw: gaoDraw
+	},
+	gao2: {
+		act: gaoAct,
+		draw: gaoDraw
+	},
+	brat: {
+		act: bratAct,
+		move: bratMove,
+		die: bratDie,
+		draw: bratDraw
+	},
+	jing: {
+		act: mirrorAct,
+		move: mirrorMove,
+		die: mirrorDie,
+		draw: mirrorDraw,
+		ground: mirrorGround
+	}
+});
+var PQ = PARADE_Q;
+function foeNight() {
+	const dir = rn.en() < .5 ? 1 : -1;
+	f2St().par = {
+		dir,
+		y: P.y,
+		x0: P.x,
+		n: 0,
+		next: T,
+		end: T + PQ.sec,
+		boss: P.bossN || 0,
+		list: []
+	};
+	note("百鬼夜行！", 34);
+	sfx("gong");
+}
+function paradeRow(p) {
+	const x = P.x - p.dir * (W / 2 + 50), row = p.n++;
+	for (let lane = -1; lane <= 1; lane++) {
+		if (lane && row % 5 === 4) continue;
+		if (!row && lane) continue;
+		const k = !row ? "nian" : !lane ? row % 2 ? "ghost" : "nian" : rn.en() < .5 ? "bat" : pick2(P.foes), y = p.y + wave(p, x) + lane * PQ.lane, e = add(k, x - p.dir * Math.abs(lane) * 16, y);
+		e.x = x;
+		e.y = y;
+		e.vx = p.dir * PQ.v;
+		e.vy = 0;
+		e.t = 0;
+		e.march = { lane };
+		if (!row) e.sign = 1;
+		p.list.push(e);
+	}
+}
+var pick2 = (a) => a?.length ? a[rn.en() * a.length | 0] : "nian";
+var wave = (p, x) => Math.sin((x - p.x0) / PQ.len * TAU) * PQ.amp;
+function paradeTick() {
+	const st = f2St(), p = st.par;
+	if (!p) return;
+	const stop = (P.bossN || 0) !== p.boss || P.winT > 0;
+	if (!stop && p.n < PQ.rows && T >= p.next) {
+		p.next = T + PQ.every;
+		paradeRow(p);
+	}
+	p.list = p.list.filter((e) => {
+		if (e.hp <= 0) return false;
+		if (stop || e.hp < e.mhp || T > p.end) {
+			e.vx = e.vy = null;
+			e.march = e.sign = null;
+			return false;
+		}
+		e.t = Math.min(e.t, 15);
+		const ty = p.y + wave(p, e.x) + e.march.lane * PQ.lane;
+		e.vy = Math.max(-90, Math.min(90, (ty - e.y) * 3));
+		return true;
+	});
+	if (stop || p.n >= PQ.rows && !p.list.length) st.par = null;
+}
+function foeMirror() {
+	const [x, y] = edge(), d = Math.hypot(x - P.x, y - P.y) || 1, ux = (x - P.x) / d, uy = (y - P.y) / d;
+	add("jing", x, y, {
+		el: T > 440 ? 15 : T > 240 ? 11 : 6,
+		z: 1.5
+	});
+	for (const side of [-1, 1]) for (let i = 1; i <= PQ.wing; i++) add(i % 3 ? "nian" : "bat", x - uy * side * (i * 46 + 30) + ux * i * 10, y + ux * side * (i * 46 + 30) + uy * i * 10);
+	note("镜子里那个人，怎么跟你一样", 26);
+	sfx("roar");
+}
+function foe2Tick() {
+	if (!P.f2) return;
+	tossTick();
+	paradeTick();
+	for (const b of EB) if (b.mk === "scissors" && !b.turned && !b.own && b.t > .9) {
+		b.turned = 1;
+		b.vx *= -1;
+		b.vy *= -1;
+	}
+	const st = f2St();
+	st.run = st.run.filter((q) => T - q.t0 < 1.6);
+	st.shard = st.shard.filter((q) => T - q.t0 < .8);
+}
+var foe2Slow = () => P.f2 && T < P.f2.gum ? gm.stick.sp : 1;
+var foe2Ground = () => foe2Lower();
+var foe2Top = () => foe2Upper();
+
+// src/foes.ts
+var foeBook = null;
+var book = () => foeBook ||= {
+	...foes1(),
+	...foes2()
+};
+var foeRule = (k) => book()[k];
+function foesNew() {
+	P.foes = shuf(Object.keys(FOES), rn.en).slice(0, FOE.pick);
+	P.foeFx = {
+		cd: 0,
+		luck: 0
+	};
+}
+var foeWeights = () => Object.fromEntries((P.foes || []).map((k, i) => [k, [T > FOE.from[i] ? FOES[k].w : 0]]));
+var foeBorn = (e) => book()[e.k]?.born?.(e);
+var foeDie = (e) => book()[e.k]?.die?.(e);
+var foeHurt = (e, src) => book()[e.k]?.hurt?.(e, src) ?? 1;
+var foeHit = (e, d, src) => book()[e.k]?.hit?.(e, d, src);
+var foeFrame = () => {
+	if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+	foe2Tick();
+};
+var foeCd = () => 1 + (P.foeFx?.cd || 0);
+var foeLuck = () => -(P.foeFx?.luck || 0);
+var foeSpeed = () => foe2Slow();
+var foeTop = () => foe2Top();
+var foeGround = () => {
+	foe2Ground();
+	for (const e of E) if (e.hp > 0) book()[e.k]?.ground?.(e);
+};
 
 // src/combat.ts
 var KB_BUILD = .5, KB_GAP = .35, KB_STAND_T = [
@@ -32606,7 +33317,7 @@ var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (b
 var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd();
 var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0) + godLuck() + foeLuck();
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");
-var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed() * godSpeed();
+var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed() * godSpeed() * foeSpeed();
 var ultRate = () => (1 + .08 * ps("wind")) * zdCharge(), pickMul = () => 1 + .3 * ps("bowl"), xpMul = () => (1 + .08 * ps("bowl")) * (bf("zuzong") ? 1.6 : 1), regen = () => .3 * ps("dump") + (bf("laba") ? P.mhp * .035 : 0);
 var size = () => 1 + .12 * (u("big") - u("small"));
 var maxChg = () => 1 + sk("roll2"), rollCd = () => 1.8 * (1 - .12 * sk("rollcd")) * (1 - .08 * ps("wind")) * zdRoll();
@@ -34481,15 +35192,6 @@ Object.assign(SP, {
 	drunk: SP.ghost,
 	sleepy: SP.ghost,
 	miser: SP.ghost
-});
-
-// src/foes-2-draw.ts
-Object.assign(SP, {
-	jiang: SP.nian,
-	gao: SP.nian,
-	gao2: SP.nian,
-	brat: SP.bomber,
-	mirror: SP.ghost
 });
 
 // src/gods-3-draw.ts
@@ -37260,6 +37962,7 @@ function draw() {
 		circ(q.x, q.y, q.r, q.own ? "#3d7fc4" : "#e23b1a");
 		circ(q.x - 1.5, q.y - 1.5, q.r * .45, "#ffd75e");
 	}
+	if (!pcBusy()) foeTop();
 	for (const p of PT) {
 		const s = p.r * (1 - p.t / p.l);
 		g.fillStyle = p.c;

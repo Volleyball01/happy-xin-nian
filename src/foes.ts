@@ -4,7 +4,7 @@ import { P, E, T, rn } from './state';
 import { shuf } from './save';
 import { FOE, FOES } from './foes-data';
 import { foes1 } from './foes-1';
-import { foes2 } from './foes-2';
+import { foes2, foe2Tick, foe2Slow, foe2Ground, foe2Top } from './foes-2';
 
 export type FoeRule = {
   born?: (e: any) => void;
@@ -38,9 +38,13 @@ export const foeHit = (e, d: number, src: string) => book()[e.k]?.hit?.(e, d, sr
 // 光环类的影响每帧重新算：规则在 act 里把数写进 P.foeFx，取最大的那个
 export const foeFrame = () => {
   if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+  foe2Tick();
 };
 export const foeCd = () => 1 + (P.foeFx?.cd || 0); // 武器冷却变长
 export const foeLuck = () => -(P.foeFx?.luck || 0);
+export const foeSpeed = () => foe2Slow(); // 被年糕粘脚
+export const foeTop = () => foe2Top(); // 盖在最上面的：飞着的鞭炮、碎片、牌子
 export const foeGround = () => {
+  foe2Ground();
   for (const e of E) if (e.hp > 0) book()[e.k]?.ground?.(e);
 };
