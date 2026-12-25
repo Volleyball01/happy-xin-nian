@@ -140,6 +140,12 @@ export const gods3 = (): Record<string, GodRule> => ({
         r.t += dt;
         if (r.t >= r.l) o.rings.splice(i, 1);
       }
+      // 甘霖：减速太狠时妖怪来得慢、经验也少，实测反而更难打，所以减轻减速、改成回血
+      o.rain = (o.rain || 0) + dt;
+      if (o.rain >= GD.longwang.every) {
+        o.rain -= GD.longwang.every;
+        h.heal(P.mhp * GD.longwang.heal);
+      }
       const left = s.l - s.t;
       // 开场探云、收场停雨时都不再落新水圈
       if (s.t > G3_VIS.lwIntro + 0.2 && left > G3_VIS.lwOut + 0.3) {

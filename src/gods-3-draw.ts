@@ -6,7 +6,7 @@ import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite, put, texOf
 import { SP } from './sprites';
 import { qualNow } from './quality-ui';
 import { G3_VIS, g3Hook } from './gods-3';
-import { note, near, onScreen, need, spark } from './stats';
+import { note, near, onScreen, need, spark, heal } from './stats';
 import { hurt, lvD } from './combat';
 import { add } from './spawn';
 import { mapAt } from './map';
@@ -616,6 +616,7 @@ export function g3FuTop(s: any) {
 
 // 把规则要用到的战斗、地图和绘制入口交给 gods-3.ts
 Object.assign(g3Hook, {
+  heal,
   note,
   near,
   onScreen,

@@ -10,7 +10,7 @@ export const GD = {
   yanwang: { sec: 10, need: 60, hp: 0.4, boss: 10, elite: 5, max: 2 }, // boss、elite：顶几只；max：宽限最多攒几次
   laojun: { up: 1 },
   leigong: { sec: 30, every: 3, n: 10, r: 70, d: 130 },
-  longwang: { sec: 35, slow: 0.5, thunder: 1.5 },
+  longwang: { sec: 35, slow: 0.7, thunder: 1.5, heal: 0.06, every: 5 },
   tudi: { n: 8, gap: 0.55, trap: 0.1 },
   fulushou: { luck: 0.25, money: 80, hp: 40 },
 };
@@ -90,7 +90,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   longwang: {
     n: '龙王布雨',
-    d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
+    d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，每 ${GD.longwang.every} 秒回 ${pc(GD.longwang.heal)} 的血，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.longwang.sec} 秒`,
     seal: '龙',
   },

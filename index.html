@@ -5819,8 +5819,10 @@ var GD = {
 	},
 	longwang: {
 		sec: 35,
-		slow: .5,
-		thunder: 1.5
+		slow: .7,
+		thunder: 1.5,
+		heal: .06,
+		every: 5
 	},
 	tudi: {
 		n: 8,
@@ -5969,7 +5971,7 @@ var GOD2 = {
 	},
 	longwang: {
 		n: "龙王布雨",
-		d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
+		d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，每 ${GD.longwang.every} 秒回 ${pc(GD.longwang.heal)} 的血，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.longwang.sec} 秒`,
 		seal: "龙"
 	},
@@ -32707,6 +32709,11 @@ var gods3 = () => ({
 				r.t += dt;
 				if (r.t >= r.l) o.rings.splice(i, 1);
 			}
+			o.rain = (o.rain || 0) + dt;
+			if (o.rain >= GD.longwang.every) {
+				o.rain -= GD.longwang.every;
+				h.heal(P.mhp * GD.longwang.heal);
+			}
 			const left = s.l - s.t;
 			if (s.t > G3_VIS.lwIntro + .2 && left > G3_VIS.lwOut + .3) {
 				o.next -= dt;
@@ -37638,6 +37645,7 @@ function g3FuTop(s) {
 	g.globalAlpha = 1;
 }
 Object.assign(g3Hook, {
+	heal,
 	note,
 	near,
 	onScreen,

@@ -145,5 +145,15 @@ module.exports = h => {
         eq(G.x('P.gk.fulushou'), 2, '整局好运层数应保留');
       },
     ],
-  ];
+    ['龙王的雨隔几秒回一次血，雨停就不回', () => {
+    const G = quiet();
+    G.x("P.wp={};P.mhp=1000;P.hp=100;godStart('longwang')");
+    steps(G, G.x('GD.longwang.sec') + 2);
+    const n = (G.x('P.hp') - 100) / (1000 * G.x('GD.longwang.heal'));
+    ok(n >= 5.9 && n <= 7.1, '回血次数 ' + n);
+    const hp = G.x('P.hp');
+    steps(G, 8);
+    eq(G.x('P.hp'), hp, '雨停');
+  }],
+];
 };
