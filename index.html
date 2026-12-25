@@ -25754,7 +25754,7 @@ var roleLooks = (k) => [
 		s: SP.lion2
 	}, {
 		n: "狮王飞扑",
-		s: SP.lionLeap
+		s: SP.lionFly
 	}] : [],
 	...k === "dragon" ? [{
 		n: "化成金龙",
@@ -41949,7 +41949,7 @@ var leapPaw = (x, y, r, k, c) => {
 	for (const i of [-.5, .5]) line(LIONC.deep, 1.6, 6, i * 6.4, 11, i * 6.4);
 	g.restore();
 };
-SP.lionLeap = sprite(214, 150, () => {
+var leapArt = () => {
 	leapCurve(LIONC.deep, 15, 4, 18, 22, 46, 48, 46);
 	leapPaw(55, 45, .1, .9, LIONC.deep);
 	const hx = 26, hy = -16, mane = (c, n, r0, long, off) => {
@@ -42010,7 +42010,8 @@ SP.lionLeap = sprite(214, 150, () => {
 	circ(39.6, -47.4, 1.5, "#fff");
 	poly("#1d7568", 24, -46, 18, -56, 8, -65, 23, -62, 34, -48);
 	poly("#59c9a5", 27, -48, 21, -56, 13, -62, 23, -59.5, 32, -49);
-});
+};
+SP.lionLeap = sprite(214, 150, leapArt);
 var lionTexs = {};
 var LION_ART = {
 	glow: () => zdPaper(200, 200, .6, 0, () => {
@@ -42147,6 +42148,10 @@ function lionCape(m, o, k, tilt, f) {
 		x += vx / l * CAPE.long * k;
 		y += vy / l * CAPE.long * k;
 	}
+	capeArt(mid, k);
+}
+function capeArt(mid, k) {
+	const n = CAPE.n;
 	const at = (i, side) => {
 		const a = mid[Math.max(0, i - 1)], b = mid[Math.min(n, i + 1)], l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, w = side * k;
 		return [mid[i][0] + (a[1] - b[1]) / l * w, mid[i][1] - (a[0] - b[0]) / l * w];
@@ -42207,6 +42212,11 @@ function lionCape(m, o, k, tilt, f) {
 	}
 	g.stroke();
 }
+SP.lionFly = sprite(262, 160, () => {
+	g.translate(24, 0);
+	capeArt(Array.from({ length: CAPE.n + 1 }, (_, i) => [-4 - i * CAPE.long, -4 + i * i * .42 - Math.sin(i * .8) * 4]), 1);
+	leapArt();
+});
 function lionHero(m, o, sz) {
 	const s = m.o, air = LIONM.pounce.air, f = P.face || 1, al = g.globalAlpha;
 	if (P.dash > 0) {

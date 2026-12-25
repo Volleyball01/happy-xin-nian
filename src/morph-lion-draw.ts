@@ -155,7 +155,7 @@ const leapPaw = (x: number, y: number, r: number, k: number, c: string) => {
   for (const i of [-0.5, 0.5]) line(LIONC.deep, 1.6, 6, i * 6.4, 11, i * 6.4);
   g.restore();
 };
-SP.lionLeap = sprite(214, 150, () => {
+const leapArt = () => {
   // 远处的前腿，暗一点
   leapCurve(LIONC.deep, 15, 4, 18, 22, 46, 48, 46);
   leapPaw(55, 45, 0.1, 0.9, LIONC.deep);
@@ -241,7 +241,8 @@ SP.lionLeap = sprite(214, 150, () => {
   circ(39.6, -47.4, 1.5, '#fff');
   poly('#1d7568', 24, -46, 18, -56, 8, -65, 23, -62, 34, -48);
   poly('#59c9a5', 27, -48, 21, -56, 13, -62, 23, -59.5, 32, -49);
-});
+};
+SP.lionLeap = sprite(214, 150, leapArt);
 
 // ---------- 场上的贴图，用到才画 ----------
 const lionTexs: Record<string, ZdTex> = {};
@@ -429,6 +430,11 @@ function lionCape(m: Morph, o: any, k: number, tilt: number, f: number) {
     x += (vx / l) * CAPE.long * k;
     y += (vy / l) * CAPE.long * k;
   }
+  capeArt(mid, k);
+}
+// mid 是披风中线上的点，从脖子到末尾
+function capeArt(mid: number[][], k: number) {
+  const n = CAPE.n;
   const at = (i: number, side: number): number[] => {
       const a = mid[Math.max(0, i - 1)],
         b = mid[Math.min(n, i + 1)],
@@ -502,6 +508,15 @@ function lionCape(m: Morph, o: any, k: number, tilt: number, f: number) {
   }
   g.stroke();
 }
+// 图鉴里的飞扑：身子加披风，和游戏里腾空那一下一样
+SP.lionFly = sprite(262, 160, () => {
+  g.translate(24, 0);
+  capeArt(
+    Array.from({ length: CAPE.n + 1 }, (_, i) => [-4 - i * CAPE.long, -4 + i * i * 0.42 - Math.sin(i * 0.8) * 4]),
+    1,
+  );
+  leapArt();
+});
 // 主角换姿势：腾空、落地一顿、甩头。画了返回真
 export function lionHero(m: Morph, o: any, sz: number) {
   const s = m.o,

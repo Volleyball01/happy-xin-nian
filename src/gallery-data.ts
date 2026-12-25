@@ -216,7 +216,7 @@ const roleLooks = (k: string): GalLook[] => [
   ...(k === 'lion'
     ? [
         { n: '变身：' + MORPH.lion.n, s: SP.lion2 },
-        { n: '狮王飞扑', s: SP.lionLeap },
+        { n: '狮王飞扑', s: SP.lionFly },
       ]
     : []),
   ...(k === 'dragon' ? [{ n: '化成金龙', s: SP.dragon2 }] : []),
