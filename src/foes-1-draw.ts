@@ -40,24 +40,40 @@ const f1PipPos = {
     [5, 6],
   ],
 };
-SP.f1die = [1, 2, 3, 4, 5, 6].map(n =>
-  sprite(30, 30, () => {
-    rect('#7a5a3a', -13, -13, 26, 26, 6);
-    rect('#fff8e8', -11, -11, 22, 22, 4);
-    for (const [x, y] of f1PipPos[n]) circ(x, y, n <= 3 ? 3 : 2.7, n <= 3 ? '#c9252d' : '#1f8a5c');
-  }),
-);
+// 好点数是象牙白金边的绿点，坏点数是通体大红的白点，老远就分得开
+const f1DieArt = (n: number) => {
+  const good = n > 3,
+    edge = good ? '#8a5a10' : '#5c0f14';
+  rect(edge, -14, -14, 28, 28, 7.5);
+  // 下面露出一条侧面，看着是个方块
+  rect(good ? '#e0a422' : '#8e1820', -12.4, -12.4, 24.8, 24.8, 6);
+  rect(good ? '#fff6da' : '#e23a3a', -12.4, -12.4, 24.8, 21.6, 6);
+  line(good ? '#ffffff' : '#ff8a80', 1.6, -8.4, -10, 4, -10);
+  const big = n === 1 ? 5.6 : n > 4 ? 2.7 : 3.2;
+  for (const [x, y] of f1PipPos[n as 1]) {
+    const py = y * 0.95 - 1.6;
+    circ(x * 1.08, py + 0.7, big, good ? '#14603a' : '#8e1820');
+    circ(x * 1.08, py, big * 0.86, good ? '#24a45c' : '#fff8ee');
+  }
+};
+SP.f1die = [1, 2, 3, 4, 5, 6].map(n => sprite(30, 30, () => f1DieArt(n), 2));
 SP.f1z = sprite(18, 18, () => {
-  line('#fff3da', 5.5, -6, -6, 6, -6, -6, 6, 6, 6);
-  line('#7b5fc7', 3, -6, -6, 6, -6, -6, 6, 6, 6);
+  for (const [c, w] of [
+    ['#5a3a9a', 6],
+    ['#e6d6ff', 2.8],
+  ] as [string, number][])
+    line(c, w, -5, -5.4, 5, -5.4, -5, 5.4, 5.4, 5.4);
 });
 SP.f1bang = sprite(14, 22, () => {
-  poly(GOLD, 0, -9, 4.5, -1, -4.5, -1);
-  circ(0, 5, 2.4, GOLD);
+  poly('#d8262e', -4.8, -8, 4.8, -8, 2, 4, -2, 4);
+  circ(0, -7.4, 4.8, '#d8262e');
+  circ(0, 8.6, 3.4, '#d8262e');
+  line('#ffb0a8', 1.6, -1.8, -8.4, -0.9, -1);
 });
 SP.f1drop = sprite(12, 16, () => {
-  ell(0, 2, 4, 5, '#9fd8f0');
-  poly('#9fd8f0', 0, -7, -3.4, -1, 3.4, -1);
+  circ(0, 2.4, 4.6, '#63b6f2');
+  poly('#63b6f2', -4.2, 0.4, 0, -7.6, 4.2, 0.4);
+  circ(-1.5, 1.4, 1.4, '#fff');
 });
 
 export const f1DrawHooks = {
@@ -137,52 +153,84 @@ export const f1DrawHooks = {
 
 function f1DrawDie(d) {
   const b = FOES.dice.boom,
-    age = T - d.t0,
-    roll = d.roll,
-    q = clamp(age / roll, 0, 1),
-    ease = 1 - (1 - q) * (1 - q),
-    x = d.x0 + d.dx * d.dist * ease,
-    y = d.y0 + d.dy * d.dist * ease,
-    hop = calm ? 0 : Math.abs(Math.sin(q * Math.PI * 3)) * (1 - q) * 10,
-    face = 1 + (((age * 17) | 0) % 6);
-  if (!d.done)
-    put(
-      SP.f1die[face - 1],
-      x,
-      y - 4 - hop,
-      1 + (1 - q) * 0.08,
-      1,
-      d.tilt + (calm ? 0.3 : 1) * d.spin * (1 - q) * (1 - q) * 1.6,
-      false,
-    );
-  else if (d.good) {
-    const p = age - roll,
-      pop = calm || p > 0.22 ? 1 : 1 + Math.sin((p / 0.22) * Math.PI) * 0.22;
-    put(SP.f1die[d.pips - 1], x, y - 4, pop, 1, d.tilt, false);
-  } else {
-    const warned = (age - roll) / b.warn,
-      w = clamp(warned, 0, 1);
-    g.globalAlpha = 0.16;
-    circ(x, y + 4, b.r, '#e23b1a');
-    g.globalAlpha = 0.32;
-    circ(x, y + 4, b.r * w, '#e23b1a');
-    g.globalAlpha = 0.85;
-    arc('#ffd9a0', 2.5, x, y + 4, b.r, 0, Math.PI * 2);
+    age = T - d.t0;
+  if (!d.done) {
+    // 滚过来：终点就是爆炸和掉东西的地方
+    const u = clamp(age / d.roll, 0, 1),
+      left = (1 - u) * (1 - u),
+      hop = calm ? 0 : Math.abs(Math.sin(u * Math.PI * 3)) * 22 * (1 - u),
+      x = d.x - d.dx * d.dist * left,
+      y = d.y - d.dy * d.dist * left,
+      // 滚的时候点数乱跳，快停时定下来
+      face = u > 0.82 ? d.pips : 1 + ((Math.floor(age * 14) + d.pips) % 6);
+    g.globalAlpha = 0.3;
+    ell(x, y + 12, 13 - hop * 0.2, 5 - hop * 0.08, '#10201c');
     g.globalAlpha = 1;
-    const pulse = calm ? 1 : 1 + Math.sin(T * 28) * 0.1;
-    put(SP.f1die[d.pips - 1], x, y - 4, pulse, 1, d.tilt + (calm ? 0 : Math.sin(T * 22) * 0.06), false);
-    const sx = x + 3,
-      sy = y - 18 * pulse;
-    circ(sx, sy, 3.2, '#ffdf5e');
-    if (!calm) {
-      g.globalAlpha = 0.8;
-      for (let i = 0; i < 3; i++) {
-        const a = T * 21 + i * 2.1;
-        circ(sx + Math.cos(a) * 5, sy + Math.sin(a) * 4, 1.4, i ? '#ff9d5c' : '#fff');
-      }
-      g.globalAlpha = 1;
-    }
+    put(SP.f1die[face - 1], x, y - hop, 1, 1, calm ? 0 : d.tilt + left * d.spin);
+    return;
   }
+  const since = T - d.warnT;
+  if (d.good) {
+    // 金绿色一闪，冒几颗星
+    const u = clamp(since / 0.35, 0, 1),
+      pop = calm ? 1 : 1 + Math.sin(u * Math.PI) * 0.4;
+    g.globalAlpha = 0.45 * (1 - u);
+    circ(d.x, d.y, 16 + u * 26, '#8cf0a8');
+    g.globalAlpha = 1 - u;
+    arc('#fff2a0', 3.4, d.x, d.y, 15 + u * 26, 0, Math.PI * 2);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4,
+        r = 20 + u * 24,
+        x = d.x + Math.cos(a) * r,
+        y = d.y + Math.sin(a) * r;
+      poly('#ffe468', x - 5, y, x, y - 1.6, x + 5, y, x, y + 1.6);
+      poly('#ffe468', x, y - 5, x + 1.6, y, x, y + 5, x - 1.6, y);
+    }
+    g.globalAlpha = 1 - u * u;
+    put(SP.f1die[d.pips - 1], d.x, d.y - u * 10, 1.15 * pop);
+    g.globalAlpha = 1;
+    return;
+  }
+  // 变炸弹：红圈就是炸到的范围，里面一层红慢慢填满
+  const u = clamp(since / b.warn, 0, 1),
+    flash = !calm && Math.sin(since * (14 + u * 30)) > 0;
+  g.globalAlpha = 0.1;
+  circ(d.x, d.y, b.r, '#ff2a1e');
+  g.globalAlpha = 0.16;
+  circ(d.x, d.y, b.r * u, '#ff2a1e');
+  g.globalAlpha = 0.9;
+  arc(flash ? '#ffe468' : '#e8262a', 3, d.x, d.y, b.r, 0, Math.PI * 2);
+  g.globalAlpha = 1;
+  const x = d.x + (calm ? 0 : Math.sin(since * 60) * 2.6 * u),
+    k = 1.15 + (calm ? 0 : u * 0.25);
+  if (flash) circ(x, d.y, 21 * k, '#ffe46888');
+  put(SP.f1die[d.pips - 1], x, d.y, k);
+  // 引线和火星
+  line('#3a1416', 2.4, x + 7 * k, d.y - 12 * k, x + 14 * k, d.y - 19 * k, x + 18 * k, d.y - 17 * k);
+  const sx = x + 18 * k,
+    sy = d.y - 17 * k,
+    q = calm ? 1 : 0.8 + 0.4 * Math.abs(Math.sin(since * 23));
+  poly(
+    '#ff8a22',
+    sx - 7 * q,
+    sy,
+    sx - 1.5,
+    sy - 1.5,
+    sx,
+    sy - 7 * q,
+    sx + 1.5,
+    sy - 1.5,
+    sx + 7 * q,
+    sy,
+    sx + 1.5,
+    sy + 1.5,
+    sx,
+    sy + 7 * q,
+    sx - 1.5,
+    sy + 1.5,
+  );
+  circ(sx, sy, 2.4, '#fff6c4');
+  put(SP.f1bang, x - 3, d.y - 34 - (calm ? 0 : Math.abs(Math.sin(since * 9)) * 4), 1);
 }
 
 // 画在角色上面的：地上滚的骰子、炸弹红圈，还有玩家被瞌睡鬼影响时头上的小 Z
