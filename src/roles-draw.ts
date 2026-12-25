@@ -256,6 +256,11 @@ function cubGround() {
     ell(f.x, f.y + 17, 13, 5, '#0f4f4988');
     cubBuddy(f.x, f.y, f.t, f.face);
   }
+  for (const o of P.cub.come) {
+    ell(o.x, o.y + 17, 13, 5, '#0f4f4988');
+    cubBuddy(o.x, o.y, o.t < CUB.awe ? 0 : o.t, o.face);
+    if (o.t < CUB.awe) cubAsk(o.x, o.y - 26);
+  }
 }
 function cubBubble(s: string, x: number, y: number) {
   g.font = '700 15px system-ui,"Microsoft YaHei",sans-serif';
@@ -287,15 +292,14 @@ function cubTop() {
   if (o?.s && T - o.at < 2.4) cubBubble(o.s, o.b.x, o.b.y - o.b.r - 44);
 }
 // 发愣的小年兽妖怪头上冒个问号
-export function cubAwe(e) {
-  if (!P.cub || !e.awe || T - e.awe > CUB.awe) return;
+function cubAsk(x: number, y: number) {
   g.font = '800 20px system-ui,sans-serif';
   g.textAlign = 'center';
   g.lineWidth = 4;
   g.strokeStyle = INK;
-  g.strokeText('?', e.x, e.y - e.r - 10);
+  g.strokeText('?', x, y);
   g.fillStyle = '#ffdf5e';
-  g.fillText('?', e.x, e.y - e.r - 10);
+  g.fillText('?', x, y);
 }
 
 // ---------- 由 draw() 调用 ----------

@@ -54,7 +54,7 @@ export const ROLE_MORE: Record<string, () => string> = {
   chef: () =>
     `打跑妖怪掉食材，捡够 ${CHEF.need} 样自动支锅。哪样最多就出哪道菜：${dishKeys.map(k => `${DISH[k].ing}多出${DISH[k].n}（${DISH[k].d()}）`).join('，')}。颠勺会自动打身边的妖怪`,
   cub: () =>
-    `小年兽妖怪见了它会愣一下，靠近了就跟着它走；凑够 ${CUB.need} 只，吼一声全撒出去。它怕响：爆竹、烟花、铜锣时不时吓得它一蹿，可是伤害 +${rolePct(CUB.loudMul - 1)}`,
+    `走近小年兽妖怪，它会愣一下，然后跑来跟着走，愣住以后谁也伤不着它，每 ${CUB.joinCd} 秒最多来一只；凑够 ${CUB.need} 只，吼一声全撒出去。它怕响：爆竹、烟花、铜锣时不时吓得它一蹿，可是伤害 +${rolePct(CUB.loudMul - 1)}`,
 };
 // 图鉴里的一段：平时的玩法加上变身
 export const roleDex = (k: string) => [ROLE_MORE[k]?.(), morphDex(k)].filter(Boolean).join('。');
@@ -122,7 +122,7 @@ function roleOwn(): RoleRow[] {
         i: 'nian',
         em: '跟班',
         b: `${b.f.length} / ${CUB.need} 只`,
-        t: `小年兽妖怪见了你先愣一下，靠近了就跟着走，还会撞开别的妖怪。凑够 ${CUB.need} 只，吼一声全撒出去`,
+        t: `走近小年兽妖怪，它愣一下就跑来跟着你，还会撞开别的妖怪。凑够 ${CUB.need} 只，吼一声全撒出去`,
       },
       {
         i: 'cracker',

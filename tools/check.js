@@ -1864,8 +1864,9 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   G.x("P.chef.list=[];happenForce('hbman');P.hap.cur.e.x=P.x+40;P.hap.cur.e.y=P.y;P.chef.ladle.cd=0");steps(G,.3);ok(G.x('P.hap.cur.hits<=2'),'长腿红包只算打中几下');
 }],
 ['小年兽：小年兽妖怪先愣一下再跟着走，精英和 Boss 不跟；凑够了吼一声撒出去；怕响但更狠',()=>{
-  const G=quiet({ch:'cub'});G.x("P.wp={};P.inv=99;const k=P.kills;const e=add('nian',P.x+100,P.y);e.hp=e.mhp=1e9");steps(G,.1);ok(G.x('E[0].stun')>0,'愣住');steps(G,.4);eq(G.x('P.cub.f.length'),1,'跟着走');eq(G.x('E.length'),0,'不再是敌人');eq(G.x('P.kills'),1,'算打跑');G.render();
-  G.x("const s=add('stone',P.x+90,P.y);s.hp=s.mhp=1e9;s.sp=0;add('nian',P.x+100,P.y+20,{el:6}).hp=1e9");steps(G,1.5);eq(G.x('P.cub.f.length'),1,'别的不跟');
+  const G=quiet({ch:'cub'});G.x("P.wp={};P.inv=99;const k=P.kills;const e=add('nian',P.x+100,P.y);e.hp=e.mhp=1e9");steps(G,.1);eq(G.x('P.cub.come.length'),1,'愣住');eq(G.x('P.cub.f.length'),0,'还没入队');ok(!G.x('nearest(P.x,P.y,900)'),'不被索敌');G.x('boom(P.x+100,P.y,200,1e9,"cracker")');G.render();steps(G,1.5);eq(G.x('P.cub.f.length'),1,'炸不死，跟着走');eq(G.x('E.length'),0,'不再是敌人');eq(G.x('P.kills'),1,'算打跑');G.render();
+  G.x("const s=add('stone',P.x+90,P.y);s.hp=s.mhp=1e9;s.sp=0;add('nian',P.x+100,P.y+20,{el:6}).hp=1e9");steps(G,4);eq(G.x('P.cub.f.length'),1,'别的不跟');
+  {const Q=quiet({ch:'cub'});Q.x("P.wp={};P.inv=99;for(let i=0;i<3;i++){const e=add('nian',P.x+100,P.y+i*30);e.hp=e.mhp=1e9;e.sp=0}");steps(Q,1);eq(Q.x('E.length'),2,'一次只来一只');steps(Q,Q.x('CUB.joinCd'));eq(Q.x('E.length'),1,'隔一阵再来一只');Q.x('festClear()');eq(Q.x('P.cub.come.length'),0,'跑来的也收干净')}
   G.x('cubFill()');steps(G,.5);eq(G.x('P.cub.f.length'),0,'撒出去了');ok(G.x('P.cub.shot.length')>0,'飞出去');G.render();steps(G,1.2);eq(G.x('P.cub.shot.length'),0,'到点收');ok(G.x('P.dmg.cub')>0,'有伤害');
   const hit=(ch,src)=>{const Q=quiet({ch});Q.x("P.wp={};const e=add('stone',P.x+500,P.y);e.hp=e.mhp=1e9");let n=0;for(let i=0;i<300;i++){const a=Q.x('E[0].hp');Q.x(`E[0].hp=1e9;hurt(E[0],100,'${src}',0,0,1)`);n+=1e9-Q.x('E[0].hp')}return n};
   const r=hit('cub','cracker')/hit('lion','cracker');ok(Math.abs(r-G.x('CUB.loudMul'))<.05,'爆竹更狠 '+r);ok(Math.abs(hit('cub','thunder')/hit('lion','thunder')-1)<.05,'别的不变');

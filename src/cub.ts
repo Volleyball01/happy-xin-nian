@@ -1,4 +1,4 @@
-// 小年兽：小年兽妖怪见了它先愣一下，靠近了就跟在身后；凑够了吼一声全撒出去。
+// 小年兽：走近小年兽妖怪，它愣一下就跑来跟在身后，愣住起就不再是敌人；凑够了吼一声全撒出去。
 // 它怕响，爆竹类武器让它一惊一乍，但威力更大。年兽战里来的是它爷爷。数值在 roles-data.ts，绘制在 roles-draw.ts。
 // 解锁：累计把年兽吓跑几次（M.away），旧存档没有这个字段就从 0 数。
 import { P, E, BS, FX, GEM, T, M } from './state';
@@ -21,6 +21,7 @@ export const ELDER = {
 export function cubNew() {
   P.cub = {
     f: [] as any[], // 跟班
+    come: [] as any[], // 愣住了、正跑过来的
     shot: [] as any[], // 撒出去的
     join: 0,
     jump: 0,
@@ -32,15 +33,16 @@ export function cubNew() {
 }
 export function cubStop() {
   const c = P.cub;
-  for (const f of c.f) spark(f.x, f.y, 3, [GOLD, PAPER], 120);
+  for (const f of [...c.f, ...c.come]) spark(f.x, f.y, 3, [GOLD, PAPER], 120);
   c.f = [];
+  c.come = [];
   c.shot = [];
   c.elder = null;
   c.join = c.jump = 0;
   c.scare = CUB.jump.every;
 }
 // 缠着隔壁狮子的、抢花炮的有自己的事，不跟着走
-const cubKin = e => e.k === 'nian' && !e.boss && !(e.el > 2) && !e.held && !e.snatch;
+const cubKin = e => e.k === 'nian' && !e.boss && !(e.el > 2) && !e.held && !e.snatch && !(e.skw > T - 0.1);
 const cubAdd = (x: number, y: number) => P.cub.f.push({ x, y, t: 0, cd: 0.3, face: 1 });
 export const cubFill = () => {
   while (P.cub.f.length < CUB.need) cubAdd(P.x - 30 * P.cub.f.length, P.y + 10);
@@ -48,29 +50,42 @@ export const cubFill = () => {
 function cubMeet(dt: number) {
   const c = P.cub;
   c.join -= dt;
-  let q = CUB.near,
+  // 正跑过来的：已经不是敌人，打不着也瞄不到，一定能入队
+  c.come = c.come.filter(o => {
+    o.t += dt;
+    if (o.t < CUB.awe) return true;
+    const dx = P.x - o.x,
+      dy = P.y - o.y,
+      m = Math.hypot(dx, dy) || 1;
+    if (m > 40 && o.t < CUB.awe + CUB.run.sec) {
+      const go = Math.min(m, CUB.run.sp * dt);
+      o.x += (dx / m) * go;
+      o.y += (dy / m) * go;
+      o.face = dx < 0 ? -1 : 1;
+      return true;
+    }
+    cubAdd(o.x, o.y);
+    morphPal();
+    say('跟你走！', o.x, o.y - 26, '#d9b8ff', 15);
+    return false;
+  });
+  if (c.join > 0 || c.f.length + c.come.length >= CUB.need) return;
+  let q = 1e9,
     who = null;
   near(P.x, P.y, CUB.see, e => {
     if (!cubKin(e)) return;
-    if (!e.awe) {
-      e.awe = T;
-      e.stun = Math.max(e.stun, CUB.awe);
-    }
     const m = Math.hypot(e.x - P.x, e.y - P.y);
-    if (m < q && T - e.awe > 0.25) {
+    if (m < q) {
       q = m;
       who = e;
     }
   });
-  if (!who || c.join > 0 || c.f.length >= CUB.need) return;
+  if (!who) return;
   c.join = CUB.joinCd;
-  const { x, y } = who;
-  // 照样算打跑一只，经验铜钱不少
+  // 一愣住就从敌人里摘出来；照样算打跑一只，经验铜钱不少
   who.hp = 0;
   die(who);
-  cubAdd(x, y);
-  morphPal();
-  say('跟你走！', x, y - 26, '#d9b8ff', 15);
+  c.come.push({ x: who.x, y: who.y, t: 0, face: P.x < who.x ? -1 : 1 });
 }
 function cubWalk(dt: number) {
   const c = P.cub,
@@ -92,7 +107,6 @@ function cubWalk(dt: number) {
     q = f;
     if (f.cd > 0) return;
     near(f.x, f.y, b.r, e => {
-      if (cubKin(e) && T - (e.awe || -9) < 1) return;
       f.cd = b.cd;
       const a = Math.atan2(e.y - f.y, e.x - f.x);
       hurt(e, b.d * lvD(), 'cub', Math.cos(a) * b.push, Math.sin(a) * b.push, 1);

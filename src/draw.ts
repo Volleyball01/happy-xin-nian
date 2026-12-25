@@ -32,7 +32,7 @@ import { heroKey, roleHop, rollSec } from './roles';
 import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
-import { roleGround, roleTop, cubAwe } from './roles-draw';
+import { roleGround, roleTop } from './roles-draw';
 
 // 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
 export const bigAlpha = (d: number) => 0.3 + 0.5 * clamp((d - 60) / 120, 0, 1);
@@ -273,7 +273,6 @@ export function draw() {
       e.stun > 0 ? 0.18 : Math.sin(e.t * 7) * 0.06,
       e.fl > 0 || (e.fuse && Math.sin(e.t * 40) > 0),
     );
-    cubAwe(e);
     if (e.stun > 0)
       for (let i = 0; i < 3; i++) {
         const a = T * 6 + i * 2.1;
