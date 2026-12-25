@@ -1,5 +1,5 @@
 // 贴纸按需要的大小重画一张：原来的贴图只有两倍清晰度，放大会糊。用完把画布的 width 归零就还回内存。
-import { g, setG, PAPER } from './gfx';
+import { g, setG, PAPER, artOf } from './gfx';
 import { TAU } from './util';
 
 export const bigCv = (w: number, h: number) => {
@@ -24,6 +24,20 @@ export function bigOn(w: number, h: number, z: number, fn: () => void) {
   }
   return c;
 }
+// 贴纸里又贴了别的小图时（电话、火车、春联图标），那张小图也按放大后的尺寸重画，不然只是硬拉大
+function bigSub(c: any) {
+  const raw = c.drawImage;
+  c.drawImage = function (im: any, ...a: number[]) {
+    const s = artOf.get(im),
+      m = s && a.length === 4 ? c.getTransform() : null,
+      px = m ? Math.min(2000, Math.abs(a[3]) * Math.hypot(m.c, m.d)) : 0;
+    if (px <= im.height) return raw.call(c, im, ...a);
+    const b = bigArt(s, px);
+    raw.call(c, b, ...a);
+    bigFree(b);
+  };
+  return c;
+}
 // 高（含纸边）为 px 个实际像素；shade 填了就只要剪影
 export function bigArt(s: any, px: number, shade = '') {
   const k = px / s.h,
@@ -34,14 +48,17 @@ export function bigArt(s: any, px: number, shade = '') {
     return out;
   }
   const base = bigCv(out.width, out.height),
-    old = g;
-  setG(base.getContext('2d'));
+    old = g,
+    bx = base.getContext('2d'),
+    raw = bx.drawImage;
+  setG(bigSub(bx));
   try {
     if (s.fn) {
       g.setTransform(k, 0, 0, k, base.width / 2, base.height / 2);
       s.fn();
     } else g.drawImage(s.n, 0, 0, base.width, base.height);
   } finally {
+    bx.drawImage = raw;
     setG(old);
   }
   const tint = (col: string) => {

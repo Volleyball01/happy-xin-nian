@@ -79,7 +79,7 @@ const HAP_PHONE_HAND = sprite(56, 18, () => {
   line(GOLD, 1.5, -9, -4, 9, -4);
 });
 // 图鉴和面板用的整机
-SP.phone = sprite(56, 48, () => {
+SP.phone = sprite(60, 58, () => {
   g.drawImage(HAP_PHONE_BODY.n, -29, -12, HAP_PHONE_BODY.w, HAP_PHONE_BODY.h);
   g.drawImage(HAP_PHONE_HAND.n, -33, -24, HAP_PHONE_HAND.w, HAP_PHONE_HAND.h);
 });

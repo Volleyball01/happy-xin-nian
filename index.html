@@ -5003,6 +5003,7 @@ var arc = (c, w, x, y, r, a, b) => {
 	g.arc(x, y, r, a, b);
 	g.stroke();
 };
+var artOf = new WeakMap();
 function sprite(w, h, fn, edge = 2.5) {
 	const z = 2, mk = () => {
 		const c = document.createElement("canvas");
@@ -5031,7 +5032,7 @@ function sprite(w, h, fn, edge = 2.5) {
 	}
 	nx.drawImage(base, 0, 0);
 	fx.drawImage(k, 0, 0);
-	return {
+	const s = {
 		n,
 		f,
 		w: w + 10,
@@ -5040,6 +5041,8 @@ function sprite(w, h, fn, edge = 2.5) {
 		fn,
 		edge
 	};
+	artOf.set(n, s);
+	return s;
 }
 var put = (s, x, y, k = 1, flip = 1, rot = 0, fl) => {
 	g.save();
@@ -5068,6 +5071,13 @@ var texOf = (w, h, z, fn) => {
 	g.setTransform(z, 0, 0, z, w * z / 2, h * z / 2);
 	fn();
 	setG(old);
+	artOf.set(c, {
+		n: c,
+		w,
+		h,
+		fn,
+		edge: 0
+	});
 	return {
 		c,
 		w,
@@ -18720,7 +18730,7 @@ var HAP_PHONE_HAND = sprite(56, 18, () => {
 	ell(20, 3, 8, 5.5, "#b01f26");
 	line(GOLD, 1.5, -9, -4, 9, -4);
 });
-SP.phone = sprite(56, 48, () => {
+SP.phone = sprite(60, 58, () => {
 	g.drawImage(HAP_PHONE_BODY.n, -29, -12, HAP_PHONE_BODY.w, HAP_PHONE_BODY.h);
 	g.drawImage(HAP_PHONE_HAND.n, -33, -24, HAP_PHONE_HAND.w, HAP_PHONE_HAND.h);
 });
@@ -24361,20 +24371,32 @@ function bigOn(w, h, z, fn) {
 	}
 	return c;
 }
+function bigSub(c) {
+	const raw = c.drawImage;
+	c.drawImage = function(im, ...a) {
+		const s = artOf.get(im), m = s && a.length === 4 ? c.getTransform() : null, px = m ? Math.min(2e3, Math.abs(a[3]) * Math.hypot(m.c, m.d)) : 0;
+		if (px <= im.height) return raw.call(c, im, ...a);
+		const b = bigArt(s, px);
+		raw.call(c, b, ...a);
+		bigFree(b);
+	};
+	return c;
+}
 function bigArt(s, px, shade = "") {
 	const k = px / s.h, out = bigCv(s.w * k, px), o = out.getContext("2d");
 	if (!s.fn && !shade) {
 		o.drawImage(s.n, 0, 0, out.width, out.height);
 		return out;
 	}
-	const base = bigCv(out.width, out.height), old = g;
-	setG(base.getContext("2d"));
+	const base = bigCv(out.width, out.height), old = g, bx = base.getContext("2d"), raw = bx.drawImage;
+	setG(bigSub(bx));
 	try {
 		if (s.fn) {
 			g.setTransform(k, 0, 0, k, base.width / 2, base.height / 2);
 			s.fn();
 		} else g.drawImage(s.n, 0, 0, base.width, base.height);
 	} finally {
+		bx.drawImage = raw;
 		setG(old);
 	}
 	const tint = (col) => {

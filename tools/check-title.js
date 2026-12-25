@@ -47,4 +47,11 @@ return[
   G.x("globalThis.gq=galItems().filter(o=>o.g==='boss')");
   G.x("gvOpen(gq,gq.find(o=>o.id==='boss.boss'))");const st=()=>G.x('gvState()');eq(st().id,'boss.boss','打开');G.x('gvLook(5)');eq(st().f,5,'换样子');G.x('gvTurn(1)');eq(st().id+st().f,'boss.boss20','下一个，从头一个样子看起');G.x('gvLook(3)');eq(st().f,0,'没点亮的不给看');G.x('gvTurn(1)');eq(st().id,'boss.xi','绕回头');G.x('gvTurn(-1);gvTurn(-1)');eq(st().id,'boss.boss','往回翻');G.x('gvClose()');eq(st(),null,'关掉');
 }],
+['图鉴大图：贴纸里拼进去的小图也照画法重画，不硬拉大',()=>{
+  const G=create({seed:1});
+  G.x("globalThis.n1=0;globalThis.sb=sprite(20,20,()=>{n1++});globalThis.tx=texOf(20,20,2,()=>{n1++});n1=0");
+  G.x("globalThis.big=[];globalThis.mk=()=>({getTransform:()=>({a:10,b:0,c:0,d:10,e:0,f:0}),drawImage:im=>big.push(im)})");
+  G.x("globalThis.c1=bigSub(mk());c1.drawImage(sb.n,0,0,30,30);c1.drawImage(tx.c,0,0,20,20)");eq(G.x('n1'),2,'两种小图都重画');ok(G.x('big.length===2&&big[0]!==sb.n&&big[1]!==tx.c'),'贴的是新画的');
+  G.x("n1=0;c1.drawImage(sb.n,0,0,3,3)");eq(G.x('n1'),0,'本来就够清楚的不重画');
+}],
 ]};

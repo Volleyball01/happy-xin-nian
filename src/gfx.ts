@@ -52,6 +52,8 @@ export const arc = (c, w, x, y, r, a, b) => {
   g.arc(x, y, r, a, b);
   g.stroke();
 };
+// 小图的画布记着自己是哪张贴图，拼进别的贴纸再放大时能照画法重画，见 bigart.ts
+export const artOf = new WeakMap<any, any>();
 export function sprite(w, h, fn, edge = 2.5) {
   // 画一次，自动加纸边，并生成受击闪白版
   const z = 2,
@@ -94,7 +96,9 @@ export function sprite(w, h, fn, edge = 2.5) {
     }
   nx.drawImage(base, 0, 0);
   fx.drawImage(k, 0, 0);
-  return { n, f, w: w + 10, h: h + 10, url: n.toDataURL(), fn, edge }; // fn 留着，贺卡要按大尺寸重画
+  const s = { n, f, w: w + 10, h: h + 10, url: n.toDataURL(), fn, edge }; // fn 留着，贺卡要按大尺寸重画
+  artOf.set(n, s);
+  return s;
 }
 export const put = (s, x, y, k = 1, flip = 1, rot = 0, fl?) => {
   g.save();
@@ -125,6 +129,7 @@ export const texOf = (w, h, z, fn) => {
   g.setTransform(z, 0, 0, z, (w * z) / 2, (h * z) / 2);
   fn();
   setG(old);
+  artOf.set(c, { n: c, w, h, fn, edge: 0 });
   return { c, w, h };
 };
 // 网页字体按用到的字分批下载：贴图要等字到了重画一次，缓存的键里带上它
