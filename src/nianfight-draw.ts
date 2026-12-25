@@ -616,7 +616,7 @@ function awayDraw(e: NianEv) {
     e.d * (run ? 0.2 : 0) + (calm ? 0 : Math.sin(t * 20) * 0.05),
   );
   weep(x, y, t, 20, 24);
-  if (t > 0.3) bubble('呜呜呜，明年再来！', x, y - 88);
+  if (t > 0.3) bubble(t < 1.3 ? '呜呜，年画很贵的！' : '我只想一起守岁！', x, y - 88);
 }
 // 刺啦一声：旧的一层从中间裂成两半，翻着落下
 function tearDraw(e: NianEv) {

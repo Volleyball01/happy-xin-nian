@@ -243,7 +243,7 @@ export function ouch(d, bullet?, by?: string) {
       P.rev--;
       P.hp = P.mhp * 0.5;
       P.inv = 2.5;
-      note('妈祖保佑，起死回生！', 32);
+      note('妈祖渡海，起死回生！', 32);
       sfx('evo');
       setEB([]);
       near(P.x, P.y, 260, e => push(e, 900, 1.5));

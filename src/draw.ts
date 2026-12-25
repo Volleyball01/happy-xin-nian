@@ -34,6 +34,7 @@ import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
 import { godGround, godTop } from './gods';
+import { g0Top } from './gods-0-draw';
 import { yanOn } from './gods-2';
 import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
@@ -408,6 +409,7 @@ export function draw() {
   zdTop();
   if (P.map) mapNow().top();
   if (!pcBusy()) godTop();
+  if (!pcBusy()) g0Top();
   roleTop(sz, pcBusy());
   fuDizzy();
   for (const q of EB)

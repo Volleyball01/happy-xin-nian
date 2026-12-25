@@ -6,7 +6,7 @@ import { heal } from './stats';
 import { edict } from './items';
 import { DRG, CHEF, CUB } from './roles-data';
 import { GOD2 } from './gods-data';
-import { godStart } from './gods';
+import { godStart, godHello } from './gods';
 
 // 限时效果的总时长（秒）
 export const DUR = {
@@ -64,7 +64,7 @@ export const BUFF = {
   mirror: '照妖镜',
   mist: '迷雾',
   shengshang: '钟馗捉鬼',
-  zuzong: '祖宗保佑',
+  zuzong: '祖宗撑腰',
 };
 // 菩萨给几层护盾
 export const GOD_SH = 2;
@@ -73,7 +73,7 @@ export const GOD_ACH = 7;
 // 神明：名称、说明和效果 go()
 export const GOD: Record<string, { n: string; d: string; dur: string; go: () => void }> = {
   guanyin: {
-    n: '菩萨保佑',
+    n: '菩萨洒露',
     d: `回复 70% 生命，${DUR.laba} 秒内继续回血，护盾挡 ${GOD_SH} 次伤害`,
     dur: `${DUR.laba} 秒`,
     go() {
@@ -91,7 +91,7 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     },
   },
   zuzong: {
-    n: '祖宗保佑',
+    n: '祖宗撑腰',
     d: `${DUR.zuzong} 秒内受伤减半，经验 +60%，好运连连`,
     dur: `${DUR.zuzong} 秒`,
     go() {
@@ -99,7 +99,7 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     },
   },
   mazu: {
-    n: '妈祖保佑',
+    n: '妈祖渡海',
     d: '倒下时复活一次，回复一半生命',
     dur: '用掉才没',
     go() {
@@ -107,7 +107,7 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     },
   },
   laotian: {
-    n: '老天保佑',
+    n: '老天显灵',
     d: `召来一个分身，和你一样能打，陪你 ${DUR.clone} 秒`,
     dur: `${DUR.clone} 秒`,
     go() {
@@ -115,7 +115,7 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     },
   },
   huang: {
-    n: '皇上保佑',
+    n: '皇上下旨',
     d: `圣旨清掉全场小怪，打晕 Boss，将军带 ${GUARD.n - 1} 个官兵护驾 ${DUR.guard} 秒`,
     dur: `护驾 ${DUR.guard} 秒`,
     go() {
@@ -123,7 +123,7 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     },
   },
   caishen: {
-    n: '财神到',
+    n: '财神送宝',
     d: '得 60 铜钱，多选一次强化',
     dur: '立即生效',
     go() {
@@ -136,6 +136,14 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
     Object.entries(GOD2).map(([k, o]) => [k, { n: o.n, d: o.d, dur: o.dur, go: () => godStart(k) }]),
   ),
 };
+// 最早这几位请到时记一笔，亮相画面见 gods-0-draw.ts
+for (const k of ['guanyin', 'shengshang', 'zuzong', 'mazu', 'laotian', 'caishen']) {
+  const go = GOD[k].go;
+  GOD[k].go = () => {
+    go();
+    godHello(k);
+  };
+}
 // 灯谜：[谜面, 正确答案, 错误项, 错误项]
 export const RID = [
   ['麻屋子，红帐子，里面住个白胖子', '花生', '核桃', '石榴'],

@@ -106,7 +106,7 @@ function pzKept() {
                 : '死斗里已失效',
           )
         : '') +
-      (P.rev ? pzChip('mazu', `妈祖保佑 ${P.rev} 次`, '倒下时复活，回复一半生命') : '') +
+      (P.rev ? pzChip('mazu', `妈祖渡海 ${P.rev} 次`, '倒下时复活，回复一半生命') : '') +
       (godKeep('yanwang') ? pzChip('yanwang', `阎王宽限 ${godKeep('yanwang')} 次`, '倒下时限时打够妖怪就还阳') : '') +
       (P.sweet ? pzChip('tanggua', '灶王爷的好话', `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ''),
     run = [

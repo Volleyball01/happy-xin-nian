@@ -1,6 +1,6 @@
 // 后加的 12 位神明的总管：开始、每帧、结束、绘制和几个倍率。别的模块只从这里接入；每位神的规则写在 gods-1/2/3.ts，画面写在同名的 -draw.ts。
 // 场上状态在 P.gd[神明]：t 已过几秒，l 一共几秒，o 归这位神自己用。整局留着的计数在 P.gk。数值和文案在 gods-data.ts。
-import { P } from './state';
+import { P, T } from './state';
 import { GD, GOD2, GOD_GUARD } from './gods-data';
 import { gods1 } from './gods-1';
 import { gods2 } from './gods-2';
@@ -29,6 +29,11 @@ const each = (fn: (r: GodRule, s: GodSt, k: string) => void) => {
   // 某一位在里面收了场（倒下结算）时，后面几位已经不在了
   for (const k in P.gd) if (P.gd[k]) fn(book()[k], P.gd[k], k);
 };
+
+// 最早那六位是立即生效的，这里只记“刚请了谁、什么时候（游戏时间）”，给亮相用
+export function godHello(k: string) {
+  P.g0 = { k, t: T };
+}
 
 export function godStart(k: string) {
   P.gd ||= {};

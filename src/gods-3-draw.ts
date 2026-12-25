@@ -7,7 +7,7 @@ import { SP } from './sprites';
 import { qualNow } from './quality-ui';
 import { G3_VIS, g3Hook } from './gods-3';
 import { GD } from './gods-data';
-import { note, near, onScreen, need, spark, heal } from './stats';
+import { note, noteSec, near, onScreen, need, spark, heal } from './stats';
 import { hurt, lvD } from './combat';
 import { add } from './spawn';
 import { mapAt } from './map';
@@ -17,7 +17,7 @@ import { sfx } from './audio';
 
 // ---------- 通用小件 ----------
 // 填一条闭合曲线：起点，后面每六个数是一段贝塞尔
-const g3Blob = (c: string, x: number, y: number, ...p: number[]) => {
+export const g3Blob = (c: string, x: number, y: number, ...p: number[]) => {
   g.fillStyle = c;
   g.beginPath();
   g.moveTo(x, y);
@@ -26,7 +26,7 @@ const g3Blob = (c: string, x: number, y: number, ...p: number[]) => {
   g.fill();
 };
 // 一条曲线描几层，做彩带、胡须
-const g3Strip = (layers: [string, number][], x: number, y: number, ...p: number[]) => {
+export const g3Strip = (layers: [string, number][], x: number, y: number, ...p: number[]) => {
   g.lineCap = 'round';
   for (const [c, w] of layers) {
     g.strokeStyle = c;
@@ -38,14 +38,14 @@ const g3Strip = (layers: [string, number][], x: number, y: number, ...p: number[
   }
 };
 // 笑弯的眼睛
-const g3Smile = (x: number, y: number, r: number, c = INK, w = 1.9) => arc(c, w, x, y + r * 0.6, r, 3.6, 5.82);
+export const g3Smile = (x: number, y: number, r: number, c = INK, w = 1.9) => arc(c, w, x, y + r * 0.6, r, 3.6, 5.82);
 // 圆亮眼
-const g3Eye = (x: number, y: number, r: number) => {
+export const g3Eye = (x: number, y: number, r: number) => {
   circ(x, y, r, INK);
   circ(x - r * 0.35, y - r * 0.4, r * 0.38, '#fff');
   circ(x + r * 0.4, y + r * 0.35, r * 0.18, '#fff');
 };
-const g3Blush = (x: number, y: number, r = 3.4) => ell(x, y, r, r * 0.65, '#ff8f8099');
+export const g3Blush = (x: number, y: number, r = 3.4) => ell(x, y, r, r * 0.65, '#ff8f8099');
 // 闪电小记号
 const g3Bolt = (x: number, y: number, k: number, c = '#fff27a') =>
   poly(
@@ -702,7 +702,7 @@ const g3TuArt = (dig: boolean) => {
 
 // ---------- 贴纸：福禄寿三星 ----------
 // 三位共用的袍子：深浅两层、云纹下摆、玉带、靴子
-const g3Robe = (deep: string, c: string, trim: string) => {
+export const g3Robe = (deep: string, c: string, trim: string) => {
   ell(-9, 45, 8, 4.4, '#2a1c1a');
   ell(9, 45, 8, 4.4, '#2a1c1a');
   g3Blob(deep, -15, 5, -20, 20, -25, 34, -31, 45, -12, 49, 12, 49, 31, 45, 25, 34, 20, 20, 15, 5);
@@ -1007,10 +1007,21 @@ const g3Glow = (rgb: string, a: number) =>
     g.fillStyle = l;
     g.fillRect(-64, -64, 128, 128);
   });
-const G3G = { white: g3Glow('255,252,205', 0.95), gold: g3Glow('255,214,90', 0.85), green: g3Glow('120,255,150', 0.8) };
-const g3Still = () => calm || qualNow() >= 2;
+export const G3G = {
+  white: g3Glow('255,252,205', 0.95),
+  gold: g3Glow('255,214,90', 0.85),
+  green: g3Glow('120,255,150', 0.8),
+};
+export const g3Still = () => calm || qualNow() >= 2;
 // 屏幕中上的大字提示（draw-overlay.ts）最高到哪儿，换成相对主角的高度。头顶的大家伙要让开它
 const g3NoteTop = () => -H * 0.16 - 36;
+// 请神亮相放哪儿，几位神明共用。平时站在主角头顶上方、台词气泡之上；有大字提示时再让高一些（气泡和顶栏的限时条之间很窄，
+// 只有大字在的时候才值得往上挪）。手机横屏太矮，头顶被顶栏和大字占满，改站在主角左边
+export function g3Spot() {
+  const note = P.note && P.note.t < noteSec(P.note.s);
+  if (innerHeight <= 520 && innerWidth > innerHeight) return { x: P.x - 235, y: P.y + (note ? 36 : -20) };
+  return { x: P.x, y: P.y + Math.max(note ? Math.min(-96, g3NoteTop()) - 50 : -154, 116 - H / 2) };
+}
 
 // ---------- 雷公电母 ----------
 // 头顶左右飘的两条短彩带，跟着时间摆
@@ -1303,22 +1314,21 @@ export function g3FuTop(s: any) {
     out = clamp((G3_VIS.fuShow - t) / 0.3, 0, 1),
     inn = clamp(t / 0.25, 0, 1),
     still = g3Still(),
-    // 站在头顶上方：脚下让给妖怪，下沿躲开大字和台词气泡；屏幕太矮时不顶出上沿
-    cy = P.y + Math.max(Math.min(-96, g3NoteTop()) - 50, 100 - H / 2);
+    { x: cx, y: cy } = g3Spot();
   if (out <= 0) return;
   g.globalAlpha = 0.5 * inn * out;
   g.save();
-  g.translate(P.x, cy);
+  g.translate(cx, cy);
   if (!calm) g.rotate(t * 0.5);
   stamp(g, g3Rays, 0, 0, 0.55 + 0.45 * inn);
   g.restore();
   g.globalAlpha = 0.85 * inn * out;
-  stamp(g, G3G.gold, P.x, cy, 1.9);
+  stamp(g, G3G.gold, cx, cy, 1.9);
   // 铜钱雨：后一半画在人后面
   const n = still ? 14 : 34,
     coin = (i: number) => {
       const u = calm ? hash(i, 61) : (t * (0.75 + 0.35 * hash(i, 63)) + hash(i, 61)) % 1,
-        x = P.x + (hash(i, 67) - 0.5) * 340,
+        x = cx + (hash(i, 67) - 0.5) * 340,
         y = cy - 110 + u * 300,
         fl = calm ? 1 : Math.abs(Math.cos(t * 7 + i));
       g.globalAlpha = out * inn * clamp((1 - u) * 4, 0, 1);
@@ -1336,7 +1346,7 @@ export function g3FuTop(s: any) {
     const pop = calm ? 1 : 1 + Math.sin(u * Math.PI) * 0.22,
       hop = still ? 0 : -Math.abs(Math.sin((t - d) * 7)) * 4;
     g.globalAlpha = out * u;
-    put(SP[key], P.x + dx, cy + dy + hop, (key === 'g3Lu' ? 1.02 : 0.92) * pop * (0.45 + 0.55 * u));
+    put(SP[key], cx + dx, cy + dy + hop, (key === 'g3Lu' ? 1.02 : 0.92) * pop * (0.45 + 0.55 * u));
   }
   for (let i = 0; i < n; i += 2) coin(i);
   g.globalAlpha = 1;

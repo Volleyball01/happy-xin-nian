@@ -308,7 +308,7 @@ const tests=[
   G.x("P.sh=2;P.rev=1;P.rage=1.69;P.fast=1.2544;GOD.laotian.go();use('crowd');edict();P.wx={k:'snow',t:12};P.nofood=T+40");
   const before=G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])');G.x('pause()');h=G.els.menu.innerHTML;
   eq(G.x('JSON.stringify([P.ps,P.bf,P.wp,P.hp,P.mhp,P.rage])'),before,'打开面板后的状态');
-  for(const t of['分身 35 秒','街坊 6 人 10 秒','官兵 8 人 40 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖保佑 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
+  for(const t of['分身 35 秒','街坊 6 人 10 秒','官兵 8 人 40 秒','下雪 12 秒','断食守岁 40 秒','护盾 2 层','妈祖渡海 1 次','伤害 ×1.69','妖怪加速 25%','天女散花','龙身'])ok(h.includes(t),`面板缺少「${t}」`);
   ok(!/undefined|NaN/.test(h),'面板里出现了 undefined 或 NaN');
 }],
 ['暂停面板：武器进化状态和换下武器的伤害',()=>{
@@ -2102,7 +2102,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 let failed=0;
