@@ -1484,7 +1484,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const G=quiet();G.x("P.wp={cracker:6,firework:6};P.ps={clock:1,bowl:1};setOpts(roll())");eq(G.x('opts.filter(o=>o.evo).length'),2,'两组放不下时整组给，不拆开');
   G.x("P.wp={skewer:6,cracker:6};P.ps={clock:1,rope:1};setOpts(roll())");eq(G.x('opts.filter(o=>o.evo).length'),3,'一组加一张');
   ok(G.x('dexHtml(true)').includes('或一挂鞭')&&G.x('dexHtml(true)').includes('或窜天猴'),'图鉴');
-  const L=create({seed:1});L.x("labSetup();labDo('wp','cracker',6);labDo('evo','cracker',2)");ok(L.els.menu.innerHTML.includes('<select')&&L.els.menu.innerHTML.includes('一挂鞭'),'练功房能选');L.x('labStart()');eq(L.x('P.evo.cracker'),2,'开练带上');
+  const L=create({seed:1});L.x("labSetup();labDo('wp','cracker',6);labDo('evo','cracker',2)");const on=()=>[...L.els.menu.innerHTML.matchAll(/data-key="cracker" data-ev="(\d)" checked/g)].map(m=>m[1]).join();eq(on(),'2','只勾一挂鞭');const tick=(ev,c)=>L.x(`labMenuChange({target:{dataset:{lab:'evo',key:'cracker',ev:'${ev}'},checked:${c}}})`);tick(1,true);eq(on(),'1','换成满堂红，另一个取消');tick(1,false);eq(on(),'','再点一下取消');tick(2,true);L.x('labStart()');eq(L.x('P.evo.cracker'),2,'开练带上');
   L.x("labOpen('config');labDo('evo','cracker',1)");eq(L.x('P.evo.cracker'),1,'局内换');L.x("labDo('evo','cracker',0)");eq(L.x('P.evo.cracker'),undefined,'取消');L.x("labDo('evo','cracker',2)");
   const L2=create({seed:2,storage:L.store});L2.x('labSetup()');eq(L2.x('labCfg.evo.cracker'),2,'记住');
 }],

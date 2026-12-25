@@ -408,7 +408,7 @@ function labStepper(kind: string, k: string, live: boolean) {
     const on = (live ? P.evo[k] : labCfg.evo[k]) || 0;
     const off = val === 6 ? '' : 'disabled';
     evo = WP[k].ev2
-      ? `<label class="lab-evo"><select data-lab="evo" data-key="${k}" aria-label="${name}的进化" ${off}>${[0, 1, 2].map(e => `<option value="${e}" ${e === on ? 'selected' : ''}>${e ? evoName(k, e) : '未进化'}</option>`).join('')}</select></label>`
+      ? `<div class="lab-evo two" role="group" aria-label="${name}的进化，二选一">${[1, 2].map(e => `<label><input type="checkbox" data-lab="evo" data-key="${k}" data-ev="${e}" ${e === on ? 'checked' : ''} ${off}>${evoName(k, e)}</label>`).join('')}</div>`
       : `<label class="lab-evo"><input type="checkbox" data-lab="evo" data-key="${k}" ${on ? 'checked' : ''} ${off}>已进化</label>`;
   }
   return `<div class="lab-it"><img alt="" src="${icon(k)}"><span class="lab-nm">${name}</span><div class="lab-st"><button type="button" data-lab="${kind}" data-key="${k}" data-dir="-1" ${val <= 0 ? 'disabled' : ''} aria-label="减">−</button><b>${val}</b><button type="button" data-lab="${kind}" data-key="${k}" data-dir="1" ${val >= max ? 'disabled' : ''} aria-label="加">+</button></div>${evo}</div>`;
@@ -1077,7 +1077,8 @@ function labMenuChange(e: any) {
   const t = e && e.target;
   if (!t || !t.dataset || t.dataset.lab === undefined) return;
   const d = t.dataset;
-  if (d.lab === 'evo') labDo('evo', d.key, t.type === 'checkbox' ? !!t.checked : Number(t.value));
+  if (d.lab === 'evo')
+    labDo('evo', d.key, t.checked ? Number(d.ev) || 1 : 0); // 两条进化二选一：勾一个，重画时另一个自动取消
   else if (d.lab === 'timemin') labDo('timemin', t.value);
   else if (d.lab === 'whenmin') labDo('whenmin', '', t.value);
 }
