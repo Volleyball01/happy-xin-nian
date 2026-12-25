@@ -13,6 +13,7 @@ import './morph-stilts-draw';
 import './morph-smith-draw';
 import './morph-chef-draw';
 import './morph-cub-draw';
+import './foes-1-art';
 import './foes-1-draw';
 import './foes-2-draw';
 import './gods-3-draw';

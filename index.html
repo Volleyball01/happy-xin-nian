@@ -4831,7 +4831,19 @@ var FOES = {
 			2
 		],
 		w: 3,
-		back: 230
+		back: 230,
+		flee: 142,
+		rush: {
+			cd: 4.5,
+			wind: .42,
+			run: .5,
+			sp: 2.3
+		},
+		cower: {
+			near: 55,
+			hold: .9,
+			time: 1.1
+		}
 	},
 	jinx: {
 		n: "倒霉鬼",
@@ -4845,11 +4857,12 @@ var FOES = {
 		],
 		w: 2,
 		r: 170,
-		luck: .4
+		luck: .4,
+		gift: .28
 	},
 	dice: {
 		n: "赌鬼",
-		d: "打倒它开骰子：可能掉宝贝，也可能是炸弹",
+		d: "打倒它开骰子：好点数掉铜钱或道具，坏点数变炸弹",
 		type: [
 			28,
 			56,
@@ -4858,7 +4871,15 @@ var FOES = {
 			2
 		],
 		w: 2,
-		good: .62
+		good: .62,
+		boom: {
+			roll: .7,
+			warn: .9,
+			cap: 6,
+			r: 88,
+			d: 22,
+			foe: 55
+		}
 	},
 	drunk: {
 		n: "酒鬼",
@@ -4871,7 +4892,13 @@ var FOES = {
 			2
 		],
 		w: 2.4,
-		wine: .12
+		wine: .12,
+		weave: {
+			cd: 3.4,
+			sway: .62,
+			sp: 1.9,
+			time: .46
+		}
 	},
 	sleepy: {
 		n: "瞌睡鬼",
@@ -4898,7 +4925,12 @@ var FOES = {
 			3
 		],
 		w: 1.2,
-		coins: 6
+		coins: 6,
+		leak: {
+			n: 2,
+			v: 1
+		},
+		run: .35
 	},
 	jiang: {
 		n: "拜年僵尸",
@@ -5113,651 +5145,6 @@ var wpick = (o, r = Math.random) => {
 	for (const n of k) if ((s -= o[n][0]) <= 0) return n;
 	return k[0];
 };
-
-// src/foes-1.ts
-var foes1 = () => ({});
-function foeGang() {}
-
-// src/happen4-data.ts
-var ACCT = {
-	sec: 35,
-	touch: 58,
-	sweet: .18,
-	atk: 1,
-	money: 30,
-	hp: 10,
-	rr: 2,
-	mood: 15
-};
-var POT = {
-	sec: 28,
-	r: 92,
-	heal: .025,
-	atk: 1.2,
-	first: 1.5,
-	every: 5,
-	n: 7,
-	from: 330,
-	dmg: .6,
-	coinMax: 25,
-	full: 6
-};
-var STOVE = {
-	sec: 32,
-	near: 60,
-	far: 240,
-	lo: .42,
-	hi: .72,
-	need: 6,
-	burn: 4,
-	meatHeal: .3,
-	fishCoin: 30,
-	riceP: 1,
-	rawCoin: 8,
-	smokeR: 290,
-	smokeStun: 3,
-	smokeD: 30,
-	smokeCoin: 10
-};
-var HUAPAO = {
-	sec: 35,
-	drop: 1.2,
-	touch: 34,
-	goal: 56,
-	n: 2,
-	hp: 5,
-	sp: 112,
-	flee: .55,
-	again: 5,
-	safe: 1.2,
-	coin: 35,
-	pend: 1,
-	heal: .15,
-	miss: 8
-};
-var SNOWBALL = {
-	sec: 20,
-	r0: 22,
-	r1: 64,
-	grow: .055,
-	dist: 1500,
-	hitR: 22,
-	d: 80,
-	elite: .25,
-	burst: 180,
-	coinMax: 20,
-	heal: .1,
-	wait: 2,
-	p: .55
-};
-var KIN = {
-	sec: 28,
-	near: 135,
-	gong: 1.6,
-	touch: 46,
-	sp: 46,
-	coin: 12,
-	reply: 16,
-	heal: .15
-};
-var KIN_ASK = [
-	[
-		"啥时候放假呀？",
-		"年兽放了我就放",
-		"您一发红包我就放",
-		"这孩子嘴真甜！"
-	],
-	[
-		"又长高啦？",
-		"是福气长高了",
-		"是您看我的眼光高了",
-		"哎哟，说得好！"
-	],
-	[
-		"吃了没呀？",
-		"就等您这顿呢",
-		"吃了，还能再吃三碗",
-		"能吃是福！"
-	],
-	[
-		"还认得我不？",
-		"认得！发红包最大方那位",
-		"认得，越活越年轻那位",
-		"哈哈哈算你认得！"
-	],
-	[
-		"穿这么少不冷啊？",
-		"心里热乎",
-		"院里打妖怪打热了",
-		"真精神！"
-	],
-	[
-		"春联贴了没？",
-		"贴了，可正了",
-		"就等您来夸呢",
-		"好好好，都好！"
-	]
-];
-var DUMP = {
-	sec: 30,
-	touch: 50,
-	swaps: 5,
-	show: 900,
-	gap: 460,
-	calmGap: 900,
-	coin: 40,
-	pend: 1,
-	heal: 30
-};
-var FEAST = {
-	need: 5,
-	from: 300,
-	to: 560,
-	sec: 22,
-	rise: 1.6,
-	dist: 155,
-	R: 96,
-	ring: 190,
-	base: .55,
-	gear: 3.6,
-	max: 7,
-	step: .62,
-	speed: 430,
-	life: .95,
-	d: 42,
-	elite: .25,
-	heal: .3,
-	coin: 25,
-	pend: 1
-};
-var FEAST_NAME = {
-	dumpling: "饺子",
-	laba: "腊八粥",
-	candy: "糖葫芦",
-	wine: "屠苏酒",
-	cake: "年糕",
-	pot: "火锅",
-	stove: "灶台菜",
-	chef: "拿手菜"
-};
-
-// src/quips.ts
-var QUIP_GAP = 20;
-var QUIP_AGAIN = 45;
-var QUIP_LIFE = 2.1;
-var QUIP_URGENT = [
-	"win",
-	"low",
-	"bossIn",
-	"bossKill"
-];
-var QUIP_LINES = {
-	lion: [
-		{
-			s: "狮子醒了，开工！",
-			c: ["start"]
-		},
-		{
-			s: "大妖怪也怕舞狮！",
-			c: ["bossKill"]
-		},
-		{
-			s: "腿软了，谁扶我一把？",
-			c: ["low"]
-		},
-		{
-			s: "吃饱才有力气耍狮！",
-			c: ["eat"]
-		},
-		{
-			s: "听我一声醒狮吼！",
-			c: ["ult"]
-		},
-		{
-			s: "一院子都扫干净了！",
-			c: ["many"]
-		},
-		{
-			s: "年兽来了，别眨眼！",
-			c: ["bossIn"]
-		},
-		{
-			s: "锣鼓敲响，过年啦！",
-			c: ["win"]
-		},
-		{
-			s: "过年就得热热闹闹！",
-			c: ["any"]
-		},
-		{
-			s: "红红火火，好运来！",
-			c: ["any"]
-		}
-	],
-	dragon: [
-		{
-			s: "龙抬头，开个好年！",
-			c: ["start"]
-		},
-		{
-			s: "龙身一摆，全放倒！",
-			c: ["bossKill"]
-		},
-		{
-			s: "哎呀，龙尾着火了！",
-			c: ["low"]
-		},
-		{
-			s: "吃口好的，龙更有劲！",
-			c: ["eat"]
-		},
-		{
-			s: "看我的龙腾四海！",
-			c: ["ult"]
-		},
-		{
-			s: "一条龙扫遍全村！",
-			c: ["many"]
-		},
-		{
-			s: "年兽？龙可不答应！",
-			c: ["bossIn"]
-		},
-		{
-			s: "今年龙头抬得高！",
-			c: ["win"]
-		},
-		{
-			s: "锣鼓一响，喜气洋洋！",
-			c: ["any"]
-		},
-		{
-			s: "甜甜蜜蜜，过好年！",
-			c: ["any"]
-		}
-	],
-	stilts: [
-		{
-			s: "站得高，看得远！",
-			c: ["start"]
-		},
-		{
-			s: "踩高跷也能踩怪兽！",
-			c: ["bossKill"]
-		},
-		{
-			s: "脚下滑，稳住稳住！",
-			c: ["low"]
-		},
-		{
-			s: "吃口年糕，再踩两圈！",
-			c: ["eat"]
-		},
-		{
-			s: "高跷一跺，震天响！",
-			c: ["ult"]
-		},
-		{
-			s: "一脚一个，全踩平！",
-			c: ["many"]
-		},
-		{
-			s: "年兽来了，踩它脑门！",
-			c: ["bossIn"]
-		},
-		{
-			s: "站得高，年过得好！",
-			c: ["win"]
-		},
-		{
-			s: "高高在上，好运连连！",
-			c: ["any"]
-		},
-		{
-			s: "热热闹闹，步步高升！",
-			c: ["any"]
-		}
-	],
-	smith: [
-		{
-			s: "炉火正旺，开工喽！",
-			c: ["start"]
-		},
-		{
-			s: "铁花一泼，怪兽开花！",
-			c: ["bossKill"]
-		},
-		{
-			s: "哎呀，火星子烫脚！",
-			c: ["low"]
-		},
-		{
-			s: "吃饱了才抡得动锤！",
-			c: ["eat"]
-		},
-		{
-			s: "铁花满天，给我亮！",
-			c: ["ult"]
-		},
-		{
-			s: "一锤下去，满地开花！",
-			c: ["many"]
-		},
-		{
-			s: "年兽也怕我的炉火！",
-			c: ["bossIn"]
-		},
-		{
-			s: "铁花照亮新一年！",
-			c: ["win"]
-		},
-		{
-			s: "红红火火，越打越旺！",
-			c: ["any"]
-		},
-		{
-			s: "热热闹闹，年味十足！",
-			c: ["any"]
-		}
-	],
-	chef: [
-		{
-			s: "起锅烧油，开整！",
-			c: ["start"]
-		},
-		{
-			s: "大菜上桌，拿下！",
-			c: ["bossKill"]
-		},
-		{
-			s: "哎哟，盐放多了！",
-			c: ["low"]
-		},
-		{
-			s: "嗯！这火候正好！",
-			c: ["eat"]
-		},
-		{
-			s: "猛火爆炒，走一个！",
-			c: ["ult"]
-		},
-		{
-			s: "一锅端，光盘行动！",
-			c: ["many"]
-		},
-		{
-			s: "年兽？正好缺人试菜！",
-			c: ["bossIn"]
-		},
-		{
-			s: "菜齐了，大家吃好！",
-			c: ["win"]
-		},
-		{
-			s: "颠勺全靠腕子活！",
-			c: ["any"]
-		},
-		{
-			s: "年年有余，顿顿有鱼！",
-			c: ["any"]
-		}
-	],
-	cub: [
-		{
-			s: "我不吓人，我守岁！",
-			c: ["start"]
-		},
-		{
-			s: "嘿嘿，我也挺厉害！",
-			c: ["bossKill"]
-		},
-		{
-			s: "呜……抱抱就好了！",
-			c: ["low"]
-		},
-		{
-			s: "过年的饭真香！",
-			c: ["eat"]
-		},
-		{
-			s: "看我学狮子，嗷！",
-			c: ["ult"]
-		},
-		{
-			s: "别跑呀，一起玩嘛！",
-			c: ["many"]
-		},
-		{
-			s: "咦，是爷爷来了！",
-			c: ["bossIn"]
-		},
-		{
-			s: "爷爷慢走，常回家！",
-			c: ["win"]
-		},
-		{
-			s: "灯笼红红，我捂着眼！",
-			c: ["any"]
-		},
-		{
-			s: "大家过年都要好好的！",
-			c: ["any"]
-		}
-	]
-};
-var quipCount = {};
-var quipPool = (cat) => (QUIP_LINES[P.ch] || []).filter((q) => q.c.includes(cat) || q.c.includes("any")).map((q) => q.s);
-function quipSay(cat) {
-	const pool = quipPool(cat);
-	if (!pool.length) return;
-	const key = P.ch + "|" + cat, n = quipCount[key] || 0;
-	quipCount[key] = n + 1;
-	P.quip = {
-		s: pool[n % pool.length],
-		t: T
-	};
-	P.quipAt = T;
-}
-function quipTrigger(cat) {
-	if (!P || !QUIP_LINES[P.ch]) return;
-	const seen = P.quipSeen || (P.quipSeen = {}), now = T - (P.quipAt ?? -1e9), urgent = QUIP_URGENT.includes(cat);
-	if (now < (urgent ? QUIP_LIFE + 1 : QUIP_GAP) || T - (seen[cat] ?? -1e9) < QUIP_AGAIN) return;
-	seen[cat] = T;
-	quipSay(cat);
-}
-function quipTick() {
-	if (P.quip && T - P.quip.t > QUIP_LIFE) P.quip = null;
-}
-function quipDraw(sz = 1) {
-	const q = P.quip;
-	if (!q) return;
-	const life = T - q.t;
-	if (life > QUIP_LIFE) {
-		P.quip = null;
-		return;
-	}
-	const alpha = Math.min(1, life * 8, (QUIP_LIFE - life) * 4);
-	if (alpha <= 0) return;
-	const bx = P.x, base = P.y - 66 * sz, h = 24;
-	g.save();
-	g.globalAlpha = alpha;
-	g.font = "700 13px system-ui,\"Microsoft YaHei\",sans-serif";
-	const mw = g.measureText(q.s).width, w = Math.min(190, (Number.isFinite(mw) ? mw : q.s.length * 13) + 18);
-	g.fillStyle = PAPER;
-	g.strokeStyle = RED;
-	g.lineWidth = 2;
-	g.beginPath();
-	g.roundRect(bx - w / 2, base - h, w, h, 10);
-	g.fill();
-	g.stroke();
-	g.beginPath();
-	g.moveTo(bx - 6, base);
-	g.lineTo(bx, base + 7);
-	g.lineTo(bx + 6, base);
-	g.closePath();
-	g.fillStyle = PAPER;
-	g.fill();
-	g.fillStyle = INK;
-	g.textAlign = "center";
-	g.textBaseline = "middle";
-	g.fillText(q.s, bx, base - h / 2 + 1);
-	g.restore();
-}
-
-// src/night.ts
-var MOOD = {
-	max: 100,
-	kill: .075,
-	killT: 200,
-	killP: 1.6,
-	hitRest: 5,
-	elite: 3,
-	boss: 6,
-	cai: 6,
-	riddle: 6,
-	roar: 12,
-	scareT: 20,
-	scareSp: .8,
-	scareHurt: 1.2
-};
-var MOOD_TXT = {
-	full: [
-		"灯火满院，红红火火！",
-		"满院灯火，年年有余！",
-		"家家灯火，岁岁平安！",
-		"灯火通明，喜气洋洋！"
-	],
-	scare: "灯火满院，年兽更怕了！",
-	hint: "打妖怪，院子就亮"
-};
-var moodFull = () => !!P.moodOn;
-function moodAdd(n) {
-	if (P.moodOn || !(n > 0)) return;
-	P.mood = Math.min(MOOD.max, P.mood + n);
-	if (P.mood >= MOOD.max) moodFill();
-}
-function moodFill() {
-	P.moodOn = true;
-	P.moodN++;
-	note(MOOD_TXT.full[(P.moodN - 1) % MOOD_TXT.full.length], 32);
-	sfx("full");
-	for (const b of BS) if (b.fin && b.hp > 0) scareBoss(b);
-}
-function moodRoar(n = MOOD.roar) {
-	const d = Math.min(P.mood, n);
-	if (d <= 0) return 0;
-	P.mood -= d;
-	P.moodOn = false;
-	say("年味 -" + Math.round(d), P.x, P.y - 58, "#ffb35c", 20);
-	return d;
-}
-function scareBoss(b, sec = MOOD.scareT) {
-	b.scare = Math.max(b.scare || 0, sec);
-	note(MOOD_TXT.scare, 32);
-}
-function moodBossIn(b) {
-	if (b.fin && P.moodOn) scareBoss(b);
-	else moodRoar();
-}
-function moodKill(e) {
-	if (e.boss) moodAdd(MOOD.boss);
-	else if (e.el > 2) moodAdd(MOOD.elite);
-	else if (T - P.moodHit >= MOOD.hitRest) moodAdd(MOOD.kill / (1 + (T / MOOD.killT) ** MOOD.killP));
-}
-var moodHint = () => T < 12 ? MOOD_TXT.hint : "";
-var SKY = [
-	[
-		0,
-		[
-			1,
-			.88,
-			.86
-		],
-		0,
-		1
-	],
-	[
-		100,
-		[
-			.96,
-			.78,
-			.76
-		],
-		.15,
-		.95
-	],
-	[
-		200,
-		[
-			.74,
-			.6,
-			.76
-		],
-		.45,
-		.55
-	],
-	[
-		320,
-		[
-			.46,
-			.5,
-			.82
-		],
-		.78,
-		.15
-	],
-	[
-		450,
-		[
-			.33,
-			.44,
-			.8
-		],
-		.94,
-		0
-	],
-	[
-		600,
-		[
-			.28,
-			.4,
-			.78
-		],
-		1,
-		0
-	]
-];
-var SKY_DAWN = [
-	[
-		1,
-		.95,
-		.86
-	],
-	0,
-	.35
-];
-function skyAt(t, dawn = false, sun = 0) {
-	if (dawn) return {
-		amb: SKY_DAWN[0],
-		night: SKY_DAWN[1],
-		dusk: SKY_DAWN[2]
-	};
-	let i = 0;
-	while (i < SKY.length - 2 && t >= SKY[i + 1][0]) i++;
-	const a = SKY[i], b = SKY[i + 1], q = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), mix = (x, y) => x + (y - x) * q;
-	const sky = {
-		amb: a[1].map((v, k) => mix(v, b[1][k])),
-		night: mix(a[2], b[2]),
-		dusk: mix(a[3], b[3])
-	};
-	if (!(sun > 0)) return sky;
-	const up = (x, y) => x + (y - x) * Math.min(1, sun);
-	return {
-		amb: sky.amb.map((v, k) => up(v, SKY_DAWN[0][k])),
-		night: up(sky.night, SKY_DAWN[1]),
-		dusk: up(sky.dusk, SKY_DAWN[2])
-	};
-}
 
 // src/gods-data.ts
 var GD = {
@@ -6228,6 +5615,322 @@ var gods1 = () => ({
 		top: (s) => godK1.art.erTop(s)
 	}
 });
+
+// src/upgrades.ts
+var wOpt = (k) => {
+	const L = P.wp[k] || 0, w = WP[k], s = SY.find((a) => a.includes(k) && P.wp[a[0] === k ? a[1] : a[0]] && !P.syn[SY.indexOf(a)] && a[0] !== a[1] && (a[0] === k || a[1] === k));
+	return {
+		k,
+		n: w.n,
+		tag: L ? `${L} → ${L + 1} 级` : "新武器",
+		d: L ? w.up[L - 1] : w.d,
+		dur: "整局",
+		hint: s ? `与「${WP[s[0] === k ? s[1] : s[0]].n}」都到 3 级触发「${s[2]}」` : P.ps[w.pair] ? "已有进化搭档" : `满级配「${PS[w.pair].n}」可进化`,
+		go() {
+			P.wp[k] = L + 1;
+			M.seen[k] = 1;
+			P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
+		}
+	};
+};
+var pOpt = (k) => {
+	const L = ps(k), o = Object.keys(P.wp).find((w) => WP[w].pair === k && !P.evo[w]);
+	let slot = "";
+	if (!L) {
+		const free = PS_SLOTS - Object.keys(P.ps).length, miss = Object.keys(P.wp).filter((w) => !P.evo[w] && !ps(WP[w].pair)).map((w) => `「${WP[w].n}」还缺「${PS[WP[w].pair].n}」`);
+		slot = free === 1 && !o && miss.length ? "最后一格，" + miss.join("，") : `宝物格还剩 ${free} 格`;
+	}
+	return {
+		k,
+		n: PS[k].n,
+		tag: L ? `${L} → ${L + 1} 级` : "新宝物",
+		d: PS[k].d,
+		dur: "整局",
+		slot,
+		hint: !L && o ? `「${WP[o].n}」的进化搭档` : "",
+		go() {
+			P.ps[k] = L + 1;
+			if (k === "dump") {
+				P.mhp += DUMP_HP;
+				P.hp += DUMP_HP;
+			}
+		}
+	};
+};
+var kOpt = (k) => {
+	const L = sk(k);
+	return {
+		k,
+		n: SK[k].n,
+		tag: SK[k].m > 1 && L ? `${L} → ${L + 1} 级` : "身手",
+		d: SK[k].d(L),
+		dur: "整局",
+		go() {
+			P.sk[k] = L + 1;
+			if (k === "roll2") P.chg++;
+		}
+	};
+};
+var uOpt = (k) => ({
+	k,
+	n: UP[k].n,
+	tag: u(k) ? `已有 ${u(k)} 层` : "小属性",
+	d: UP[k].d,
+	dur: "整局",
+	go() {
+		P.up[k] = u(k) + 1;
+		if (k === "hp") {
+			P.mhp += 15;
+			P.hp += 15;
+		}
+	}
+});
+var haveW = (k) => !WP[k].cost || M.wp[k] || P.daily || P.lab || P.ch === "smith" && k === "ironI";
+var evoOpt = (k, e) => ({
+	k: e === 2 ? WP[k].k2 : k,
+	evo: e,
+	n: evoName(k, e),
+	tag: WP[k].ev2 ? "进化二选一" : "武器进化",
+	d: evoDesc(k, e),
+	dur: "整局",
+	hint: `由「${WP[k].n}」进化`,
+	go() {
+		P.evo[k] = e;
+		sfx("evo");
+		note(evoName(k, e) + "！", 32);
+		if (Object.keys(P.evo).length >= 4) ach("evo");
+	}
+});
+function roll() {
+	const evo = [];
+	for (const k of Object.keys(P.wp)) {
+		if (!(P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair])) continue;
+		const group = (WP[k].ev2 ? [1, 2] : [1]).map((e) => evoOpt(k, e));
+		if (evo.length + group.length <= 3) evo.push(...group);
+	}
+	const wn = Object.keys(P.wp).length, pn = Object.keys(P.ps).length, pool = [];
+	for (const k in WP) {
+		const L = P.wp[k] || 0;
+		if (L ? L < WP_MAX : wn < WP_SLOTS && haveW(k)) pool.push([L ? 2.4 : 1.4, () => wOpt(k)]);
+	}
+	const want = new Set(Object.keys(P.wp).filter((k) => !P.evo[k]).map((k) => WP[k].pair));
+	for (const k in PS) {
+		const L = ps(k);
+		if (L ? L < PS_MAX : pn < PS_SLOTS) pool.push([L ? 1.1 : want.has(k) ? 2 : .8, () => pOpt(k)]);
+	}
+	const few = () => evo.length + pool.length < 3;
+	if (P.lv > 4 || few()) {
+		for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([.75, () => kOpt(k)]);
+	}
+	if (P.lv > 8 || few()) {
+		for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([.22, () => uOpt(k)]);
+	}
+	const out = evo.slice(0, 3);
+	while (out.length < 3 && pool.length) {
+		let s = rn.up() * pool.reduce((a, b) => a + b[0], 0), i = 0;
+		while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
+		out.push(pool.splice(i, 1)[0][1]());
+	}
+	if (out.length && zdCanUp() && P.lv >= ZD.from && zdLuck() < ZD.p) out.push(zdOpt());
+	return out.length ? out : fullOpts();
+}
+var fullOpts = () => [{
+	k: "dumpling",
+	n: "热饺子",
+	tag: "都升满了",
+	d: "回复 30% 生命",
+	dur: "立即生效",
+	go() {
+		heal(P.mhp * .3);
+	}
+}, {
+	k: "packet",
+	n: "红包",
+	tag: "都升满了",
+	d: "得 30 铜钱",
+	dur: "立即生效",
+	go() {
+		P.money += 30;
+	}
+}];
+function levelUp() {
+	P.pend--;
+	sfx("level");
+	const show = () => ask("升级了", touch ? "选一个" : `选一个，也可以按数字键 1 到 ${Math.max(3, opts.length)}`, opts, { acts: P.rr > 0 ? [[
+		`换一批（剩 ${P.rr} 次）`,
+		() => {
+			P.rr--;
+			setOpts(roll());
+			show();
+		},
+		1
+	]] : [] });
+	setOpts(roll());
+	show();
+}
+
+// src/happen4-data.ts
+var ACCT = {
+	sec: 35,
+	touch: 58,
+	sweet: .18,
+	atk: 1,
+	money: 30,
+	hp: 10,
+	rr: 2,
+	mood: 15
+};
+var POT = {
+	sec: 28,
+	r: 92,
+	heal: .025,
+	atk: 1.2,
+	first: 1.5,
+	every: 5,
+	n: 7,
+	from: 330,
+	dmg: .6,
+	coinMax: 25,
+	full: 6
+};
+var STOVE = {
+	sec: 32,
+	near: 60,
+	far: 240,
+	lo: .42,
+	hi: .72,
+	need: 6,
+	burn: 4,
+	meatHeal: .3,
+	fishCoin: 30,
+	riceP: 1,
+	rawCoin: 8,
+	smokeR: 290,
+	smokeStun: 3,
+	smokeD: 30,
+	smokeCoin: 10
+};
+var HUAPAO = {
+	sec: 35,
+	drop: 1.2,
+	touch: 34,
+	goal: 56,
+	n: 2,
+	hp: 5,
+	sp: 112,
+	flee: .55,
+	again: 5,
+	safe: 1.2,
+	coin: 35,
+	pend: 1,
+	heal: .15,
+	miss: 8
+};
+var SNOWBALL = {
+	sec: 20,
+	r0: 22,
+	r1: 64,
+	grow: .055,
+	dist: 1500,
+	hitR: 22,
+	d: 80,
+	elite: .25,
+	burst: 180,
+	coinMax: 20,
+	heal: .1,
+	wait: 2,
+	p: .55
+};
+var KIN = {
+	sec: 28,
+	near: 135,
+	gong: 1.6,
+	touch: 46,
+	sp: 46,
+	coin: 12,
+	reply: 16,
+	heal: .15
+};
+var KIN_ASK = [
+	[
+		"啥时候放假呀？",
+		"年兽放了我就放",
+		"您一发红包我就放",
+		"这孩子嘴真甜！"
+	],
+	[
+		"又长高啦？",
+		"是福气长高了",
+		"是您看我的眼光高了",
+		"哎哟，说得好！"
+	],
+	[
+		"吃了没呀？",
+		"就等您这顿呢",
+		"吃了，还能再吃三碗",
+		"能吃是福！"
+	],
+	[
+		"还认得我不？",
+		"认得！发红包最大方那位",
+		"认得，越活越年轻那位",
+		"哈哈哈算你认得！"
+	],
+	[
+		"穿这么少不冷啊？",
+		"心里热乎",
+		"院里打妖怪打热了",
+		"真精神！"
+	],
+	[
+		"春联贴了没？",
+		"贴了，可正了",
+		"就等您来夸呢",
+		"好好好，都好！"
+	]
+];
+var DUMP = {
+	sec: 30,
+	touch: 50,
+	swaps: 5,
+	show: 900,
+	gap: 460,
+	calmGap: 900,
+	coin: 40,
+	pend: 1,
+	heal: 30
+};
+var FEAST = {
+	need: 5,
+	from: 300,
+	to: 560,
+	sec: 22,
+	rise: 1.6,
+	dist: 155,
+	R: 96,
+	ring: 190,
+	base: .55,
+	gear: 3.6,
+	max: 7,
+	step: .62,
+	speed: 430,
+	life: .95,
+	d: 42,
+	elite: .25,
+	heal: .3,
+	coin: 25,
+	pend: 1
+};
+var FEAST_NAME = {
+	dumpling: "饺子",
+	laba: "腊八粥",
+	candy: "糖葫芦",
+	wine: "屠苏酒",
+	cake: "年糕",
+	pot: "火锅",
+	stove: "灶台菜",
+	chef: "拿手菜"
+};
 
 // src/rival.ts
 var RIV = {
@@ -6809,6 +6512,161 @@ function rivalSfx(k) {
 		].forEach((d) => drum(d + .2, true));
 		clang(.2);
 	}
+}
+
+// src/night.ts
+var MOOD = {
+	max: 100,
+	kill: .075,
+	killT: 200,
+	killP: 1.6,
+	hitRest: 5,
+	elite: 3,
+	boss: 6,
+	cai: 6,
+	riddle: 6,
+	roar: 12,
+	scareT: 20,
+	scareSp: .8,
+	scareHurt: 1.2
+};
+var MOOD_TXT = {
+	full: [
+		"灯火满院，红红火火！",
+		"满院灯火，年年有余！",
+		"家家灯火，岁岁平安！",
+		"灯火通明，喜气洋洋！"
+	],
+	scare: "灯火满院，年兽更怕了！",
+	hint: "打妖怪，院子就亮"
+};
+var moodFull = () => !!P.moodOn;
+function moodAdd(n) {
+	if (P.moodOn || !(n > 0)) return;
+	P.mood = Math.min(MOOD.max, P.mood + n);
+	if (P.mood >= MOOD.max) moodFill();
+}
+function moodFill() {
+	P.moodOn = true;
+	P.moodN++;
+	note(MOOD_TXT.full[(P.moodN - 1) % MOOD_TXT.full.length], 32);
+	sfx("full");
+	for (const b of BS) if (b.fin && b.hp > 0) scareBoss(b);
+}
+function moodRoar(n = MOOD.roar) {
+	const d = Math.min(P.mood, n);
+	if (d <= 0) return 0;
+	P.mood -= d;
+	P.moodOn = false;
+	say("年味 -" + Math.round(d), P.x, P.y - 58, "#ffb35c", 20);
+	return d;
+}
+function scareBoss(b, sec = MOOD.scareT) {
+	b.scare = Math.max(b.scare || 0, sec);
+	note(MOOD_TXT.scare, 32);
+}
+function moodBossIn(b) {
+	if (b.fin && P.moodOn) scareBoss(b);
+	else moodRoar();
+}
+function moodKill(e) {
+	if (e.boss) moodAdd(MOOD.boss);
+	else if (e.el > 2) moodAdd(MOOD.elite);
+	else if (T - P.moodHit >= MOOD.hitRest) moodAdd(MOOD.kill / (1 + (T / MOOD.killT) ** MOOD.killP));
+}
+var moodHint = () => T < 12 ? MOOD_TXT.hint : "";
+var SKY = [
+	[
+		0,
+		[
+			1,
+			.88,
+			.86
+		],
+		0,
+		1
+	],
+	[
+		100,
+		[
+			.96,
+			.78,
+			.76
+		],
+		.15,
+		.95
+	],
+	[
+		200,
+		[
+			.74,
+			.6,
+			.76
+		],
+		.45,
+		.55
+	],
+	[
+		320,
+		[
+			.46,
+			.5,
+			.82
+		],
+		.78,
+		.15
+	],
+	[
+		450,
+		[
+			.33,
+			.44,
+			.8
+		],
+		.94,
+		0
+	],
+	[
+		600,
+		[
+			.28,
+			.4,
+			.78
+		],
+		1,
+		0
+	]
+];
+var SKY_DAWN = [
+	[
+		1,
+		.95,
+		.86
+	],
+	0,
+	.35
+];
+function skyAt(t, dawn = false, sun = 0) {
+	if (dawn) return {
+		amb: SKY_DAWN[0],
+		night: SKY_DAWN[1],
+		dusk: SKY_DAWN[2]
+	};
+	let i = 0;
+	while (i < SKY.length - 2 && t >= SKY[i + 1][0]) i++;
+	const a = SKY[i], b = SKY[i + 1], q = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), mix = (x, y) => x + (y - x) * q;
+	const sky = {
+		amb: a[1].map((v, k) => mix(v, b[1][k])),
+		night: mix(a[2], b[2]),
+		dusk: mix(a[3], b[3])
+	};
+	if (!(sun > 0)) return sky;
+	const up = (x, y) => x + (y - x) * Math.min(1, sun);
+	return {
+		amb: sky.amb.map((v, k) => up(v, SKY_DAWN[0][k])),
+		night: up(sky.night, SKY_DAWN[1]),
+		dusk: up(sky.dusk, SKY_DAWN[2])
+	};
 }
 
 // src/map-water-data.ts
@@ -17268,6 +17126,254 @@ function happenScreen(cx, cy) {
 	if (P.hap?.hu != null) huScreen(T - P.hap.hu);
 }
 
+// src/events.ts
+function gods() {
+	const pool = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm) && godCan(k)), rn.up);
+	if (!P.daily && pool.slice(0, 3).every((k) => M.god[k])) {
+		const i = pool.findIndex((k) => !M.god[k]);
+		if (i > 0) pool.unshift(...pool.splice(i, 1));
+	}
+	const o = pool.slice(0, 3).map((k) => ({
+		k,
+		n: GOD[k].n,
+		tag: "神明",
+		d: GOD[k].d,
+		dur: GOD[k].dur,
+		go() {
+			M.god[k] = 1;
+			(P.gods ||= []).push(k);
+			GOD[k].go();
+			if (Object.keys(GOD).filter((q) => M.god[q]).length >= GOD_ACH) ach("god");
+			sfx("evo");
+		}
+	}));
+	ask("请神明", "选一位保佑你", o, P.flag === "nogod" && !P.gods ? { acts: [[
+		"不请了，守住 flag",
+		close,
+		1
+	]] } : {});
+}
+function shop() {
+	const f = 1 + T / 240, c = (n) => Math.round(n * f), own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < 6);
+	const fixW = (o) => {
+		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < 6);
+		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
+		return o.k;
+	};
+	const goods = [
+		{
+			k: "dumpling",
+			n: "热饺子一盘",
+			dur: "立即生效",
+			cost: c(12),
+			d: "生命回满",
+			go() {
+				P.hp = P.mhp;
+				dishAdd("dumpling");
+			}
+		},
+		{
+			k: "shield",
+			n: "门神画",
+			dur: "用掉才没",
+			cost: c(12),
+			d: "护盾 +3，最多 6 层",
+			go() {
+				P.sh = Math.min(6, P.sh + 3);
+			}
+		},
+		...up.length ? [{
+			k: up[rn.up() * up.length | 0],
+			n: "磨兵器",
+			dur: "整局",
+			cost: c(20),
+			mo: 1,
+			get d() {
+				return `「${WP[this.k].n}」直接 +1 级`;
+			},
+			go() {
+				P.wp[this.k]++;
+			}
+		}] : [],
+		{
+			k: "packet",
+			n: "请神香",
+			dur: "立即生效",
+			cost: c(32),
+			d: "马上请一位神明",
+			go() {
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "bowl",
+			n: "签筒",
+			dur: "用掉才没",
+			cost: c(9),
+			d: "换一批次数 +3",
+			go() {
+				P.rr += 3;
+			}
+		},
+		{
+			k: "crowd",
+			n: "换兵器",
+			cost: c(10),
+			d: "拿一件武器换另一件，等级不变",
+			dur: "整局",
+			swap: 1
+		}
+	];
+	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4).concat([]);
+	let list = keep;
+	const show = () => {
+		list = list.filter((o) => !o.mo || fixW(o));
+		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
+			"走了",
+			close,
+			1
+		]] });
+		if (list.some((o) => o.cost === (P.money | 0) + 1)) ach("poor1");
+	};
+	for (const o of list) {
+		const go = o.go;
+		o.go = () => {
+			if (o.swap) {
+				swap(show, () => {
+					P.money -= o.cost;
+					list = list.filter((q) => q !== o);
+					show();
+				});
+				return;
+			}
+			list = list.filter((q) => q !== o);
+			go.call(o);
+			show();
+		};
+	}
+	show();
+}
+function swap(back, done) {
+	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
+	if (!alt.length) return back();
+	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
+		k,
+		n: WP[k].n,
+		tag: P.wp[k] + " 级",
+		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
+		dur: "整局",
+		go() {
+			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
+			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
+				k: q,
+				n: WP[q].n,
+				tag: L + " 级",
+				d: WP[q].d,
+				dur: "整局",
+				go() {
+					delete P.wp[k];
+					delete P.evo[k];
+					P.wp[q] = L;
+					M.seen[q] = 1;
+					done();
+				}
+			})), { acts: [[
+				"不换了",
+				choose,
+				1
+			]] });
+		}
+	})), { acts: [[
+		"不换了",
+		back,
+		1
+	]] });
+	choose();
+}
+function gamble() {
+	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
+	const o = [
+		{
+			k: "curse",
+			n: "以命相搏",
+			tag: "生命上限 -35%",
+			dur: "整局",
+			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
+			go() {
+				P.cut = (P.cut || 0) + P.mhp * .35;
+				P.mhp *= .65;
+				P.hp = Math.min(P.hp, P.mhp);
+				if (big) P.wp[big] = 6;
+				else P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "捅马蜂窝",
+			tag: "敌人永久加速 12%",
+			dur: "整局",
+			d: "所有伤害永久 +30%",
+			go() {
+				P.fast = (P.fast || 1) * 1.12;
+				P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "断食守岁",
+			tag: `${DUR.nofood} 秒没有食物掉落`,
+			dur: `${DUR.nofood} 秒`,
+			d: "马上请一位神明，再得 30 铜钱",
+			go() {
+				P.nofood = T + DUR.nofood;
+				P.money += 30;
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "curse",
+			n: "引妖入院",
+			tag: "立刻来两圈小年兽",
+			dur: "立即生效",
+			d: "多选两次强化",
+			go() {
+				ring(26, 300);
+				ring(26, 380);
+				P.pend += 2;
+			}
+		}
+	];
+	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
+		"不赌了",
+		close,
+		1
+	]] });
+}
+function riddle() {
+	const r = RID[rn.up() * RID.length | 0];
+	ask("猜灯谜", r[0], shuf([
+		1,
+		2,
+		3
+	], rn.up).map((i) => ({
+		k: "mi",
+		n: r[i],
+		go() {
+			if (i === 1) {
+				M.rid++;
+				if (M.rid >= 10) ach("rid");
+				riddleWin();
+				moodAdd(MOOD.riddle);
+				sfx("evo");
+			} else {
+				riddleLose();
+				note(`错啦，是「${r[1]}」！妖怪来了`);
+				ring(22);
+			}
+		}
+	})), { html: riddleBar(SP.hlOn.url, SP.hlOff.url) });
+}
+
 // src/happen2.ts
 function coinPop(x, y, money, n = 8) {
 	P.money += money;
@@ -21897,6 +22003,329 @@ ${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : non
 </div>`;
 }
 
+// src/quips.ts
+var QUIP_GAP = 20;
+var QUIP_AGAIN = 45;
+var QUIP_LIFE = 2.1;
+var QUIP_URGENT = [
+	"win",
+	"low",
+	"bossIn",
+	"bossKill"
+];
+var QUIP_LINES = {
+	lion: [
+		{
+			s: "狮子醒了，开工！",
+			c: ["start"]
+		},
+		{
+			s: "大妖怪也怕舞狮！",
+			c: ["bossKill"]
+		},
+		{
+			s: "腿软了，谁扶我一把？",
+			c: ["low"]
+		},
+		{
+			s: "吃饱才有力气耍狮！",
+			c: ["eat"]
+		},
+		{
+			s: "听我一声醒狮吼！",
+			c: ["ult"]
+		},
+		{
+			s: "一院子都扫干净了！",
+			c: ["many"]
+		},
+		{
+			s: "年兽来了，别眨眼！",
+			c: ["bossIn"]
+		},
+		{
+			s: "锣鼓敲响，过年啦！",
+			c: ["win"]
+		},
+		{
+			s: "过年就得热热闹闹！",
+			c: ["any"]
+		},
+		{
+			s: "红红火火，好运来！",
+			c: ["any"]
+		}
+	],
+	dragon: [
+		{
+			s: "龙抬头，开个好年！",
+			c: ["start"]
+		},
+		{
+			s: "龙身一摆，全放倒！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎呀，龙尾着火了！",
+			c: ["low"]
+		},
+		{
+			s: "吃口好的，龙更有劲！",
+			c: ["eat"]
+		},
+		{
+			s: "看我的龙腾四海！",
+			c: ["ult"]
+		},
+		{
+			s: "一条龙扫遍全村！",
+			c: ["many"]
+		},
+		{
+			s: "年兽？龙可不答应！",
+			c: ["bossIn"]
+		},
+		{
+			s: "今年龙头抬得高！",
+			c: ["win"]
+		},
+		{
+			s: "锣鼓一响，喜气洋洋！",
+			c: ["any"]
+		},
+		{
+			s: "甜甜蜜蜜，过好年！",
+			c: ["any"]
+		}
+	],
+	stilts: [
+		{
+			s: "站得高，看得远！",
+			c: ["start"]
+		},
+		{
+			s: "踩高跷也能踩怪兽！",
+			c: ["bossKill"]
+		},
+		{
+			s: "脚下滑，稳住稳住！",
+			c: ["low"]
+		},
+		{
+			s: "吃口年糕，再踩两圈！",
+			c: ["eat"]
+		},
+		{
+			s: "高跷一跺，震天响！",
+			c: ["ult"]
+		},
+		{
+			s: "一脚一个，全踩平！",
+			c: ["many"]
+		},
+		{
+			s: "年兽来了，踩它脑门！",
+			c: ["bossIn"]
+		},
+		{
+			s: "站得高，年过得好！",
+			c: ["win"]
+		},
+		{
+			s: "高高在上，好运连连！",
+			c: ["any"]
+		},
+		{
+			s: "热热闹闹，步步高升！",
+			c: ["any"]
+		}
+	],
+	smith: [
+		{
+			s: "炉火正旺，开工喽！",
+			c: ["start"]
+		},
+		{
+			s: "铁花一泼，怪兽开花！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎呀，火星子烫脚！",
+			c: ["low"]
+		},
+		{
+			s: "吃饱了才抡得动锤！",
+			c: ["eat"]
+		},
+		{
+			s: "铁花满天，给我亮！",
+			c: ["ult"]
+		},
+		{
+			s: "一锤下去，满地开花！",
+			c: ["many"]
+		},
+		{
+			s: "年兽也怕我的炉火！",
+			c: ["bossIn"]
+		},
+		{
+			s: "铁花照亮新一年！",
+			c: ["win"]
+		},
+		{
+			s: "红红火火，越打越旺！",
+			c: ["any"]
+		},
+		{
+			s: "热热闹闹，年味十足！",
+			c: ["any"]
+		}
+	],
+	chef: [
+		{
+			s: "起锅烧油，开整！",
+			c: ["start"]
+		},
+		{
+			s: "大菜上桌，拿下！",
+			c: ["bossKill"]
+		},
+		{
+			s: "哎哟，盐放多了！",
+			c: ["low"]
+		},
+		{
+			s: "嗯！这火候正好！",
+			c: ["eat"]
+		},
+		{
+			s: "猛火爆炒，走一个！",
+			c: ["ult"]
+		},
+		{
+			s: "一锅端，光盘行动！",
+			c: ["many"]
+		},
+		{
+			s: "年兽？正好缺人试菜！",
+			c: ["bossIn"]
+		},
+		{
+			s: "菜齐了，大家吃好！",
+			c: ["win"]
+		},
+		{
+			s: "颠勺全靠腕子活！",
+			c: ["any"]
+		},
+		{
+			s: "年年有余，顿顿有鱼！",
+			c: ["any"]
+		}
+	],
+	cub: [
+		{
+			s: "我不吓人，我守岁！",
+			c: ["start"]
+		},
+		{
+			s: "嘿嘿，我也挺厉害！",
+			c: ["bossKill"]
+		},
+		{
+			s: "呜……抱抱就好了！",
+			c: ["low"]
+		},
+		{
+			s: "过年的饭真香！",
+			c: ["eat"]
+		},
+		{
+			s: "看我学狮子，嗷！",
+			c: ["ult"]
+		},
+		{
+			s: "别跑呀，一起玩嘛！",
+			c: ["many"]
+		},
+		{
+			s: "咦，是爷爷来了！",
+			c: ["bossIn"]
+		},
+		{
+			s: "爷爷慢走，常回家！",
+			c: ["win"]
+		},
+		{
+			s: "灯笼红红，我捂着眼！",
+			c: ["any"]
+		},
+		{
+			s: "大家过年都要好好的！",
+			c: ["any"]
+		}
+	]
+};
+var quipCount = {};
+var quipPool = (cat) => (QUIP_LINES[P.ch] || []).filter((q) => q.c.includes(cat) || q.c.includes("any")).map((q) => q.s);
+function quipSay(cat) {
+	const pool = quipPool(cat);
+	if (!pool.length) return;
+	const key = P.ch + "|" + cat, n = quipCount[key] || 0;
+	quipCount[key] = n + 1;
+	P.quip = {
+		s: pool[n % pool.length],
+		t: T
+	};
+	P.quipAt = T;
+}
+function quipTrigger(cat) {
+	if (!P || !QUIP_LINES[P.ch]) return;
+	const seen = P.quipSeen || (P.quipSeen = {}), now = T - (P.quipAt ?? -1e9), urgent = QUIP_URGENT.includes(cat);
+	if (now < (urgent ? QUIP_LIFE + 1 : QUIP_GAP) || T - (seen[cat] ?? -1e9) < QUIP_AGAIN) return;
+	seen[cat] = T;
+	quipSay(cat);
+}
+function quipTick() {
+	if (P.quip && T - P.quip.t > QUIP_LIFE) P.quip = null;
+}
+function quipDraw(sz = 1) {
+	const q = P.quip;
+	if (!q) return;
+	const life = T - q.t;
+	if (life > QUIP_LIFE) {
+		P.quip = null;
+		return;
+	}
+	const alpha = Math.min(1, life * 8, (QUIP_LIFE - life) * 4);
+	if (alpha <= 0) return;
+	const bx = P.x, base = P.y - 66 * sz, h = 24;
+	g.save();
+	g.globalAlpha = alpha;
+	g.font = "700 13px system-ui,\"Microsoft YaHei\",sans-serif";
+	const mw = g.measureText(q.s).width, w = Math.min(190, (Number.isFinite(mw) ? mw : q.s.length * 13) + 18);
+	g.fillStyle = PAPER;
+	g.strokeStyle = RED;
+	g.lineWidth = 2;
+	g.beginPath();
+	g.roundRect(bx - w / 2, base - h, w, h, 10);
+	g.fill();
+	g.stroke();
+	g.beginPath();
+	g.moveTo(bx - 6, base);
+	g.lineTo(bx, base + 7);
+	g.lineTo(bx + 6, base);
+	g.closePath();
+	g.fillStyle = PAPER;
+	g.fill();
+	g.fillStyle = INK;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(q.s, bx, base - h / 2 + 1);
+	g.restore();
+}
+
 // src/speed.ts
 var FAST = [
 	1,
@@ -22168,276 +22597,6 @@ function allies(dt) {
 		}
 	}
 	setAL(AL.filter((a) => a.t < a.l));
-}
-
-// src/ice.ts
-var ICE = {
-	go: 9,
-	turn: 2.6,
-	stop: 1.9,
-	fast: .3,
-	ramp: 1.4,
-	foe: 2.2,
-	foeSp: 1.15,
-	mark: 1.5
-};
-var iceOn = () => P.wx?.k === "snow";
-function iceMove(mx, my, v, dt) {
-	const now = Math.hypot(P.vx, P.vy), dot = now > 1 ? (P.vx * mx + P.vy * my) / now : 1, held = !!(mx || my);
-	P.iceRun = held && dot > .5 ? Math.min(1, (P.iceRun || 0) + dt / ICE.ramp) : Math.max(0, (P.iceRun || 0) - dt * 2);
-	const top = v * (1 + ICE.fast * P.iceRun), k = !held ? ICE.stop : dot > .3 ? ICE.go : ICE.turn, f = 1 - Math.exp(-k * dt);
-	P.vx += (mx * top - P.vx) * f;
-	P.vy += (my * top - P.vy) * f;
-	const L = P.iceTr ||= [];
-	if (now > v * .3 && (!held || dot < .75 || P.iceRun > .6)) L.push({
-		x: P.x,
-		y: P.y + 20,
-		a: Math.atan2(P.vy, P.vx),
-		t: T
-	});
-	while (L.length && (T - L[0].t > ICE.mark || L.length > 90)) L.shift();
-}
-function iceFoe(e, sx, sy, dt) {
-	const f = 1 - Math.exp(-ICE.foe * dt);
-	e.ix = (e.ix ?? sx) + (sx * ICE.foeSp - (e.ix ?? sx)) * f;
-	e.iy = (e.iy ?? sy) + (sy * ICE.foeSp - (e.iy ?? sy)) * f;
-	return [e.ix, e.iy];
-}
-function iceDraw() {
-	const L = P.iceTr;
-	if (!L?.length) return;
-	g.save();
-	g.lineCap = "round";
-	for (const [c, w, up] of [[
-		"#3f7f9c",
-		5,
-		0
-	], [
-		"#f4fdff",
-		2.5,
-		-1.5
-	]]) for (const s of [-8, 8]) for (let i = 1; i < L.length; i++) {
-		const a = L[i - 1], b = L[i], q = 1 - (T - b.t) / ICE.mark;
-		if (b.t - a.t > .1 || q <= 0) continue;
-		g.strokeStyle = c;
-		g.lineWidth = w;
-		g.globalAlpha = Math.min(.9, q * 1.4);
-		g.beginPath();
-		g.moveTo(a.x - Math.sin(a.a) * s, a.y + Math.cos(a.a) * s + up);
-		g.lineTo(b.x - Math.sin(b.a) * s, b.y + Math.cos(b.a) * s + up);
-		g.stroke();
-	}
-	g.restore();
-}
-
-// src/enemies.ts
-function shoot(x, y, a, v, d, r = 7) {
-	EB.push({
-		x,
-		y,
-		vx: Math.cos(a) * v,
-		vy: Math.sin(a) * v,
-		r,
-		d: endDmDmg(d),
-		t: 0
-	});
-}
-function bossAI(b, dt, dx, dy, m) {
-	const rage = b.hp < b.mhp * .5, D = P.df.dmg, sc = b.scare > 0 ? MOOD.scareSp : 1;
-	b.cd -= dt;
-	if (b.st === "aim") {
-		if (b.cd <= 0) {
-			b.st = "rush";
-			b.cd = .75;
-			sfx("dash");
-		}
-		return;
-	}
-	if (b.st === "rush") {
-		b.x += Math.cos(b.a) * 620 * sc * dt;
-		b.y += Math.sin(b.a) * 620 * sc * dt;
-		if (b.cd <= 0) {
-			b.st = "walk";
-			b.cd = rage ? 1.1 : 1.8;
-		}
-		return;
-	}
-	if (b.st === "spin") {
-		b.sa += dt * 3.1;
-		if ((b.sc -= dt) <= 0) {
-			b.sc = .09;
-			for (let i = 0; i < 3; i++) shoot(b.x, b.y, b.sa + i * TAU / 3, 165, 15 * D, 9);
-		}
-		if (b.cd <= 0) {
-			b.st = "walk";
-			b.cd = 1.4;
-		}
-		return;
-	}
-	const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? .6 : 1) * sc * (P.fast || 1);
-	b.x += dx / m * s * dt;
-	b.y += dy / m * s * dt;
-	if (b.cd <= 0) {
-		b.cd = rage ? 1.7 : 2.5;
-		const k = wpick(MOVE[b.k]);
-		if (k === "rush") {
-			b.st = "aim";
-			b.a = Math.atan2(dy, dx);
-			b.cd = .8;
-		}
-		if (k === "ring") {
-			const n = (b.k === "xi" ? 10 : 16) + (rage ? 6 : 0), o = R(0, 1);
-			for (let i = 0; i < n; i++) shoot(b.x, b.y, i / n * TAU + o, 150, (b.k === "xi" ? 9 : 16) * D, 9);
-			sfx("roar");
-		}
-		if (k === "spiral") {
-			b.st = "spin";
-			b.cd = 2.4;
-			b.sa = 0;
-			b.sc = 0;
-		}
-		if (k === "stomp") for (let i = 0; i < (rage ? 7 : 4); i++) HZ.push({
-			x: P.x + (i ? R(-190, 190) : 0),
-			y: P.y + (i ? R(-190, 190) : 0),
-			r: 68,
-			t: -i * .12,
-			l: 1,
-			d: endDmDmg(b.k === "king" ? 18 : 24),
-			hand: b.k === "king"
-		});
-		if (k === "bats") for (let i = 0; i < (b.k === "xi" ? 6 : 9); i++) add("bat", b.x + R(-70, 70), b.y + R(-70, 70));
-		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
-	}
-}
-function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe(), pr = 13 * size(), ice = iceOn();
-	foeFrame();
-	for (const e of [...E]) {
-		if (e.hp <= 0) continue;
-		e.t += dt;
-		e.fl -= dt;
-		if (e.skw > T - .1) continue;
-		const px = P.x - e.x, py = P.y - e.y, m = Math.hypot(px, py) || 1;
-		let dx = px, dy = py;
-		if (mist) {
-			dx = Math.cos(e.id * 2.4 + e.t * .4) * m;
-			dy = Math.sin(e.id * 2.4 + e.t * .4) * m;
-		}
-		if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m);
-		const fz = e.stun > 0;
-		e.stun -= dt;
-		e.root -= dt;
-		e.slow -= dt;
-		if (!e.boss && e.el > 2) {
-			if (e.stand > 0) {
-				e.stand -= dt;
-				e.wkx = e.wky = 0;
-				if (e.stand <= 0) {
-					e.stand = 0;
-					e.kbc = 0;
-				}
-			} else if (T - e.kbh <= KB_GAP) {
-				e.kbc += dt;
-				if (e.kbc >= KB_BUILD) {
-					e.stand = KB_STAND_T[Math.min(5, Math.max(0, u("kb") | 0))];
-					e.kbc = 0;
-					e.kbh = -1e9;
-					e.wkx = e.wky = 0;
-				}
-			} else e.kbc = 0;
-		}
-		if (e.boss) {
-			if (e.scare > 0) e.scare -= dt;
-			if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
-		} else {
-			let s = e.sp * wx * (e.slow > 0 ? .5 : 1) * (cake && m < 230 ? .25 : 1);
-			if (fz || e.root > 0) s = 0;
-			if (e.vx != null) {
-				if (s) {
-					const ff = (P.fast || 1) * (e.slow > 0 ? .5 : 1);
-					e.x += e.vx * dt * ff;
-					e.y += e.vy * dt * ff;
-				} else {
-					e.x += e.kx * dt;
-					e.y += e.ky * dt;
-				}
-				if (e.t > 16) e.vx = null;
-			} else {
-				if (e.k === "ghost" && !fz && !mist) {
-					e.cd -= dt;
-					if (m < 230) s = e.el > 2 ? 0 : m < 170 ? -s * .7 : 0;
-					if (e.cd <= 0 && m < 420) {
-						e.cd = 3;
-						const a = Math.atan2(dy, dx), n = e.el > 2 ? 7 : 1;
-						for (let i = 0; i < n; i++) shoot(e.x, e.y, a + (i - (n - 1) / 2) * .22, 150, (9 + T / 80) * P.df.dmg);
-					}
-				}
-				if (e.k === "bomber" && !fz) {
-					if (e.fuse) {
-						e.fuse -= dt;
-						s = 0;
-						if (e.fuse <= 0) {
-							e.hp = 0;
-							HZ.push({
-								x: e.x,
-								y: e.y,
-								r: 66,
-								t: 0,
-								l: .01,
-								d: endDmDmg(22)
-							});
-						}
-					} else if (m < 52 && !mist) {
-						e.fuse = .75;
-						HZ.push({
-							x: e.x,
-							y: e.y,
-							r: 66,
-							t: 0,
-							l: .75,
-							d: 0
-						});
-					}
-				}
-				if (e.k === "bat" && s) e.x += Math.sin(e.t * 5) * 22 * dt;
-				const rule = foeRule(e.k);
-				if (rule?.act && !fz && !(e.root > 0)) rule.act(e, dt, m);
-				let sx = dx / m * s, sy = dy / m * s;
-				if (rule?.move) [sx, sy] = rule.move(e, dt, dx / m, dy / m, m, s);
-				if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
-				e.x += (sx + e.kx + e.wkx) * dt;
-				e.y += (sy + e.ky + e.wky) * dt;
-			}
-			const f = Math.exp(-7 * dt);
-			e.kx *= f;
-			e.ky *= f;
-			e.wkx *= f;
-			e.wky *= f;
-			const c = grid.get(key(e.x, e.y));
-			if (c) for (let i = 0, n = 0; i < c.length && n < 5; i++) {
-				const o = c[i];
-				if (o === e) continue;
-				n++;
-				const ax = e.x - o.x, ay = e.y - o.y, q = ax * ax + ay * ay, rr = (e.r + o.r) * .85;
-				if (q < rr * rr && q > .01) {
-					const l = Math.sqrt(q), p = (rr - l) * 6 * dt / l * (e.el > 2 ? .1 : 1);
-					e.x += ax * p;
-					e.y += ay * p;
-				}
-			}
-			if (m > far) {
-				if (e.vx != null && e.t > 5) {
-					e.hp = 0;
-					continue;
-				}
-				if (e.vx == null) [e.x, e.y] = edge();
-			}
-		}
-		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1), 0, e.el > 2 ? "elite:" + e.k : e.k);
-		if (mode !== "play") return;
-	}
-	if (P.map) mapEnemies(dt);
-	setE(E.filter((e) => e.hp > 0));
 }
 
 // src/leftover.ts
@@ -22774,6 +22933,66 @@ function lfSkip(force = false, tap = false) {
 	}
 	lfEnd();
 	return true;
+}
+
+// src/ice.ts
+var ICE = {
+	go: 9,
+	turn: 2.6,
+	stop: 1.9,
+	fast: .3,
+	ramp: 1.4,
+	foe: 2.2,
+	foeSp: 1.15,
+	mark: 1.5
+};
+var iceOn = () => P.wx?.k === "snow";
+function iceMove(mx, my, v, dt) {
+	const now = Math.hypot(P.vx, P.vy), dot = now > 1 ? (P.vx * mx + P.vy * my) / now : 1, held = !!(mx || my);
+	P.iceRun = held && dot > .5 ? Math.min(1, (P.iceRun || 0) + dt / ICE.ramp) : Math.max(0, (P.iceRun || 0) - dt * 2);
+	const top = v * (1 + ICE.fast * P.iceRun), k = !held ? ICE.stop : dot > .3 ? ICE.go : ICE.turn, f = 1 - Math.exp(-k * dt);
+	P.vx += (mx * top - P.vx) * f;
+	P.vy += (my * top - P.vy) * f;
+	const L = P.iceTr ||= [];
+	if (now > v * .3 && (!held || dot < .75 || P.iceRun > .6)) L.push({
+		x: P.x,
+		y: P.y + 20,
+		a: Math.atan2(P.vy, P.vx),
+		t: T
+	});
+	while (L.length && (T - L[0].t > ICE.mark || L.length > 90)) L.shift();
+}
+function iceFoe(e, sx, sy, dt) {
+	const f = 1 - Math.exp(-ICE.foe * dt);
+	e.ix = (e.ix ?? sx) + (sx * ICE.foeSp - (e.ix ?? sx)) * f;
+	e.iy = (e.iy ?? sy) + (sy * ICE.foeSp - (e.iy ?? sy)) * f;
+	return [e.ix, e.iy];
+}
+function iceDraw() {
+	const L = P.iceTr;
+	if (!L?.length) return;
+	g.save();
+	g.lineCap = "round";
+	for (const [c, w, up] of [[
+		"#3f7f9c",
+		5,
+		0
+	], [
+		"#f4fdff",
+		2.5,
+		-1.5
+	]]) for (const s of [-8, 8]) for (let i = 1; i < L.length; i++) {
+		const a = L[i - 1], b = L[i], q = 1 - (T - b.t) / ICE.mark;
+		if (b.t - a.t > .1 || q <= 0) continue;
+		g.strokeStyle = c;
+		g.lineWidth = w;
+		g.globalAlpha = Math.min(.9, q * 1.4);
+		g.beginPath();
+		g.moveTo(a.x - Math.sin(a.a) * s, a.y + Math.cos(a.a) * s + up);
+		g.lineTo(b.x - Math.sin(b.a) * s, b.y + Math.cos(b.a) * s + up);
+		g.stroke();
+	}
+	g.restore();
 }
 
 // src/loot.ts
@@ -30958,525 +31177,6 @@ function over(win) {
 	});
 }
 
-// src/endless.ts
-var END_CFG = {
-	bossHpAt10: 30.4,
-	bossDmgAt10: 2.6,
-	dmgPerMin: .16,
-	returnTimes: [
-		900,
-		1200,
-		1500
-	],
-	returnExtra: [
-		[],
-		["xi"],
-		["xi", "king"]
-	],
-	preview: 5,
-	grace: .5,
-	dawnAt: 1800,
-	dm: {
-		bossEvery: 180,
-		hpPerMin: 1.6,
-		dmgPerMin: 1.5,
-		dashFull: 600,
-		shieldUntil: 300,
-		goldUntil: 600
-	}
-};
-var END_TXT = {
-	preview: (names) => `${names.join("、")} ${END_CFG.preview} 秒后返场！`,
-	dawnTitle: "天亮了",
-	dawnLead: "守岁到天明，妖怪四散而去。",
-	dmRule: "继续死斗后妖怪每分钟成倍变强，复活无效，翻滚无敌越来越短，直到倒下为止。",
-	dmTag: "死斗",
-	dmOverTitle: "死斗结束",
-	dmOverLead: (t) => `死斗撑了 ${t}，倒在了妖怪的爪下。`,
-	shieldOff: "护盾挡不住了",
-	goldOff: "金身失灵了",
-	settle: "结算本局",
-	settleTitle: "本局结算",
-	settleLead: "今年先守到这儿，战绩都记下了。",
-	giveUp: "见好就收",
-	giveUpTitle: "见好就收",
-	giveUpLead: "见好就收，落袋为安。",
-	restart: "再来一局",
-	backMenu: "回主菜单",
-	dawnContinue: "继续死斗"
-};
-function endState() {
-	const p = P;
-	if (!p.end) p.end = {
-		done: {},
-		previewed: {},
-		dmNext: 0,
-		dmPreview: false
-	};
-	return p.end;
-}
-var endAnnual = () => P.df === DF[2] ? "boss2" : "boss";
-function endBossHp(base, growNow) {
-	return P.won ? base * (growNow / END_CFG.bossHpAt10) : base;
-}
-function endBossDmg(base) {
-	if (!P.won) return base;
-	const m = T / 60;
-	return base * ((1 + m * END_CFG.dmgPerMin) / END_CFG.bossDmgAt10);
-}
-function endDmMin() {
-	return P.dm ? Math.max(0, (T - P.dm) / 60) : 0;
-}
-function endDmHpMul() {
-	return P.dm ? Math.pow(END_CFG.dm.hpPerMin, endDmMin()) : 1;
-}
-function endDmDmgMul() {
-	return P.dm ? Math.pow(END_CFG.dm.dmgPerMin, endDmMin()) : 1;
-}
-function endDmDmg(d) {
-	return P.dm ? d * endDmDmgMul() : d;
-}
-function endShieldOk() {
-	return !(P.dm && T - P.dm >= END_CFG.dm.shieldUntil);
-}
-function endGoldOk() {
-	return !(P.dm && T - P.dm >= END_CFG.dm.goldUntil);
-}
-function endRollInv(base) {
-	if (!P.dm) return base;
-	return base * Math.max(0, 1 - (T - P.dm) / END_CFG.dm.dashFull);
-}
-function endInfo(n, more = false) {
-	return [
-		["坚持时间", clock(T)],
-		["击退", P.kills],
-		["等级", P.lv],
-		...P.lab ? [] : [["压岁钱", `+${n}，共 ${M.money | 0}`]],
-		...P.daily ? [["每日得分", score()]] : [],
-		...flagRow(more),
-		...cardNote(),
-		...dmgs()
-	];
-}
-function endDawn() {
-	const n = settle(false);
-	ach("dawn");
-	const info = endInfo(n);
-	finaleStart("dawn", () => {
-		P.dawn = true;
-		setMode("over");
-		setOpts([]);
-		panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
-			html: briefHtml("dawn") + cardBox(),
-			info,
-			acts: [
-				[END_TXT.dawnContinue, endEnterDm],
-				[
-					"看合影",
-					() => ksOpen(true),
-					1
-				],
-				[
-					END_TXT.giveUp,
-					endDawnLeave,
-					1
-				]
-			]
-		});
-	});
-}
-function endDawnLeave() {
-	settle(false);
-	reset();
-	menu();
-}
-function endEnterDm() {
-	P.dm = P.lab ? Math.min(T, END_CFG.dawnAt) : T;
-	P.rev = 0;
-	P.inv = 2;
-	const s = endState();
-	s.dmNext = T + END_CFG.dm.bossEvery;
-	s.dmPreview = false;
-	setOpts([]);
-	setMode("play");
-	$("panel").hidden = true;
-}
-function endGiveUp() {
-	const n = settle(false);
-	setMode("over");
-	setOpts([]);
-	panel(P.won ? END_TXT.giveUpTitle : END_TXT.settleTitle, P.won ? END_TXT.giveUpLead : END_TXT.settleLead, {
-		html: briefHtml("quit") + cardBox(),
-		info: endInfo(n),
-		acts: [
-			[END_TXT.restart, () => begin(P.daily)],
-			[
-				"看合影",
-				() => ksOpen(!!P.won),
-				1
-			],
-			[
-				END_TXT.backMenu,
-				() => {
-					reset();
-					menu();
-				},
-				1
-			]
-		]
-	});
-}
-function endPauseAct() {
-	return [[
-		P.won ? END_TXT.giveUp : END_TXT.settle,
-		endGiveUp,
-		1
-	]];
-}
-function endlessTick(dt, spawnBoss) {
-	if (!P.won || P.winT > 0) return;
-	const s = endState();
-	if (P.dm) {
-		if (P.sh && !endShieldOk()) {
-			P.sh = 0;
-			note(END_TXT.shieldOff, 28);
-		}
-		if (P.bf.gold && !endGoldOk()) {
-			delete P.bf.gold;
-			note(END_TXT.goldOff, 28);
-		}
-		const kh = Math.pow(END_CFG.dm.hpPerMin, dt / 60);
-		const kd = Math.pow(END_CFG.dm.dmgPerMin, dt / 60);
-		for (const e of E) {
-			if (e.hp <= 0) continue;
-			e.mhp *= kh;
-			e.hp *= kh;
-			e.dmg *= kd;
-		}
-	}
-	if (!P.dawn && !P.dm && T >= END_CFG.dawnAt) {
-		endDawn();
-		return;
-	}
-	if (P.labNoSpawn) return;
-	const wt = P.wonAt ?? 0;
-	if (!P.dm) {
-		for (let i = 0; i < END_CFG.returnTimes.length; i++) {
-			if (s.done[i]) continue;
-			const at = END_CFG.returnTimes[i];
-			if (wt > at || T > at + END_CFG.grace) {
-				s.done[i] = 1;
-				continue;
-			}
-			if (!s.previewed[i] && T >= at - END_CFG.preview && T < at) {
-				s.previewed[i] = 1;
-				const names = [endAnnual(), ...END_CFG.returnExtra[i]].map((k) => ENAME[k] || k);
-				note(END_TXT.preview(names), 30);
-			}
-			if (T >= at) {
-				s.done[i] = 1;
-				const annual = endAnnual();
-				for (const k of [...END_CFG.returnExtra[i], annual]) {
-					const b = spawnBoss(k, true);
-					if (k === annual) b.ret = 1;
-				}
-			}
-		}
-		return;
-	}
-	if (!s.dmNext) s.dmNext = P.dm + END_CFG.dm.bossEvery;
-	if (!s.dmPreview && T >= s.dmNext - END_CFG.preview && T < s.dmNext) {
-		s.dmPreview = true;
-		note(END_TXT.preview([ENAME[endAnnual()]]), 30);
-	}
-	if (T >= s.dmNext) {
-		if (T <= s.dmNext + END_CFG.grace) {
-			const annual = endAnnual();
-			const b = spawnBoss(annual, true);
-			b.ret = 1;
-		}
-		s.dmNext += END_CFG.dm.bossEvery;
-		while (s.dmNext <= T) s.dmNext += END_CFG.dm.bossEvery;
-		s.dmPreview = false;
-	}
-}
-
-// src/hud.ts
-var moodS = "", ultS = "";
-function moodHud() {
-	const n = Math.floor(P.mood), h = mode === "menu" ? "" : moodHint(), s = n + (P.moodOn ? "f" : "") + h;
-	if (s === moodS) return;
-	moodS = s;
-	$("moodf").style.width = n + "%";
-	$("mood").className = P.moodOn ? "full" : "";
-	$("mood").setAttribute("aria-label", "年味 " + n);
-	$("moodh").hidden = !h;
-	$("moodh").textContent = h;
-}
-var bfS = "";
-function hud() {
-	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
-	const kept = (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : ""), slim = innerWidth <= 620;
-	$("lv").textContent = P.lv + " 级" + (slim ? kept : "");
-	$("time").textContent = clock(T) + (P.dm ? " " + END_TXT.dmTag : "");
-	$("time").className = P.dm ? "dm" : "";
-	$("kills").textContent = P.kills + " 击退";
-	$("cash").textContent = (P.money | 0) + " 铜钱";
-	moodHud();
-	cpHud();
-	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
-	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (slim ? "" : kept);
-	$("vig").className = P.sun > .5 ? "sun" : mode !== "menu" && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * .3 ? "low" : "";
-	document.body.classList.toggle("finale", P.winT > 0 || pcBusy());
-	document.body.classList.toggle("lantern", lfOn());
-	$("dash").className = P.chg ? "" : "cd";
-	$("ult").className = (P.ult >= 100 ? "full" : "") + (P.zo.k ? " zd" : "");
-	$("ultf").style.height = P.ult + "%";
-	if (ultS !== P.zo.k) {
-		ultS = P.zo.k;
-		const z = $("ultz");
-		z.hidden = !ultS;
-		if (ultS) z.src = icon(zdIcon(ultS));
-		$("ult").setAttribute("aria-label", ultS ? "大招：醒狮吼接" + ZOO[ultS].s : "大招");
-	}
-	const lt = $("labtag"), lb = $("labbtn");
-	if (lt) {
-		lt.hidden = !P.lab;
-		lt.textContent = P.lab ? "练功房" : "";
-	}
-	if (lb) lb.hidden = !P.lab || mode !== "play";
-	$("tourbtn").hidden = !P.lab || !P.tour || mode !== "play";
-	const b = BS.find((q) => q.k === "boss" || q.k === "boss2") || BS.at(-1);
-	$("boss").hidden = !b;
-	fearHud(b);
-	if (b) {
-		$("bn").textContent = b.n;
-		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
-	}
-	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + godLeft().map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "") + (P.map && mapNow().chip?.(icon) || "");
-	if (s !== bfS) $("bfs").innerHTML = bfS = s;
-}
-function slots() {
-	const S1 = (k, n, l, e) => `<span class="${e ? "evo" : ""}"><img alt="${n}" src="${icon(k)}"><small>${e ? "" : l}</small></span>`;
-	$("slots").innerHTML = Object.keys(P.wp).map((k) => S1(k, WP[k].n, P.wp[k], P.evo[k])).join("") + Object.keys(P.ps).map((k) => S1(k, PS[k].n, P.ps[k])).join("");
-	SY.forEach((s, i) => {
-		if (syn(i) && !P.syn[i]) {
-			P.syn[i] = 1;
-			note("连携：" + s[2], 32);
-			sfx("evo");
-		}
-	});
-}
-
-// src/panel.ts
-var opened = 0, pid = 0, after = null;
-function panel(t, l, { info = [], acts = [], html = "", back = null } = {}) {
-	pid++;
-	$("shut").hidden = !back;
-	$("shut").onclick = back;
-	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle || !!P.show?.done);
-	$("title").textContent = t;
-	$("lead").textContent = l;
-	$("lead").hidden = !l;
-	$("menu").innerHTML = html;
-	$("info").innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join("");
-	$("acts").innerHTML = "";
-	for (const [n, f, sub] of acts) {
-		const b = document.createElement("button");
-		b.textContent = n;
-		if (sub) b.className = "sub";
-		b.onclick = f;
-		$("acts").append(b);
-	}
-	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""} ${o.cls || ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
-	$("panel").hidden = false;
-	$("panel").scrollTop = 0;
-	$("menu").scrollTop = 0;
-	opened = performance.now();
-	setJoy(null);
-	P.dbuf = 0;
-}
-var panelBack = () => {
-	if ($("panel").hidden || $("shut").hidden || !$("shut").onclick) return false;
-	$("shut").onclick();
-	return true;
-};
-var close = () => {
-	setMode("play");
-	setOpts([]);
-	$("panel").hidden = true;
-	if (P.dm) guard();
-	else P.inv = Math.max(P.inv, .6);
-	slots();
-};
-function take(i) {
-	const o = opts[i];
-	if (!o || performance.now() - opened < 250 || o.cost > P.money) return;
-	if (o.cost && !o.swap) P.money -= o.cost;
-	const id = pid;
-	o.go();
-	slots();
-	if (id === pid) close();
-}
-var ask = (t, l, o, x) => {
-	setMode("pick");
-	setOpts(o);
-	panel(t, l, x);
-};
-
-// src/upgrades.ts
-var wOpt = (k) => {
-	const L = P.wp[k] || 0, w = WP[k], s = SY.find((a) => a.includes(k) && P.wp[a[0] === k ? a[1] : a[0]] && !P.syn[SY.indexOf(a)] && a[0] !== a[1] && (a[0] === k || a[1] === k));
-	return {
-		k,
-		n: w.n,
-		tag: L ? `${L} → ${L + 1} 级` : "新武器",
-		d: L ? w.up[L - 1] : w.d,
-		dur: "整局",
-		hint: s ? `与「${WP[s[0] === k ? s[1] : s[0]].n}」都到 3 级触发「${s[2]}」` : P.ps[w.pair] ? "已有进化搭档" : `满级配「${PS[w.pair].n}」可进化`,
-		go() {
-			P.wp[k] = L + 1;
-			M.seen[k] = 1;
-			P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
-		}
-	};
-};
-var pOpt = (k) => {
-	const L = ps(k), o = Object.keys(P.wp).find((w) => WP[w].pair === k && !P.evo[w]);
-	let slot = "";
-	if (!L) {
-		const free = PS_SLOTS - Object.keys(P.ps).length, miss = Object.keys(P.wp).filter((w) => !P.evo[w] && !ps(WP[w].pair)).map((w) => `「${WP[w].n}」还缺「${PS[WP[w].pair].n}」`);
-		slot = free === 1 && !o && miss.length ? "最后一格，" + miss.join("，") : `宝物格还剩 ${free} 格`;
-	}
-	return {
-		k,
-		n: PS[k].n,
-		tag: L ? `${L} → ${L + 1} 级` : "新宝物",
-		d: PS[k].d,
-		dur: "整局",
-		slot,
-		hint: !L && o ? `「${WP[o].n}」的进化搭档` : "",
-		go() {
-			P.ps[k] = L + 1;
-			if (k === "dump") {
-				P.mhp += DUMP_HP;
-				P.hp += DUMP_HP;
-			}
-		}
-	};
-};
-var kOpt = (k) => {
-	const L = sk(k);
-	return {
-		k,
-		n: SK[k].n,
-		tag: SK[k].m > 1 && L ? `${L} → ${L + 1} 级` : "身手",
-		d: SK[k].d(L),
-		dur: "整局",
-		go() {
-			P.sk[k] = L + 1;
-			if (k === "roll2") P.chg++;
-		}
-	};
-};
-var uOpt = (k) => ({
-	k,
-	n: UP[k].n,
-	tag: u(k) ? `已有 ${u(k)} 层` : "小属性",
-	d: UP[k].d,
-	dur: "整局",
-	go() {
-		P.up[k] = u(k) + 1;
-		if (k === "hp") {
-			P.mhp += 15;
-			P.hp += 15;
-		}
-	}
-});
-var haveW = (k) => !WP[k].cost || M.wp[k] || P.daily || P.lab || P.ch === "smith" && k === "ironI";
-var evoOpt = (k, e) => ({
-	k: e === 2 ? WP[k].k2 : k,
-	evo: e,
-	n: evoName(k, e),
-	tag: WP[k].ev2 ? "进化二选一" : "武器进化",
-	d: evoDesc(k, e),
-	dur: "整局",
-	hint: `由「${WP[k].n}」进化`,
-	go() {
-		P.evo[k] = e;
-		sfx("evo");
-		note(evoName(k, e) + "！", 32);
-		if (Object.keys(P.evo).length >= 4) ach("evo");
-	}
-});
-function roll() {
-	const evo = [];
-	for (const k of Object.keys(P.wp)) {
-		if (!(P.wp[k] === 6 && !P.evo[k] && P.ps[WP[k].pair])) continue;
-		const group = (WP[k].ev2 ? [1, 2] : [1]).map((e) => evoOpt(k, e));
-		if (evo.length + group.length <= 3) evo.push(...group);
-	}
-	const wn = Object.keys(P.wp).length, pn = Object.keys(P.ps).length, pool = [];
-	for (const k in WP) {
-		const L = P.wp[k] || 0;
-		if (L ? L < WP_MAX : wn < WP_SLOTS && haveW(k)) pool.push([L ? 2.4 : 1.4, () => wOpt(k)]);
-	}
-	const want = new Set(Object.keys(P.wp).filter((k) => !P.evo[k]).map((k) => WP[k].pair));
-	for (const k in PS) {
-		const L = ps(k);
-		if (L ? L < PS_MAX : pn < PS_SLOTS) pool.push([L ? 1.1 : want.has(k) ? 2 : .8, () => pOpt(k)]);
-	}
-	const few = () => evo.length + pool.length < 3;
-	if (P.lv > 4 || few()) {
-		for (const k in SK) if (sk(k) < SK[k].m && (!SK[k].req || sk(SK[k].req))) pool.push([.75, () => kOpt(k)]);
-	}
-	if (P.lv > 8 || few()) {
-		for (const k in UP) if (u(k) < UP[k].m && !(UP[k].no && u(UP[k].no))) pool.push([.22, () => uOpt(k)]);
-	}
-	const out = evo.slice(0, 3);
-	while (out.length < 3 && pool.length) {
-		let s = rn.up() * pool.reduce((a, b) => a + b[0], 0), i = 0;
-		while ((s -= pool[i][0]) > 0 && i < pool.length - 1) i++;
-		out.push(pool.splice(i, 1)[0][1]());
-	}
-	if (out.length && zdCanUp() && P.lv >= ZD.from && zdLuck() < ZD.p) out.push(zdOpt());
-	return out.length ? out : fullOpts();
-}
-var fullOpts = () => [{
-	k: "dumpling",
-	n: "热饺子",
-	tag: "都升满了",
-	d: "回复 30% 生命",
-	dur: "立即生效",
-	go() {
-		heal(P.mhp * .3);
-	}
-}, {
-	k: "packet",
-	n: "红包",
-	tag: "都升满了",
-	d: "得 30 铜钱",
-	dur: "立即生效",
-	go() {
-		P.money += 30;
-	}
-}];
-function levelUp() {
-	P.pend--;
-	sfx("level");
-	const show = () => ask("升级了", touch ? "选一个" : `选一个，也可以按数字键 1 到 ${Math.max(3, opts.length)}`, opts, { acts: P.rr > 0 ? [[
-		`换一批（剩 ${P.rr} 次）`,
-		() => {
-			P.rr--;
-			setOpts(roll());
-			show();
-		},
-		1
-	]] : [] });
-	setOpts(roll());
-	show();
-}
-
 // src/gods-2-draw.ts
 var g2Text = (t, x, y, size, c) => {
 	g.fillStyle = c;
@@ -32917,533 +32617,580 @@ var godLeft = () => Object.keys(P.gd || {}).filter((k) => GD[k].sec && !P.gd[k].
 	P.gd[k].l
 ]);
 
-// src/events.ts
-function gods() {
-	const pool = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm) && godCan(k)), rn.up);
-	if (!P.daily && pool.slice(0, 3).every((k) => M.god[k])) {
-		const i = pool.findIndex((k) => !M.god[k]);
-		if (i > 0) pool.unshift(...pool.splice(i, 1));
+// src/hud.ts
+var moodS = "", ultS = "";
+function moodHud() {
+	const n = Math.floor(P.mood), h = mode === "menu" ? "" : moodHint(), s = n + (P.moodOn ? "f" : "") + h;
+	if (s === moodS) return;
+	moodS = s;
+	$("moodf").style.width = n + "%";
+	$("mood").className = P.moodOn ? "full" : "";
+	$("mood").setAttribute("aria-label", "年味 " + n);
+	$("moodh").hidden = !h;
+	$("moodh").textContent = h;
+}
+var bfS = "";
+function hud() {
+	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
+	const kept = (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : ""), slim = innerWidth <= 620;
+	$("lv").textContent = P.lv + " 级" + (slim ? kept : "");
+	$("time").textContent = clock(T) + (P.dm ? " " + END_TXT.dmTag : "");
+	$("time").className = P.dm ? "dm" : "";
+	$("kills").textContent = P.kills + " 击退";
+	$("cash").textContent = (P.money | 0) + " 铜钱";
+	moodHud();
+	cpHud();
+	$("hpf").style.width = clamp(P.hp / P.mhp * 100, 0, 100) + "%";
+	$("hpt").textContent = Math.ceil(P.hp) + " / " + Math.round(P.mhp) + (slim ? "" : kept);
+	$("vig").className = P.sun > .5 ? "sun" : mode !== "menu" && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * .3 ? "low" : "";
+	document.body.classList.toggle("finale", P.winT > 0 || pcBusy());
+	document.body.classList.toggle("lantern", lfOn());
+	$("dash").className = P.chg ? "" : "cd";
+	$("ult").className = (P.ult >= 100 ? "full" : "") + (P.zo.k ? " zd" : "");
+	$("ultf").style.height = P.ult + "%";
+	if (ultS !== P.zo.k) {
+		ultS = P.zo.k;
+		const z = $("ultz");
+		z.hidden = !ultS;
+		if (ultS) z.src = icon(zdIcon(ultS));
+		$("ult").setAttribute("aria-label", ultS ? "大招：醒狮吼接" + ZOO[ultS].s : "大招");
 	}
-	const o = pool.slice(0, 3).map((k) => ({
-		k,
-		n: GOD[k].n,
-		tag: "神明",
-		d: GOD[k].d,
-		dur: GOD[k].dur,
-		go() {
-			M.god[k] = 1;
-			(P.gods ||= []).push(k);
-			GOD[k].go();
-			if (Object.keys(GOD).filter((q) => M.god[q]).length >= GOD_ACH) ach("god");
+	const lt = $("labtag"), lb = $("labbtn");
+	if (lt) {
+		lt.hidden = !P.lab;
+		lt.textContent = P.lab ? "练功房" : "";
+	}
+	if (lb) lb.hidden = !P.lab || mode !== "play";
+	$("tourbtn").hidden = !P.lab || !P.tour || mode !== "play";
+	const b = BS.find((q) => q.k === "boss" || q.k === "boss2") || BS.at(-1);
+	$("boss").hidden = !b;
+	fearHud(b);
+	if (b) {
+		$("bn").textContent = b.n;
+		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
+	}
+	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + godLeft().map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "") + (P.map && mapNow().chip?.(icon) || "");
+	if (s !== bfS) $("bfs").innerHTML = bfS = s;
+}
+function slots() {
+	const S1 = (k, n, l, e) => `<span class="${e ? "evo" : ""}"><img alt="${n}" src="${icon(k)}"><small>${e ? "" : l}</small></span>`;
+	$("slots").innerHTML = Object.keys(P.wp).map((k) => S1(k, WP[k].n, P.wp[k], P.evo[k])).join("") + Object.keys(P.ps).map((k) => S1(k, PS[k].n, P.ps[k])).join("");
+	SY.forEach((s, i) => {
+		if (syn(i) && !P.syn[i]) {
+			P.syn[i] = 1;
+			note("连携：" + s[2], 32);
 			sfx("evo");
 		}
-	}));
-	ask("请神明", "选一位保佑你", o, P.flag === "nogod" && !P.gods ? { acts: [[
-		"不请了，守住 flag",
-		close,
-		1
-	]] } : {});
-}
-function shop() {
-	const f = 1 + T / 240, c = (n) => Math.round(n * f), own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < 6);
-	const fixW = (o) => {
-		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < 6);
-		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
-		return o.k;
-	};
-	const goods = [
-		{
-			k: "dumpling",
-			n: "热饺子一盘",
-			dur: "立即生效",
-			cost: c(12),
-			d: "生命回满",
-			go() {
-				P.hp = P.mhp;
-				dishAdd("dumpling");
-			}
-		},
-		{
-			k: "shield",
-			n: "门神画",
-			dur: "用掉才没",
-			cost: c(12),
-			d: "护盾 +3，最多 6 层",
-			go() {
-				P.sh = Math.min(6, P.sh + 3);
-			}
-		},
-		...up.length ? [{
-			k: up[rn.up() * up.length | 0],
-			n: "磨兵器",
-			dur: "整局",
-			cost: c(20),
-			mo: 1,
-			get d() {
-				return `「${WP[this.k].n}」直接 +1 级`;
-			},
-			go() {
-				P.wp[this.k]++;
-			}
-		}] : [],
-		{
-			k: "packet",
-			n: "请神香",
-			dur: "立即生效",
-			cost: c(32),
-			d: "马上请一位神明",
-			go() {
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "bowl",
-			n: "签筒",
-			dur: "用掉才没",
-			cost: c(9),
-			d: "换一批次数 +3",
-			go() {
-				P.rr += 3;
-			}
-		},
-		{
-			k: "crowd",
-			n: "换兵器",
-			cost: c(10),
-			d: "拿一件武器换另一件，等级不变",
-			dur: "整局",
-			swap: 1
-		}
-	];
-	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4).concat([]);
-	let list = keep;
-	const show = () => {
-		list = list.filter((o) => !o.mo || fixW(o));
-		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
-			"走了",
-			close,
-			1
-		]] });
-		if (list.some((o) => o.cost === (P.money | 0) + 1)) ach("poor1");
-	};
-	for (const o of list) {
-		const go = o.go;
-		o.go = () => {
-			if (o.swap) {
-				swap(show, () => {
-					P.money -= o.cost;
-					list = list.filter((q) => q !== o);
-					show();
-				});
-				return;
-			}
-			list = list.filter((q) => q !== o);
-			go.call(o);
-			show();
-		};
-	}
-	show();
-}
-function swap(back, done) {
-	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
-	if (!alt.length) return back();
-	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
-		k,
-		n: WP[k].n,
-		tag: P.wp[k] + " 级",
-		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
-		dur: "整局",
-		go() {
-			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
-			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
-				k: q,
-				n: WP[q].n,
-				tag: L + " 级",
-				d: WP[q].d,
-				dur: "整局",
-				go() {
-					delete P.wp[k];
-					delete P.evo[k];
-					P.wp[q] = L;
-					M.seen[q] = 1;
-					done();
-				}
-			})), { acts: [[
-				"不换了",
-				choose,
-				1
-			]] });
-		}
-	})), { acts: [[
-		"不换了",
-		back,
-		1
-	]] });
-	choose();
-}
-function gamble() {
-	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
-	const o = [
-		{
-			k: "curse",
-			n: "以命相搏",
-			tag: "生命上限 -35%",
-			dur: "整局",
-			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
-			go() {
-				P.cut = (P.cut || 0) + P.mhp * .35;
-				P.mhp *= .65;
-				P.hp = Math.min(P.hp, P.mhp);
-				if (big) P.wp[big] = 6;
-				else P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "捅马蜂窝",
-			tag: "敌人永久加速 12%",
-			dur: "整局",
-			d: "所有伤害永久 +30%",
-			go() {
-				P.fast = (P.fast || 1) * 1.12;
-				P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "断食守岁",
-			tag: `${DUR.nofood} 秒没有食物掉落`,
-			dur: `${DUR.nofood} 秒`,
-			d: "马上请一位神明，再得 30 铜钱",
-			go() {
-				P.nofood = T + DUR.nofood;
-				P.money += 30;
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "curse",
-			n: "引妖入院",
-			tag: "立刻来两圈小年兽",
-			dur: "立即生效",
-			d: "多选两次强化",
-			go() {
-				ring(26, 300);
-				ring(26, 380);
-				P.pend += 2;
-			}
-		}
-	];
-	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
-		"不赌了",
-		close,
-		1
-	]] });
-}
-function riddle() {
-	const r = RID[rn.up() * RID.length | 0];
-	ask("猜灯谜", r[0], shuf([
-		1,
-		2,
-		3
-	], rn.up).map((i) => ({
-		k: "mi",
-		n: r[i],
-		go() {
-			if (i === 1) {
-				M.rid++;
-				if (M.rid >= 10) ach("rid");
-				riddleWin();
-				moodAdd(MOOD.riddle);
-				sfx("evo");
-			} else {
-				riddleLose();
-				note(`错啦，是「${r[1]}」！妖怪来了`);
-				ring(22);
-			}
-		}
-	})), { html: riddleBar(SP.hlOn.url, SP.hlOff.url) });
+	});
 }
 
-// src/spawn.ts
-var grow = () => {
+// src/panel.ts
+var opened = 0, pid = 0, after = null;
+function panel(t, l, { info = [], acts = [], html = "", back = null } = {}) {
+	pid++;
+	$("shut").hidden = !back;
+	$("shut").onclick = back;
+	$("panel").classList.toggle("dawn", t === END_TXT.dawnTitle || !!P.show?.done);
+	$("title").textContent = t;
+	$("lead").textContent = l;
+	$("lead").hidden = !l;
+	$("menu").innerHTML = html;
+	$("info").innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join("");
+	$("acts").innerHTML = "";
+	for (const [n, f, sub] of acts) {
+		const b = document.createElement("button");
+		b.textContent = n;
+		if (sub) b.className = "sub";
+		b.onclick = f;
+		$("acts").append(b);
+	}
+	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""} ${o.cls || ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
+	$("panel").hidden = false;
+	$("panel").scrollTop = 0;
+	$("menu").scrollTop = 0;
+	opened = performance.now();
+	setJoy(null);
+	P.dbuf = 0;
+}
+var panelBack = () => {
+	if ($("panel").hidden || $("shut").hidden || !$("shut").onclick) return false;
+	$("shut").onclick();
+	return true;
+};
+var close = () => {
+	setMode("play");
+	setOpts([]);
+	$("panel").hidden = true;
+	if (P.dm) guard();
+	else P.inv = Math.max(P.inv, .6);
+	slots();
+};
+function take(i) {
+	const o = opts[i];
+	if (!o || performance.now() - opened < 250 || o.cost > P.money) return;
+	if (o.cost && !o.swap) P.money -= o.cost;
+	const id = pid;
+	o.go();
+	slots();
+	if (id === pid) close();
+}
+var ask = (t, l, o, x) => {
+	setMode("pick");
+	setOpts(o);
+	panel(t, l, x);
+};
+
+// src/endless.ts
+var END_CFG = {
+	bossHpAt10: 30.4,
+	bossDmgAt10: 2.6,
+	dmgPerMin: .16,
+	returnTimes: [
+		900,
+		1200,
+		1500
+	],
+	returnExtra: [
+		[],
+		["xi"],
+		["xi", "king"]
+	],
+	preview: 5,
+	grace: .5,
+	dawnAt: 1800,
+	dm: {
+		bossEvery: 180,
+		hpPerMin: 1.6,
+		dmgPerMin: 1.5,
+		dashFull: 600,
+		shieldUntil: 300,
+		goldUntil: 600
+	}
+};
+var END_TXT = {
+	preview: (names) => `${names.join("、")} ${END_CFG.preview} 秒后返场！`,
+	dawnTitle: "天亮了",
+	dawnLead: "守岁到天明，妖怪四散而去。",
+	dmRule: "继续死斗后妖怪每分钟成倍变强，复活无效，翻滚无敌越来越短，直到倒下为止。",
+	dmTag: "死斗",
+	dmOverTitle: "死斗结束",
+	dmOverLead: (t) => `死斗撑了 ${t}，倒在了妖怪的爪下。`,
+	shieldOff: "护盾挡不住了",
+	goldOff: "金身失灵了",
+	settle: "结算本局",
+	settleTitle: "本局结算",
+	settleLead: "今年先守到这儿，战绩都记下了。",
+	giveUp: "见好就收",
+	giveUpTitle: "见好就收",
+	giveUpLead: "见好就收，落袋为安。",
+	restart: "再来一局",
+	backMenu: "回主菜单",
+	dawnContinue: "继续死斗"
+};
+function endState() {
+	const p = P;
+	if (!p.end) p.end = {
+		done: {},
+		previewed: {},
+		dmNext: 0,
+		dmPreview: false
+	};
+	return p.end;
+}
+var endAnnual = () => P.df === DF[2] ? "boss2" : "boss";
+function endBossHp(base, growNow) {
+	return P.won ? base * (growNow / END_CFG.bossHpAt10) : base;
+}
+function endBossDmg(base) {
+	if (!P.won) return base;
 	const m = T / 60;
-	return 1 + m * .24 + m * m * .07 + m * m * m * .02;
-};
-function add(k, x, y, o = {}) {
-	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
-	if (mode === "play") M.seen[k] = 1;
-	if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
-	const e = {
-		k,
-		x,
-		y,
-		hp: h * q,
-		mhp: h * q,
-		sp: s * R(.88, 1.12) * (1 + m * .03) * P.df.sp,
-		dmg: d * (1 + m * .16) * P.df.dmg * endDmDmgMul(),
-		r: r * (o.z || 1),
-		xp,
-		z: o.z || 1,
-		el: o.el || 0,
-		fl: 0,
-		kx: 0,
-		ky: 0,
-		wkx: 0,
-		wky: 0,
-		kbc: 0,
-		kbh: -1e9,
-		stand: 0,
-		t: R(0, 9),
-		cd: R(1, 3),
-		lh: 0,
-		dh: 0,
-		stun: 0,
-		root: 0,
-		slow: 0,
-		id: nextId(),
-		vx: o.vx,
-		vy: o.vy
-	};
-	E.push(e);
-	foeBorn(e);
-	return e;
+	return base * ((1 + m * END_CFG.dmgPerMin) / END_CFG.bossDmgAt10);
 }
-function edge() {
-	const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 40;
-	const x = P.x + Math.cos(a) * q, y = P.y + Math.sin(a) * q;
-	return P.map ? mapPut(x, y) : [x, y];
+function endDmMin() {
+	return P.dm ? Math.max(0, (T - P.dm) / 60) : 0;
 }
-function choose() {
-	const t = T;
-	return wpick({
-		nian: [10],
-		bat: [t > 50 ? 5 + t / 120 : 0],
-		ghost: [t > 130 ? 2 + t / 200 : 0],
-		stone: [t > 210 ? (t - 150) / 130 : 0],
-		bomber: [t > 300 ? 2.4 : 0],
-		...foeWeights()
-	}, rn.en);
+function endDmHpMul() {
+	return P.dm ? Math.pow(END_CFG.dm.hpPerMin, endDmMin()) : 1;
 }
-function bossIn(k, keep) {
-	const c = {
-		xi: [
-			"夕",
-			4500,
-			86,
-			15,
-			44
-		],
-		king: [
-			"祟",
-			24e3,
-			62,
-			22,
-			54
-		],
-		boss: [
-			"年兽",
-			11e4,
-			76,
-			26,
-			56
-		],
-		boss2: [
-			"年兽真身",
-			7e4,
-			98,
-			30,
-			56
-		]
-	}[k];
-	M.seen[k] = 1;
-	if (k === "boss" && !keep && !P.won) {
-		setE([]);
-		setBS([]);
-	}
-	const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k), b = {
-		k,
-		n: c[0],
-		boss: 1,
-		fin: k === "boss" || k === "boss2",
-		x: P.x,
-		y: P.y - H / 2 - 110,
-		hp,
-		mhp: hp,
-		sp: c[2] * P.df.sp,
-		dmg: endBossDmg(c[3] * P.df.dmg) * endDmDmgMul(),
-		r: c[4],
-		xp: 0,
-		z: 1,
-		fl: 0,
-		kx: 0,
-		ky: 0,
-		t: 0,
-		cd: 2.4,
-		lh: 0,
-		dh: 0,
-		stun: 0,
-		root: 0,
-		slow: 0,
-		id: nextId(),
-		no: P.bossN = (P.bossN || 0) + 1,
-		st: "walk",
-		bt: T
-	};
-	BS.push(b);
-	E.push(b);
-	if (P.sweet) {
-		P.sweet = 0;
-		b.sweet = 1;
-		b.hp = b.mhp = hp * (1 - ACCT.sweet);
-		note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
-	} else note(k === "king" ? SUI.inNote : c[0] + "来了！", 34);
-	moodBossIn(b);
-	sfx("roar");
-	P.shake = .8;
-	if (k === "boss" || k === "boss2") quipTrigger("bossIn");
-	return b;
+function endDmDmgMul() {
+	return P.dm ? Math.pow(END_CFG.dm.dmgPerMin, endDmMin()) : 1;
 }
-var ring = (n = 26, r = 300) => {
-	for (let i = 0; i < n; i++) {
-		const a = i / n * TAU;
-		add("nian", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
-	}
-};
-function threat(k) {
-	if (k === "swarm") {
-		note("蝙蝠群来了");
-		const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 60;
-		for (let i = 0; i < 18 + T / 18; i++) {
-			const s = R(-190, 190), b = q + R(0, 170);
-			add("bat", P.x + Math.cos(a) * b - Math.sin(a) * s, P.y + Math.sin(a) * b + Math.cos(a) * s, {
-				vx: -Math.cos(a) * 165,
-				vy: -Math.sin(a) * 165
-			});
-		}
-	} else if (k === "ring") {
-		note("被包围了");
-		ring();
-	} else if (k === "elite") {
-		note("精英出现，打败它请神明");
-		add([
-			"stone",
-			"nian",
-			"ghost"
-		][rn.en() * 3 | 0], ...edge(), {
-			el: T > 440 ? 15 : T > 240 ? 11 : 6,
-			z: 2
+function endDmDmg(d) {
+	return P.dm ? d * endDmDmgMul() : d;
+}
+function endShieldOk() {
+	return !(P.dm && T - P.dm >= END_CFG.dm.shieldUntil);
+}
+function endGoldOk() {
+	return !(P.dm && T - P.dm >= END_CFG.dm.goldUntil);
+}
+function endRollInv(base) {
+	if (!P.dm) return base;
+	return base * Math.max(0, 1 - (T - P.dm) / END_CFG.dm.dashFull);
+}
+function endInfo(n, more = false) {
+	return [
+		["坚持时间", clock(T)],
+		["击退", P.kills],
+		["等级", P.lv],
+		...P.lab ? [] : [["压岁钱", `+${n}，共 ${M.money | 0}`]],
+		...P.daily ? [["每日得分", score()]] : [],
+		...flagRow(more),
+		...cardNote(),
+		...dmgs()
+	];
+}
+function endDawn() {
+	const n = settle(false);
+	ach("dawn");
+	const info = endInfo(n);
+	finaleStart("dawn", () => {
+		P.dawn = true;
+		setMode("over");
+		setOpts([]);
+		panel(END_TXT.dawnTitle, `${END_TXT.dawnLead} ${END_TXT.dmRule}`, {
+			html: briefHtml("dawn") + cardBox(),
+			info,
+			acts: [
+				[END_TXT.dawnContinue, endEnterDm],
+				[
+					"看合影",
+					() => ksOpen(true),
+					1
+				],
+				[
+					END_TXT.giveUp,
+					endDawnLeave,
+					1
+				]
+			]
 		});
-	} else if (k === "gang") /* @__PURE__ */ foeGang();
-	else if (k === "night") foeNight();
-	else if (k === "mirror") foeMirror();
-	else bossIn(k);
+	});
 }
-function fortune(k) {
-	if (k === "snow") {
-		P.wx = {
-			k,
-			t: DUR.wx
-		};
-		note("下雪了！越跑越快，刹不住脚");
+function endDawnLeave() {
+	settle(false);
+	reset();
+	menu();
+}
+function endEnterDm() {
+	P.dm = P.lab ? Math.min(T, END_CFG.dawnAt) : T;
+	P.rev = 0;
+	P.inv = 2;
+	const s = endState();
+	s.dmNext = T + END_CFG.dm.bossEvery;
+	s.dmPreview = false;
+	setOpts([]);
+	setMode("play");
+	$("panel").hidden = true;
+}
+function endGiveUp() {
+	const n = settle(false);
+	setMode("over");
+	setOpts([]);
+	panel(P.won ? END_TXT.giveUpTitle : END_TXT.settleTitle, P.won ? END_TXT.giveUpLead : END_TXT.settleLead, {
+		html: briefHtml("quit") + cardBox(),
+		info: endInfo(n),
+		acts: [
+			[END_TXT.restart, () => begin(P.daily)],
+			[
+				"看合影",
+				() => ksOpen(!!P.won),
+				1
+			],
+			[
+				END_TXT.backMenu,
+				() => {
+					reset();
+					menu();
+				},
+				1
+			]
+		]
+	});
+}
+function endPauseAct() {
+	return [[
+		P.won ? END_TXT.giveUp : END_TXT.settle,
+		endGiveUp,
+		1
+	]];
+}
+function endlessTick(dt, spawnBoss) {
+	if (!P.won || P.winT > 0) return;
+	const s = endState();
+	if (P.dm) {
+		if (P.sh && !endShieldOk()) {
+			P.sh = 0;
+			note(END_TXT.shieldOff, 28);
+		}
+		if (P.bf.gold && !endGoldOk()) {
+			delete P.bf.gold;
+			note(END_TXT.goldOff, 28);
+		}
+		const kh = Math.pow(END_CFG.dm.hpPerMin, dt / 60);
+		const kd = Math.pow(END_CFG.dm.dmgPerMin, dt / 60);
+		for (const e of E) {
+			if (e.hp <= 0) continue;
+			e.mhp *= kh;
+			e.hp *= kh;
+			e.dmg *= kd;
+		}
+	}
+	if (!P.dawn && !P.dm && T >= END_CFG.dawnAt) {
+		endDawn();
 		return;
 	}
-	if (k === "mid") {
-		P.wx = {
-			k,
-			t: DUR.wx
-		};
-		note("子时到，妖怪更凶，经验翻倍");
-		return;
-	}
-	const a = rn.ev() * TAU, o = {
-		k,
-		x: P.x + Math.cos(a) * 290,
-		y: P.y + Math.sin(a) * 290,
-		t: 0,
-		l: 45,
-		p: 0
-	};
-	OB.push(o);
-	note({
-		cai: "采青！站进圈里撑 8 秒",
-		market: "年货摊开张了",
-		gamble: "灶王爷摆了赌局",
-		riddle: "有人挂出了灯谜"
-	}[k]);
-}
-var ENDLESS_THREAT = [
-	"swarm",
-	"ring",
-	"elite",
-	"elite",
-	"xi",
-	"king"
-];
-function spawnTick(dt) {
-	P.spawn -= dt;
-	const fin = BS.some((b) => b.fin), cai = OB.some((o) => o.k === "cai" && o.on);
-	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
-	if (P.spawn <= 0) {
-		P.spawn = cai ? .2 : .32;
-		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
-		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
-	}
-	const ev = THREAT[P.th], at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
-	if (T >= at) {
-		P.th++;
-		threat(ev ? ev[1] : ENDLESS_THREAT[rn.en() * ENDLESS_THREAT.length | 0]);
-	}
-	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
-	if (T >= f && !(P.hap?.cur?.k === "account" && P.bag[P.fo % P.bag.length] === "gamble")) {
-		fortune(P.bag[P.fo % P.bag.length]);
-		P.fo++;
-	}
-}
-function director(dt) {
-	endlessTick(dt, bossIn);
-	if (mode !== "play" || P.winT > 0) return;
-	if (!P.labNoSpawn) spawnTick(dt);
-	happenTick(dt);
-	pcTick(dt);
-	rivalTick(dt);
-	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
-	for (const o of OB) {
-		o.t += dt;
-		const m = Math.hypot(o.x - P.x, o.y - P.y);
-		if (o.k === "cai") {
-			o.on = m < 95;
-			if (o.on) {
-				if (!o.tug) o.p += dt;
-				if (o.p >= 8) {
-					o.done = 1;
-					P.cai++;
-					P.pend += 2;
-					P.money += 25;
-					heal(25);
-					note("采青成功！", 34);
-					moodAdd(MOOD.cai);
-					sfx("evo");
-					spark(o.x, o.y - 60, 40, [
-						RED,
-						GOLD,
-						"#8cc95f"
-					], 380);
-					rivalBeat(o);
-					if (P.cai >= 3) ach("cai");
+	if (P.labNoSpawn) return;
+	const wt = P.wonAt ?? 0;
+	if (!P.dm) {
+		for (let i = 0; i < END_CFG.returnTimes.length; i++) {
+			if (s.done[i]) continue;
+			const at = END_CFG.returnTimes[i];
+			if (wt > at || T > at + END_CFG.grace) {
+				s.done[i] = 1;
+				continue;
+			}
+			if (!s.previewed[i] && T >= at - END_CFG.preview && T < at) {
+				s.previewed[i] = 1;
+				const names = [endAnnual(), ...END_CFG.returnExtra[i]].map((k) => ENAME[k] || k);
+				note(END_TXT.preview(names), 30);
+			}
+			if (T >= at) {
+				s.done[i] = 1;
+				const annual = endAnnual();
+				for (const k of [...END_CFG.returnExtra[i], annual]) {
+					const b = spawnBoss(k, true);
+					if (k === annual) b.ret = 1;
 				}
 			}
-		} else if (m < 62 && !o.gone) {
-			o.done = 1;
-			if (o.k === "papercut") pcAsk();
-			else P.q.push({
-				market: shop,
-				gamble,
-				riddle
-			}[o.k]);
 		}
+		return;
 	}
-	setOB(OB.filter((o) => !o.done && o.t < o.l));
+	if (!s.dmNext) s.dmNext = P.dm + END_CFG.dm.bossEvery;
+	if (!s.dmPreview && T >= s.dmNext - END_CFG.preview && T < s.dmNext) {
+		s.dmPreview = true;
+		note(END_TXT.preview([ENAME[endAnnual()]]), 30);
+	}
+	if (T >= s.dmNext) {
+		if (T <= s.dmNext + END_CFG.grace) {
+			const annual = endAnnual();
+			const b = spawnBoss(annual, true);
+			b.ret = 1;
+		}
+		s.dmNext += END_CFG.dm.bossEvery;
+		while (s.dmNext <= T) s.dmNext += END_CFG.dm.bossEvery;
+		s.dmPreview = false;
+	}
+}
+
+// src/enemies.ts
+function shoot(x, y, a, v, d, r = 7) {
+	EB.push({
+		x,
+		y,
+		vx: Math.cos(a) * v,
+		vy: Math.sin(a) * v,
+		r,
+		d: endDmDmg(d),
+		t: 0
+	});
+}
+function bossAI(b, dt, dx, dy, m) {
+	const rage = b.hp < b.mhp * .5, D = P.df.dmg, sc = b.scare > 0 ? MOOD.scareSp : 1;
+	b.cd -= dt;
+	if (b.st === "aim") {
+		if (b.cd <= 0) {
+			b.st = "rush";
+			b.cd = .75;
+			sfx("dash");
+		}
+		return;
+	}
+	if (b.st === "rush") {
+		b.x += Math.cos(b.a) * 620 * sc * dt;
+		b.y += Math.sin(b.a) * 620 * sc * dt;
+		if (b.cd <= 0) {
+			b.st = "walk";
+			b.cd = rage ? 1.1 : 1.8;
+		}
+		return;
+	}
+	if (b.st === "spin") {
+		b.sa += dt * 3.1;
+		if ((b.sc -= dt) <= 0) {
+			b.sc = .09;
+			for (let i = 0; i < 3; i++) shoot(b.x, b.y, b.sa + i * TAU / 3, 165, 15 * D, 9);
+		}
+		if (b.cd <= 0) {
+			b.st = "walk";
+			b.cd = 1.4;
+		}
+		return;
+	}
+	const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? .6 : 1) * sc * (P.fast || 1);
+	b.x += dx / m * s * dt;
+	b.y += dy / m * s * dt;
+	if (b.cd <= 0) {
+		b.cd = rage ? 1.7 : 2.5;
+		const k = wpick(MOVE[b.k]);
+		if (k === "rush") {
+			b.st = "aim";
+			b.a = Math.atan2(dy, dx);
+			b.cd = .8;
+		}
+		if (k === "ring") {
+			const n = (b.k === "xi" ? 10 : 16) + (rage ? 6 : 0), o = R(0, 1);
+			for (let i = 0; i < n; i++) shoot(b.x, b.y, i / n * TAU + o, 150, (b.k === "xi" ? 9 : 16) * D, 9);
+			sfx("roar");
+		}
+		if (k === "spiral") {
+			b.st = "spin";
+			b.cd = 2.4;
+			b.sa = 0;
+			b.sc = 0;
+		}
+		if (k === "stomp") for (let i = 0; i < (rage ? 7 : 4); i++) HZ.push({
+			x: P.x + (i ? R(-190, 190) : 0),
+			y: P.y + (i ? R(-190, 190) : 0),
+			r: 68,
+			t: -i * .12,
+			l: 1,
+			d: endDmDmg(b.k === "king" ? 18 : 24),
+			hand: b.k === "king"
+		});
+		if (k === "bats") for (let i = 0; i < (b.k === "xi" ? 6 : 9); i++) add("bat", b.x + R(-70, 70), b.y + R(-70, 70));
+		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
+	}
+}
+function enemies(dt) {
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe(), pr = 13 * size(), ice = iceOn();
+	foeFrame();
+	for (const e of [...E]) {
+		if (e.hp <= 0) continue;
+		e.t += dt;
+		e.fl -= dt;
+		if (e.skw > T - .1) continue;
+		const px = P.x - e.x, py = P.y - e.y, m = Math.hypot(px, py) || 1;
+		let dx = px, dy = py;
+		if (mist) {
+			dx = Math.cos(e.id * 2.4 + e.t * .4) * m;
+			dy = Math.sin(e.id * 2.4 + e.t * .4) * m;
+		}
+		if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m);
+		const fz = e.stun > 0;
+		e.stun -= dt;
+		e.root -= dt;
+		e.slow -= dt;
+		if (!e.boss && e.el > 2) {
+			if (e.stand > 0) {
+				e.stand -= dt;
+				e.wkx = e.wky = 0;
+				if (e.stand <= 0) {
+					e.stand = 0;
+					e.kbc = 0;
+				}
+			} else if (T - e.kbh <= KB_GAP) {
+				e.kbc += dt;
+				if (e.kbc >= KB_BUILD) {
+					e.stand = KB_STAND_T[Math.min(5, Math.max(0, u("kb") | 0))];
+					e.kbc = 0;
+					e.kbh = -1e9;
+					e.wkx = e.wky = 0;
+				}
+			} else e.kbc = 0;
+		}
+		if (e.boss) {
+			if (e.scare > 0) e.scare -= dt;
+			if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
+		} else {
+			let s = e.sp * wx * (e.slow > 0 ? .5 : 1) * (cake && m < 230 ? .25 : 1);
+			if (fz || e.root > 0) s = 0;
+			if (e.vx != null) {
+				if (s) {
+					const ff = (P.fast || 1) * (e.slow > 0 ? .5 : 1);
+					e.x += e.vx * dt * ff;
+					e.y += e.vy * dt * ff;
+				} else {
+					e.x += e.kx * dt;
+					e.y += e.ky * dt;
+				}
+				if (e.t > 16) e.vx = null;
+			} else {
+				if (e.k === "ghost" && !fz && !mist) {
+					e.cd -= dt;
+					if (m < 230) s = e.el > 2 ? 0 : m < 170 ? -s * .7 : 0;
+					if (e.cd <= 0 && m < 420) {
+						e.cd = 3;
+						const a = Math.atan2(dy, dx), n = e.el > 2 ? 7 : 1;
+						for (let i = 0; i < n; i++) shoot(e.x, e.y, a + (i - (n - 1) / 2) * .22, 150, (9 + T / 80) * P.df.dmg);
+					}
+				}
+				if (e.k === "bomber" && !fz) {
+					if (e.fuse) {
+						e.fuse -= dt;
+						s = 0;
+						if (e.fuse <= 0) {
+							e.hp = 0;
+							HZ.push({
+								x: e.x,
+								y: e.y,
+								r: 66,
+								t: 0,
+								l: .01,
+								d: endDmDmg(22)
+							});
+						}
+					} else if (m < 52 && !mist) {
+						e.fuse = .75;
+						HZ.push({
+							x: e.x,
+							y: e.y,
+							r: 66,
+							t: 0,
+							l: .75,
+							d: 0
+						});
+					}
+				}
+				if (e.k === "bat" && s) e.x += Math.sin(e.t * 5) * 22 * dt;
+				const rule = foeRule(e.k);
+				if (rule?.act && !fz && !(e.root > 0)) rule.act(e, dt, m);
+				let sx = dx / m * s, sy = dy / m * s;
+				if (rule?.move) [sx, sy] = rule.move(e, dt, dx / m, dy / m, m, s);
+				if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
+				e.x += (sx + e.kx + e.wkx) * dt;
+				e.y += (sy + e.ky + e.wky) * dt;
+			}
+			const f = Math.exp(-7 * dt);
+			e.kx *= f;
+			e.ky *= f;
+			e.wkx *= f;
+			e.wky *= f;
+			const c = grid.get(key(e.x, e.y));
+			if (c) for (let i = 0, n = 0; i < c.length && n < 5; i++) {
+				const o = c[i];
+				if (o === e) continue;
+				n++;
+				const ax = e.x - o.x, ay = e.y - o.y, q = ax * ax + ay * ay, rr = (e.r + o.r) * .85;
+				if (q < rr * rr && q > .01) {
+					const l = Math.sqrt(q), p = (rr - l) * 6 * dt / l * (e.el > 2 ? .1 : 1);
+					e.x += ax * p;
+					e.y += ay * p;
+				}
+			}
+			if (m > far) {
+				if (e.vx != null && e.t > 5) {
+					e.hp = 0;
+					continue;
+				}
+				if (e.vx == null) [e.x, e.y] = edge();
+			}
+		}
+		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1), 0, e.el > 2 ? "elite:" + e.k : e.k);
+		if (mode !== "play") return;
+	}
+	if (P.map) mapEnemies(dt);
+	setE(E.filter((e) => e.hp > 0));
 }
 
 // src/foes-2-draw.ts
@@ -34125,6 +33872,844 @@ var foe2Slow = () => P.f2 && T < P.f2.gum ? gm.stick.sp : 1;
 var foe2Ground = () => foe2Lower();
 var foe2Top = () => foe2Upper();
 
+// src/spawn.ts
+var grow = () => {
+	const m = T / 60;
+	return 1 + m * .24 + m * m * .07 + m * m * m * .02;
+};
+function add(k, x, y, o = {}) {
+	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
+	if (mode === "play") M.seen[k] = 1;
+	if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
+	const e = {
+		k,
+		x,
+		y,
+		hp: h * q,
+		mhp: h * q,
+		sp: s * R(.88, 1.12) * (1 + m * .03) * P.df.sp,
+		dmg: d * (1 + m * .16) * P.df.dmg * endDmDmgMul(),
+		r: r * (o.z || 1),
+		xp,
+		z: o.z || 1,
+		el: o.el || 0,
+		fl: 0,
+		kx: 0,
+		ky: 0,
+		wkx: 0,
+		wky: 0,
+		kbc: 0,
+		kbh: -1e9,
+		stand: 0,
+		t: R(0, 9),
+		cd: R(1, 3),
+		lh: 0,
+		dh: 0,
+		stun: 0,
+		root: 0,
+		slow: 0,
+		id: nextId(),
+		vx: o.vx,
+		vy: o.vy
+	};
+	E.push(e);
+	foeBorn(e);
+	return e;
+}
+function edge() {
+	const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 40;
+	const x = P.x + Math.cos(a) * q, y = P.y + Math.sin(a) * q;
+	return P.map ? mapPut(x, y) : [x, y];
+}
+function choose() {
+	const t = T;
+	return wpick({
+		nian: [10],
+		bat: [t > 50 ? 5 + t / 120 : 0],
+		ghost: [t > 130 ? 2 + t / 200 : 0],
+		stone: [t > 210 ? (t - 150) / 130 : 0],
+		bomber: [t > 300 ? 2.4 : 0],
+		...foeWeights()
+	}, rn.en);
+}
+function bossIn(k, keep) {
+	const c = {
+		xi: [
+			"夕",
+			4500,
+			86,
+			15,
+			44
+		],
+		king: [
+			"祟",
+			24e3,
+			62,
+			22,
+			54
+		],
+		boss: [
+			"年兽",
+			11e4,
+			76,
+			26,
+			56
+		],
+		boss2: [
+			"年兽真身",
+			7e4,
+			98,
+			30,
+			56
+		]
+	}[k];
+	M.seen[k] = 1;
+	if (k === "boss" && !keep && !P.won) {
+		setE([]);
+		setBS([]);
+	}
+	const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k), b = {
+		k,
+		n: c[0],
+		boss: 1,
+		fin: k === "boss" || k === "boss2",
+		x: P.x,
+		y: P.y - H / 2 - 110,
+		hp,
+		mhp: hp,
+		sp: c[2] * P.df.sp,
+		dmg: endBossDmg(c[3] * P.df.dmg) * endDmDmgMul(),
+		r: c[4],
+		xp: 0,
+		z: 1,
+		fl: 0,
+		kx: 0,
+		ky: 0,
+		t: 0,
+		cd: 2.4,
+		lh: 0,
+		dh: 0,
+		stun: 0,
+		root: 0,
+		slow: 0,
+		id: nextId(),
+		no: P.bossN = (P.bossN || 0) + 1,
+		st: "walk",
+		bt: T
+	};
+	BS.push(b);
+	E.push(b);
+	if (P.sweet) {
+		P.sweet = 0;
+		b.sweet = 1;
+		b.hp = b.mhp = hp * (1 - ACCT.sweet);
+		note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
+	} else note(k === "king" ? SUI.inNote : c[0] + "来了！", 34);
+	moodBossIn(b);
+	sfx("roar");
+	P.shake = .8;
+	if (k === "boss" || k === "boss2") quipTrigger("bossIn");
+	return b;
+}
+var ring = (n = 26, r = 300) => {
+	for (let i = 0; i < n; i++) {
+		const a = i / n * TAU;
+		add("nian", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
+	}
+};
+function threat(k) {
+	if (k === "swarm") {
+		note("蝙蝠群来了");
+		const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 60;
+		for (let i = 0; i < 18 + T / 18; i++) {
+			const s = R(-190, 190), b = q + R(0, 170);
+			add("bat", P.x + Math.cos(a) * b - Math.sin(a) * s, P.y + Math.sin(a) * b + Math.cos(a) * s, {
+				vx: -Math.cos(a) * 165,
+				vy: -Math.sin(a) * 165
+			});
+		}
+	} else if (k === "ring") {
+		note("被包围了");
+		ring();
+	} else if (k === "elite") {
+		note("精英出现，打败它请神明");
+		add([
+			"stone",
+			"nian",
+			"ghost"
+		][rn.en() * 3 | 0], ...edge(), {
+			el: T > 440 ? 15 : T > 240 ? 11 : 6,
+			z: 2
+		});
+	} else if (k === "gang") foeGang();
+	else if (k === "night") foeNight();
+	else if (k === "mirror") foeMirror();
+	else bossIn(k);
+}
+function fortune(k) {
+	if (k === "snow") {
+		P.wx = {
+			k,
+			t: DUR.wx
+		};
+		note("下雪了！越跑越快，刹不住脚");
+		return;
+	}
+	if (k === "mid") {
+		P.wx = {
+			k,
+			t: DUR.wx
+		};
+		note("子时到，妖怪更凶，经验翻倍");
+		return;
+	}
+	const a = rn.ev() * TAU, o = {
+		k,
+		x: P.x + Math.cos(a) * 290,
+		y: P.y + Math.sin(a) * 290,
+		t: 0,
+		l: 45,
+		p: 0
+	};
+	OB.push(o);
+	note({
+		cai: "采青！站进圈里撑 8 秒",
+		market: "年货摊开张了",
+		gamble: "灶王爷摆了赌局",
+		riddle: "有人挂出了灯谜"
+	}[k]);
+}
+var ENDLESS_THREAT = [
+	"swarm",
+	"ring",
+	"elite",
+	"elite",
+	"xi",
+	"king"
+];
+function spawnTick(dt) {
+	P.spawn -= dt;
+	const fin = BS.some((b) => b.fin), cai = OB.some((o) => o.k === "cai" && o.on);
+	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
+	if (P.spawn <= 0) {
+		P.spawn = cai ? .2 : .32;
+		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
+		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
+	}
+	const ev = THREAT[P.th], at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
+	if (T >= at) {
+		P.th++;
+		threat(ev ? ev[1] : ENDLESS_THREAT[rn.en() * ENDLESS_THREAT.length | 0]);
+	}
+	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
+	if (T >= f && !(P.hap?.cur?.k === "account" && P.bag[P.fo % P.bag.length] === "gamble")) {
+		fortune(P.bag[P.fo % P.bag.length]);
+		P.fo++;
+	}
+}
+function director(dt) {
+	endlessTick(dt, bossIn);
+	if (mode !== "play" || P.winT > 0) return;
+	if (!P.labNoSpawn) spawnTick(dt);
+	happenTick(dt);
+	pcTick(dt);
+	rivalTick(dt);
+	if (P.wx && (P.wx.t -= dt) <= 0) P.wx = null;
+	for (const o of OB) {
+		o.t += dt;
+		const m = Math.hypot(o.x - P.x, o.y - P.y);
+		if (o.k === "cai") {
+			o.on = m < 95;
+			if (o.on) {
+				if (!o.tug) o.p += dt;
+				if (o.p >= 8) {
+					o.done = 1;
+					P.cai++;
+					P.pend += 2;
+					P.money += 25;
+					heal(25);
+					note("采青成功！", 34);
+					moodAdd(MOOD.cai);
+					sfx("evo");
+					spark(o.x, o.y - 60, 40, [
+						RED,
+						GOLD,
+						"#8cc95f"
+					], 380);
+					rivalBeat(o);
+					if (P.cai >= 3) ach("cai");
+				}
+			}
+		} else if (m < 62 && !o.gone) {
+			o.done = 1;
+			if (o.k === "papercut") pcAsk();
+			else P.q.push({
+				market: shop,
+				gamble,
+				riddle
+			}[o.k]);
+		}
+	}
+	setOB(OB.filter((o) => !o.done && o.t < o.l));
+}
+
+// src/foes-1-draw.ts
+var f1PipPos = {
+	1: [[0, 0]],
+	2: [[-5, -5], [5, 5]],
+	3: [
+		[-5, -5],
+		[0, 0],
+		[5, 5]
+	],
+	4: [
+		[-5, -5],
+		[5, -5],
+		[-5, 5],
+		[5, 5]
+	],
+	5: [
+		[-5, -5],
+		[5, -5],
+		[0, 0],
+		[-5, 5],
+		[5, 5]
+	],
+	6: [
+		[-5, -6],
+		[5, -6],
+		[-5, 0],
+		[5, 0],
+		[-5, 6],
+		[5, 6]
+	]
+};
+SP.f1die = [
+	1,
+	2,
+	3,
+	4,
+	5,
+	6
+].map((n) => sprite(30, 30, () => {
+	rect("#7a5a3a", -13, -13, 26, 26, 6);
+	rect("#fff8e8", -11, -11, 22, 22, 4);
+	for (const [x, y] of f1PipPos[n]) circ(x, y, n <= 3 ? 3 : 2.7, n <= 3 ? "#c9252d" : "#1f8a5c");
+}));
+SP.f1z = sprite(18, 18, () => {
+	line("#fff3da", 5.5, -6, -6, 6, -6, -6, 6, 6, 6);
+	line("#7b5fc7", 3, -6, -6, 6, -6, -6, 6, 6, 6);
+});
+SP.f1bang = sprite(14, 22, () => {
+	poly(GOLD, 0, -9, 4.5, -1, -4.5, -1);
+	circ(0, 5, 2.4, GOLD);
+});
+SP.f1drop = sprite(12, 16, () => {
+	ell(0, 2, 4, 5, "#9fd8f0");
+	poly("#9fd8f0", 0, -7, -3.4, -1, 3.4, -1);
+});
+var f1DrawHooks = {
+	coward(e, face) {
+		const st = e.f1st, by = calm || st === "cower" ? st === "cower" ? 5 : 0 : -Math.abs(Math.sin(e.t * 7)) * 3;
+		const k = e.z * (e.scare > 0 ? .92 : 1), sp = st === "cower" ? SP.cowardCower : st === "brave" || st === "rush" ? SP.cowardBrave : SP.coward;
+		let x = e.x, y = e.y + by, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
+		if (st === "tremble") {
+			x += calm ? 0 : Math.sin(e.t * 55) * 1.8;
+			rot += calm ? 0 : Math.sin(e.t * 48) * .12;
+		}
+		if (st === "brave") rot += calm ? 0 : Math.sin(e.t * 40) * .08;
+		if (!e.boss && e.el > 2 && e.stand > 0) y += 5;
+		put(sp, x, y, k, face, rot, e.fl > 0);
+		return true;
+	},
+	cowardOver(e) {
+		if (e.f1st === "brave" && e.hp > 0) {
+			const q = calm ? 0 : Math.sin(e.t * 18) * 2;
+			put(SP.f1bang, e.x, e.y - e.r - 18 + q, 1, 1, 0);
+		}
+		if (e.f1st === "tremble" && e.hp > 0) {
+			const n = calm ? 2 : 3;
+			for (let i = 0; i < n; i++) {
+				const q = calm ? .5 : (e.t * 2.4 + i * .33) % 1;
+				g.globalAlpha = calm ? .6 : .85 * (1 - q);
+				put(SP.f1drop, e.x + (i ? 9 : -10) + (calm ? 0 : q * 4), e.y - e.r - 6 - q * 16, .8, 1, 0);
+			}
+			g.globalAlpha = 1;
+		}
+	},
+	jinxGround(e) {
+		g.globalAlpha = .06;
+		circ(e.x, e.y, FOES.jinx.r, "#5c6470");
+		g.globalAlpha = .24;
+		arc("#7b8494", 2.6, e.x, e.y, FOES.jinx.r, 0, Math.PI * 2);
+		g.globalAlpha = 1;
+	},
+	drunk(e, face) {
+		const by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, lean = e.f1dash > 0 ? Math.cos(e.f1da) >= 0 ? .25 : -.25 : 0, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 4.5 + (e.f1ph || 0)) * .16 + lean;
+		put(SP.drunk, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
+		return true;
+	},
+	sleepyGround(e) {
+		g.globalAlpha = calm ? .065 : .055 + .015 * Math.sin(T * 2);
+		circ(e.x, e.y, FOES.sleepy.r, "#b48cf0");
+		g.globalAlpha = .2;
+		arc("#b48cf0", 2.6, e.x, e.y, FOES.sleepy.r, 0, Math.PI * 2);
+		g.globalAlpha = 1;
+	},
+	miser(e, face) {
+		const run = e.hp < e.mhp * FOES.miser.run, by = calm ? 0 : -Math.abs(Math.sin(e.t * (run ? 12 : 7))) * (run ? 5 : 3), rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * (run ? 11 : 7)) * (run ? .14 : .06), f = run ? -face : face, sp = run ? SP.miserRun : SP.miser;
+		put(f < 0 && sp.l || sp, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), f, rot, e.fl > 0);
+		return true;
+	}
+};
+function f1DrawDie(d) {
+	const b = FOES.dice.boom, age = T - d.t0, roll = d.roll, q = clamp(age / roll, 0, 1), ease = 1 - (1 - q) * (1 - q), x = d.x0 + d.dx * d.dist * ease, y = d.y0 + d.dy * d.dist * ease, hop = calm ? 0 : Math.abs(Math.sin(q * Math.PI * 3)) * (1 - q) * 10, face = 1 + (age * 17 | 0) % 6;
+	if (!d.done) put(SP.f1die[face - 1], x, y - 4 - hop, 1 + (1 - q) * .08, 1, d.tilt + (calm ? .3 : 1) * d.spin * (1 - q) * (1 - q) * 1.6, false);
+	else if (d.good) {
+		const p = age - roll, pop = calm || p > .22 ? 1 : 1 + Math.sin(p / .22 * Math.PI) * .22;
+		put(SP.f1die[d.pips - 1], x, y - 4, pop, 1, d.tilt, false);
+	} else {
+		const warned = (age - roll) / b.warn, w = clamp(warned, 0, 1);
+		g.globalAlpha = .16;
+		circ(x, y + 4, b.r, "#e23b1a");
+		g.globalAlpha = .32;
+		circ(x, y + 4, b.r * w, "#e23b1a");
+		g.globalAlpha = .85;
+		arc("#ffd9a0", 2.5, x, y + 4, b.r, 0, Math.PI * 2);
+		g.globalAlpha = 1;
+		const pulse = calm ? 1 : 1 + Math.sin(T * 28) * .1;
+		put(SP.f1die[d.pips - 1], x, y - 4, pulse, 1, d.tilt + (calm ? 0 : Math.sin(T * 22) * .06), false);
+		const sx = x + 3, sy = y - 18 * pulse;
+		circ(sx, sy, 3.2, "#ffdf5e");
+		if (!calm) {
+			g.globalAlpha = .8;
+			for (let i = 0; i < 3; i++) {
+				const a = T * 21 + i * 2.1;
+				circ(sx + Math.cos(a) * 5, sy + Math.sin(a) * 4, 1.4, i ? "#ff9d5c" : "#fff");
+			}
+			g.globalAlpha = 1;
+		}
+	}
+}
+function f1DrawWorld() {
+	const list = P.f1Dice;
+	if (list) for (const d of list) f1DrawDie(d);
+	if (P.foeFx && P.foeFx.cd > 0 && P.hp > 0) {
+		const q = calm ? .4 : T * .55 % 1;
+		g.globalAlpha = calm ? .65 : .9 * (1 - q * .6);
+		put(SP.f1z, P.x + 18 + (calm ? 0 : q * 8), P.y - 44 - (calm ? 0 : q * 12), .62, 1, calm ? 0 : Math.sin(T * 3) * .12);
+		g.globalAlpha = 1;
+	}
+}
+
+// src/foes-1.ts
+var f1Six = [
+	"coward",
+	"jinx",
+	"dice",
+	"drunk",
+	"sleepy",
+	"miser"
+];
+function f1Safe(e, rx, ry) {
+	const m = Math.hypot(rx, ry);
+	if (!P.map || !m) return [rx, ry];
+	rx /= m;
+	ry /= m;
+	const foot = e.r * .75, ok = (x, y) => mapSd(x, y) >= 12;
+	if (ok(e.x + rx * 26, e.y + foot + ry * 26)) return [rx, ry];
+	const a0 = Math.atan2(ry, rx);
+	for (const d of [
+		.5,
+		-.5,
+		1,
+		-1,
+		1.5,
+		-1.5,
+		2.1,
+		-2.1,
+		2.7,
+		-2.7
+	]) {
+		const a = a0 + d, x = Math.cos(a), y = Math.sin(a);
+		if (ok(e.x + x * 26, e.y + foot + y * 26) && ok(e.x + x * 12, e.y + foot + y * 12)) return [x, y];
+	}
+	let bx = rx, by = ry, bq = -1e9;
+	for (let i = 0; i < 8; i++) {
+		const a = i / 8 * TAU, x = Math.cos(a), y = Math.sin(a), q = mapSd(e.x + x * 26, e.y + foot + y * 26);
+		if (q > bq) {
+			bq = q;
+			bx = x;
+			by = y;
+		}
+	}
+	return [bx, by];
+}
+function f1GangMarch(e, ux, uy, m, s) {
+	const g = e.f1g;
+	if (!g) return null;
+	if (!s) return [0, 0];
+	if (m < 220 || T - g.t0 > 13) {
+		e.f1g = null;
+		return null;
+	}
+	const [rx, ry] = f1Safe(e, g.dx, g.dy), v = s * (g.v / e.sp);
+	return [rx * v, ry * v];
+}
+function f1SpawnWave(g, idx) {
+	const dir = g.a, q = Math.hypot(W, H) / 2 + 60, cx = P.x + Math.cos(dir) * q, cy = P.y + Math.sin(dir) * q, px = -Math.sin(dir), py = Math.cos(dir), k = g.types[idx], n = g.counts[idx], gap = FOES[k].type[3] * 2 + 2, es = [];
+	for (let i = 0; i < n; i++) {
+		const o = i - (n - 1) / 2;
+		let x = cx + px * o * gap, y = cy + py * o * gap + (i % 2 ? 2 : -2);
+		if (P.map) [x, y] = mapPut(x, y, 18);
+		es.push(add(k, x, y));
+	}
+	const v = es.reduce((a, e) => a + e.sp, 0) / es.length;
+	for (const e of es) e.f1g = {
+		t0: T,
+		dx: -Math.cos(dir),
+		dy: -Math.sin(dir),
+		v
+	};
+}
+function f1GangTick() {
+	const g = P.gang;
+	if (!g) return;
+	if (mode !== "play" || P.winT > 0) {
+		P.gang = null;
+		return;
+	}
+	for (const b of BS) if (!g.seen.includes(b.id)) {
+		P.gang = null;
+		return;
+	}
+	let guard = 0;
+	while (g.i < g.types.length && T - g.t0 >= g.i * g.gap && guard++ < 4) {
+		f1SpawnWave(g, g.i);
+		g.i++;
+	}
+	if (g.i >= g.types.length) P.gang = null;
+}
+function f1Coin(x, y, v) {
+	if (GEM.length > 240) {
+		const q = GEM.find((o) => o.k === "coin");
+		if (q) {
+			q.v += v;
+			return;
+		}
+	}
+	GEM.push({
+		k: "coin",
+		v,
+		x: x + R(-7, 7),
+		y: y + R(-7, 7)
+	});
+}
+function f1MiserDrop(e) {
+	const lk = FOES.miser.leak;
+	for (let i = 0; i < lk.n; i++) f1Coin(e.x, e.y, lk.v);
+	spark(e.x, e.y, 4, ["#f0b429", "#ffe08a"], 110);
+}
+function f1DiceDie(e) {
+	const b = FOES.dice.boom, list = P.f1Dice ||= [];
+	if (list.length >= b.cap) return;
+	const good = Math.random() < FOES.dice.good, pips = good ? 4 + (Math.random() * 3 | 0) : 1 + (Math.random() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
+	list.push({
+		x: e.x,
+		y: e.y,
+		x0: e.x,
+		y0: e.y,
+		dx: Math.cos(a),
+		dy: Math.sin(a),
+		dist: R(18, 34),
+		pips,
+		good,
+		t0: T,
+		roll: b.roll,
+		spin: R(7, 11),
+		tilt: R(-.35, .35),
+		done: 0,
+		warnT: 0
+	});
+	sfx("pop");
+}
+function f1DiceGood(d) {
+	const p = d.pips;
+	say(p === 6 ? "6 点！道具" : `${p} 点！铜钱`, d.x, d.y - 24, "#9df0b0", 18);
+	sfx("coin");
+	if (p === 6) drop(wpick(ITEM), d.x, d.y);
+	else for (let i = 0; i < p - 3; i++) f1Coin(d.x, d.y, 1);
+}
+function f1DiceBoom(d) {
+	const b = FOES.dice.boom, r = b.r;
+	FX.push({
+		k: "boom",
+		x: d.x,
+		y: d.y,
+		r,
+		t: 0,
+		l: .38,
+		c: "#e8762c"
+	});
+	sfx("boom");
+	spark(d.x, d.y, 14, [
+		"#e8762c",
+		"#f0b429",
+		"#fff"
+	], 240);
+	if (Math.hypot(P.x - d.x, P.y - d.y) < r + 8 * size()) ouch(endDmDmg(b.d) * P.df.dmg, 0, "dice");
+	near(d.x, d.y, r, (e) => {
+		if (e.hp <= 0) return;
+		const a = Math.atan2(e.y - d.y, e.x - d.x);
+		hurt(e, endDmDmg(b.foe) * (1 + T / 120), "item", Math.cos(a) * 140, Math.sin(a) * 140, 1);
+	});
+}
+function f1DiceTick() {
+	const list = P.f1Dice;
+	if (!list || !list.length) return;
+	for (let i = list.length - 1; i >= 0; i--) {
+		const d = list[i], age = T - d.t0, b = FOES.dice.boom;
+		if (!d.done && age >= d.roll) {
+			d.done = 1;
+			d.warnT = T;
+			if (d.good) f1DiceGood(d);
+			else say(`${d.pips} 点！炸弹！`, d.x, d.y - 24, "#ff9d94", 18);
+		}
+		if (d.good) {
+			if (age >= d.roll + .35) list.splice(i, 1);
+		} else if (d.done && T - d.warnT >= b.warn) {
+			f1DiceBoom(d);
+			list.splice(i, 1);
+		}
+	}
+}
+function foe1Tick() {
+	f1GangTick();
+	f1DiceTick();
+}
+var foes1 = () => ({
+	coward: {
+		born(e) {
+			e.f1st = "follow";
+			e.f1t = 0;
+			e.f1side = Math.random() < .5 ? -1 : 1;
+			e.cd = R(2.5, 4.5);
+		},
+		act(e, dt, m) {
+			if (e.f1g) return;
+			const c = FOES.coward;
+			e.f1t += dt;
+			const pv = Math.hypot(P.vx, P.vy), toward = pv > 30 ? ((e.x - P.x) * P.vx + (e.y - P.y) * P.vy) / (m * pv) : 0, scared = m < 80 || toward > .35, open = !P.map || e.f1ux == null || (e.f1ux * (P.x - e.x) + e.f1uy * (P.y - e.y)) / m > .6;
+			if (e.f1st === "cower") {
+				if (e.f1t >= c.cower.time) {
+					e.f1st = "flee";
+					e.f1t = 0;
+					e.f1near = 0;
+				}
+				return;
+			}
+			if (e.f1st === "tremble") {
+				if (e.f1t >= .7) {
+					e.f1st = scared ? "flee" : "peek";
+					e.f1t = 0;
+					e.cd = c.rush.cd;
+				}
+				return;
+			}
+			if (e.f1st === "brave") {
+				if (e.f1t >= c.rush.wind) {
+					e.f1st = "rush";
+					e.f1t = 0;
+					e.f1a = Math.atan2(P.y - e.y, P.x - e.x);
+				}
+				return;
+			}
+			if (e.f1st === "rush") {
+				if (e.f1t >= c.rush.run) {
+					e.f1st = "tremble";
+					e.f1t = 0;
+				}
+				return;
+			}
+			if (scared) {
+				if (e.f1st !== "flee") {
+					e.f1st = "flee";
+					e.f1t = 0;
+					e.f1near = 0;
+				}
+				if (m < c.cower.near) e.f1near = (e.f1near || 0) + dt;
+				else e.f1near = Math.max(0, (e.f1near || 0) - dt * .6);
+				if ((e.f1near || 0) >= c.cower.hold) {
+					e.f1st = "cower";
+					e.f1t = 0;
+				}
+				return;
+			}
+			e.f1near = 0;
+			if (e.f1st === "flee") {
+				e.f1st = "peek";
+				e.f1t = 0;
+			}
+			if (e.f1st === "follow") {
+				if (m <= c.back && open) {
+					e.f1st = "peek";
+					e.f1t = 0;
+				}
+				return;
+			}
+			e.f1t += dt;
+			e.cd -= dt;
+			if (e.cd <= 0 && open && m > 85 && m < 420) {
+				e.f1st = "brave";
+				e.f1t = 0;
+			} else if (m > c.back + 60 || !open) {
+				e.f1st = "follow";
+				e.f1t = 0;
+			}
+		},
+		move(e, dt, ux, uy, m, s) {
+			e.f1ux = ux;
+			e.f1uy = uy;
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			const c = FOES.coward, st = e.f1st;
+			if (st === "flee") {
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.5, c.flee);
+				return [rx * v, ry * v];
+			}
+			if (st === "follow") return [ux * s, uy * s];
+			if (st === "rush") {
+				const [rx, ry] = f1Safe(e, Math.cos(e.f1a), Math.sin(e.f1a));
+				return [rx * s * c.rush.sp, ry * s * c.rush.sp];
+			}
+			return [0, 0];
+		},
+		draw: f1DrawHooks.coward,
+		over: f1DrawHooks.cowardOver
+	},
+	jinx: {
+		act(e, dt, m) {
+			if (P.foeFx && m <= FOES.jinx.r) P.foeFx.luck = Math.max(P.foeFx.luck || 0, FOES.jinx.luck);
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			return s ? [ux * s, uy * s] : [0, 0];
+		},
+		die(e) {
+			spark(e.x, e.y - e.r, 8, [
+				"#7b8496",
+				"#aab2bf",
+				"#dfe4ec"
+			], 130);
+			if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
+		},
+		ground: f1DrawHooks.jinxGround
+	},
+	dice: {
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			return s ? [ux * s, uy * s] : [0, 0];
+		},
+		die: f1DiceDie
+	},
+	drunk: {
+		born(e) {
+			e.f1ph = R(0, TAU);
+			e.f1dash = 0;
+			e.f1da = 0;
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			const w = FOES.drunk.weave;
+			if (e.f1dash > 0) {
+				e.f1dash -= dt;
+				const [rx, ry] = f1Safe(e, Math.cos(e.f1da), Math.sin(e.f1da));
+				return [rx * s * w.sp, ry * s * w.sp];
+			}
+			e.cd -= dt;
+			if (e.cd <= 0 && m > 50) {
+				e.cd = R(w.cd * .75, w.cd * 1.3);
+				e.f1dash = w.time;
+				e.f1da = Math.atan2(uy, ux) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - .35);
+				return [0, 0];
+			}
+			const a = Math.sin(e.t * 2.3 + e.f1ph) * w.sway, c = Math.cos(a), sn = Math.sin(a), [rx, ry] = f1Safe(e, ux * c - uy * sn, ux * sn + uy * c);
+			return [rx * s, ry * s];
+		},
+		die(e) {
+			if (Math.random() < FOES.drunk.wine) drop("wine", e.x, e.y);
+		},
+		draw: f1DrawHooks.drunk
+	},
+	sleepy: {
+		act(e, dt, m) {
+			if (P.foeFx && m <= FOES.sleepy.r) P.foeFx.cd = Math.max(P.foeFx.cd || 0, FOES.sleepy.cd);
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			return s ? [ux * s, uy * s] : [0, 0];
+		},
+		ground: f1DrawHooks.sleepyGround
+	},
+	miser: {
+		hit(e, d, src) {
+			if (e.hp <= 0) return;
+			const c = FOES.miser.coins, step = e.mhp / c;
+			e.f1lost = (e.f1lost || 0) + d;
+			while ((e.f1hand || 0) < c - 1 && e.f1lost >= ((e.f1hand || 0) + 1) * step - 1e-6) {
+				e.f1hand = (e.f1hand || 0) + 1;
+				f1MiserDrop(e);
+			}
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			if (e.hp < e.mhp * FOES.miser.run) {
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.8, 140);
+				return [rx * v, ry * v];
+			}
+			return [ux * s, uy * s];
+		},
+		die(e) {
+			const c = FOES.miser.coins;
+			if ((e.f1hand || 0) < c) {
+				e.f1hand = (e.f1hand || 0) + 1;
+				f1MiserDrop(e);
+			}
+		},
+		draw: f1DrawHooks.miser
+	}
+});
+function foeGang() {
+	const picked = (P.foes || []).filter((k) => f1Six.includes(k)), rest = f1Six.filter((k) => !picked.includes(k)), pool = shuf(picked, rn.en).concat(shuf(rest, rn.en)), nw = rn.en() < .55 ? 4 : 3, counts = nw === 4 ? [
+		14,
+		14,
+		13,
+		13
+	] : [
+		18,
+		18,
+		18
+	];
+	P.gang = {
+		a: R(0, TAU),
+		t0: T,
+		i: 0,
+		types: pool.slice(0, nw),
+		counts,
+		gap: nw === 4 ? 8 : 11,
+		seen: BS.map((b) => b.id)
+	};
+	note("小鬼手拉手排成队，来讨压岁钱啦！", 30);
+}
+
 // src/foes.ts
 var foeBook = null;
 var book = () => foeBook ||= {
@@ -34146,6 +34731,7 @@ var foeHurt = (e, src) => book()[e.k]?.hurt?.(e, src) ?? 1;
 var foeHit = (e, d, src) => book()[e.k]?.hit?.(e, d, src);
 var foeFrame = () => {
 	if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+	foe1Tick();
 	foe2Tick();
 };
 var foeCd = () => 1 + (P.foeFx?.cd || 0);
@@ -37150,14 +37736,459 @@ function lionTop(m, sz) {
 	}
 }
 
-// src/foes-1-draw.ts
+// src/foes-1-art.ts
+var faText = (s, x, y, px, c, m, rot = 0) => {
+	g.save();
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(m, 1);
+	g.fillStyle = c;
+	g.font = `700 ${px}px "Ma Shan Zheng",KaiTi,serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText(s, 0, .5);
+	g.restore();
+};
+var faTwo = (w, h, fn) => ({
+	...sprite(w, h, () => fn(1)),
+	l: sprite(w, h, () => fn(-1))
+});
+var faBlob = (c, x, y, ...p) => {
+	g.fillStyle = c;
+	g.beginPath();
+	g.moveTo(x, y);
+	for (let i = 0; i < p.length; i += 6) g.bezierCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5]);
+	g.closePath();
+	g.fill();
+};
+var faDrop = (x, y, r, c = "#63b6f2") => {
+	circ(x, y, r, c);
+	poly(c, x - r * .9, y - r * .4, x, y - r * 2.4, x + r * .9, y - r * .4);
+	circ(x - r * .3, y - r * .2, r * .3, "#fff");
+};
+var FA_PALE = "#dde0ff", FA_PALE2 = "#9a9fdc";
+var faMask = (x, y, rot, k = 1) => {
+	g.save();
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(k, k);
+	poly(GOLD, -10, -6, -12, -15, -4, -10);
+	poly(GOLD, 10, -6, 12, -15, 4, -10);
+	ell(0, 0, 12.5, 11, "#d8262e");
+	for (const s of [-1, 1]) {
+		poly("#fff", s * 2, -2, s * 9.5, -6, s * 7.5, .5);
+		circ(s * 5.5, -2, 1.6, INK);
+		line(GOLD, 2.2, s * 1.5, -5, s * 9.5, -9);
+	}
+	rect(INK, -7.5, 3, 15, 5.5, 2.5);
+	poly("#fff", -6.5, 3, -4.5, 7.5, -2.5, 3);
+	poly("#fff", 6.5, 3, 4.5, 7.5, 2.5, 3);
+	g.restore();
+};
+var faHorns = (y, droop) => {
+	for (const s of [-1, 1]) poly(FA_PALE2, s * 4, y + 2, s * (13 + droop), y - 8 + droop * 1.6, s * 12, y + 5);
+};
+var faCoward = () => {
+	faHorns(-19, 2);
+	faBlob(FA_PALE, 0, -24, 15, -24, 19, -10, 17, 3, 16, 14, 8, 17, 6, 19, 3, 27, 12, 28, 15, 22, 16, 32, -2, 33, -6, 23, -9, 16, -18, 16, -17, 3, -19, -10, -15, -24, 0, -24);
+	swirl(FA_PALE2, 1.6, 8, 24, 3.4);
+	for (const x of [-5, 8]) {
+		circ(x, -10, 5.8, "#fff");
+		circ(x + 1, -9, 3.4, INK);
+		circ(x - .2, -10.6, 1.4, "#fff");
+		circ(x + 2.3, -7.8, .8, "#fff");
+	}
+	line(INK, 1.8, -10, -16, -3, -19.5);
+	line(INK, 1.8, 13, -16, 6, -19.5);
+	faDrop(16, -6, 2.6);
+	ell(12, -2, 3, 1.8, "#f2a0bc");
+	line("#a9713f", 3, -5, 8, -9, 25);
+	faMask(-4, 7, -.16);
+	for (const [x, y] of [[-13, 17], [8, 11]]) circ(x, y, 4, FA_PALE);
+	for (const s of [-1, 1]) {
+		arc(FA_PALE2, 1.8, s * 17, 1, 6, s > 0 ? -.6 : 2.54, s > 0 ? .6 : 3.74);
+		arc(FA_PALE2, 1.5, s * 20, 1, 7, s > 0 ? -.45 : 2.69, s > 0 ? .45 : 3.59);
+	}
+};
+var faCower = () => {
+	faMask(15, 22, .75, .62);
+	faHorns(-7, 5);
+	faBlob(FA_PALE, 0, -10, 16, -10, 21, 4, 20, 14, 20, 27, 8, 27, 0, 26, -10, 28, -17, 24, -23, 30, -28, 22, -21, 17, -20, 0, -14, -10, 0, -10);
+	line(INK, 2.2, -11, 2, -5, 5, -11, 8);
+	line(INK, 2.2, 11, 2, 5, 5, 11, 8);
+	line(INK, 1.8, -6, 15, -3, 12.5, 0, 15, 3, 12.5, 6, 15);
+	ell(-13, 12, 3, 1.8, "#f2a0bc");
+	ell(13, 12, 3, 1.8, "#f2a0bc");
+	for (const s of [-1, 1]) {
+		line(FA_PALE2, 9, s * 17, 11, s * 19, -2, s * 8, -8);
+		line(FA_PALE, 5.5, s * 17, 11, s * 19, -2, s * 8, -8);
+		circ(s * 7, -8, 5.6, FA_PALE);
+		arc(FA_PALE2, 1.6, s * 7, -8, 5.6, 0, 7);
+	}
+	faDrop(-17, -13, 3.4);
+	faDrop(16, -16, 2.6);
+	for (const x of [
+		-7,
+		0,
+		7
+	]) line(FA_PALE2, 2, x, -17, x * 1.4, -23);
+};
+var faBrave = () => {
+	for (const [y, x] of [
+		[-6, -19],
+		[5, -17],
+		[15, -20]
+	]) line(FA_PALE2, 2.4, x - 7, y, x, y);
+	g.save();
+	g.rotate(.16);
+	faBlob(FA_PALE, 2, -19, 17, -19, 21, -5, 18, 6, 15, 18, 6, 18, 0, 20, -6, 22, -6, 29, -18, 24, -12, 23, -13, 18, -13, 12, -17, 4, -17, -9, -13, -19, 2, -19);
+	faMask(1, -21, -.1, .82);
+	rect(RED, -14, -13.5, 31, 4.5, 2);
+	poly(RED, -13, -12, -23, -17, -20, -11, -24, -7, -13, -9);
+	for (const x of [-2, 11]) {
+		circ(x, -2, 5, "#fff");
+		circ(x + 1.6, -1.6, 2.7, INK);
+		circ(x + .8, -2.8, 1, "#fff");
+	}
+	line(INK, 2.6, -7, -9, 2, -5.5);
+	line(INK, 2.6, 16, -9, 7, -5.5);
+	faDrop(-8, 2, 2);
+	ell(6, 9, 5.5, 6, INK);
+	ell(6, 12, 3.6, 2.6, "#f27a8a");
+	rect("#fff", 3, 3.4, 3, 3.2, .8);
+	for (const [x, y] of [[-12, 9], [18, 7]]) {
+		line(FA_PALE2, 7, x > 0 ? 12 : -8, 10, x, y);
+		circ(x, y, 5.2, FA_PALE);
+		arc(FA_PALE2, 1.6, x, y, 5.2, -.8, 2.4);
+	}
+	g.restore();
+};
+var faJinx = (m) => {
+	const skin = "#8493b4", dark = "#56628a";
+	rect(INK, -13, 25, 11, 6, 3);
+	ell(8, 28, 6, 3.4, skin);
+	for (const s of [-1, 1]) faBlob(dark, s * 10, -5, s * 20, -8, s * 26, 2, s * 23, 12, s * 18, 8, s * 14, 5, s * 10, 4);
+	faBlob(skin, 0, -13, 11, -13, 15, -4, 15, 3, 23, 12, 23, 29, 0, 28, -23, 29, -23, 12, -15, 3, -15, -4, -11, -13, 0, -13);
+	for (const x of [-6, 7]) {
+		circ(x, -1, 4.6, "#fff");
+		circ(x, .4, 2.2, INK);
+		g.fillStyle = dark;
+		g.beginPath();
+		g.arc(x, -1, 4.9, Math.PI * 1.02, Math.PI * 1.98);
+		g.fill();
+		arc(dark, 1.4, x, 1.5, 5.4, .7, 2.4);
+	}
+	line(INK, 1.8, -11, -6, -3, -9);
+	line(INK, 1.8, 12, -6, 4, -9);
+	arc(INK, 2, .5, 12, 4.5, 3.6, 5.8);
+	circ(9, -11, 4.6, "#ef7f7f");
+	g.save();
+	g.translate(9, -12);
+	g.rotate(.7);
+	rect("#f5d9a8", -5, -1.8, 10, 3.6, 1.6);
+	rect("#d9ae72", -1.8, -1.8, 3.6, 3.6);
+	g.restore();
+	g.save();
+	g.translate(-3, 18);
+	g.rotate(-.34);
+	poly(RED, 0, -10, 10, 0, 0, 10, -10, 0);
+	poly("#ffd9a0", 10, 0, 5.5, -4.5, 4.5, 1);
+	g.restore();
+	faText("福", -3.4, 18.4, 11, "#ffe08a", m, -.34 * m);
+	circ(-17, 14, 4.2, skin);
+	circ(17, 14, 4.2, skin);
+	poly("#ffd23e", -8, -23, -15, -13, -10.5, -14, -14, -5, -3, -18, -8, -17.5, -4, -23);
+	for (const [x, y, r] of [
+		[
+			-13,
+			-24,
+			7
+		],
+		[
+			-4,
+			-28,
+			9
+		],
+		[
+			7,
+			-27,
+			8
+		],
+		[
+			15,
+			-23,
+			6
+		]
+	]) circ(x, y, r, "#4b4f66");
+	rect("#4b4f66", -15, -24, 32, 7, 3.5);
+	arc("#7c819c", 2, -4, -28, 6, 3.5, 5.2);
+	arc("#7c819c", 2, 8, -27, 5, 3.9, 5.5);
+	faDrop(-20, -13, 2);
+	faDrop(2, -17, 1.5);
+	faDrop(20, -10, 1.8);
+};
+var faDice = () => {
+	const skin = "#35b873", dark = "#1f7f52";
+	for (const s of [-1, 1]) ell(s * 10, 27, 7.5, 4, dark);
+	for (const s of [-1, 1]) poly(skin, s * 11, -17, s * 26, -20, s * 13, -6);
+	poly(GOLD, -5, -24, 1, -35, 5, -23);
+	ell(0, -12, 16, 14.5, skin);
+	line(RED, 4.5, -14.5, -19, -4, -23.5, 14, -20);
+	poly(RED, -13, -20, -23, -27, -21, -20, -25, -17, -13, -16);
+	circ(-6, -13, 5.8, "#fff");
+	circ(7, -13, 4.6, "#fff");
+	for (const [x, r] of [[-5, 3], [7, 2.4]]) {
+		circ(x, -12.4, r, INK);
+		circ(x - .9, -13.6, 1.1, "#fff");
+	}
+	line(INK, 1.8, -12, -20, -2, -20.5);
+	line(INK, 1.8, 3, -17.5, 11, -20.5);
+	faBlob(INK, -8, -6, -2, -4, 4, -4, 10, -8, 8, 2, -4, 3, -8, -6);
+	rect(GOLD, -4.5, -5, 3.6, 3.6, .6);
+	ell(5, -1.5, 3.4, 2.6, "#ff7a8a");
+	poly("#fffaf0", -18, 2, -12, -3, 20, -3, 14, 2);
+	poly("#d8ccb4", 14, 2, 20, -3, 20, 20, 14, 27);
+	rect("#fff", -18, 2, 32, 26, 4);
+	for (const x of [-10, 6]) for (const y of [8.5, 21]) circ(x, y, 4.4, RED);
+	ell(1, -.5, 3, 1.4, INK);
+	for (const s of [-1, 1]) {
+		const x = s < 0 ? -19 : 16;
+		ell(x, 11, 5, 6, skin);
+		for (const y of [
+			8,
+			11.5,
+			15
+		]) line(dark, 1.2, x - s * 1, y, x - s * 4, y);
+	}
+	line(GOLD, 2, -23, 0, -26, -3);
+	line(GOLD, 2, -24, 5, -28, 5);
+};
+var faGourd = () => {
+	g.save();
+	g.translate(12, 9);
+	g.rotate(.3);
+	circ(0, 8, 13, "#eda526");
+	circ(0, -9, 8.5, "#eda526");
+	ell(-5, 4, 3, 5.5, "#ffd873", .5);
+	ell(-3, -11, 1.8, 3, "#ffd873", .5);
+	rect("#8a4b2a", -3, -22, 6, 7, 2);
+	rect(RED, -7.5, -3, 15, 4, 2);
+	line(RED, 2.4, 6, -1, 11, 4, 10, 10);
+	g.restore();
+};
+var faDrunk = () => {
+	const skin = "#f58a6c", dark = "#c4533f";
+	line(dark, 6, -7, 17, 2, 26);
+	line(dark, 6, 3, 17, -12, 25);
+	ell(5, 28, 7, 3.6, INK);
+	ell(-15, 26, 7, 3.6, INK, -.5);
+	g.save();
+	g.rotate(-.17);
+	faBlob("#8a5a9e", -3, 0, 12, 0, 17, 12, 13, 21, 6, 25, -14, 25, -20, 20, -22, 10, -16, 0, -3, 0);
+	ell(-6, 13, 8, 9, "#ffd2b4");
+	circ(-6, 16, 1.2, dark);
+	for (const s of [-1, 1]) {
+		poly(skin, -4 + s * 13, -16, -4 + s * 25, -12, -4 + s * 14, -5);
+		poly("#fff3da", -4 + s * 5, -24, -4 + s * 10, -34, -4 + s * 12, -20);
+	}
+	line(INK, 3, -4, -24, -3, -31, 2, -33);
+	ell(-4, -12, 17, 15, skin);
+	circ(-10, -14, 5, "#fff");
+	swirl(INK, 1.4, -10, -14, 4);
+	arc(INK, 2.2, 2, -12, 4, 3.5, 5.9);
+	for (const x of [-15, 7]) {
+		ell(x, -7, 5, 3.6, "#e8453c");
+		line("#ffc0b0", 1.2, x - 2, -6, x - .5, -8.5);
+		line("#ffc0b0", 1.2, x + 1, -6, x + 2.5, -8.5);
+	}
+	circ(-3, -9, 3, "#e0352c");
+	circ(-4, -10, .9, "#ffd0c4");
+	faBlob(INK, -10, -4, -6, -1, -3, -6, 3, -5, 4, 5, -9, 6, -10, -4);
+	ell(-3, .5, 3, 1.8, "#ff9a9a");
+	g.restore();
+	faGourd();
+	line(skin, 6, -12, 8, -3, 17, 6, 15);
+	circ(7, 15, 4.2, skin);
+	circ(20, 7, 4.2, skin);
+	for (const [x, y, r] of [
+		[
+			14,
+			-17,
+			3.6
+		],
+		[
+			20,
+			-26,
+			4.6
+		],
+		[
+			12,
+			-30,
+			2.2
+		]
+	]) {
+		circ(x, y, r, "#ffe9a0");
+		arc("#c98a20", 1.4, x, y, r, 0, 7);
+		circ(x - r * .35, y - r * .35, r * .25, "#fff");
+	}
+};
+var faSleepy = (m) => {
+	const skin = "#ffb3c6", dark = "#d9708f", cap = "#3f6fd1";
+	for (const s of [-1, 1]) ell(s * 10, 27, 8, 4, dark);
+	g.save();
+	g.rotate(.12);
+	faBlob(skin, 0, -18, 16, -18, 20, -4, 19, 6, 24, 30, 10, 29, 0, 28, -18, 30, -25, 24, -19, 6, -20, -6, -15, -18, 0, -18);
+	faBlob(cap, -16, -12, -16, -30, 4, -34, 12, -28, 22, -25, 28, -14, 27, -2, 22, -3, 20, -10, 14, -13, 4, -18, -8, -16, -16, -12);
+	line("#fff", 2.4, -9, -25, -3, -18);
+	line("#fff", 2.4, 3, -30, 8, -20);
+	line("#fff", 2.4, 17, -23, 19, -12);
+	line("#fff", 5, -16, -12, -6, -17, 4, -17.5, 15, -12);
+	circ(25.5, 1, 5.5, "#fff");
+	for (const x of [-7, 7]) {
+		arc(INK, 2.2, x, -8, 4.4, .35, 2.8);
+		line(INK, 1.2, x - 4, -5.5, x - 5.5, -4);
+		ell(x * 1.8, -1, 3.4, 2, "#ff7f9f");
+	}
+	ell(-1, 3, 2.8, 3.6, INK);
+	g.globalAlpha = .92;
+	circ(7.5, 1.5, 5.6, "#bfe6ff");
+	g.globalAlpha = 1;
+	arc("#4d9bd6", 1.3, 7.5, 1.5, 5.6, 0, 7);
+	circ(5.6, -.6, 1.5, "#fff");
+	g.restore();
+	g.save();
+	g.translate(-3, 17);
+	g.rotate(-.13);
+	faBlob("#fff6e0", -17, -9, -6, -5, 6, -5, 17, -9, 13, -2, 13, 3, 18, 10, 6, 6, -6, 6, -18, 10, -13, 3, -13, -2, -17, -9);
+	g.strokeStyle = "#c99a5c";
+	g.lineWidth = 1.8;
+	g.stroke();
+	for (const [x, y] of [
+		[-17, -9],
+		[17, -9],
+		[18, 10],
+		[-18, 10]
+	]) circ(x, y, 2, "#e8b04a");
+	rect(RED, 4, -3, 8, 8, 1.5);
+	line("#ffe08a", 1, 5.5, -1.5, 10.5, 3.5);
+	line("#ffe08a", 1, 10.5, -1.5, 5.5, 3.5);
+	g.restore();
+	circ(-17, 13, 4.4, skin);
+	circ(14, 11, 4.4, skin);
+	faText("Z", -17, -23, 9, cap, m, -.2 * m);
+	faText("Z", -23, -31, 12, cap, m, -.2 * m);
+};
+var FA_OLIVE = "#c3cc4e", FA_OLIVE2 = "#848d24", FA_ROBE = "#2d4a78";
+var faCoinOne = (x, y, r, squash = 1) => {
+	g.save();
+	g.translate(x, y);
+	g.scale(squash, 1);
+	circ(0, 0, r, "#a86a10");
+	circ(0, 0, r - 1.1, "#ffc93a");
+	rect("#7a4a08", -r * .28, -r * .28, r * .56, r * .56);
+	g.restore();
+};
+var faSack = (x, y, rot, m) => {
+	g.save();
+	g.translate(x, y);
+	g.rotate(rot);
+	poly("#b97f3c", -8, -14, -11, -20, -4, -17, 0, -19, 4, -17, 11, -20, 8, -14);
+	faBlob("#d59a4e", -7, -14, -22, -6, -22, 15, 0, 15, 22, 15, 22, -6, 7, -14);
+	line(RED, 3.6, -8, -14, 8, -14);
+	line(RED, 2, 7, -14, 12, -8);
+	circ(0, 1, 8.5, "#fff0c8");
+	g.restore();
+	faText("钱", x - Math.sin(rot), y + Math.cos(rot), 13, "#b01c30", m, rot * m);
+};
+var faMiserHead = (x, y, run) => {
+	g.save();
+	g.translate(x, y);
+	for (const s of [-1, 1]) {
+		poly(FA_OLIVE, s * 11, -5, s * 27, -12, s * 14, 6);
+		poly("#e8a070", s * 14, -3, s * 22, -7, s * 14, 2);
+	}
+	ell(0, 0, 16, 13.5, FA_OLIVE);
+	g.fillStyle = "#272432";
+	g.beginPath();
+	g.ellipse(0, -7, 13.5, 12, 0, Math.PI, 0);
+	g.fill();
+	rect(RED, -14.5, -9, 29, 4, 2);
+	circ(0, -20, 3.6, RED);
+	line("#5a556e", 1.2, -5, -17, -7, -9);
+	line("#5a556e", 1.2, 5, -17, 7, -9);
+	if (run) {
+		for (const s of [-1, 1]) {
+			circ(s * 6, 0, 5, "#fff");
+			circ(s * 6 - 1, .5, 1.7, INK);
+			line(INK, 1.8, s * 2.5, -4.6, s * 10, -5.4);
+		}
+		ell(0, 9, 4.6, 4, INK);
+		rect("#fff", -2.5, 5.4, 5, 2.4, .6);
+	} else {
+		for (const s of [-1, 1]) {
+			ell(s * 6, 0, 4.8, 3.4, "#fff");
+			circ(s * 6 + 2.4, .4, 2.2, INK);
+			line(INK, 2.4, s * 1.5, -2, s * 11, -4.6);
+		}
+		line(INK, 2, -3, 10, 0, 8.6, 3, 10);
+	}
+	circ(0, 4.5, 2, FA_OLIVE2);
+	for (const s of [-1, 1]) line(INK, 1.6, s * 2, 6.6, s * 8, 7.6, s * 12, 5, s * 11, 3);
+	g.restore();
+};
+var faHand = (x, y) => {
+	circ(x, y, 4.6, FA_OLIVE);
+	for (const d of [-2, 1.2]) line(FA_OLIVE2, 1.1, x - 3, y + d, x + 2, y + d + .6);
+};
+var faMiser = (m) => {
+	for (const s of [-1, 1]) ell(s * 10, 27, 8, 4, INK);
+	faBlob(FA_ROBE, 0, -6, 15, -6, 23, 12, 20, 27, 8, 29, -8, 29, -20, 27, -23, 12, -15, -6, 0, -6);
+	for (const s of [-1, 1]) circ(s * 17, 22, 2.6, GOLD);
+	faMiserHead(0, -14, false);
+	faSack(0, 17, 0, m);
+	for (const s of [-1, 1]) {
+		line(FA_ROBE, 8, s * 18, 6, s * 20, 15, s * 12, 18);
+		line(GOLD, 2.4, s * 14.5, 14, s * 15.5, 21);
+		faHand(s * 11, 18);
+	}
+	faCoinOne(17, 26, 3.8);
+	faCoinOne(22, 17, 3, .6);
+	faCoinOne(-20, 28, 3.2, .75);
+};
+var faMiserRun = (m) => {
+	faCoinOne(-23, 7, 4, .7);
+	faCoinOne(-19, 19, 3.4);
+	faCoinOne(-24, 27, 2.8, .6);
+	line("#e8dcc0", 2, -25, -6, -18, -6);
+	line("#e8dcc0", 2, -24, -1, -19, -1);
+	line(FA_OLIVE2, 6, -5, 17, -15, 24);
+	line(FA_OLIVE2, 6, 7, 17, 17, 22);
+	ell(-16, 25, 7.5, 3.8, INK, .6);
+	ell(19, 24, 7.5, 3.8, INK, -.4);
+	faBlob(FA_ROBE, 6, -6, 18, -2, 16, 14, 10, 20, -2, 24, -12, 22, -20, 16, -12, 10, -8, -4, 6, -6);
+	faMiserHead(3, -15, true);
+	faSack(7, 16, .22, m);
+	line(FA_ROBE, 8, -10, 5, -13, 18, -7, 19);
+	faHand(-6, 19);
+	faHand(21, 7);
+	faDrop(-15, -18, 3.2);
+	faDrop(-20, -11, 2.2);
+};
+var faFit = (dx, dy, k, fn) => (m = 1) => {
+	g.scale(k, k);
+	g.translate(dx, dy);
+	fn(m);
+};
 Object.assign(SP, {
-	coward: SP.ghost,
-	jinx: SP.ghost,
-	dice: SP.ghost,
-	drunk: SP.ghost,
-	sleepy: SP.ghost,
-	miser: SP.ghost
+	coward: sprite(56, 58, faFit(0, -3, .98, faCoward)),
+	cowardCower: sprite(56, 58, faFit(0, -3, .98, faCower)),
+	cowardBrave: sprite(56, 58, faFit(3, 5, .98, faBrave)),
+	jinx: faTwo(48, 62, faFit(0, 3, .9, faJinx)),
+	dice: sprite(54, 62, faFit(2, 2, .93, faDice)),
+	drunk: sprite(54, 62, faFit(2.5, 1.5, .92, faDrunk)),
+	sleepy: faTwo(54, 62, faFit(-2, 2.5, .92, faSleepy)),
+	miser: faTwo(54, 62, faFit(0, 1.5, .9, faMiser)),
+	miserRun: faTwo(54, 62, faFit(-1, 2, .9, faMiserRun))
 });
 
 // src/gods-3-draw.ts
@@ -39856,6 +40887,7 @@ function draw() {
 			rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
 		}
 	}
+	f1DrawWorld();
 	finaleWorld();
 	for (const [x, y] of P.lan) {
 		g.globalAlpha = .25;

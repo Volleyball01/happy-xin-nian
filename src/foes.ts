@@ -3,7 +3,7 @@
 import { P, E, T, rn } from './state';
 import { shuf } from './save';
 import { FOE, FOES } from './foes-data';
-import { foes1 } from './foes-1';
+import { foes1, foe1Tick } from './foes-1';
 import { foes2, foe2Tick, foe2Slow, foe2Ground, foe2Top } from './foes-2';
 
 export type FoeRule = {
@@ -38,6 +38,7 @@ export const foeHit = (e, d: number, src: string) => book()[e.k]?.hit?.(e, d, sr
 // 光环类的影响每帧重新算：规则在 act 里把数写进 P.foeFx，取最大的那个
 export const foeFrame = () => {
   if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+  foe1Tick();
   foe2Tick();
 };
 export const foeCd = () => 1 + (P.foeFx?.cd || 0); // 武器冷却变长

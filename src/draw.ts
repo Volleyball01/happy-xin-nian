@@ -38,6 +38,7 @@ import { yanOn } from './gods-2';
 import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
 import { mapNow } from './map';
+import { f1DrawWorld } from './foes-1-draw';
 import { wetDraw } from './map-water-draw';
 import { shanHop, suiSquash } from './shansui';
 import { suiHandWarn, suiSlap } from './shansui-draw';
@@ -326,6 +327,7 @@ export function draw() {
       rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
     }
   }
+  f1DrawWorld();
   finaleWorld();
   for (const [x, y] of P.lan) {
     g.globalAlpha = 0.25;
