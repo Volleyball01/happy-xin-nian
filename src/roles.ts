@@ -4,12 +4,14 @@ import { WP } from './data-gear';
 import { DRG, CHEF, CUB } from './roles-data';
 import { dragonNew, dragonStep, dragonStop, dragonHung, dragonMax } from './dragon';
 import { chefNew, chefStep, chefStop, chefKill, chefLab, DISH, dishKeys } from './chef';
+import { morphNew, morphNow, morphStep, morphStop, morphKill, morphSp, morphRow, morphDex } from './morph';
 import { cubNew, cubStep, cubStop, cubFill } from './cub';
 
 // 换角色、开局时调用：把角色自己的状态配齐
 export function roleNew(ch: string) {
   P.seg = [];
   P.drg = P.chef = P.cub = null;
+  P.mph = morphNew(ch);
   if (ch === 'dragon') dragonNew();
   if (ch === 'chef') chefNew();
   if (ch === 'cub') cubNew();
@@ -19,22 +21,25 @@ export function roleStep(dt: number) {
   if (P.drg) dragonStep(dt);
   if (P.chef) chefStep(dt);
   if (P.cub) cubStep(dt);
+  morphStep(dt);
 }
 // 收场、跳时间：场上的东西收走，龙的长度和手里的食材留着
 export function roleStop() {
   if (P?.drg) dragonStop();
   if (P?.chef) chefStop();
   if (P?.cub) cubStop();
+  morphStop();
 }
 export const roleKill = e => {
   if (P.chef) chefKill(e);
+  morphKill();
 };
 // 三个倍率，没有对应角色时都是 1
 export const rolePw = () => (P.chef?.hot > 0 ? 1 + CHEF.hot.pw : 1);
 export const roleSpeed = () => (P.cub?.jump > 0 ? CUB.jump.sp : 1);
 export const roleLoud = (src: string) => (P.cub && CUB.loud.includes(src) ? CUB.loudMul : 1);
 // 现在该画哪张主角贴纸
-export const heroKey = () => (P.drg?.gold ? 'dragon2' : P.cub?.jump > 0 ? 'cubJ' : P.ch);
+export const heroKey = () => (P.drg?.gold ? 'dragon2' : morphSp() || (P.cub?.jump > 0 ? 'cubJ' : P.ch));
 export const roleHop = () => (P.cub?.jump > 0 ? -Math.sin((1 - P.cub.jump / CUB.jump.sec) * Math.PI) * 16 : 0);
 
 const rolePct = (x: number) => `${Math.round(x * 100)}%`;
@@ -47,9 +52,14 @@ export const ROLE_MORE: Record<string, () => string> = {
   cub: () =>
     `小年兽妖怪见了它会愣一下，靠近了就跟着它走；凑够 ${CUB.need} 只，吼一声全撒出去。它怕响：爆竹、烟花、铜锣时不时吓得它一蹿，可是伤害 +${rolePct(CUB.loudMul - 1)}`,
 };
+// 图鉴里的一段：平时的玩法加上变身
+export const roleDex = (k: string) => [ROLE_MORE[k]?.(), morphDex(k)].filter(Boolean).join('。');
 export type RoleRow = { i: string; em: string; b: string; pip?: [number, number]; t: string };
 // 暂停面板的“角色”一栏
 export function roleRows(): RoleRow[] {
+  return [...roleOwn(), ...morphRow()];
+}
+function roleOwn(): RoleRow[] {
   const d = P.drg,
     c = P.chef,
     b = P.cub;
@@ -120,7 +130,11 @@ export function roleRows(): RoleRow[] {
   return [];
 }
 // 练功房的快捷按钮：[按钮名, 键]
-export const roleLabBtns = (): [string, string][] =>
+export const roleLabBtns = (): [string, string][] => [
+  ...roleLabOwn(),
+  ...((P.mph && !P.mph.on ? [['马上变身', 'morph']] : []) as [string, string][]),
+];
+const roleLabOwn = (): [string, string][] =>
   P.drg
     ? [['龙身接满', 'full']]
     : P.chef
@@ -129,6 +143,7 @@ export const roleLabBtns = (): [string, string][] =>
         ? [['跟班凑齐', 'full']]
         : [];
 export function roleLabDo(k: string) {
+  if (k === 'morph') return morphNow();
   if (P.drg) while (P.seg.length < DRG.max) P.seg.push({ ...(P.seg.at(-1) || { x: P.x, y: P.y }) });
   if (P.chef) chefLab(k);
   if (P.cub) cubFill();

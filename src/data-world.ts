@@ -263,6 +263,7 @@ export const SRC = {
   dragon: '龙身、甩尾和纸龙',
   chef: '颠勺和出锅的菜',
   cub: '跟班',
+  morph: '变身',
   couplet: '春联',
   string: '鞭炮串',
   papercut: '窗花',

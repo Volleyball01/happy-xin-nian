@@ -20,6 +20,7 @@ import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
 import { zdHard } from './zodiac';
 import { roleKill, roleLoud } from './roles';
+import { morphHit } from './morph';
 
 // 精英怪韧性：持续被武器击退多久进入站稳、隔多久没被推就清零、各推力等级站稳秒数和击退速度上限
 export const KB_BUILD = 0.5,
@@ -34,6 +35,7 @@ export function hurt(e, d, src, kx = 0, ky = 0, sub?) {
   if (e.scare > 0) d *= MOOD.scareHurt;
   if (e.fin) fearHit(e, src);
   if (e.fc) fcHit(e, src);
+  morphHit(src);
   e.fl = 0.09;
   P.dmg[src] = (P.dmg[src] || 0) + Math.min(d, e.hp);
   e.hp -= d;

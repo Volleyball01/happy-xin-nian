@@ -1976,6 +1976,27 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const z=G.x("(()=>{const q=paceNew();__pc(q,6.06,12,900,1);const a=q.half;__pc(q,6.06,0,5500,1);const b=q.half;const w=paceNew();__pc(w,6.06,12,900,1);let up=0,was=w.half;for(let i=0;i<49500;i++){__pc(w,6.06,0,0,1);paceTick(w,i%12?6.06:12.12,99,true,1);if(was&&!w.half)up++;was=w.half}return [a,b,up,w.wait]})()");
   ok(z[0]&&!z[1],'回满帧');ok(z[2]>=3&&z[2]<=5,'五分钟只试几次 '+z[2]);ok(z[3]===160,'间隔翻到顶');
 }],
+['变身：五个角色都能攒满、只变一次、变了不丢；收场再来不报错，舞龙不走这套',()=>{
+  for(const ch of['lion','stilts','smith','chef','cub']){
+    const G=create({seed:3});G.x(`M.own['${ch}']=1;M.ch='${ch}';begin(false);take(0);if(mode!=='play')close();P.noLv=true`);
+    eq(G.x('P.mph.k'),ch,'配齐');eq(G.x('morphRow().length'),1,'面板有一行');ok(G.x("!P.mph.on&&heroKey()==='"+ch+"'"),'先是原样');
+    G.x('P.mph.v=MORPH[P.mph.k].need-1');G.x('morphStep(1/60)');ok(!G.x('P.mph.on'),'差一点不变');
+    G.x('P.mph.v=MORPH[P.mph.k].need;morphStep(1/60)');ok(G.x('P.mph.on'),'攒满就变');eq(G.x('heroKey()'),ch+'2','换贴纸');
+    const at=G.x('P.mph.at');G.x('morphNow();morphNow()');eq(G.x('P.mph.at'),at,'只变一次');
+    ok(G.x(`SP['${ch}2'].length===2&&SP['${ch}2']!==SP['${ch}']`),'有自己的两帧');ok(G.x(`morphTip('${ch}').length`)>8,'有说明');
+    G.x("P.labGod=true;for(let i=0;i<12;i++)add('nian',P.x+80*Math.cos(i),P.y+80*Math.sin(i))");
+    for(let r=0;r<3;r++){G.x("P.rolls++;for(let i=0;i<300;i++){if(mode!=='play')close();step(1/40,[Math.cos(i/30),Math.sin(i/30)])}");G.render();G.x('roleStop()');G.render()}
+    ok(G.x('P.mph.on&&Number.isFinite(P.x+P.hp)'),'收场后还在');ok(!/undefined|NaN/.test(G.x('morphRow()[0].t+morphDex(P.ch)')),'文字完整')}
+  const D=create({seed:3});D.x("M.own.dragon=1;M.ch='dragon';begin(false)");ok(D.x('P.mph===null&&morphRow().length===0'),'舞龙有自己的金龙')
+}],
+['变身怎么攒：打跑妖怪、采青、铁花、出菜、收跟班各算各的',()=>{
+  const go=ch=>{const G=create({seed:4});G.x(`M.own['${ch}']=1;M.ch='${ch}';begin(false);take(0);if(mode!=='play')close()`);return G};
+  let G=go('lion');G.x("const e=add('nian',P.x+50,P.y);e.hp=0;die(e)");eq(G.x('P.mph.v'),1,'一只 1 点');G.x('P.cai++;morphStep(0.01)');eq(G.x('P.mph.v'),1+G.x('MORPH_GAIN.cai'),'采青');G.x('morphStep(0.01)');eq(G.x('P.mph.v'),1+G.x('MORPH_GAIN.cai'),'不重复算');
+  G=go('stilts');G.x('P.mph.v=0;morphStep(1)');eq(G.x('P.mph.v'),1,'走稳了');G.x('P.moodHit=T;morphStep(1)');eq(G.x('P.mph.v'),1,'刚挨打不算');
+  G=go('smith');G.x("P.mph.v=0;morphHit('ironI');morphHit('cracker')");eq(G.x('P.mph.v'),G.x('MORPH_GAIN.iron'),'只认铁花');
+  G=go('chef');G.x("morphDish('meat');morphDish('meat')");eq(G.x('P.mph.v'),2+G.x('MORPH_GAIN.newDish'),'新菜多算');
+  G=go('cub');G.x('morphPal()');eq(G.x('P.mph.v'),G.x('MORPH_GAIN.pal'),'收跟班')
+}],
 ];
 
 let failed=0;

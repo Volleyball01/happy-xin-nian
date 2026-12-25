@@ -10,6 +10,7 @@ import { near, nearest, say, spark, heal, pickMul, size, onScreen } from './stat
 import { hurt, boom, push, lvD } from './combat';
 import { calm } from './dom';
 import { dishAdd } from './happen4';
+import { morphDish } from './morph';
 
 export type DishKey = 'meat' | 'chili' | 'dough' | 'fish';
 export const DISH: Record<DishKey, { ing: string; n: string; d: () => string; c: string }> = {
@@ -98,6 +99,7 @@ function chefPick(dt: number) {
 function chefServe(k: DishKey) {
   const c = P.chef;
   c.n++;
+  morphDish(k);
   dishAdd('chef'); // 年夜饭也算一样
   if (k !== 'fish') c.out = { k, x: c.wok?.x ?? P.x, y: (c.wok?.y ?? P.y) - 30, t: 0 };
   say(DISH[k].n + '！', P.x, P.y - 80, '#ffe9a8', 22);

@@ -21,7 +21,7 @@ import { ZOO, zdIcon, zdKeys, zdNorm, zdOpen } from './zodiac';
 import { flagBegin, flagEntry, flagLead, flagPage } from './flag';
 import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
-import { roleNew, ROLE_MORE } from './roles';
+import { roleNew, roleDex } from './roles';
 import { svPage } from './savecode';
 
 // 还没解锁的隐藏角色：只给一句提示
@@ -124,7 +124,7 @@ export function dexHtml(all?) {
       .map(k =>
         chHid(k) && !all
           ? `<div class="no"><img alt="" src="${icon(k)}"><b>？？？</b><span>${CH[k].hide}</span></div>`
-          : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${ROLE_MORE[k] ? `${ROLE_MORE[k]()}。生命 ${CH[k].hp}` : CH[k].d}</span></div>`,
+          : `<div><img alt="" src="${icon(k)}"><b>${CH[k].n}</b><span>${k === 'dragon' || k === 'chef' || k === 'cub' ? '' : `${CH[k].d}。`}${roleDex(k)}${k === 'dragon' || k === 'chef' || k === 'cub' ? `。生命 ${CH[k].hp}` : ''}</span></div>`,
       )
       .join('')}</div>
     <h2>妖怪</h2><div class="dex">${Object.keys(ENAME)

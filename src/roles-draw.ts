@@ -10,6 +10,7 @@ import { DRG, CHEF, CUB } from './roles-data';
 import { dragonHung } from './dragon';
 import { ladleR } from './chef';
 import { heroKey } from './roles';
+import { morphGround, morphTop } from './morph-draw';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
 
@@ -303,6 +304,7 @@ export function roleGround(sz: number, busy: boolean) {
   if (busy) return;
   if (P.chef) chefGround();
   if (P.cub) cubGround();
+  morphGround(sz);
 }
 export function roleTop(sz: number, busy: boolean) {
   if (busy) return;
@@ -311,6 +313,7 @@ export function roleTop(sz: number, busy: boolean) {
     if (!(P.winT > 0)) chefTray(sz);
   }
   if (P.cub) cubTop();
+  morphTop(sz);
 }
 
 // ---------- 元宵巡游：龙身和跟班也跟着逛 ----------

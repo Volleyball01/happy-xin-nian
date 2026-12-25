@@ -9,6 +9,7 @@ import { ac, tone, sfx } from './audio';
 import { near, nearest, say, spark } from './stats';
 import { hurt, die, boom, push, lvD } from './combat';
 import { icon } from './sprites';
+import { morphPal } from './morph';
 
 export const ELDER = {
   hi: '咦？这不是我家年年吗！',
@@ -68,6 +69,7 @@ function cubMeet(dt: number) {
   who.hp = 0;
   die(who);
   cubAdd(x, y);
+  morphPal();
   say('跟你走！', x, y - 26, '#d9b8ff', 15);
 }
 function cubWalk(dt: number) {
