@@ -55,6 +55,7 @@ import { yrLight, yrNew } from './yuanri';
 import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 import { roleNew, roleLabBtns, roleLabDo } from './roles';
 import { TOUR, tourGear, tourList } from './tour';
+import { MAP_N, mapNorm, mapStart } from './map';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -76,7 +77,20 @@ const labNum = (v: any, lo: number, hi: number, fb = 0) => {
 };
 
 function labDefaultCfg(): any {
-  return { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: cpNorm(null), zo: '', zl: 0 };
+  return {
+    ch: 'lion',
+    df: 0,
+    startMin: 0,
+    wp: {},
+    evo: {},
+    ps: {},
+    sk: {},
+    up: {},
+    cp: cpNorm(null),
+    zo: '',
+    zl: 0,
+    map: '',
+  };
 }
 function labNormCfg(raw: any): any {
   const o: any = labDefaultCfg();
@@ -107,10 +121,24 @@ function labNormCfg(raw: any): any {
   o.cp = cpNorm(raw.cp);
   o.zo = zdNorm(raw.zo);
   o.zl = o.zo ? labInt(raw.zl, 0, ZD.max, 0) : 0;
+  o.map = mapNorm(raw.map); // 旧配置没有这一项，就是老家院子
   return o;
 }
 
-let labCfg: any = { ch: 'lion', df: 0, startMin: 0, wp: {}, evo: {}, ps: {}, sk: {}, up: {}, cp: null, zo: '', zl: 0 },
+let labCfg: any = {
+    ch: 'lion',
+    df: 0,
+    startMin: 0,
+    wp: {},
+    evo: {},
+    ps: {},
+    sk: {},
+    up: {},
+    cp: null,
+    zo: '',
+    zl: 0,
+    map: '',
+  },
   labCfgLoaded = false;
 let labOpenFlag = false;
 let labTab = 'when';
@@ -388,6 +416,7 @@ export function labStart() {
   P.cp.noB = false;
   cpLoad(c.cp);
   zdSet(c.zo, c.zl);
+  mapStart(c.map);
   labSeek(c.startMin * 60);
   P.lab = 1;
   labSaveCfg();
@@ -528,6 +557,12 @@ function labSetupHtml() {
         `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? 'on' : ''} ${labHid(k) ? 'hid' : ''}"><img alt="" src="${icon(k)}"><b>${labHid(k) ? '？？？' : CH[k].n}</b></button>`,
     )
     .join('')}</div><p class="cd">${labPeek ? '这是还没解锁的隐藏角色。想先试玩就再点一次' : CH[c.ch].d}</p>
+<h2>地图</h2><div class="seg">${Object.keys(MAP_N)
+    .map(
+      k =>
+        `<button type="button" data-lab="map" data-key="${k}" class="${c.map === k ? 'on' : ''}">${MAP_N[k]}</button>`,
+    )
+    .join('')}</div>${c.map ? '<p class="cd">妖怪过不了河，要绕桥；你翻滚能跳过去。把小怪打进河里，把灯船打炸</p>' : ''}
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? 'on' : ''}">${d.n}</button>`).join('')}</div>
 <h2>开始时间</h2><div class="seg lab-time">${[0, 3, 6, 9, 10, 20, 30]
     .map(
@@ -703,6 +738,7 @@ function labPreset(name: string) {
   o.df = labCfg.df;
   o.startMin = labCfg.startMin;
   o.zo = labCfg.zo;
+  o.map = labCfg.map;
   if (name === 'max') {
     o.zl = ZD.max;
     for (const k in WP) {
@@ -753,6 +789,12 @@ export function labDo(a: string, k?: any, v?: any) {
     if (a === 'df') {
       const i = labInt(k, 0, DF.length - 1, 0);
       labCfg.df = i;
+      labSaveCfg();
+      labRender();
+      return;
+    }
+    if (a === 'map') {
+      labCfg.map = mapNorm(k);
       labSaveCfg();
       labRender();
       return;

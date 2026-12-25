@@ -14,6 +14,7 @@ import { happenTick } from './happen';
 import { cardHp } from './card';
 import { rivalTick, rivalBeat } from './rival';
 import { pcTick, pcAsk } from './papercut';
+import { mapFlies, mapPut } from './map';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -25,6 +26,7 @@ export function add(k, x, y, o: any = {}) {
     m = T / 60,
     q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
   if (mode === 'play') M.seen[k] = 1;
+  if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
   const e = {
     k,
     x,
@@ -62,7 +64,9 @@ export function add(k, x, y, o: any = {}) {
 export function edge(): [number, number] {
   const a = R(0, TAU),
     q = Math.hypot(W, H) / 2 + 40;
-  return [P.x + Math.cos(a) * q, P.y + Math.sin(a) * q];
+  const x = P.x + Math.cos(a) * q,
+    y = P.y + Math.sin(a) * q;
+  return P.map ? mapPut(x, y) : [x, y];
 }
 export function choose() {
   const t = T;

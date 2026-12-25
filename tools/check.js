@@ -32,6 +32,9 @@ const G0=()=>create({seed:1});
 const ZK=['tiger','monkey','dragon','pig','sheep'];
 const zoo=(k,lv)=>{const G=quiet();G.x(`P.wp={};P.lv=1;P.labGod=true;T=200;zdSet('${k}',${lv})`);return G};
 
+// 江南水乡：练功房配置进去，关掉出怪、事件和升级，手上没武器
+const water=(seed=1)=>{const G=create({seed});G.x("labSetup();labCfg=labNormCfg({map:'water'});labStart();P.wp={};P.noLv=true;P.labNoSpawn=true;P.th=99;P.fo=99;P.endN=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[];happenTick=()=>{};pcTick=()=>{};rivalTick=()=>{}");return G};
+
 const tests=[
 ['主菜单显示的版本号和 package.json 一致',()=>{
   const G=create({seed:1}),v=require('../package.json').version;G.x('menu()');
@@ -2028,6 +2031,76 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const G=quiet();for(const k of['dmg','r'])ok(G.x(`WP.gong.${k}.every((v,i,a)=>!i||v>=a[i-1])`),k);for(const i of[2,4,5])ok(G.x(`WP.gong.cd[${i}]<WP.gong.cd[${i-1}]`),'敲得更快 '+i);
   G.x('P.sh=5;GOD.guanyin.go()');eq(G.x('P.sh'),6,'护盾封顶');ok(G.x('GOD.guanyin.d.includes(`${GOD_SH} 次`)'),'菩萨说明');
   const p=G.x('pw()');G.x('GOD.shengshang.go()');ok(Math.abs(G.x('pw()')/p-2)<1e-6,'伤害翻倍');ok(G.x("GOD.shengshang.n.includes('钟馗')&&GOD.shengshang.d.includes(DUR.shengshang+' 秒')"),'钟馗');G.x('GOD.laotian.go()');eq(G.x('P.clone.m'),1,'分身一样能打');
+}],
+// ---------- 地图：江南水乡 ----------
+['水乡：走路过不了河，贴着岸滑得顺、不抖；桥上能走过去；翻滚从各个角度都不会留在水里，正着翻能到对岸',()=>{
+  const G=water();G.x('P.labGod=true');
+  const side=()=>G.x('Math.sign(P.y+27-wtRiverY(0,P.x))');
+  for(const [mx,my]of[[0,1],[.7,.7],[-.7,.7],[.95,.3]]){G.x(`P.x=120;P.y=wtRiverY(0,120)-160;P.vx=P.vy=0`);
+    let back=0,px=G.x('P.x'),slid=0;for(let i=0;i<300;i++){G.x(`step(1/60,[${mx},${my}])`);const x=G.x('P.x');if(mx&&(x-px)*mx<-.02)back++;slid+=Math.abs(x-px);px=x;ok(G.x('!P.mp.hop'),'走路不该落水');if(G.x('Math.abs(P.x-(Math.floor(P.x/750)+.5)*750)')<60)break;ok(side()<0,`走路过了河 ${mx},${my}`)}
+    eq(back,0,'来回抖');if(mx)ok(slid>150,'贴着岸能滑动 '+slid)}
+  // 顶着岸站住：不动也不颤
+  G.x('P.x=20;P.y=wtRiverY(0,20)-120');for(let i=0;i<120;i++)G.x('step(1/60,[0,1])');let jit=0,lx=G.x('P.x'),dir=0;for(let i=0;i<60;i++){G.x('step(1/60,[0,1])');const x=G.x('P.x'),d=Math.sign(x-lx);if(d&&dir&&d!==dir)jit++;if(d)dir=d;ok(Math.abs(x-lx)<1.2,'顶着岸只会慢慢滑');lx=x}eq(jit,0,'顶着岸不来回颤');
+  // 桥
+  G.x('P.x=375;P.y=wtRiverY(0,375)-160');for(let i=0;i<150;i++)G.x('step(1/60,[0,1])');ok(side()>0,'从桥上走过去');
+  // 翻滚
+  let far=0;for(let i=-6;i<=6;i++){const t=i*.24;G.x(`P.x=60;P.y=wtRiverY(0,60)-27-59;P.vx=P.vy=0;P.dash=0;P.chg=1;P.dbuf=0;P.mp.hop=null;P.dx=${Math.sin(t)};P.dy=${Math.cos(t)};dash()`);
+    for(let k=0;k<60;k++)G.x('step(1/60,[0,0])');ok(G.x('mapSd(P.x,P.y+27)')>=8,'停在岸上 '+t);ok(G.x('!P.mp.hop'),'上完岸了');if(side()>0)far++;if(!i)ok(side()>0,'正着翻过河')}
+  ok(far>=7,'斜着也大多能过 '+far);
+}],
+['水乡：二连翻在水上能接着翻；跳不够远平滑送上岸，不瞬移；金狮王扑得过去；桥塌时站在桥上也会上岸',()=>{
+  const G=water();G.x("P.labGod=true;P.sk.roll2=1;P.x=60;P.y=wtRiverY(0,60)-27-110;P.dx=0;P.dy=1;P.chg=2;dash();dash()");
+  let wet=0;for(let i=0;i<70;i++){G.x('step(1/60,[0,0])');if(G.x('P.mp.hop'))wet++}ok(G.x('P.y+27>wtRiverY(0,P.x)+48'),'二连翻过河');eq(wet,0,'中间没落水');
+  G.x('P.x=60;P.y=wtRiverY(0,60)-27-49-100;P.dx=0;P.dy=1;P.chg=1;P.dash=0;dash()');let big=0,p=G.x('[P.x,P.y]'),hop=0;for(let i=0;i<60;i++){G.x('step(1/60,[0,0])');const q=G.x('[P.x,P.y]');big=Math.max(big,Math.hypot(q[0]-p[0],q[1]-p[1]));p=q;if(G.x('P.mp.hop'))hop=1}
+  ok(hop,'落水');ok(big<30,'不瞬移 '+big);ok(G.x('mapSd(P.x,P.y+27)')>=8,'上岸');
+  G.x("P.ch='lion';P.mph=morphNew('lion');morphNow();P.x=60;P.y=wtRiverY(0,60)-27-60;P.dx=0;P.dy=1;P.chg=1;P.dash=0;dash()");for(let i=0;i<60;i++)G.x('step(1/60,[0,0])');ok(G.x('P.y+27>wtRiverY(0,P.x)+48'),'狮扑过河');
+  G.x('P.x=375;P.y=wtRiverY(0,375)-27;wtBreak(wtBridgeH(0,0))');for(let i=0;i<60;i++)G.x('step(1/60,[0,0])');ok(G.x('mapSd(P.x,P.y+27)')>=8,'桥塌了送上岸');G.render();
+}],
+['水乡：每块陆地六座桥，任意坐标的地都连得通；沿着桥能从一块走到旁边每一块',()=>{
+  const G=water();
+  const bad=G.x(`(()=>{const bad=[],C=30;for(let r=-4;r<4;r++)for(let i=-4;i<4;i++){
+    const cx=(i+1+(r&1?.5:0))*1500,cy=r*1150,W=62,H=50,seen=new Uint8Array((2*W+1)*(2*H+1)),q=[[0,0]],lands=new Set();
+    const at=(a,b)=>(b+H)*(2*W+1)+a+W;seen[at(0,0)]=1;
+    while(q.length){const [a,b]=q.pop();lands.add(wtLand(cx+a*C,cy+b*C).join());for(const [u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=a+u,y=b+v;if(Math.abs(x)>W||Math.abs(y)>H||seen[at(x,y)]||mapSd(cx+x*C,cy+y*C)<12)continue;seen[at(x,y)]=1;q.push([x,y])}}
+    let miss=0;for(let b=-H;b<=H;b++)for(let a=-W;a<=W;a++)if(!seen[at(a,b)]&&mapSd(cx+a*C,cy+b*C)>=12){const [lr,li]=wtLand(cx+a*C,cy+b*C);if(lr===r&&li===i)miss++}
+    const bs=wtRound(r,i);if(miss||lands.size<7||new Set(bs.map(o=>o.id)).size!==6||!bs.every(o=>mapSd(o.x,o.y)>40&&[-1,1].some(d=>wtLand(o.x+(o.v?d*80:0),o.y+(o.v?0:d*80)).join()===r+','+i)))bad.push([r,i,miss,lands.size])}
+    return bad})()`);
+  eq(JSON.stringify(bad),'[]','连不通的地');
+  ok(G.x('(()=>{for(let i=0;i<4000;i++){const x=Math.random()*3e4-15e3,y=Math.random()*3e4-15e3,[a,b]=mapPut(x,y,18);if(mapSd(a,b)<18||Math.hypot(a-x,b-y)>160)return 0}return 1})()'),'落水点都能挪到岸上');
+}],
+['水乡：妖怪和精英绕桥追到人，不过河、不卡死；蝙蝠和灯笼鬼直接飞过去',()=>{
+  for(const [px,py]of[[60,430],[-2645,221],[1212,1128],[864,1767]]){const G=water(5);G.x(`P.labGod=true;[P.x,P.y]=mapPut(${px},${py});globalThis.L=[];for(let i=0;i<24;i++){const e=add(['nian','stone','bomber'][i%3],P.x+620*Math.cos(i*.262),P.y+620*Math.sin(i*.262),i%8===7?{el:11,z:2}:{});e.dmg=0;e.hp=e.mhp=1e9;L.push(e)}`);
+    G.x('L.forEach(e=>e.ok=0)');for(let i=0;i<2700;i++){G.x("step(1/60,[0,0]);for(const e of L){if(Math.hypot(e.x-P.x,e.y-P.y)-e.r<70)e.ok=1;if(!(e.wet>0)&&mapSd(e.x,e.y+footOf(e))<-12)throw Error('走进水里了')}")}
+    eq(G.x('L.filter(e=>!e.ok).length'),0,`没追到的（${px},${py}）`)}
+  const G=water();G.x("P.labGod=true;P.x=60;P.y=wtRiverY(0,60)-140;globalThis.L=['bat','ghost'].map(k=>{const e=add(k,60,wtRiverY(0,60)+260);e.hp=e.mhp=1e9;return e});globalThis.w=[0,0]");
+  for(let i=0;i<420;i++)G.x('step(1/60,[0,0]);L.forEach((e,i)=>{if(wtWater(e.x,e.y)<-20&&mapSd(e.x,e.y)<-20)w[i]=1})');ok(G.x('w[0]'),'从水面上过');G.x('L[1].x=P.x=60;L[1].y=wtRiverY(0,60)-L[1].r*.75;P.y=L[1].y-200');steps(G,.5);ok(G.x('!(L[1].wet>0)&&wtWater(L[1].x,L[1].y+9)<-20'),'灯笼鬼能停在水面上');ok(G.x('L[0].y<wtRiverY(0,L[0].x)'),'蝙蝠过了河');
+}],
+['水乡：小怪被打进水里扑通一声，受伤、发愣，再爬回原来那边；精英不会掉',()=>{
+  const G=water();G.x("P.labGod=true;P.x=60;P.y=wtRiverY(0,60)-150;globalThis.e=add('nian',60,wtRiverY(0,60)-75);globalThis.s=add('stone',-60,wtRiverY(0,-60)-80,{el:11,z:2});e.hp=e.mhp=1000;s.hp=s.mhp=1e6");steps(G,.05);
+  G.x('push(e,700);push(s,700)');steps(G,.5);ok(G.x('e.wet>0&&e.stun>0'),'在水里');ok(G.x('e.hp<e.mhp*.8'),'掉血');ok(G.x('mapSd(e.x,e.y+footOf(e))<-20'),'离岸有一段');ok(G.x('!s.wet'),'精英不掉');eq(G.x('P.mp.falls'),1,'次数');G.render();
+  steps(G,1.4);ok(G.x('!(e.wet>0)&&mapSd(e.x,e.y+footOf(e))>=0&&e.y<wtRiverY(0,e.x)'),'爬回原来那边');G.render();
+}],
+['水乡：Boss 蹚水不绕路，踩到桥就塌，20 秒架好；怎么踩每块地都至少留一座',()=>{
+  const G=water();G.x("P.labGod=true;P.x=375;P.y=wtRiverY(0,375)+330;bossIn('king');BS[0].x=375;BS[0].y=wtRiverY(0,375)-150;BS[0].hp=BS[0].mhp=1e9;BS[0].cd=99;BS[0].stun=0");
+  steps(G,3.2);eq(G.x('P.wt.brk.size'),1,'塌一座');ok(G.x('mapSd(375,wtRiverY(0,375))<-20'),'断桥过不去');G.render();
+  steps(G,2.5);ok(G.x('BS[0].y>wtRiverY(0,BS[0].x)+48'),'Boss 过来了');G.x('E.length=BS.length=0');const t=G.x('[...P.wt.brk.values()][0].at-T');ok(t>10&&t<20,'倒计时');steps(G,t-1);eq(G.x('P.wt.brk.size'),1,'没到时候');G.render();steps(G,1.5);eq(G.x('P.wt.brk.size'),0,'架好了');ok(G.x('mapSd(375,wtRiverY(0,375))>40'),'又能走');
+  // 挨个踩一大片
+  G.x("for(let r=-2;r<=2;r++)for(let i=-2;i<=2;i++)for(const b of wtRound(r,i))if(wtCanBreak(b))wtBreak(b)");
+  ok(G.x("(()=>{for(let r=-2;r<=2;r++)for(let i=-2;i<=2;i++)if(!wtRound(r,i).some(b=>!P.wt.brk.has(b.id)))return 0;return 1})()"),'每块地至少留一座');
+  G.x("P.x=0;P.y=0;bossIn('xi');const b=wtRound(0,-1).find(o=>!P.wt.brk.has(o.id));BS[0].x=b.x;BS[0].y=b.y-BS[0].r*.9;globalThis.b0=b;wtBoss(BS[0],.02)");ok(G.x('P.wt.brk.has(b0.id)===false||wtRound(0,-1).some(o=>!P.wt.brk.has(o.id))'),'最后一座踩不塌');
+}],
+['水乡：灯船被武器打中就炸，伤妖怪不伤自己，过一阵再来；掉落、摊位、机关都不留在水里',()=>{
+  const G=water();G.x("P.x=60;P.y=wtRiverY(0,60)-110;P.inv=0;P.hp=P.mhp;P.wt.boats=[{x:80,j:0,y:0,d:1,t:0,fuse:0,s:1}];globalThis.L=[0,1,2,3].map(i=>{const e=add('nian',20+i*40,wtRiverY(0,60)+110);e.hp=e.mhp=60;e.sp=0;return e})");
+  steps(G,.5);ok(G.x('P.wt.boats.length===1&&!P.wt.boats[0].fuse'),'没碰到不炸');{const A=water();A.x("P.x=60;P.y=wtRiverY(0,60)-110;P.wt.boats=[{x:80,j:0,y:0,d:1,t:0,fuse:0,s:1}];const e=add('nian',60,wtRiverY(0,60)+110);e.hp=e.mhp=1e9;e.sp=0");steps(A,.1);A.x("boom(80,wtRiverY(0,80),40,1,'item')");steps(A,.2);ok(A.x('!P.wt.boats[0].fuse'),'怪太少不炸')}G.x("boom(80,wtRiverY(0,80),40,1,'item')");steps(G,.2);ok(G.x('P.wt.boats[0].fuse>0'),'点着');G.render();const hp=G.x('P.hp');G.x('for(const e of L)e.dmg=0');steps(G,.5);ok(G.x('L.every(e=>e.hp<=0)'),'炸到妖怪');eq(G.x('P.hp'),hp,'不伤自己');eq(G.x('P.wt.boats.length'),0,'船没了');steps(G,G.x('WT.boatGap')+1.5);ok(G.x('P.wt.boats.length')>0,'又来一条');
+  G.x("P.x=60;P.y=wtRiverY(0,60)-300;GEM.length=0;for(let i=0;i<8;i++){const x=-260+i*50;GEM.push({k:'coin',v:1,x,y:wtRiverY(0,x)+i*4-14})}for(const k of['market','gamble','riddle','cai'])OB.push({k,x:-200,y:wtRiverY(0,-200),t:0,l:45,p:0})");steps(G,.9);
+  ok(G.x('GEM.length>0&&GEM.every(q=>mapSd(q.x,q.y+10)>8)'),'掉落上岸');ok(G.x('OB.length===4&&OB.every(o=>mapSd(o.x,o.y)>=40)'),'摊位上岸');
+  for(let s=0;s<6;s++){const A=water(20+s);A.x(`P.labGod=true;[P.x,P.y]=mapPut(${s*137-300},${430+s*9});bossIn('boss')`);steps(A,2);ok(A.x("P.nian.g.length===3&&P.nian.g.every(o=>mapSd(o.x,o.y)>=30)"),'机关在岸上');A.render()}
+}],
+['地图只在练功房里：老家院子不带任何地图状态，正式局和每日一局都是老地图；旧配置能读，坏值能修',()=>{
+  const G=start();eq(G.x('P.map'),'','默认老地图');ok(G.x('P.mp===undefined&&P.wt===undefined'),'没有多余状态');G.x('begin(true)');eq(G.x('P.map'),'','每日一局');
+  const H=create({seed:2,storage:{nian2lab:JSON.stringify({ch:'smith',wp:{gong:3}})}});H.x('labSetup()');eq(H.x('labCfg.map'),'','旧配置');eq(H.x('labCfg.ch'),'smith','旧配置其余保留');eq(H.x("labNormCfg({map:'moon'}).map+labNormCfg({map:'constructor'}).map"),'','坏值');
+  H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
+  const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
 ];
 

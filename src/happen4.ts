@@ -13,6 +13,7 @@ import { moodAdd, MOOD } from './night';
 import { hapSfx, hapAsk } from './happen';
 import { coinPop } from './happen2';
 import { runner } from './happen2-data';
+import { mapAt } from './map';
 import { ACCT, POT, STOVE, HUAPAO, SNOWBALL, KIN, KIN_ASK } from './happen4-data';
 
 const h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
@@ -21,7 +22,7 @@ export function h4Spot(r: () => number, lo: number, hi: number, a = r() * TAU) {
   const d = lo + r() * (hi - lo),
     mx = Math.max(130, W / 2 - 75),
     my = Math.max(150, H / 2 - 130);
-  return { x: P.x + clamp(Math.cos(a) * d, -mx, mx), y: P.y + clamp(Math.sin(a) * d, -my, my), a };
+  return mapAt({ x: P.x + clamp(Math.cos(a) * d, -mx, mx), y: P.y + clamp(Math.sin(a) * d, -my, my), a });
 }
 // 记一种吃过的东西，年夜饭攒菜用
 export const dishAdd = (k: string) => {

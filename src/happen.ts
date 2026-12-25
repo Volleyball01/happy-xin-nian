@@ -72,6 +72,7 @@ import {
 } from './happen4-draw';
 import { feastGround, feastTop, feastScreen } from './feast-draw';
 import { DUR } from './data-world';
+import { mapAt } from './map';
 
 // 数值都在这里
 export const HAP = {
@@ -395,6 +396,7 @@ function phoneStart(s) {
     call: (s.r() * CALLS.length) | 0,
     ring: 0,
   });
+  mapAt(s);
   note('哪儿来的电话铃？', 30);
 }
 function phoneAsk(i: number) {

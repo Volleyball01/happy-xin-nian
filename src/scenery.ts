@@ -1,8 +1,9 @@
 // 场地和飘雪
-import { W, H } from './state';
+import { W, H, P } from './state';
 import { R, TAU, hash } from './util';
 import { g, GOLD, circ, ell, rect, line, texOf, stamp } from './gfx';
 import { CLOUD, pave, yard } from './garden';
+import { mapNow } from './map';
 
 // 地上的花纹提前画好，每帧只贴图，省下的时间留给灯光
 const DECO = {
@@ -38,6 +39,7 @@ const DECO = {
 };
 
 export function ground(cx, cy) {
+  if (P.map) return mapNow().ground(cx, cy);
   g.fillStyle = '#1b776f';
   g.fillRect(0, 0, W, H);
   const C = 150,

@@ -12,6 +12,7 @@ import { add } from './spawn';
 import { ask } from './panel';
 import { gods } from './events';
 import { hapState, hapSfx } from './happen';
+import { mapAt } from './map';
 import { MJ, RUNNER, THIEF, SCRATCH, SCRATCH_MISS, scratchPrize, scratchTxt } from './happen2-data';
 
 // 铜钱当场到账，蹦出来的只是样子
@@ -33,13 +34,15 @@ function mjDrop(s, fall: number, near: number, far: number) {
     d = near + s.r() * (far - near),
     mx = clamp(W / 2 - 36, 120, 320),
     my = clamp(H / 2 - 110, 130, 270);
-  s.tiles.push({
-    x: P.x + clamp(Math.cos(a) * d, -mx, mx),
-    y: P.y + clamp(Math.sin(a) * d, -my, my),
-    k: s.bag.pop(),
-    t: -fall,
-    fall,
-  });
+  s.tiles.push(
+    mapAt({
+      x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+      y: P.y + clamp(Math.sin(a) * d, -my, my),
+      k: s.bag.pop(),
+      t: -fall,
+      fall,
+    }),
+  );
 }
 export function mjStart(s) {
   Object.assign(s, { tiles: [], bag: [], hand: {}, peng: 0, next: MJ.gap, flash: null });

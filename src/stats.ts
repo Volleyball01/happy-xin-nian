@@ -141,6 +141,7 @@ export function reset(daily?) {
     moodOn: false,
     moodN: 0,
     moodHit: -1e9,
+    map: '', // 当前地图，空串是老家院子，见 map.ts
   });
   P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
     shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),

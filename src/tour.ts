@@ -10,6 +10,8 @@ import { bossIn } from './spawn';
 import { roleLabDo } from './roles';
 import { ult } from './items';
 import { M } from './state';
+import { wtTour } from './map-water';
+import { add } from './spawn';
 
 export type Stop = {
   k: string;
@@ -76,6 +78,18 @@ export const TOUR: [string, Stop[]][] = [
         icon: 'couplet',
         cfg: { cp: CP },
         go: () => void doorDrop(),
+      },
+      {
+        k: 'water',
+        n: () => '江南水乡',
+        tip: '妖怪过不了河，要绕桥。你翻滚能跳过去',
+        icon: 'waterway',
+        cfg: { map: 'water', startMin: 3.2, wp: { cracker: 4, gong: 5 } },
+        go: () => {
+          wtTour();
+          for (let i = 0; i < 16; i++)
+            add(i % 5 === 4 ? 'stone' : 'nian', P.x - 260 + i * 34, P.y + 330 + (i % 3) * 40);
+        },
       },
       { k: 'rival', n: () => '隔壁村的狮子', tip: '跟它抢青菜', icon: 'rival', go: () => void rivalForce('visit') },
     ],

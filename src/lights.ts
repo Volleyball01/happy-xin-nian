@@ -7,6 +7,7 @@ import { g, RED, circ, ell, rect, line, poly, arc, texOf, stamp } from './gfx';
 import { sfx } from './audio';
 import { skyAt } from './night';
 import { yardHit } from './garden';
+import { mapNow } from './map';
 import { nianLights } from './nianfight-draw';
 import { qualNow } from './quality-ui';
 
@@ -390,7 +391,7 @@ function lampAt(i, j): Lamp {
       o.on = true;
       o.q = 1;
     }
-    o.no = yardHit(o.x, o.y, o.k === 'string' ? 100 : 20); // 别插在大门、亭子身上
+    o.no = (P.map ? mapNow().noLamp : yardHit)(o.x, o.y, o.k === 'string' ? 100 : 20); // 别插在大门、亭子身上
     lampMap.set(key, o);
   }
   return o;
@@ -594,6 +595,7 @@ export function nightGround(cx: number, cy: number) {
           if (q <= 0) continue;
           const x = (i + 0.2 + 0.6 * hash(i, j + 3)) * WIN_C - cx,
             y = (j + 0.2 + 0.6 * hash(j, i + 5)) * WIN_C - cy;
+          if (P.map && mapNow().noLamp(x + cx, y + cy, 90)) continue;
           winL.push([x, y, q, Math.floor(hash(i + 61, j + 7) * WINDOWS.length)]);
           shine(x, y, 130, 0.5 * q, GL.warm, GL.amber, 0.3 * q);
         }
@@ -617,6 +619,8 @@ export function nightGround(cx: number, cy: number) {
     }
     // 年兽战的机关：红灯笼、铜锣、鞭炮
     nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
+    if (P.map)
+      mapNow().lights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
     // 醒狮吼：暖光从吼的地方扩开，把夜色推开，再慢慢收回
     const gl = P.glow;
     if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {

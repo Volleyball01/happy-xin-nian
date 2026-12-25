@@ -1,5 +1,6 @@
 // 跨年倒数和天亮：打赢年兽（P.winT 刚被设置）后的整段演出，以及 30 分钟天亮的短演出。这里只管时间和状态，画面在 finale-draw.ts。
 // 打赢那一刻起 T 不再走，击退、铜钱、伤害都定住；不出怪、不掉血、不弹升级。全程不用随机数。
+import { mapFinale } from './map';
 import {
   P,
   E,
@@ -161,6 +162,7 @@ export function finaleStep(dt: number, mv: number[]) {
   P.vy += (mv[1] * v - P.vy) * f;
   P.x += P.vx * dt;
   P.y += P.vy * dt;
+  if (P.map) mapFinale(dt);
   if (mv[0] || mv[1]) {
     if (Math.abs(mv[0]) > 0.1) P.face = Math.sign(mv[0]);
     P.walk += dt;

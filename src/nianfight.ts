@@ -7,6 +7,7 @@ import { ac, master, sfx, tone } from './audio';
 import { say, note, near } from './stats';
 import { hurt, die, push, lvD } from './combat';
 import { moodRoar } from './night';
+import { mapAt, mapSd } from './map';
 
 // 数值都在这里
 export const FEAR = {
@@ -232,6 +233,7 @@ function gearPlace(N: NianFight, o: Gear) {
     for (const p of N.g) if (p !== o && p.st !== 'wait') apart(p, 1, 380);
     for (const p of OB) apart(p, 1, 220);
     for (const b of BS) apart(b, 0.6, 260);
+    if (P.map && mapSd(x, y) < 40) q -= 1200; // 别冒在水里
     if (q > best) {
       best = q;
       o.x = x;
@@ -239,6 +241,7 @@ function gearPlace(N: NianFight, o: Gear) {
       o.a = Math.cos(a) > 0 === Math.sin(a) > 0 ? -0.35 : 0.35;
     }
   }
+  mapAt(o);
   o.st = 'ready';
   o.t = 0;
   o.n = 0;

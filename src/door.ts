@@ -8,6 +8,7 @@ import { say, note, near, spark } from './stats';
 import { cpPair } from './couplet';
 import { nianBosses, fearAdd, FEAR } from './nianfight';
 import { zdStop } from './zodiac';
+import { mapAt, mapSd } from './map';
 import { roleStop } from './roles';
 import { w2Stop } from './weapons2';
 
@@ -102,6 +103,7 @@ export function doorDrop() {
     t: 0,
     hit: false,
   };
+  mapAt(d.on);
   d.last = T;
   d.n0 = P.cp.n;
   d.want = 0;
@@ -168,6 +170,7 @@ function sealPlace() {
       py = P.y + Math.sin(a) * SEAL.dist * 0.85;
     let q = 40 * hash(i, P.cp.join + T);
     for (const o of gears) if (o.st !== 'wait') q += Math.min(320, Math.hypot(o.x - px, o.y - py));
+    if (P.map && mapSd(px, py) < 40) q -= 1500;
     for (const b of BS) q += 0.8 * Math.min(300, Math.hypot(b.x - px, b.y - py));
     if (q > best) {
       best = q;
@@ -175,7 +178,7 @@ function sealPlace() {
       y = py;
     }
   }
-  P.door.seal = { x, y, t: 0, st: 'ready' };
+  P.door.seal = mapAt({ x, y, t: 0, st: 'ready' as const });
   sfx('paper');
 }
 export function sealFire() {

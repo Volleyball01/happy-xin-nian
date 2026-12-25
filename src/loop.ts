@@ -42,6 +42,7 @@ import { lfOn, lfStep } from './lantern';
 import { iceOn, iceMove } from './ice';
 import { roleStep, rollSec, rollV } from './roles';
 import { lootStep } from './loot';
+import { mapStep } from './map';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -182,6 +183,7 @@ export function step(dt, mv = input()) {
       P.walk += dt;
     } else P.walk = 0;
   }
+  if (P.map) mapStep(dt); // 有障碍的地图：贴岸滑、落水上岸、流场
   P.hp = Math.min(P.mhp, P.hp + regen() * dt);
   director(dt);
   if (mode !== 'play' || P.winT > 0) return;

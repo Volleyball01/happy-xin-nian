@@ -34,6 +34,8 @@ import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
 import { iceDraw } from './ice';
 import { roleGround, roleTop } from './roles-draw';
+import { mapNow } from './map';
+import { wetDraw } from './map-water-draw';
 
 // 龙凤剪这样的大家伙：离主角越近越淡，别盖住自己和身边的妖怪
 export const bigAlpha = (d: number) => 0.3 + 0.5 * clamp((d - 60) / 120, 0, 1);
@@ -67,6 +69,7 @@ export function draw() {
     g.globalAlpha = 1;
   }
   nightGround(cx, cy);
+  if (P.map) mapNow().glow(cx, cy);
   g.translate(-cx, -cy);
   const vis = (o, m = 60) => o.x > cx - m && o.x < cx + W + m && o.y > cy - m && o.y < cy + H + m;
   for (const z of ZN)
@@ -159,7 +162,8 @@ export function draw() {
   if (P.wx?.k === 'snow') iceDraw();
   leftDraw();
   if (!pcBusy()) w2Ground();
-  for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
+  for (const e of E)
+    if (vis(e) && !(e.wet > 0)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * 0.36, '#0f4f4988');
   const sz = size();
   ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, '#0f4f49aa');
   for (const f of FX) {
@@ -266,6 +270,10 @@ export function draw() {
     if (e.fin && nianPose(e)) continue;
     const skin = e.fin ? nianSkinOf(e) : skinOf(e),
       face = P.x < e.x ? -1 : 1;
+    if (e.wet > 0) {
+      wetDraw(e, (face < 0 && skin.l) || skin, face);
+      continue;
+    }
     put(
       (face < 0 && skin.l) || skin,
       e.x + scareShake(e),
@@ -364,6 +372,7 @@ export function draw() {
   pcTop();
   sealTop();
   zdTop();
+  if (P.map) mapNow().top();
   roleTop(sz, pcBusy());
   fuDizzy();
   for (const q of EB)

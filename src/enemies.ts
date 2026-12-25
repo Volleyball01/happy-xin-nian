@@ -11,6 +11,7 @@ import { endDmDmg } from './endless';
 import { MOOD } from './night';
 import { iceOn, iceFoe } from './ice';
 import { nianAct } from './nianfight';
+import { mapEnemies, mapSteer } from './map';
 
 export function shoot(x, y, a, v, d, r = 7) {
   EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d: endDmDmg(d), t: 0 });
@@ -107,6 +108,7 @@ export function enemies(dt) {
       dx = Math.cos(e.id * 2.4 + e.t * 0.4) * m;
       dy = Math.sin(e.id * 2.4 + e.t * 0.4) * m;
     }
+    if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m); // 有障碍的地图：绕路
     const fz = e.stun > 0;
     e.stun -= dt;
     e.root -= dt;
@@ -218,5 +220,6 @@ export function enemies(dt) {
       ouch(e.dmg * (P.wx?.k === 'mid' ? 1.2 : 1), 0, e.el > 2 ? 'elite:' + e.k : e.k);
     if (mode !== 'play') return;
   }
+  if (P.map) mapEnemies(dt);
   setE(E.filter(e => e.hp > 0));
 }

@@ -5977,6 +5977,1820 @@ function rivalSfx(k) {
 	}
 }
 
+// src/map-water-data.ts
+var WT = {
+	px: 1500,
+	py: 1150,
+	hw: 48,
+	bend: 92,
+	bw: 71,
+	bl: 70,
+	mend: 20,
+	soon: 3,
+	boats: 2,
+	boatV: 36,
+	boatGap: 9,
+	boatR: 30,
+	boatMin: 4,
+	boatIn: 30,
+	fuse: .45,
+	boomR: 200,
+	boomD: 150,
+	boomPush: 330
+};
+
+// src/quality.ts
+var QUAL = {
+	slowMs: 28,
+	windowMs: 3e3,
+	slowShare: .5,
+	minFrames: 10,
+	warmMs: 2e3,
+	resumeMs: 600,
+	maxLevel: 2
+};
+function qualNorm(v) {
+	return v === "full" || v === "save" || v === "auto" ? v : "auto";
+}
+function qualNew(mode = "auto", level = 0) {
+	return {
+		mode: qualNorm(mode),
+		level: Math.max(0, Math.min(QUAL.maxLevel, Number.isFinite(+level) ? Math.floor(+level) : 0)),
+		acc: 0,
+		slow: 0,
+		total: 0,
+		warm: 0,
+		skip: true
+	};
+}
+function qualStartRun(q) {
+	q.acc = q.slow = q.total = 0;
+	q.warm = QUAL.warmMs;
+	q.skip = true;
+	return q;
+}
+function qualPause(q) {
+	q.acc = q.slow = q.total = 0;
+	q.warm = Math.max(q.warm, QUAL.resumeMs);
+	q.skip = true;
+	return q;
+}
+function qualSetMode(q, mode) {
+	q.mode = qualNorm(mode);
+	q.acc = q.slow = q.total = 0;
+	q.warm = Math.max(q.warm, QUAL.resumeMs);
+	q.skip = true;
+	return q;
+}
+function qualEff(q) {
+	const lv = q.mode === "full" ? 0 : q.mode === "save" ? QUAL.maxLevel : q.level;
+	return Math.max(0, Math.min(QUAL.maxLevel, lv | 0));
+}
+function qualFrame(q, ms, playing = true) {
+	if (!playing || !(ms > 0)) return qualPause(q), qualEff(q);
+	if (ms > 1e3) return qualPause(q), qualEff(q);
+	if (q.skip) {
+		q.skip = false;
+		return qualEff(q);
+	}
+	if (q.warm > 0) {
+		q.warm = Math.max(0, q.warm - ms);
+		return qualEff(q);
+	}
+	if (q.mode !== "auto") return qualEff(q);
+	q.acc += ms;
+	q.total++;
+	if (ms > QUAL.slowMs) q.slow++;
+	if (q.acc >= QUAL.windowMs) {
+		if (q.total >= QUAL.minFrames && q.slow / q.total > QUAL.slowShare && q.level < QUAL.maxLevel) q.level++;
+		q.acc = q.slow = q.total = 0;
+	}
+	return qualEff(q);
+}
+
+// src/quality-ui.ts
+var Q = qualNew(qualNorm(M.qual));
+M.qual = Q.mode;
+var qualMode = () => Q.mode;
+var qualNow = () => qualEff(Q);
+var qualNames = [
+	["auto", "自动"],
+	["full", "完整"],
+	["save", "省电"]
+];
+function qualSet(mode) {
+	const m = qualNorm(mode);
+	M.qual = m;
+	qualSetMode(Q, m);
+	saveQual();
+	qualMark();
+}
+function qualMark() {
+	for (const b of document.querySelectorAll("[data-qual]")) b.classList.toggle("on", (b.dataset || {}).qual === Q.mode);
+}
+function qualHtml() {
+	return `<div class="pz-qual"><span>画面</span><div class="seg">${qualNames.map(([k, n]) => `<button type="button" data-qual="${k}" class="${Q.mode === k ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+}
+$("menu").addEventListener("click", (e) => {
+	const b = e && e.target && e.target.closest ? e.target.closest("[data-qual]") : null;
+	if (!b || b.disabled) return;
+	qualSet((b.dataset || {}).qual);
+});
+
+// src/map-water-draw.ts
+var TILE$1 = "#39484f", TILE_D$1 = "#27343b", TILE_L$1 = "#5d7076", LIME = "#ece8db", LIME_D = "#c9cbbf", WOOD$1 = "#6b3d2a", STN = "#b9c2b5", STN_D = "#8d9a90", STN_L = "#dbe0d2", JADE = "#14917a", JADE_D = "#0c5f55", JADE_L = "#35b99c";
+var tex;
+var WTX = () => tex ||= wtTex();
+var redLamp = (x, y, k = 1) => {
+	line("#5a3324", 1.4 * k, x, y - 13 * k, x, y - 8 * k);
+	ell(x, y, 8 * k, 7.2 * k, "#e2392b");
+	ell(x, y, 4 * k, 7.2 * k, "#ff7d43");
+	rect(GOLD, x - 4 * k, y - 8.6 * k, 8 * k, 2.4 * k, 1);
+	rect(GOLD, x - 4 * k, y + 6.2 * k, 8 * k, 2.4 * k, 1);
+	line("#e2392b", 1.6 * k, x, y + 8 * k, x, y + 14 * k);
+};
+var cap = (x0, x1, y) => {
+	rect(TILE_D$1, x0 - 5, y - 6, x1 - x0 + 10, 8, 1.5);
+	for (let x = x0 - 2; x < x1 + 3; x += 6) circ(x, y + 1.5, 2.2, TILE_L$1);
+	line(TILE_D$1, 3.4, x0 - 4, y - 5, x0 - 9, y - 11);
+	line(TILE_D$1, 3.4, x1 + 4, y - 5, x1 + 9, y - 11);
+};
+var lattice = (x, y, w, h) => {
+	rect(WOOD$1, x - w / 2 - 2.5, y - h / 2 - 2.5, w + 5, h + 5, 1);
+	rect("#f0b45c", x - w / 2, y - h / 2, w, h);
+	for (let i = 1; i < 4; i++) line(WOOD$1, 1.5, x - w / 2 + w * i / 4, y - h / 2, x - w / 2 + w * i / 4, y + h / 2);
+	for (let i = 1; i < 3; i++) line(WOOD$1, 1.5, x - w / 2, y - h / 2 + h * i / 3, x + w / 2, y - h / 2 + h * i / 3);
+};
+var door = (x, y) => {
+	rect("#4a2a20", x - 15, y - 42, 30, 42, 1);
+	for (const d of [-1, 1]) {
+		rect("#8a4a30", x + (d > 0 ? 1 : -13), y - 40, 12, 40);
+		circ(x + d * 3.4, y - 19, 1.6, GOLD);
+		rect("#d8342c", x + d * 21 - 3.6, y - 42, 7.2, 34, .5);
+		for (let i = 0; i < 4; i++) line("#3a1416", 1.3, x + d * 21 - 1.8, y - 37 + i * 8, x + d * 21 + 1.8, y - 35 + i * 8);
+	}
+	rect("#d8342c", x - 15, y - 51, 30, 7, .5);
+	poly("#d8342c", x, y - 34, x + 7, y - 27, x, y - 20, x - 7, y - 27);
+	rect(STN_D, x - 20, y - 2, 40, 5, 1);
+};
+function wtTex() {
+	const FLOOR = texOf(512, 512, 1.25, () => {
+		rect("#4c686c", -256, -256, 512, 512);
+		const cs = [
+			"#5f7f82",
+			"#5a797d",
+			"#648487",
+			"#56757a",
+			"#61817f"
+		];
+		for (let j = 0; j < 8; j++) {
+			let x = -256 + j % 2 * 40;
+			const x0 = x;
+			for (let i = 0; x < x0 + 512 - 1; i++) {
+				let w = 72 + Math.floor(hash(i, j + 3) * 4) * 20;
+				if (x + w > x0 + 512 - 60) w = x0 + 512 - x;
+				for (const o of [0, -512]) {
+					rect(cs[Math.floor(hash(i + 5, j) * 5)], x + o + 1.4, -256 + j * 64 + 1.4, w - 2.8, 61.2, 3);
+					line("#71918f", 1.2, x + o + 5, -256 + j * 64 + 3, x + o + w - 6, -256 + j * 64 + 3);
+					const h = hash(i + 31, j + 7);
+					if (h < .3) line("#4c686c", 1.1, x + o + w * .3, -256 + j * 64 + 14, x + o + w * .42, -256 + j * 64 + 28, x + o + w * .38, -256 + j * 64 + 40);
+					if (h > .76) for (let q = 0; q < 4; q++) circ(x + o + 6 + q * 7, -256 + j * 64 + 60, 2.4 + 1.6 * hash(q, i), "#4f8069");
+				}
+				x += w;
+			}
+		}
+	});
+	const PLAZA = texOf(260, 260, 1.5, () => {
+		circ(0, 0, 118, "#48646a");
+		circ(0, 0, 113, "#7f9c98");
+		for (let i = 0; i < 40; i++) {
+			const a = i / 40 * TAU;
+			circ(Math.cos(a) * 104, Math.sin(a) * 104, 4.2, i % 2 ? "#a9c0b6" : "#5f807f");
+		}
+		circ(0, 0, 94, "#648487");
+		for (const [n, d, w, h, c] of [[
+			12,
+			60,
+			30,
+			13,
+			"#8fb0a6"
+		], [
+			8,
+			38,
+			24,
+			11,
+			"#b7cdbf"
+		]]) for (let i = 0; i < n; i++) {
+			const a = i / n * TAU + (n === 8 ? .39 : 0);
+			ell(Math.cos(a) * d, Math.sin(a) * d, w, h, c, a);
+			line("#5f807f", 1.6, Math.cos(a) * (d - w * .6), Math.sin(a) * (d - w * .6), Math.cos(a) * (d + w * .7), Math.sin(a) * (d + w * .7));
+		}
+		circ(0, 0, 15, "#d9c489");
+		for (let i = 0; i < 6; i++) circ(Math.cos(i * 1.047) * 8, Math.sin(i * 1.047) * 8, 2, "#8a7a4c");
+	});
+	const RIP = texOf(64, 16, 1.5, () => {
+		for (const [x, y, w] of [[
+			0,
+			-2,
+			24
+		], [
+			6,
+			3,
+			13
+		]]) {
+			g.strokeStyle = "#a4e6d2";
+			g.lineWidth = 1.7;
+			g.lineCap = "round";
+			g.beginPath();
+			g.moveTo(x - w, y);
+			g.quadraticCurveTo(x - w / 2, y - 4, x, y);
+			g.quadraticCurveTo(x + w / 2, y + 4, x + w, y);
+			g.stroke();
+		}
+	});
+	const post = (x, y) => {
+		rect(STN_D, x - 5, y - 9, 10, 13, 1);
+		rect(STN_L, x - 5, y - 9, 7, 12, 1);
+		circ(x, y - 12, 5.4, STN);
+		circ(x - 1.4, y - 13.4, 2.6, "#f2f4ea");
+	};
+	const silk = (x, y) => {
+		line(RED, 3, x - 5, y - 5, x + 5, y - 5);
+		line(RED, 2, x + 2, y - 4, x + 5, y + 4);
+	};
+	const L = WT.bl + 12, B = WT.bw;
+	const BR_H = texOf(230, 240, 2, () => {
+		const bow = (y) => 9 * Math.cos(clamp(y / L, -1, 1) * Math.PI / 2);
+		for (const d of [-1, 1]) {
+			ell(d * (B + 12), 8, 24, 48, "rgba(6,48,44,.5)");
+			ell(d * (B + 11), 4, 12, 40, STN_D);
+			ell(d * (B + 13), 6, 9, 30, "#0b3f39");
+		}
+		const n = 11, hs = 2 * L / n;
+		for (let i = 0; i < n; i++) {
+			const y = -L + i * hs, q = 1 - Math.abs((i + .5) / n - .5) * 2, c = Math.round(150 + 72 * q), a = B + 4 + bow(y), b = B + 4 + bow(y + hs);
+			poly(`rgb(${c},${c + 6},${c - 8})`, -a, y, a, y, b, y + hs, -b, y + hs);
+			line("rgba(244,248,236,.55)", 2, -a + 6, y + 2, a - 6, y + 2);
+			line("rgba(52,70,66,.55)", 2, -b + 4, y + hs - .5, b - 4, y + hs - .5);
+			for (let k = -2; k <= 2; k++) line("rgba(52,70,66,.3)", 1.2, k * 32 + i % 2 * 16, y + 3, k * 32 + i % 2 * 16, y + hs - 2);
+		}
+		circ(0, 0, 24, "#ccd4c4");
+		arc(STN_D, 2, 0, 0, 24, 0, TAU);
+		for (let i = 0; i < 8; i++) {
+			const a = i / 8 * TAU;
+			ell(Math.cos(a) * 12, Math.sin(a) * 12, 8, 4, "#97a698", a);
+		}
+		circ(0, 0, 5, "#e4c987");
+		for (const d of [-1, 1]) {
+			for (const [c, w, o] of [[
+				STN_D,
+				10,
+				0
+			], [
+				STN_L,
+				5,
+				-1.5
+			]]) {
+				g.strokeStyle = c;
+				g.lineWidth = w;
+				g.lineCap = g.lineJoin = "round";
+				g.beginPath();
+				g.moveTo(d * (B + 16) + o, -L - 9);
+				for (let y = -L + 8; y <= L - 8; y += 8) g.lineTo(d * (B + 5 + bow(y)) + o, y);
+				g.lineTo(d * (B + 16) + o, L + 9);
+				g.stroke();
+			}
+			for (let i = 0; i < 7; i++) {
+				const y = -L - 2 + i * (2 * L + 10) / 6;
+				post(d * (i === 0 || i === 6 ? B + 14 : B + 5 + bow(y)), y);
+			}
+			silk(d * (B + 13), 5);
+		}
+	});
+	const BR_V = texOf(240, 260, 2, () => {
+		const hump = (x) => -15 * Math.cos(clamp(x / L, -1, 1) * Math.PI / 2);
+		const curve = (y) => {
+			for (let x = -L; x <= L; x += 6) g.lineTo(x, y + hump(x));
+			g.lineTo(L, y + hump(L));
+		};
+		g.fillStyle = STN_D;
+		g.beginPath();
+		curve(B + 6);
+		g.lineTo(L, B + 34);
+		g.lineTo(-L, B + 34);
+		g.fill();
+		for (let i = 0; i < 3; i++) line("#75857c", 1.3, -L + 3, B + 14 + i * 8, L - 3, B + 14 + i * 8);
+		ell(0, B + 34, 45, 33, "#0b3f39");
+		ell(0, B + 42, 45, 25, JADE_D);
+		g.strokeStyle = STN_L;
+		g.lineWidth = 5;
+		g.beginPath();
+		g.ellipse(0, B + 35, 46, 34, 0, Math.PI, TAU);
+		g.stroke();
+		for (let i = 1; i < 9; i++) {
+			const a = Math.PI + i / 9 * Math.PI;
+			line(STN_D, 1.3, Math.cos(a) * 43, B + 35 + Math.sin(a) * 31, Math.cos(a) * 49, B + 35 + Math.sin(a) * 37);
+		}
+		g.fillStyle = STN;
+		g.beginPath();
+		curve(-B - 4);
+		for (let x = L; x >= -L; x -= 6) g.lineTo(x, B + 5 + hump(x));
+		g.fill();
+		const n = 15;
+		for (let i = 0; i < n; i++) {
+			const x = -L + i * 2 * L / n, w = 2 * L / n - 1.5, q = 1 - Math.abs((i + .5) / n - .5) * 2, c = Math.round(168 + 58 * q);
+			poly(`rgb(${c},${c + 5},${c - 9})`, x, -B - 2 + hump(x), x + w, -B - 2 + hump(x + w), x + w, B + 3 + hump(x + w), x, B + 3 + hump(x));
+		}
+		circ(0, -14, 23, "#c3ccbc");
+		arc(STN_D, 2, 0, -14, 23, 0, TAU);
+		for (let i = 0; i < 8; i++) {
+			const a = i / 8 * TAU;
+			ell(Math.cos(a) * 11, -14 + Math.sin(a) * 11, 8, 4, "#97a698", a);
+		}
+		circ(0, -14, 5, "#e4c987");
+		for (const y of [-B - 5, B + 5]) {
+			for (const [c, w, o] of [[
+				STN_D,
+				9,
+				0
+			], [
+				STN_L,
+				4.5,
+				-2
+			]]) {
+				g.strokeStyle = c;
+				g.lineWidth = w;
+				g.lineCap = g.lineJoin = "round";
+				g.beginPath();
+				curve(y + o);
+				g.stroke();
+			}
+			for (let i = 0; i < 7; i++) {
+				const x = -L + i * 2 * L / 6;
+				post(x, y + hump(x) + 1);
+			}
+			silk(0, y - 14);
+		}
+	});
+	const GABLE = texOf(190, 190, 2, () => {
+		ell(0, 74, 84, 9, "rgba(20,44,44,.4)");
+		const st = [
+			[
+				-74,
+				74,
+				0
+			],
+			[
+				-50,
+				50,
+				-22
+			],
+			[
+				-25,
+				25,
+				-44
+			]
+		];
+		for (const [a, b, y] of st) rect(LIME, a, y, b - a, 74 - y);
+		rect(LIME_D, -74, 60, 148, 14);
+		for (let i = 0; i < 9; i++) ell(-66 + i * 17, 59, 9, 2 + 3 * hash(i, 3), LIME_D);
+		rect(STN_D, -76, 70, 152, 6, 1);
+		cap(-74, -50, 0);
+		cap(50, 74, 0);
+		cap(-50, -25, -22);
+		cap(25, 50, -22);
+		cap(-25, 25, -44);
+		door(0, 72);
+		lattice(-48, 32, 20, 22);
+		lattice(48, 32, 20, 22);
+		lattice(0, -14, 22, 16);
+		for (const d of [-1, 1]) redLamp(d * 33, 12, .95);
+	});
+	const ROW = texOf(200, 170, 2, () => {
+		ell(0, 64, 88, 9, "rgba(20,44,44,.4)");
+		rect(LIME, -76, -6, 152, 70);
+		rect(LIME_D, -76, 52, 152, 12);
+		rect(STN_D, -78, 60, 156, 6, 1);
+		poly(TILE$1, -80, 0, 80, 0, 64, -40, -64, -40);
+		for (let i = 0; i <= 20; i++) {
+			const q = i / 10 - 1;
+			line(i % 2 ? TILE_L$1 : TILE_D$1, 2.4, q * 63, -39, q * 79, -1);
+		}
+		line(TILE_D$1, 4, -80, 1, 80, 1);
+		for (let i = 0; i <= 19; i++) circ(-77 + i * 8.1, 3, 2.7, TILE_L$1);
+		line(TILE_D$1, 7, -60, -41, 60, -41);
+		for (let i = -6; i <= 6; i++) line(TILE_L$1, 1.4, i * 9, -44, i * 9 + 3, -38);
+		for (const d of [-1, 1]) {
+			rect(LIME, d * 74 - 9, -44, 18, 108);
+			rect(LIME_D, d * 74 - 9, 52, 18, 12);
+			cap(d * 74 - 9, d * 74 + 9, -44);
+		}
+		door(0, 62);
+		for (const x of [-42, 42]) lattice(x, 34, 30, 24);
+		line("#5a3324", 1.5, -58, 9, 58, 9);
+		for (const x of [
+			-52,
+			-26,
+			26,
+			52
+		]) redLamp(x, 20, .8);
+	});
+	const WILLOW = texOf(170, 190, 2, () => {
+		ell(4, 80, 30, 7, "rgba(20,44,44,.4)");
+		g.strokeStyle = "#4d3b2c";
+		g.lineCap = "round";
+		for (const [w, p] of [
+			[13, [
+				2,
+				80,
+				-8,
+				40,
+				6,
+				4
+			]],
+			[8, [
+				4,
+				14,
+				24,
+				-18,
+				38,
+				-36
+			]],
+			[8, [
+				4,
+				10,
+				-14,
+				-22,
+				-34,
+				-36
+			]],
+			[6, [
+				5,
+				6,
+				6,
+				-26,
+				0,
+				-50
+			]]
+		]) {
+			g.lineWidth = w;
+			g.beginPath();
+			g.moveTo(p[0], p[1]);
+			g.quadraticCurveTo(p[2], p[3], p[4], p[5]);
+			g.stroke();
+		}
+		for (let i = 0; i < 46; i++) {
+			const q = i / 45 * 2 - 1, x = q * 56, y = -52 + 26 * q * q + 14 * hash(i, 2), l = 48 + 50 * hash(i, 5), o = q * 22 + 6;
+			g.strokeStyle = [
+				"#7d9f4e",
+				"#97b862",
+				"#648a48",
+				"#b4cc78"
+			][i & 3];
+			g.lineWidth = 2;
+			g.beginPath();
+			g.moveTo(x * .6, y - 8);
+			g.quadraticCurveTo(x + o * .6, y - 6, x + o, y + l);
+			g.stroke();
+			for (let k = 2; k < 6; k++) ell(x + o * (.55 + k * .08), y + l * k / 5.6, 1.7, 4, ["#a8c66e", "#8fb05a"][k & 1], .3);
+		}
+	});
+	const LAMEI = texOf(130, 130, 2, () => {
+		ell(2, 52, 26, 6, "rgba(20,44,44,.4)");
+		const c = "#4a352a";
+		line(c, 8, 0, 52, -5, 28, 6, 4);
+		line(c, 5, 6, 6, 26, -16, 34, -40);
+		line(c, 5, -4, 26, -28, 4, -34, -22);
+		line(c, 4, 6, 6, -4, -22, 2, -46);
+		line(c, 3, 26, -16, 46, -20);
+		line(c, 3, -28, 4, -48, -2);
+		for (let i = 0; i < 40; i++) {
+			const b = [
+				[
+					34,
+					-40,
+					26,
+					-16
+				],
+				[
+					-34,
+					-22,
+					-28,
+					4
+				],
+				[
+					2,
+					-46,
+					-4,
+					-22
+				],
+				[
+					46,
+					-20,
+					26,
+					-16
+				],
+				[
+					-48,
+					-2,
+					-28,
+					4
+				]
+			][i % 5], q = hash(i, 4), x = b[0] + (b[2] - b[0]) * q + (hash(i, 8) - .5) * 18, y = b[1] + (b[3] - b[1]) * q + (hash(i, 12) - .5) * 18;
+			for (let k = 0; k < 5; k++) circ(x + Math.cos(k * 1.257) * 2.8, y + Math.sin(k * 1.257) * 2.8, 2.5, i % 3 ? "#f4cf4a" : "#ffe28a");
+			circ(x, y, 1.7, "#a33a2a");
+		}
+	});
+	const WUPENG = texOf(150, 70, 2, () => {
+		ell(0, 20, 64, 9, "rgba(6,48,44,.5)");
+		poly("#2c241f", -66, 0, -50, 18, 48, 18, 68, -3, 50, 7, -48, 8);
+		line("#6d4c36", 3, -66, 0, -48, 8, 50, 7, 68, -3);
+		g.fillStyle = "#23262a";
+		g.beginPath();
+		g.moveTo(-32, 9);
+		g.bezierCurveTo(-32, -26, 34, -26, 34, 9);
+		g.fill();
+		for (let i = -2; i <= 2; i++) arc("#4b5257", 1.8, i * 13, 12, 22, -2.05, -1.1);
+		poly("#d8342c", 1, -14, 9, -6, 1, 2, -7, -6);
+		line("#3a1416", 1.6, -2, -7, 4, -7);
+		line("#8a6a48", 3, 40, -14, 70, 18);
+		redLamp(-46, -8, .7);
+	});
+	const LBOAT = texOf(130, 110, 2, () => {
+		ell(0, 30, 54, 10, "rgba(6,48,44,.5)");
+		poly("#8d2a1e", -58, 4, -42, 28, 42, 28, 60, 2, 44, 13, -42, 14);
+		line(GOLD, 3, -58, 4, -42, 14, 44, 13, 60, 2);
+		for (let i = -3; i <= 3; i++) circ(i * 12, 21, 2.4, GOLD);
+		for (const [x, y] of [[-44, 12], [46, 11]]) {
+			line("#5a3324", 2.6, x, y, x, y - 40);
+			redLamp(x, y - 30, 1);
+		}
+		for (const [d, a, c] of [[
+			21,
+			.75,
+			"#e2566c"
+		], [
+			13,
+			.42,
+			"#ff8a92"
+		]]) for (const s of [-1, 1]) ell(s * d, 2, 9, 19, c, s * a);
+		ell(0, -4, 10, 22, "#ffb4a4");
+		ell(0, -3, 5.5, 15, "#ffe9a0");
+	});
+	const LOTUS = texOf(30, 24, 2, () => {
+		for (const d of [-1, 1]) {
+			ell(d * 6, 2, 6.5, 3.2, "#e2566c", d * -.4);
+			ell(d * 3.4, 0, 5.6, 3.2, "#ff9d94", d * -.95);
+		}
+		ell(0, -1, 3, 5.6, "#ffe9a0");
+	});
+	const FRAME = texOf(190, 190, 1.5, () => {
+		for (let i = -3; i <= 3; i++) {
+			line("#c9a35c", 4, i * 24, -74, i * 24, 74);
+			line("#c9a35c", 4, -80, i * 22, 80, i * 22);
+		}
+		for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) circ(i * 24, j * 22, 3, "#7c5a30");
+	});
+	const halo = (c) => texOf(128, 128, 1, () => {
+		const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
+		l.addColorStop(0, `rgba(${c},.9)`);
+		l.addColorStop(.25, `rgba(${c},.45)`);
+		l.addColorStop(.6, `rgba(${c},.12)`);
+		l.addColorStop(1, `rgba(${c},0)`);
+		g.fillStyle = l;
+		g.fillRect(-64, -64, 128, 128);
+	});
+	const POLE_LAMP = texOf(34, 74, 2, () => {
+		line("#5a3324", 3.4, 0, 34, 0, -28);
+		line("#5a3324", 2.4, 0, -28, 0, -30);
+		redLamp(0, -14, 1.15);
+	});
+	return {
+		FLOOR,
+		PLAZA,
+		RIP,
+		BR_H,
+		BR_V,
+		GABLE,
+		ROW,
+		WILLOW,
+		LAMEI,
+		WUPENG,
+		LBOAT,
+		LOTUS,
+		FRAME,
+		POLE_LAMP,
+		WARM: halo("255,150,62"),
+		REDH: halo("255,84,46")
+	};
+}
+var BASE = {
+	GABLE: 74,
+	ROW: 64,
+	WILLOW: 80,
+	LAMEI: 52
+}, HALF = {
+	GABLE: 80,
+	ROW: 84,
+	WILLOW: 40,
+	LAMEI: 34
+}, TALL = {
+	GABLE: 132,
+	ROW: 116,
+	WILLOW: 150,
+	LAMEI: 105
+};
+var HB = WT.px / 2;
+var propMemo = new Map();
+function propsAt(j, k) {
+	const id = (j + 5e3) * 1e4 + k + 5e3;
+	let L = propMemo.get(id);
+	if (L) return L;
+	if (propMemo.size > 300) propMemo.clear();
+	L = [];
+	const bx = (k + .5) * HB, h = (n) => hash(k * 13 + n, j * 17 + n * 3);
+	const put1 = (kd, x, y) => {
+		if (wtWater(x - HALF[kd], y) > 14 && wtWater(x + HALF[kd], y) > 14 && Math.hypot(x, y) > 170) L.push({
+			k: kd,
+			x,
+			y
+		});
+	};
+	for (const d of [-1, 1]) {
+		const q = h(d + 4), kd = q < .34 ? "GABLE" : q < .66 ? "ROW" : q < .86 ? "WILLOW" : "LAMEI", x = bx + d * (182 + 26 * h(d + 9));
+		put1(kd, x, wtRiverY(j, x) - WT.hw - (kd === "WILLOW" || kd === "LAMEI" ? 26 : 34));
+		if (h(d + 14) < .55) {
+			const x2 = bx + d * (150 + 110 * h(d + 19)), t = h(d + 24) < .55 ? "LAMEI" : "WILLOW";
+			put1(t, x2, wtRiverY(j, x2) + WT.hw + TALL[t] + 34);
+		}
+	}
+	for (let n = 0; n < 3; n++) {
+		const q = h(n + 31);
+		if (q < .78) put1(q < .16 ? "GABLE" : q < .3 ? "ROW" : q < .46 ? "WILLOW" : "LAMEI", bx + (h(n + 41) - .5) * 500, (j + .5) * WT.py - 300 - n * 240 - 130 * h(n + 51));
+	}
+	propMemo.set(id, L);
+	return L;
+}
+var eachSeg = (cx, cy, m, fn) => {
+	for (let j = Math.floor((cy - m) / WT.py - .6); j <= Math.ceil((cy + H + m) / WT.py - .4); j++) for (let k = Math.floor((cx - m) / HB); k <= Math.floor((cx + W + m) / HB); k++) fn(j, k);
+};
+var inView = (x, y, cx, cy, m) => x > cx - m && x < cx + W + m && y > cy - m && y < cy + H + m;
+function wtNoLamp(x, y, w) {
+	if (wtWater(x - w, y) < 22 || wtWater(x + w, y) < 22 || wtWater(x, y) < 22) return true;
+	const b = wtBridgeH(Math.floor(y / WT.py), Math.floor(x / HB));
+	if (Math.abs(x - b.x) < WT.bw + w && Math.abs(y - b.y) < 130) return true;
+	const { r, i } = wtAt(x, y), v = wtBridgeV(r, i);
+	if (Math.abs(x - v.x) < 140 + w && Math.abs(y - v.y) < WT.bw + 20) return true;
+	const k = Math.floor(x / HB);
+	for (let j = Math.floor(y / WT.py) - 1; j <= Math.floor(y / WT.py) + 1; j++) for (let q = k - 1; q <= k + 1; q++) for (const p of propsAt(j, q)) if (Math.abs(p.x - x) < HALF[p.k] + w && y > p.y - TALL[p.k] - 10 && y < p.y + 50) return true;
+	return false;
+}
+var hRiv = [], vRiv = [];
+function lanes(cx, cy) {
+	hRiv = [];
+	vRiv = [];
+	const m = 80, C = 30;
+	for (let j = Math.floor((cy - 140) / WT.py - .6); j <= Math.ceil((cy + H + 140) / WT.py - .4); j++) {
+		const L = [];
+		let see = false;
+		for (let x = Math.floor((cx - m) / C) * C; x <= cx + W + m + C; x += C) {
+			const y = wtRiverY(j, x);
+			if (y > cy - 100 && y < cy + H + 100) see = true;
+			L.push([x - cx, y - cy]);
+		}
+		if (see) hRiv.push(L);
+	}
+	for (let r = Math.floor((cy - 200) / WT.py); r <= Math.ceil((cy + H + 200) / WT.py); r++) {
+		const o = r & 1 ? .5 : 0;
+		for (let i = Math.floor((cx - 160) / WT.px - o - .5); i <= Math.ceil((cx + W + 160) / WT.px - o - .5); i++) {
+			const mid = (i + .5 + o) * WT.px;
+			if (mid < cx - 170 || mid > cx + W + 170) continue;
+			const at = (j) => {
+				const guess = wtCanalX(r, i, (j + .5) * WT.py);
+				return wtRiverY(j, guess);
+			}, y0 = at(r - 1), y1 = at(r), a = Math.max(y0, cy - 70), b = Math.min(y1, cy + H + 70);
+			if (b - a < 4) continue;
+			const L = [[wtCanalX(r, i, a) - cx, a - cy]];
+			for (let y = Math.ceil((a + 1) / C) * C; y < b; y += C) L.push([wtCanalX(r, i, y) - cx, y - cy]);
+			L.push([wtCanalX(r, i, b) - cx, b - cy]);
+			vRiv.push(L);
+		}
+	}
+}
+var trace = (A, dy = 0) => {
+	g.beginPath();
+	for (const L of A) for (let i = 0; i < L.length; i++) i ? g.lineTo(L[i][0], L[i][1] + dy) : g.moveTo(L[i][0], L[i][1] + dy);
+};
+var ink = (c, w) => {
+	g.strokeStyle = c;
+	g.lineWidth = w;
+	g.stroke();
+};
+function rivers(cx, cy) {
+	const w = WT.hw * 2;
+	g.lineCap = "butt";
+	g.lineJoin = "round";
+	for (const A of [vRiv, hRiv]) {
+		trace(A);
+		ink("#4b605c", w + 40);
+		ink(STN_D, w + 34);
+		ink(STN, w + 28);
+		ink(STN_L, w + 12);
+	}
+	g.beginPath();
+	const C = 34;
+	for (const L of hRiv) for (let x = Math.ceil((cx - 20) / C) * C; x < cx + W + 20; x += C) {
+		const q = (x - cx - L[0][0]) / 30, i = clamp(Math.floor(q), 0, L.length - 2), y = L[i][1] + (L[i + 1][1] - L[i][1]) * (q - i);
+		g.moveTo(x - cx, y - WT.hw - 14);
+		g.lineTo(x - cx, y + WT.hw + 14);
+	}
+	for (const L of vRiv) for (let i = 1; i < L.length - 1; i++) {
+		g.moveTo(L[i][0] - WT.hw - 14, L[i][1]);
+		g.lineTo(L[i][0] + WT.hw + 14, L[i][1]);
+	}
+	ink("#7f8d83", 1.6);
+	trace(hRiv);
+	ink("#4d645e", w);
+	trace(vRiv);
+	ink("#3f5a54", w);
+	ink(JADE_D, w - 8);
+	ink(JADE, w - 20);
+	trace(hRiv, 8);
+	ink(JADE_D, w - 16);
+	trace(hRiv, 11);
+	ink(JADE, w - 30);
+	g.beginPath();
+	for (const L of vRiv) for (const [e, d] of [[L[0], 1], [L[L.length - 1], -1]]) {
+		g.moveTo(e[0], e[1] + 6 * d);
+		g.lineTo(e[0], e[1] + (WT.hw + 16) * d);
+	}
+	ink(JADE, w - 20);
+	g.globalAlpha = .16;
+	trace(vRiv);
+	ink(JADE_L, 30);
+	trace(hRiv, 10);
+	ink(JADE_L, 30);
+	g.globalAlpha = 1;
+}
+function ripples(cx, cy, t) {
+	const X = WTX(), C = 62;
+	for (let j = Math.floor(cy / WT.py - .6); j <= Math.ceil((cy + H) / WT.py - .4); j++) {
+		if (Math.abs((j + .5) * WT.py - cy - H / 2) > H / 2 + 120) continue;
+		for (let i = Math.floor((cx - t * 9) / C) - 1; i <= (cx + W - t * 9) / C + 1; i++) {
+			const x = i * C + t * 9 + 20 * hash(i, j + 2);
+			const y = wtRiverY(j, x) + 8 + (hash(i + 3, j) - .5) * 52;
+			g.globalAlpha = .28 + .3 * Math.sin(t * 1.1 + i * 2.1);
+			if (g.globalAlpha > .05) stamp(g, X.RIP, x - cx, y - cy, .75 + .4 * hash(i, 9));
+		}
+	}
+	for (const L of vRiv) for (let i = 1; i < L.length - 1; i += 2) {
+		const q = Math.round(L[i][1] + cy);
+		g.globalAlpha = .28 + .3 * Math.sin(t * 1.1 + q);
+		if (g.globalAlpha > .05) stamp(g, X.RIP, L[i][0] + (hash(q, 4) - .5) * 44, L[i][1] + Math.sin(t * .7 + q) * 4, .8);
+	}
+	g.globalAlpha = 1;
+}
+var lotusAt = (j, k, n) => {
+	const x = (k + .5) * HB + (n ? 1 : -1) * (150 + 120 * hash(k + n * 7, j)) + (calm ? 0 : Math.sin(T * .3 + k + n) * 14), y = wtRiverY(j, x) + 24 + (calm ? 0 : Math.sin(T * 1.3 + n * 2 + k) * 1.6);
+	return [x, y];
+};
+function paths(cx, cy) {
+	const X = WTX();
+	g.lineCap = "round";
+	g.beginPath();
+	const C = [];
+	for (let r = Math.floor((cy - 100) / WT.py); r <= Math.ceil((cy + H + 100) / WT.py); r++) {
+		const o = r & 1 ? .5 : 0;
+		if (Math.abs(r * WT.py - cy - H / 2) > H / 2 + WT.py / 2 + 60) continue;
+		for (let i = Math.floor((cx - WT.px) / WT.px - o - .5); i <= Math.ceil((cx + W) / WT.px - o - .5); i++) {
+			const mx = (i + 1 + o) * WT.px - cx, my = r * WT.py - cy;
+			if (mx < -WT.px / 2 - 60 || mx > W + WT.px / 2 + 60) continue;
+			C.push([mx, my]);
+			for (const b of wtRound(r, i)) {
+				const x = b.x - cx, y = b.y - cy;
+				g.moveTo(mx, my);
+				if (b.v) g.quadraticCurveTo((mx + x) / 2, my + 40, x, y);
+				else g.quadraticCurveTo(x, my + (y - my) * .35, x, y);
+			}
+		}
+	}
+	g.globalAlpha = .5;
+	ink("#48646a", 62);
+	g.globalAlpha = .75;
+	ink("#7f9c98", 54);
+	g.globalAlpha = .5;
+	g.setLineDash([3, 11]);
+	ink("#a9c0b6", 44);
+	g.setLineDash([5, 13]);
+	ink("#6a8a88", 26);
+	g.setLineDash([]);
+	g.globalAlpha = 1;
+	for (const [x, y] of C) if (x > -140 && x < W + 140 && y > -140 && y < H + 140) stamp(g, X.PLAZA, x, y);
+}
+var eachBridge = (cx, cy, fn) => {
+	const go = (b) => {
+		if (inView(b.x, b.y, cx, cy, 130)) fn(b, b.x - cx, b.y - cy, P.wt.brk.get(b.id));
+	};
+	eachSeg(cx, cy, 130, (j, k) => go(wtBridgeH(j, k)));
+	for (let r = Math.floor((cy - 130) / WT.py); r <= Math.ceil((cy + H + 130) / WT.py); r++) for (let i = Math.floor((cx - 130) / WT.px - 1); i <= Math.ceil((cx + W + 130) / WT.px); i++) go(wtBridgeV(r, i));
+};
+function bridge(b, x, y, off) {
+	const X = WTX(), t = b.v ? X.BR_V : X.BR_H, z = t.c.width / t.w;
+	if (!off) {
+		stamp(g, t, x, y);
+		return;
+	}
+	const keep = b.v ? 64 : 66;
+	for (const d of [0, 1]) if (b.v) g.drawImage(t.c, d * (t.w - keep) * z, 0, keep * z, t.h * z, x - t.w / 2 + d * (t.w - keep), y - t.h / 2, keep, t.h);
+	else g.drawImage(t.c, 0, d * (t.h - keep) * z, t.w * z, keep * z, x - t.w / 2, y - t.h / 2 + d * (t.h - keep), t.w, keep);
+	for (let i = 0; i < 14; i++) {
+		const a = (hash(i, b.id % 97) - .5) * 2, s = (hash(i + 9, b.id % 89) - .5) * 2, px = x + (b.v ? s * 46 : a * 74), py = y + (b.v ? a * 74 : s * 40) + Math.sin(T * 1.6 + i) * 1.5, r = 5 + 6 * hash(i, 5);
+		ell(px, py + r * .5, r * 1.5, r * .6, "rgba(6,48,44,.5)");
+		poly(i % 3 ? STN : STN_D, px - r, py + r * .3, px - r * .4, py - r * .7, px + r * .8, py - r * .4, px + r, py + r * .4);
+	}
+	const left = off.at - T;
+	if (left < WT.soon) {
+		g.globalAlpha = .25 + .55 * (1 - left / WT.soon);
+		stamp(g, t, x, y);
+		g.globalAlpha = .9;
+		stamp(g, X.FRAME, x, y);
+		g.globalAlpha = 1;
+	}
+}
+var bob$1 = (b) => calm ? 0 : Math.sin(b.t * 2) * 1.8;
+function boatDraw(b, x, y) {
+	const k = b.fuse > 0 && Math.sin(T * 60) > 0 ? 1.06 : 1;
+	g.save();
+	g.translate(x, y + bob$1(b) - 12);
+	g.rotate((calm ? 0 : Math.sin(b.t * 1.4) * .03) + (b.fuse > 0 ? Math.sin(T * 50) * .05 : 0));
+	g.scale(b.d * k, k);
+	stamp(g, WTX().LBOAT, 0, 0);
+	g.restore();
+}
+function wtGround(cx, cy) {
+	const X = WTX(), t = calm ? 0 : performance.now() / 1e3, lv = qualNow();
+	for (let x = Math.floor(cx / 512) * 512; x < cx + W; x += 512) for (let y = Math.floor(cy / 512) * 512; y < cy + H; y += 512) g.drawImage(X.FLOOR.c, x - cx, y - cy, 512.5, 512.5);
+	for (let i = Math.floor(cx / 230); i <= (cx + W) / 230; i++) for (let j = Math.floor(cy / 230); j <= (cy + H) / 230; j++) {
+		if (hash(i + 2, j + 9) > .5) continue;
+		const x = (i + .2 + .6 * hash(j, i)) * 230 - cx, y = (j + .2 + .6 * hash(i, j)) * 230 - cy;
+		for (let k = 0; k < 5; k++) {
+			g.fillStyle = k % 2 ? "#c9252d" : "#e8655c";
+			g.fillRect(x + hash(k, i) * 60 - 30, y + hash(j, k) * 44 - 22, 7, 4);
+		}
+	}
+	lanes(cx, cy);
+	paths(cx, cy);
+	rivers(cx, cy);
+	if (lv < 2) ripples(cx, cy, t);
+	eachSeg(cx, cy, 90, (j, k) => {
+		for (const n of [0, 1]) {
+			const [x, y] = lotusAt(j, k, n);
+			if (inView(x, y, cx, cy, 30) && wtWater(x, y) < -12) stamp(g, X.LOTUS, x - cx, y - cy);
+		}
+		if (hash(k + 5, j + 21) < .5) {
+			const x = (k + .5) * HB + (hash(k, j + 8) < .5 ? -1 : 1) * 300, y = wtRiverY(j, x) + 26;
+			if (inView(x, y, cx, cy, 80)) stamp(g, X.WUPENG, x - cx, y - cy + (calm ? 0 : Math.sin(t * 1.3 + k) * 1.4));
+		}
+	});
+	for (const b of P.wt.boats) if (inView(b.x, b.y, cx, cy, 90)) boatDraw(b, b.x - cx, wtBoatY(b) - cy);
+	eachBridge(cx, cy, bridge);
+	const L = [];
+	eachSeg(cx, cy, 200, (j, k) => {
+		for (const p of propsAt(j, k)) if (inView(p.x, p.y - 50, cx, cy, 120)) L.push(p);
+	});
+	const j1 = Math.ceil((cy + H + 200) / WT.py - .4) + 1;
+	for (let k = Math.floor((cx - 200) / HB); k <= Math.floor((cx + W + 200) / HB); k++) for (const p of propsAt(j1, k)) if (inView(p.x, p.y - 50, cx, cy, 120)) L.push(p);
+	L.sort((a, b) => a.y - b.y);
+	for (const p of L) stamp(g, X[p.k], p.x - cx, p.y - cy - BASE[p.k]);
+}
+var lampPosts = (b) => b.v ? [
+	[b.x - WT.bl - 14, b.y - WT.bw - 6],
+	[b.x + WT.bl + 14, b.y - WT.bw - 6],
+	[b.x - WT.bl - 14, b.y + WT.bw + 12],
+	[b.x + WT.bl + 14, b.y + WT.bw + 12]
+] : [
+	[b.x - WT.bw - 18, b.y - WT.bl - 6],
+	[b.x + WT.bw + 18, b.y - WT.bl - 6],
+	[b.x - WT.bw - 18, b.y + WT.bl + 16],
+	[b.x + WT.bw + 18, b.y + WT.bl + 16]
+];
+function wtGlow(cx, cy) {
+	const X = WTX(), lv = qualNow(), sky = skyAt(T, !!P.dawn, P.sun), n = sky.night, a = .35 + .65 * n;
+	g.globalCompositeOperation = "lighter";
+	if (lv < 2) {
+		const streak = (x, y, k, al) => {
+			g.globalAlpha = al;
+			g.drawImage(X.REDH.c, x - 13 * k, y - 26 * k, 26 * k, 64 * k);
+		};
+		eachBridge(cx, cy, (b, x, y, off) => {
+			if (off) return;
+			const w = calm ? 0 : Math.sin(T * 1.7 + b.x) * 2;
+			if (b.v) for (const d of [-1, 1]) streak(x + d * 30 + w, y + WT.bw + 62, .9, .5 * a);
+			else for (const d of [-1, 1]) streak(x + d * (WT.bw + 26) + w, y + 10, 1, .6 * a);
+		});
+		eachSeg(cx, cy, 200, (j, k) => {
+			for (const p of propsAt(j, k)) {
+				if (p.k !== "GABLE" && p.k !== "ROW") continue;
+				const x = p.x - cx, y = p.y - cy;
+				if (!inView(p.x, p.y, cx, cy, 120)) continue;
+				g.globalAlpha = .5 * n;
+				stamp(g, X.WARM, x, y - 34, 1.25);
+				if (wtWater(p.x, p.y + 60) < 0) for (const d of [-1, 1]) streak(x + d * 36, y + WT.hw + 26, .8, .45 * a);
+			}
+			for (const q of [0, 1]) {
+				const [x, y] = lotusAt(j, k, q);
+				if (!inView(x, y, cx, cy, 40) || wtWater(x, y) > -12) continue;
+				g.globalAlpha = .75 * a;
+				stamp(g, X.WARM, x - cx, y - cy, .55);
+			}
+		});
+	}
+	for (const b of P.wt.boats) if (inView(b.x, b.y, cx, cy, 120)) {
+		const y = wtBoatY(b) - cy - 14;
+		g.globalAlpha = (.6 + .12 * Math.sin(T * 3)) * (.5 + .5 * n) + (b.fuse > 0 ? .35 : 0);
+		stamp(g, X.WARM, b.x - cx, y, b.fuse > 0 ? 2.6 : 1.9);
+	}
+	g.globalCompositeOperation = "source-over";
+	g.globalAlpha = 1;
+	eachBridge(cx, cy, (b, x, y, off) => {
+		if (off) return;
+		for (const [lx, ly] of lampPosts(b)) stamp(g, X.POLE_LAMP, lx - cx, ly - cy - 26);
+		if (lv >= 2) return;
+		g.globalCompositeOperation = "lighter";
+		g.globalAlpha = .55 * a;
+		for (const [lx, ly] of lampPosts(b)) stamp(g, X.REDH, lx - cx, ly - cy - 40, .8);
+		g.globalCompositeOperation = "source-over";
+		g.globalAlpha = 1;
+	});
+	if (n > .1) for (const b of P.wt.boats) {
+		const d = Math.abs((b.x / HB % 1 + 1) % 1 - .5) * HB;
+		if (d < WT.bw + 66 || !inView(b.x, b.y, cx, cy, 90)) continue;
+		g.globalAlpha = .75 * n;
+		boatDraw(b, b.x - cx, wtBoatY(b) - cy);
+		g.globalAlpha = 1;
+	}
+}
+function wtLights(add) {
+	const cx = P.x - W / 2, cy = P.y - H / 2;
+	eachBridge(cx, cy, (b, _x, _y, off) => {
+		if (off) return;
+		for (const d of [-1, 1]) add(b.x + (b.v ? d * 60 : 0), b.y + (b.v ? 0 : d * 56), 140, .5);
+	});
+	for (const b of P.wt.boats) add(b.x, b.y, 150, .9);
+	eachSeg(cx, cy, 150, (j, k) => {
+		for (const p of propsAt(j, k)) if (p.k === "GABLE" || p.k === "ROW") add(p.x, p.y, 135, .7, 1);
+	});
+}
+function wtTop() {
+	for (const f of P.wt.fx) {
+		const q = f.t / f.l, x = f.x, y = f.y;
+		if (f.k === "splash") {
+			const b = f.big, r = 14 + 30 * b * q;
+			g.globalAlpha = 1 - q;
+			for (const k of [1, .6]) {
+				g.strokeStyle = "#e4fff6";
+				g.lineWidth = 3 * (1 - q) + .6;
+				g.beginPath();
+				g.ellipse(x, y, r * k, r * k * .42, 0, 0, TAU);
+				g.stroke();
+			}
+			const up = Math.sin(Math.min(1, q * 1.5) * Math.PI) * 34 * Math.sqrt(b);
+			if (up > 1 && b >= .4) for (const [d, k] of [
+				[-.5, .7],
+				[0, 1],
+				[.5, .75]
+			]) ell(x + d * 22 * b, y - up * k / 2, 5 * b, up * k / 2, k === 1 ? "#f2fffb" : "#a8e8d8", d * .5);
+			const n = Math.round(5 + 5 * Math.min(1.6, b));
+			for (let i = 0; i < n; i++) {
+				const a = i / n * TAU + f.s, v = (18 + 26 * hash(i, f.s)) * Math.sqrt(b);
+				circ(x + Math.cos(a) * v * q * 1.5, y + Math.sin(a) * v * q * .5 - Math.sin(q * Math.PI) * v * 1.25, (3.4 * (1 - q) + .5) * Math.min(1.3, .6 + b * .5), i & 1 ? "#c8f7ea" : "#fff");
+			}
+		} else if (f.k === "crash") {
+			g.globalAlpha = Math.min(1, (1 - q) * 2);
+			for (let i = 0; i < 18; i++) {
+				const a = i / 18 * TAU, v = 50 + 90 * hash(i, f.s), px = x + Math.cos(a) * v * q, py = y + Math.sin(a) * v * q * .6 - Math.sin(Math.min(1, q * 1.25) * Math.PI) * 70 * hash(i, 7);
+				g.save();
+				g.translate(px, py);
+				g.rotate(q * 9 * (hash(i, 3) - .5));
+				rect(i % 3 ? STN_L : STN_D, -7, -5, 14 + 6 * hash(i, 1), 10, 2);
+				g.restore();
+			}
+		} else if (f.k === "boat") {
+			g.globalAlpha = (1 - q) * .85;
+			g.strokeStyle = "#ffe08a";
+			g.lineWidth = 12 * (1 - q) + 1;
+			g.beginPath();
+			g.ellipse(x, y + 6, WT.boomR * Math.sqrt(q), WT.boomR * .62 * Math.sqrt(q), 0, 0, TAU);
+			g.stroke();
+			for (let i = 0; i < 22; i++) {
+				const a = i / 22 * TAU, v = 70 + 130 * hash(i, f.s), e = 1 - (1 - q) ** 2;
+				ell(x + Math.cos(a) * v * e, y + Math.sin(a) * v * e * .6 - Math.sin(q * Math.PI) * 60, 8, 4, [
+					"#ff9d94",
+					"#ffd75e",
+					"#e2566c"
+				][i % 3], a + q * 6);
+			}
+		}
+		g.globalAlpha = 1;
+	}
+}
+function wetDraw(e, skin, face) {
+	const f = footOf(e), y = e.y + f * .5 + Math.sin(e.t * 9) * 2;
+	if (e.wet <= MAPC.fallOut) {
+		const q = 1 - e.wet / MAPC.fallOut;
+		put(skin, e.x, e.y - Math.sin(q * Math.PI) * 26, e.z, face, .2 * Math.sin(q * 9), e.fl > 0);
+		return;
+	}
+	ell(e.x, y + 1, e.r * 1.35, e.r * .5, "rgba(6,48,44,.55)");
+	g.save();
+	g.beginPath();
+	g.rect(e.x - 70, y - 130, 140, 131);
+	g.clip();
+	put(skin, e.x, e.y - 3 + Math.sin(e.t * 9) * 2, e.z, face, Math.sin(e.t * 12) * .22, e.fl > 0);
+	g.restore();
+	const q = e.t * 1.6 % 1;
+	g.strokeStyle = "#e4fff6";
+	for (const [k, a] of [[1 + q * .6, 1 - q], [1, .9]]) {
+		g.globalAlpha = a * .8;
+		g.lineWidth = 2.2;
+		g.beginPath();
+		g.ellipse(e.x, y + 1, e.r * 1.25 * k, e.r * .46 * k, 0, 0, TAU);
+		g.stroke();
+	}
+	g.globalAlpha = 1;
+	for (let i = 0; i < 3; i++) {
+		const a = T * 6 + i * 2.1;
+		circ(e.x + Math.cos(a) * e.r * .8, e.y - e.r * .6 + Math.sin(a) * 4, 3.2, "#ffdf5e");
+	}
+}
+Object.assign(SP, { waterway: sprite(60, 52, () => {
+	rect(JADE, -28, 6, 56, 18, 5);
+	g.strokeStyle = STN_D;
+	g.lineWidth = 9;
+	g.beginPath();
+	g.arc(0, 18, 21, Math.PI, TAU);
+	g.stroke();
+	g.strokeStyle = STN_L;
+	g.lineWidth = 5;
+	g.beginPath();
+	g.arc(0, 17, 22, Math.PI, TAU);
+	g.stroke();
+	poly("#8d2a1e", -12, 12, -7, 20, 7, 20, 12, 12);
+	ell(0, 7, 6, 6, "#ff5a36");
+	circ(0, 7, 3, "#ffe9a0");
+	line("#a4e6d2", 1.6, -24, 21, -15, 21);
+	line("#a4e6d2", 1.6, 14, 22, 23, 22);
+}) });
+
+// src/map-water.ts
+var fold = (q) => q * q * (3 - 2 * q);
+var HX = WT.px / 2;
+var nodeY = (j, k) => (j + .5) * WT.py + (hash(k * 3 + 11, j * 7 + 5) - .5) * WT.bend;
+var slope = 0;
+function wtRiverY(j, x) {
+	const q = x / HX - .5, k = Math.floor(q), t = q - k, a = nodeY(j, k), b = nodeY(j, k + 1);
+	slope = (b - a) * 6 * t * (1 - t) / HX;
+	return a + (b - a) * fold(t);
+}
+var canalOff = (r) => r & 1 ? .5 : 0;
+var canalN = (r, i, n) => (i + .5 + canalOff(r)) * WT.px + (n ? (hash(i * 5 + n * 17, r * 3 + 29) - .5) * WT.bend : 0);
+function wtCanalX(r, i, y) {
+	const q = clamp((y - r * WT.py) / (WT.py / 2), -1, 1), a = canalN(r, i, 0), b = canalN(r, i, q < 0 ? 1 : 2);
+	slope = (b - a) * 6 * Math.abs(q) * (1 - Math.abs(q)) * Math.sign(q) / (WT.py / 2);
+	return a + (b - a) * fold(Math.abs(q));
+}
+function wtAt(x, y) {
+	const j = Math.floor(y / WT.py), ry = wtRiverY(j, x), r = y < ry ? j : j + 1;
+	return {
+		j,
+		ry,
+		r,
+		i: Math.floor(x / WT.px - canalOff(r))
+	};
+}
+var bid = (v, a, b) => ((a + 5e3) * 1e4 + b + 5e3) * 2 + v;
+var broken = (id) => P.wt.brk.has(id);
+var wtBridgeH = (j, k) => ({
+	v: false,
+	x: (k + .5) * HX,
+	y: nodeY(j, k),
+	id: bid(0, j, k)
+});
+var wtBridgeV = (r, i) => ({
+	v: true,
+	x: canalN(r, i, 0),
+	y: r * WT.py,
+	id: bid(1, r, i)
+});
+function wtRound(r, i) {
+	const k = Math.floor((i + 1 + canalOff(r)) * WT.px / HX - .5);
+	return [
+		wtBridgeH(r - 1, k),
+		wtBridgeH(r - 1, k + 1),
+		wtBridgeH(r, k),
+		wtBridgeH(r, k + 1),
+		wtBridgeV(r, i),
+		wtBridgeV(r, i + 1)
+	];
+}
+function wtLand(x, y) {
+	const { r, i } = wtAt(x, y);
+	return [r, x < wtCanalX(r, i, y) ? i - 1 : i];
+}
+var bridgeIn = (b, x, y) => b.v ? Math.max(Math.abs(y - b.y) - WT.bw, Math.abs(x - b.x) - WT.bl) : Math.max(Math.abs(x - b.x) - WT.bw, Math.abs(y - b.y) - WT.bl);
+function wtSd(x, y) {
+	const j = Math.floor(y / WT.py), ry = wtRiverY(j, x), a = Math.abs(y - ry) / Math.sqrt(1 + slope * slope) - WT.hw;
+	let s = a;
+	if (a < WT.bl) {
+		const k = Math.floor(x / HX), id = bid(0, j, k);
+		if (!broken(id)) {
+			const q = -(Math.abs(x - (k + .5) * HX) - WT.bw);
+			if (q > a) s = q;
+		}
+	}
+	const r = y < ry ? j : j + 1, i = Math.floor(x / WT.px - canalOff(r));
+	let c = Math.abs(x - wtCanalX(r, i, y)) / Math.sqrt(1 + slope * slope) - WT.hw;
+	if (c < WT.bl && !broken(bid(1, r, i))) c = Math.max(c, WT.bw - Math.abs(y - r * WT.py));
+	return Math.min(s, c);
+}
+function wtWater(x, y) {
+	const { j, ry, r, i } = wtAt(x, y);
+	wtRiverY(j, x);
+	const a = Math.abs(y - ry) / Math.sqrt(1 + slope * slope), c = Math.abs(x - wtCanalX(r, i, y)) / Math.sqrt(1 + slope * slope);
+	return Math.min(a, c) - WT.hw;
+}
+function wtNear(x, y) {
+	const { j, ry, r, i } = wtAt(x, y);
+	return Math.abs(y - ry) < Math.abs(x - wtCanalX(r, i, y)) ? wtBridgeH(j, Math.floor(x / HX)) : wtBridgeV(r, i);
+}
+function wtEdgeAt(x, y) {
+	const b = wtNear(x, y);
+	if (broken(b.id)) return null;
+	const d = b.v ? b.y - y : b.x - x, o = Math.abs(d) - WT.bw;
+	if (o < -MAPC.pad || o > 90) return null;
+	return b.v ? [0, Math.sign(d)] : [Math.sign(d), 0];
+}
+function wtStart() {
+	P.wt = {
+		brk: new Map(),
+		boats: [],
+		next: 2.5,
+		n: 0,
+		fx: [],
+		kills: 0,
+		booms: 0,
+		tip: 0
+	};
+}
+var wtFx = (k, x, y, l, o = {}) => {
+	if (P.wt.fx.length < 90) P.wt.fx.push({
+		k,
+		x,
+		y,
+		t: 0,
+		l,
+		s: ++P.wt.n,
+		...o
+	});
+};
+function wtSfx(k) {
+	if (!ac) return;
+	const t = ac.currentTime, L = wtSfx.at || (wtSfx.at = {});
+	if (t - (L[k] ?? -9) < .09) return;
+	L[k] = t;
+	if (k === "plop") {
+		tone(420, t, .13, .12, "sine", 90);
+		tone(900, t + .07, .1, .035, "sine", 380);
+		tone(1300, t + .13, .08, .02, "sine", 620);
+	}
+	if (k === "wade") tone(210, t, .2, .07, "sine", 70);
+	if (k === "crash") {
+		tone(120, t, .6, .24, "sawtooth", 30);
+		tone(300, t + .05, .25, .1, "square", 60);
+	}
+	if (k === "mend") [
+		67,
+		72,
+		79
+	].forEach((n, i) => tone(440 * 2 ** ((n - 69) / 12), t + i * .08, .3, .06, "triangle"));
+}
+function splash(x, y, big) {
+	wtFx("splash", x, y, .45 + .3 * Math.min(1, big), { big });
+	if (big >= .4) wtSfx(big > 1.2 ? "wade" : "plop");
+}
+function wtCanBreak(b) {
+	if (broken(b.id)) return false;
+	const e = WT.hw + 30, A = b.v ? wtLand(b.x - e, b.y) : wtLand(b.x, b.y - e), C = b.v ? wtLand(b.x + e, b.y) : wtLand(b.x, b.y + e);
+	return [A, C].every(([r, i]) => wtRound(r, i).some((o) => o.id !== b.id && !broken(o.id)));
+}
+function wtBreak(b) {
+	P.wt.brk.set(b.id, {
+		b,
+		at: T + WT.mend
+	});
+	wtFx("crash", b.x, b.y, 1.3, { v: b.v });
+	for (const q of [
+		-46,
+		0,
+		46
+	]) splash(b.x + (b.v ? 0 : q), b.y + (b.v ? q : 0), 1.3);
+	wtSfx("crash");
+	P.shake = Math.max(P.shake, .4);
+	if (mapSeen(b.x, b.y, 60)) say("桥踩塌了！", b.x, b.y - 60, "#ffe08a", 24);
+	mapWetAgain(b.x, b.y, 170);
+	mapDirty();
+}
+function wtBoss(b, dt) {
+	const fy = b.y + b.r * .9, w = wtWater(b.x, fy);
+	if (w > 0) {
+		b.wade = 0;
+		return;
+	}
+	if (w < -8) {
+		const o = wtNear(b.x, fy);
+		if (bridgeIn(o, b.x, fy) < b.r * .4 && wtCanBreak(o)) wtBreak(o);
+		else if (!broken(o.id) && bridgeIn(o, b.x, fy) < -10) return;
+	}
+	if ((b.wade = (b.wade || 0) - dt) <= 0) {
+		b.wade = .16;
+		splash(b.x + b.r * .5 * Math.sin(T * 23), fy, 1.7);
+	}
+}
+function wtMend() {
+	for (const [id, o] of P.wt.brk) if (T >= o.at || o.at > T + WT.mend + 1) {
+		P.wt.brk.delete(id);
+		mapDirty();
+		if (mapSeen(o.b.x, o.b.y, 60)) {
+			say("桥架好了", o.b.x, o.b.y - 50, "#c8f4ff", 18);
+			spark(o.b.x, o.b.y, 12, ["#ffe9a8", "#dfe8df"], 180);
+			wtSfx("mend");
+		}
+	}
+}
+var wtBoatY = (b) => wtRiverY(b.j, b.x) - 4;
+function boatNew() {
+	const j0 = Math.floor(P.y / WT.py), n = ++P.wt.n;
+	let j = 0, best = H / 2 + 60;
+	for (let q = j0 - 1; q <= j0 + 1; q++) {
+		const d = Math.abs(wtRiverY(q, P.x) - P.y);
+		if (d < best) {
+			best = d;
+			j = q;
+		}
+	}
+	if (best >= H / 2 + 60) return null;
+	const d = hash(n, 5) < .5 ? -1 : 1, x = P.x - d * (W / 2 + 70);
+	if (P.wt.boats.some((b) => b.j === j && Math.abs(b.x - x) < 260)) return null;
+	return {
+		x,
+		j,
+		y: wtRiverY(j, x) - 4,
+		d,
+		t: hash(n, 9) * 9,
+		fuse: 0,
+		s: n
+	};
+}
+function boatWorth(b) {
+	let n = 0;
+	near(b.x, b.y, WT.boomR, (e) => {
+		n += e.boss || e.el > 2 ? WT.boatMin : 1;
+	});
+	return n >= WT.boatMin;
+}
+function boatHit(b) {
+	const x = b.x, y = b.y - 8, r = WT.boatR, on = (o, q) => (o.x - x) ** 2 + (o.y - y) ** 2 < (r + q) ** 2;
+	for (const q of B) if (q.t >= 0 && !q.dead && q.k !== "firework" && on(q, q.r || 6)) return true;
+	for (const f of FX) {
+		if (f.k === "boom" && f.c !== "#e8762c" && on(f, f.r * .9)) return true;
+		if (f.k === "zap" && on(f, f.r)) return true;
+		if (f.k === "gong" && f.now && on(f.o, f.now)) return true;
+		if (f.k === "ult" && on(f, 420)) return true;
+	}
+	return P.lan.some((l) => (l[0] - x) ** 2 + (l[1] - y) ** 2 < (r + 14) ** 2);
+}
+function wtBoatBoom(b) {
+	const x = b.x, y = b.y - 6, was = P.kills;
+	boom(x, y, WT.boomR, WT.boomD * lvD(), "item", true);
+	near(x, y, WT.boomR, (e) => {
+		if (e.boss || e.el > 2) return;
+		const a = Math.atan2(e.y - y, e.x - x);
+		e.kx += Math.cos(a) * WT.boomPush;
+		e.ky += Math.sin(a) * WT.boomPush;
+	});
+	P.wt.booms++;
+	P.wt.kills += P.kills - was;
+	wtFx("boat", x, y, 1.1);
+	for (let i = 0; i < 5; i++) splash(x + (i - 2) * 34, y + 8 + i % 2 * 14, 1.5);
+	spark(x, y - 10, 26, [
+		"#ffd75e",
+		"#ff7a3c",
+		"#ff5a6e",
+		"#fff3da"
+	], 420);
+	sfx("evo");
+	P.shake = Math.max(P.shake, .45);
+}
+function boatsStep(dt) {
+	const w = P.wt;
+	for (const b of w.boats) {
+		b.t += dt;
+		b.x += b.d * WT.boatV * dt * (b.fuse ? .3 : 1);
+		b.y = wtBoatY(b);
+		if (b.fuse) {
+			if ((b.fuse -= dt) <= 0) {
+				b.fuse = -1;
+				wtBoatBoom(b);
+			}
+		} else if (mapSeen(b.x, b.y, -WT.boatIn) && boatWorth(b) && boatHit(b)) {
+			b.fuse = WT.fuse;
+			sfx("whistle");
+			if (!w.tip) {
+				w.tip = 1;
+				note("灯船点着了！靠近岸边的妖怪要遭殃", 24);
+			}
+		}
+	}
+	const n = w.boats.length;
+	w.boats = w.boats.filter((b) => b.fuse >= 0 && Math.abs(b.x - P.x) < W / 2 + 260 && Math.abs(b.y - P.y) < H / 2 + 500);
+	if (w.boats.length < n) w.next = Math.max(w.next, WT.boatGap);
+	if (w.boats.length < WT.boats && (w.next -= dt) <= 0) {
+		const b = boatNew();
+		w.next = b ? WT.boatGap : 1;
+		if (b) w.boats.push(b);
+	}
+}
+function wtStep(dt) {
+	wtMend();
+	boatsStep(dt);
+	for (const f of P.wt.fx) f.t += dt;
+	P.wt.fx = P.wt.fx.filter((f) => f.t < f.l);
+}
+function wtTour() {
+	const b = wtBridgeH(0, 0);
+	P.x = b.x - 190;
+	P.y = b.y - WT.hw - 105;
+	P.wt.boats = [{
+		x: P.x - 150,
+		j: 0,
+		y: 0,
+		d: 1,
+		t: 0,
+		fuse: 0,
+		s: 1
+	}];
+	P.wt.next = WT.boatGap;
+	mapDirty();
+}
+var waterMap = {
+	n: "江南水乡",
+	sd: wtSd,
+	start: wtStart,
+	step: wtStep,
+	boss: wtBoss,
+	splash,
+	edgeAt: wtEdgeAt,
+	ground: (cx, cy) => wtGround(cx, cy),
+	glow: (cx, cy) => wtGlow(cx, cy),
+	top: () => wtTop(),
+	lights: (add) => wtLights(add),
+	noLamp: (x, y, w) => wtNoLamp(x, y, w)
+};
+
+// src/map.ts
+var MAPS = { water: () => waterMap };
+var MAP_N = {
+	"": "老家院子",
+	water: "江南水乡（小样）"
+};
+var mapNorm = (k) => typeof k === "string" && Object.hasOwn(MAPS, k) ? k : "";
+var mapNow = () => MAPS[P.map]();
+var MAPC = {
+	pad: 9,
+	foot: 27,
+	hopSp: 430,
+	hopMin: .14,
+	hopFront: 76,
+	hopInv: .35,
+	assist: .75,
+	fallV: 42,
+	fallD: 7,
+	fallIn: 36,
+	fallSec: 1.7,
+	fallOut: .4,
+	fallHp: .3,
+	cell: 36,
+	n: 55,
+	gap: 13,
+	every: .2,
+	lane: 78,
+	lost: 3
+};
+var mapNew = () => ({
+	hop: null,
+	ft: 0,
+	said: 0,
+	falls: 0,
+	warps: 0
+});
+function mapStart(k) {
+	P.map = mapNorm(k);
+	if (!P.map) return;
+	P.mp = mapNew();
+	ffReset();
+	mapNow().start();
+}
+var footOf = (e) => e.boss ? e.r : e.r * .75;
+var mapFlies = (e) => e.k === "bat" || e.k === "ghost";
+var mapSd = (x, y) => mapNow().sd(x, y);
+function mapPut(x, y, pad = 18, own = .3) {
+	const sd = mapNow().sd;
+	if (sd(x, y) >= pad) return [x, y];
+	let best = 1e9, bx = x, by = y;
+	for (let r = 8; r < 420 && r < best; r += r < 150 ? 8 : 24) for (let i = 0; i < 16; i++) {
+		const a = i / 16 * TAU, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r, q = r + own * Math.hypot(px - P.x, py - P.y);
+		if (q < best && sd(px, py) >= pad) {
+			best = q;
+			bx = px;
+			by = py;
+		}
+	}
+	return [bx, by];
+}
+function mapAt(o, pad = 34) {
+	if (P.map) [o.x, o.y] = mapPut(o.x, o.y, pad);
+	return o;
+}
+var gOut = [0, 0];
+function gradAt(sd, x, y) {
+	const a = sd(x + 2, y) - sd(x - 2, y), b = sd(x, y + 2) - sd(x, y - 2), m = Math.hypot(a, b);
+	gOut[0] = m > 1e-6 ? a / m : 0;
+	gOut[1] = m > 1e-6 ? b / m : -1;
+	return gOut;
+}
+var mapInv = (sec) => P.inv = Math.max(P.inv, sec);
+function hopStart(sd, fx, fy) {
+	const m = Math.hypot(P.dx, P.dy) || 1, ux = P.dx / m, uy = P.dy / m, pad = MAPC.pad + 5;
+	let tx = 0, ty = 0, ok = false;
+	for (let s = 4; s <= MAPC.hopFront; s += 4) if (sd(fx + ux * s, fy + uy * s) >= pad) {
+		tx = fx + ux * s;
+		ty = fy + uy * s;
+		ok = true;
+		break;
+	}
+	if (!ok) [tx, ty] = mapPut(fx, fy, pad, 0);
+	const d = Math.hypot(tx - fx, ty - fy);
+	P.mp.hop = {
+		x0: P.x,
+		y0: P.y,
+		x1: P.x + tx - fx,
+		y1: P.y + ty - fy,
+		t: 0,
+		l: MAPC.hopMin + d / MAPC.hopSp
+	};
+	mapInv(P.mp.hop.l + MAPC.hopInv);
+	mapNow().splash(fx, fy, 1);
+}
+function heroWalls(d, dt) {
+	const M0 = P.mp, f = MAPC.foot * size(), h = M0.hop;
+	if (P.dash > 0) {
+		M0.hop = null;
+		return;
+	}
+	if (h) {
+		h.t += dt;
+		const q = clamp(h.t / h.l, 0, 1), e = 1 - (1 - q) * (1 - q);
+		P.x = h.x0 + (h.x1 - h.x0) * e;
+		P.y = h.y0 + (h.y1 - h.y0) * e;
+		P.vx = P.vy = 0;
+		if (q >= 1) {
+			M0.hop = null;
+			d.splash(P.x, P.y + f, .45);
+		}
+		return;
+	}
+	let s = d.sd(P.x, P.y + f);
+	if (s >= MAPC.pad) return;
+	if (s < -7) return hopStart(d.sd, P.x, P.y + f);
+	let room = (Math.hypot(P.vx, P.vy) + 220) * dt;
+	for (let i = 0; i < 3 && s < MAPC.pad && room > 0; i++) {
+		const [nx, ny] = gradAt(d.sd, P.x, P.y + f), k = Math.min(room, MAPC.pad - s + .01);
+		P.x += nx * k;
+		P.y += ny * k;
+		room -= k;
+		if (!i && P.walk) {
+			const v = Math.hypot(P.vx, P.vy) || 1, into = -(P.vx * nx + P.vy * ny) / v, to = into > .8 && d.edgeAt?.(P.x, P.y + f);
+			if (to) {
+				P.x += to[0] * v * MAPC.assist * dt;
+				P.y += to[1] * v * MAPC.assist * dt;
+			}
+		}
+		s = d.sd(P.x, P.y + f);
+	}
+}
+var FN = MAPC.n, FF = {
+	x: 0,
+	y: 0,
+	ok: false,
+	cost: new Int32Array(FN * FN),
+	par: new Int32Array(FN * FN),
+	see: new Int8Array(FN * FN),
+	wx: new Float32Array(FN * FN),
+	wy: new Float32Array(FN * FN),
+	way: new Uint8Array(FN * FN),
+	wall: new Uint8Array(FN * FN),
+	kx: new Int32Array(FN * FN),
+	ky: new Int32Array(FN * FN)
+};
+function ffReset() {
+	FF.ok = false;
+	FF.kx.fill(1e9);
+}
+function mapDirty() {
+	FF.kx.fill(1e9);
+	P.mp.ft = 0;
+}
+var mod = (a) => (a % FN + FN) % FN;
+var FD = [
+	[
+		1,
+		0,
+		5
+	],
+	[
+		-1,
+		0,
+		5
+	],
+	[
+		0,
+		1,
+		5
+	],
+	[
+		0,
+		-1,
+		5
+	],
+	[
+		1,
+		1,
+		7
+	],
+	[
+		1,
+		-1,
+		7
+	],
+	[
+		-1,
+		1,
+		7
+	],
+	[
+		-1,
+		-1,
+		7
+	]
+];
+var FB = Array.from({ length: 8 }, () => []);
+var ffWall = new Uint8Array(FN * FN);
+function ffBuild(sd) {
+	const C = MAPC.cell, h = P.mp.hop, px = h ? h.x1 : P.x, py = (h ? h.y1 : P.y) + MAPC.foot * size();
+	FF.x = Math.floor(px / C) - (FN >> 1);
+	FF.y = Math.floor(py / C) - (FN >> 1);
+	for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) {
+		const X = FF.x + i, Y = FF.y + j, k = mod(Y) * FN + mod(X);
+		if (FF.kx[k] !== X || FF.ky[k] !== Y) {
+			FF.kx[k] = X;
+			FF.ky[k] = Y;
+			FF.wall[k] = sd((X + .5) * C, (Y + .5) * C) < MAPC.gap ? 1 : 0;
+		}
+		ffWall[j * FN + i] = FF.wall[k];
+	}
+	FF.cost.fill(1e9);
+	FF.see.fill(0);
+	FF.way.fill(0);
+	const s = ffFree(px, py, false);
+	FF.ok = s >= 0;
+	if (s < 0) return;
+	for (const b of FB) b.length = 0;
+	FF.cost[s] = 0;
+	FF.par[s] = s;
+	FB[0].push(s);
+	for (let c = 0, idle = 0; idle < 8; c++) {
+		const b = FB[c & 7];
+		if (!b.length) {
+			idle++;
+			continue;
+		}
+		idle = 0;
+		for (let q = 0; q < b.length; q++) {
+			const k = b[q];
+			if (FF.cost[k] !== c) continue;
+			const i = k % FN, j = k / FN | 0;
+			for (const [a, d, w] of FD) {
+				const x = i + a, y = j + d, o = y * FN + x;
+				if (x < 0 || y < 0 || x >= FN || y >= FN || ffWall[o] || FF.cost[o] <= c + w) continue;
+				if (a && d && (ffWall[j * FN + x] || ffWall[y * FN + i])) continue;
+				FF.cost[o] = c + w;
+				FF.par[o] = k;
+				FB[c + w & 7].push(o);
+			}
+		}
+		b.length = 0;
+	}
+}
+function ffFree(x, y, reach = true) {
+	const C = MAPC.cell, i = Math.floor(x / C) - FF.x, j = Math.floor(y / C) - FF.y, sd = mapNow().sd;
+	let best = 1e9, at = -1;
+	for (let b = Math.max(0, j - 2); b <= Math.min(FN - 1, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(FN - 1, i + 2); a++) {
+		const k = b * FN + a;
+		if (ffWall[k] || reach && FF.cost[k] >= 1e9) continue;
+		const cx = (FF.x + a + .5) * C, cy = (FF.y + b + .5) * C, q = Math.hypot(cx - x, cy - y);
+		if (q < best && sd((x + cx) / 2, (y + cy) / 2) > 0 && sd(x + (cx - x) * .25, y + (cy - y) * .25) > -2) {
+			best = q;
+			at = k;
+		}
+	}
+	return at;
+}
+function ffLine(a, b) {
+	const ax = a % FN, ay = a / FN | 0, dx = b % FN - ax, dy = (b / FN | 0) - ay, n = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
+	for (let i = 1; i < n; i++) if (ffWall[Math.round(ay + dy * i / n) * FN + Math.round(ax + dx * i / n)]) return false;
+	return true;
+}
+function ffWay(k, me) {
+	if (FF.way[k]) return;
+	FF.way[k] = 1;
+	let far = k;
+	for (let q = FF.par[k], n = 0; n < 60; n++) {
+		if (!ffLine(k, q)) break;
+		far = q;
+		if (q === me || FF.par[q] === q) break;
+		q = FF.par[q];
+	}
+	FF.wx[k] = (FF.x + far % FN + .5) * MAPC.cell;
+	FF.wy[k] = (FF.y + (far / FN | 0) + .5) * MAPC.cell;
+}
+var steer = [0, 0];
+function mapSteer(e, dx, dy, m) {
+	steer[0] = dx;
+	steer[1] = dy;
+	if (!FF.ok || mapFlies(e) || e.wet > 0) return steer;
+	const C = MAPC.cell, fx = e.x, fy = e.y + footOf(e), i = Math.floor(fx / C) - FF.x, j = Math.floor(fy / C) - FF.y;
+	if (i < 0 || j < 0 || i >= FN || j >= FN) return steer;
+	let k = j * FN + i;
+	const wall = ffWall[k];
+	if (wall) k = ffFree(fx, fy);
+	if (k < 0 || FF.cost[k] >= 1e9) {
+		e.lost = (e.lost || 0) + 1 / 60;
+		return steer;
+	}
+	e.lost = 0;
+	if (e.snag > T || wall) {
+		const nx = (FF.x + FF.par[k] % FN + .5) * C - fx, ny = (FF.y + (FF.par[k] / FN | 0) + .5) * C - fy, q = e.el > 2 ? 8 : 4, clear = mapSd(fx + nx * .2, fy + ny * .2) > q && mapSd(fx + nx * .45, fy + ny * .45) > q && mapSd(fx + nx * .75, fy + ny * .75) > q, to = clear ? FF.par[k] : k, ax = clear ? nx : (FF.x + k % FN + .5) * C - fx, ay = clear ? ny : (FF.y + (k / FN | 0) + .5) * C - fy, n = Math.hypot(ax, ay) || 1;
+		if (to !== FF.par[to]) {
+			steer[0] = ax / n * m;
+			steer[1] = ay / n * m;
+			return steer;
+		}
+	}
+	const me = (FN >> 1) * FN + (FN >> 1);
+	if (!FF.see[k]) FF.see[k] = ffLine(k, me) ? 1 : 2;
+	if (FF.see[k] === 1 && !wall) return steer;
+	ffWay(k, me);
+	let tx = FF.wx[k] - fx, ty = FF.wy[k] - fy;
+	const d = Math.hypot(tx, ty) || 1;
+	const off = (e.id * .618 % 1 - .5) * MAPC.lane, ox = FF.wx[k] - ty / d * off, oy = FF.wy[k] + tx / d * off;
+	if (mapSd(ox, oy) > MAPC.gap) {
+		tx = ox - fx;
+		ty = oy - fy;
+	}
+	const l = Math.hypot(tx, ty) || 1;
+	steer[0] = tx / l * m;
+	steer[1] = ty / l * m;
+	return steer;
+}
+var canFall = (e) => !(e.el > 2) && (e.k === "nian" || e.k === "stone" || e.k === "bomber");
+function wetStart(d, e) {
+	e.wet = MAPC.fallSec;
+	e.wx0 = e.x;
+	e.wy0 = e.y;
+	const [bx, by] = mapPut(e.lx ?? e.x, (e.ly ?? e.y) + footOf(e), 12, 0);
+	e.bx = bx;
+	e.by = by - footOf(e);
+	const [nx, ny] = gradAt(d.sd, e.x, e.y + footOf(e)), go = Math.max(0, MAPC.fallIn + d.sd(e.x, e.y + footOf(e)));
+	e.wx1 = e.x - nx * go;
+	e.wy1 = e.y - ny * go;
+	e.kx = e.ky = 0;
+	if (e.fuse) e.fuse = 0;
+	P.mp.falls++;
+	d.splash(e.x, e.y + footOf(e), 1);
+	if (T > P.mp.said || T < P.mp.said - 1) {
+		P.mp.said = T + .5;
+		say("扑通！", e.x, e.y - e.r - 14, "#c8f4ff", 20);
+	}
+	hurt(e, e.mhp * MAPC.fallHp / pw(), "item", 0, 0, 1);
+}
+function wetStep(d, e, dt) {
+	e.wet -= dt;
+	e.stun = Math.max(e.stun, .05);
+	e.kx = e.ky = 0;
+	const out = MAPC.fallOut;
+	if (e.wet > out) {
+		const q = Math.min(1, (MAPC.fallSec - e.wet) * 3.2), f = 1 - (1 - q) * (1 - q);
+		e.x = e.wx0 + (e.wx1 - e.wx0) * f;
+		e.y = e.wy0 + (e.wy1 - e.wy0) * f;
+	} else if (e.wet > 0) {
+		if (!e.up) d.splash(e.x, e.y + footOf(e), .5);
+		e.up = 1;
+		const q = 1 - e.wet / out;
+		e.x = e.wx1 + (e.bx - e.wx1) * q;
+		e.y = e.wy1 + (e.by - e.wy1) * q;
+	} else {
+		e.wet = e.up = 0;
+		e.x = e.bx;
+		e.y = e.by;
+	}
+}
+function mapEnemies(dt) {
+	const d = mapNow();
+	for (const e of [...E]) {
+		if (e.hp <= 0) continue;
+		if (e.boss) {
+			d.boss(e, dt);
+			continue;
+		}
+		if (mapFlies(e) || e.held || e.skw > T - .1) continue;
+		if (e.wet > 0) {
+			wetStep(d, e, dt);
+			continue;
+		}
+		if (e.lost > MAPC.lost) {
+			e.lost = 0;
+			P.mp.warps++;
+			[e.x, e.y] = edge();
+		}
+		const fy = footOf(e), s = d.sd(e.x, e.y + fy), pad = e.el > 2 ? 7 : 3;
+		if (s >= pad) {
+			e.lx = e.x;
+			e.ly = e.y;
+			continue;
+		}
+		const [nx, ny] = gradAt(d.sd, e.x, e.y + fy);
+		if (canFall(e)) {
+			const v = -(e.kx * nx + e.ky * ny);
+			if (s < -14 || s < -MAPC.fallD && v > 0) {
+				wetStart(d, e);
+				continue;
+			}
+			if (v > MAPC.fallV) continue;
+		}
+		if (!(e.snag > T)) e.snag = T + .7;
+		const k = Math.min(pad - s, (420 + e.sp) * dt);
+		e.x += nx * k;
+		e.y += ny * k;
+	}
+}
+function mapStep(dt) {
+	const d = mapNow(), m = P.mp;
+	heroWalls(d, dt);
+	if ((m.ft -= dt) <= 0) {
+		m.ft = MAPC.every;
+		ffBuild(d.sd);
+	}
+	d.step(dt);
+	for (const q of GEM) {
+		if (q.dry || q.air || q.fly) continue;
+		q.dry = 1;
+		const y = q.y + 10;
+		if (d.sd(q.x, y) >= 12) continue;
+		const [tx, ty] = mapPut(q.x, y, 22);
+		q.air = {
+			x: q.x,
+			y: q.y,
+			tx,
+			ty: ty - 10,
+			t: 0,
+			l: .45
+		};
+		d.splash(q.x, y, .3);
+	}
+	for (const o of OB) if (!o.dry) {
+		o.dry = 1;
+		[o.x, o.y] = mapPut(o.x, o.y, 46);
+	}
+}
+function mapWetAgain(x, y, r) {
+	for (const q of GEM) if (Math.hypot(q.x - x, q.y - y) < r) q.dry = 0;
+	for (const o of OB) if (Math.hypot(o.x - x, o.y - y) < r) o.dry = 0;
+}
+function mapFinale(dt) {
+	heroWalls(mapNow(), dt);
+}
+var mapSeen = (x, y, m = 0) => Math.abs(x - P.x) < W / 2 + m && Math.abs(y - P.y) < H / 2 + m;
+
 // src/nianfight.ts
 var FEAR = {
 	max: 100,
@@ -6181,6 +7995,7 @@ function gearPlace(N, o) {
 		for (const p of N.g) if (p !== o && p.st !== "wait") apart(p, 1, 380);
 		for (const p of OB) apart(p, 1, 220);
 		for (const b of BS) apart(b, .6, 260);
+		if (P.map && mapSd(x, y) < 40) q -= 1200;
 		if (q > best) {
 			best = q;
 			o.x = x;
@@ -6188,6 +8003,7 @@ function gearPlace(N, o) {
 			o.a = Math.cos(a) > 0 === Math.sin(a) > 0 ? -.35 : .35;
 		}
 	}
+	mapAt(o);
 	o.st = "ready";
 	o.t = 0;
 	o.n = 0;
@@ -6420,104 +8236,6 @@ function nianSfx(k) {
 	}
 	if (k === "cry") for (let i = 0; i < 5; i++) tone(620 - i * 34, t + .2 + i * .26, .24, .09, "triangle", 400 - i * 24);
 }
-
-// src/quality.ts
-var QUAL = {
-	slowMs: 28,
-	windowMs: 3e3,
-	slowShare: .5,
-	minFrames: 10,
-	warmMs: 2e3,
-	resumeMs: 600,
-	maxLevel: 2
-};
-function qualNorm(v) {
-	return v === "full" || v === "save" || v === "auto" ? v : "auto";
-}
-function qualNew(mode = "auto", level = 0) {
-	return {
-		mode: qualNorm(mode),
-		level: Math.max(0, Math.min(QUAL.maxLevel, Number.isFinite(+level) ? Math.floor(+level) : 0)),
-		acc: 0,
-		slow: 0,
-		total: 0,
-		warm: 0,
-		skip: true
-	};
-}
-function qualStartRun(q) {
-	q.acc = q.slow = q.total = 0;
-	q.warm = QUAL.warmMs;
-	q.skip = true;
-	return q;
-}
-function qualPause(q) {
-	q.acc = q.slow = q.total = 0;
-	q.warm = Math.max(q.warm, QUAL.resumeMs);
-	q.skip = true;
-	return q;
-}
-function qualSetMode(q, mode) {
-	q.mode = qualNorm(mode);
-	q.acc = q.slow = q.total = 0;
-	q.warm = Math.max(q.warm, QUAL.resumeMs);
-	q.skip = true;
-	return q;
-}
-function qualEff(q) {
-	const lv = q.mode === "full" ? 0 : q.mode === "save" ? QUAL.maxLevel : q.level;
-	return Math.max(0, Math.min(QUAL.maxLevel, lv | 0));
-}
-function qualFrame(q, ms, playing = true) {
-	if (!playing || !(ms > 0)) return qualPause(q), qualEff(q);
-	if (ms > 1e3) return qualPause(q), qualEff(q);
-	if (q.skip) {
-		q.skip = false;
-		return qualEff(q);
-	}
-	if (q.warm > 0) {
-		q.warm = Math.max(0, q.warm - ms);
-		return qualEff(q);
-	}
-	if (q.mode !== "auto") return qualEff(q);
-	q.acc += ms;
-	q.total++;
-	if (ms > QUAL.slowMs) q.slow++;
-	if (q.acc >= QUAL.windowMs) {
-		if (q.total >= QUAL.minFrames && q.slow / q.total > QUAL.slowShare && q.level < QUAL.maxLevel) q.level++;
-		q.acc = q.slow = q.total = 0;
-	}
-	return qualEff(q);
-}
-
-// src/quality-ui.ts
-var Q = qualNew(qualNorm(M.qual));
-M.qual = Q.mode;
-var qualMode = () => Q.mode;
-var qualNow = () => qualEff(Q);
-var qualNames = [
-	["auto", "自动"],
-	["full", "完整"],
-	["save", "省电"]
-];
-function qualSet(mode) {
-	const m = qualNorm(mode);
-	M.qual = m;
-	qualSetMode(Q, m);
-	saveQual();
-	qualMark();
-}
-function qualMark() {
-	for (const b of document.querySelectorAll("[data-qual]")) b.classList.toggle("on", (b.dataset || {}).qual === Q.mode);
-}
-function qualHtml() {
-	return `<div class="pz-qual"><span>画面</span><div class="seg">${qualNames.map(([k, n]) => `<button type="button" data-qual="${k}" class="${Q.mode === k ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
-}
-$("menu").addEventListener("click", (e) => {
-	const b = e && e.target && e.target.closest ? e.target.closest("[data-qual]") : null;
-	if (!b || b.disabled) return;
-	qualSet((b.dataset || {}).qual);
-});
 
 // src/controls.ts
 var lefty = () => M.hand === "l";
@@ -11486,7 +13204,7 @@ function lampAt(i, j) {
 			o.on = true;
 			o.q = 1;
 		}
-		o.no = yardHit(o.x, o.y, o.k === "string" ? 100 : 20);
+		o.no = (P.map ? mapNow().noLamp : yardHit)(o.x, o.y, o.k === "string" ? 100 : 20);
 		lampMap.set(key, o);
 	}
 	return o;
@@ -11665,6 +13383,7 @@ function nightGround(cx, cy) {
 			const th = 30 + 62 * hash(i + 31, j + 17), q = clamp((P.mood - th) / 4, 0, 1) * day;
 			if (q <= 0) continue;
 			const x = (i + .2 + .6 * hash(i, j + 3)) * WIN_C - cx, y = (j + .2 + .6 * hash(j, i + 5)) * WIN_C - cy;
+			if (P.map && mapNow().noLamp(x + cx, y + cy, 90)) continue;
 			winL.push([
 				x,
 				y,
@@ -11684,6 +13403,7 @@ function nightGround(cx, cy) {
 			shine(f.x - cx, f.y - cy, f.r * 1.5 + 60, q, f.k === "zap" ? GL.soft : GL.warm, f.k === "zap" ? null : GL.amber, q * .6);
 		}
 		nianLights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
+		if (P.map) mapNow().lights((x, y, r, a, red) => shine(x - cx, y - cy, r, a * day, GL.warm, red ? GL.red : GL.amber));
 		const gl = P.glow;
 		if (gl && T >= gl.t && T - gl.t < ROAR_LIGHT) {
 			const t = T - gl.t, r = 90 + 900 * (1 - Math.exp(-t * 3.4)), a = Math.min(1, t * 8) * clamp((ROAR_LIGHT - t) / 3, 0, 1);
@@ -12897,13 +14617,13 @@ function mjDrop(s, fall, near, far) {
 		], s.r);
 	}
 	const a = s.r() * TAU, d = near + s.r() * (far - near), mx = clamp(W / 2 - 36, 120, 320), my = clamp(H / 2 - 110, 130, 270);
-	s.tiles.push({
+	s.tiles.push(mapAt({
 		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
 		y: P.y + clamp(Math.sin(a) * d, -my, my),
 		k: s.bag.pop(),
 		t: -fall,
 		fall
-	});
+	}));
 }
 function mjStart(s) {
 	Object.assign(s, {
@@ -13836,6 +15556,7 @@ function phStart(s) {
 		snap: 0,
 		res: null
 	});
+	mapAt(s);
 	note("来拍全家福！妖怪越多样越好", 24);
 }
 var phIn = (s, o, pad = 0) => Math.abs(o.x - s.x) < PHOTO.w / 2 + pad && Math.abs(o.y - s.y) < PHOTO.h / 2 + pad;
@@ -14768,6 +16489,7 @@ function phoneStart(s) {
 		call: s.r() * CALLS.length | 0,
 		ring: 0
 	});
+	mapAt(s);
 	note("哪儿来的电话铃？", 30);
 }
 function phoneAsk(i) {
@@ -15162,11 +16884,11 @@ var happenButtons = () => Object.entries(HAPS).map(([k, v]) => `<button type="bu
 var h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
 function h4Spot(r, lo, hi, a = r() * TAU) {
 	const d = lo + r() * (hi - lo), mx = Math.max(130, W / 2 - 75), my = Math.max(150, H / 2 - 130);
-	return {
+	return mapAt({
 		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
 		y: P.y + clamp(Math.sin(a) * d, -my, my),
 		a
-	};
+	});
 }
 var dishAdd = (k) => {
 	(P.dishes ||= {})[k] = 1;
@@ -17126,6 +18848,7 @@ function doorDrop() {
 		t: 0,
 		hit: false
 	};
+	mapAt(d.on);
 	d.last = T;
 	d.n0 = P.cp.n;
 	d.want = 0;
@@ -17183,6 +18906,7 @@ function sealPlace() {
 		const a = ((i + .5) / 12 * 1.2 - .1) * Math.PI, px = P.x + Math.cos(a) * Math.min(SEAL.dist, Math.max(170, W / 2 - 80)), py = P.y + Math.sin(a) * SEAL.dist * .85;
 		let q = 40 * hash(i, P.cp.join + T);
 		for (const o of gears) if (o.st !== "wait") q += Math.min(320, Math.hypot(o.x - px, o.y - py));
+		if (P.map && mapSd(px, py) < 40) q -= 1500;
 		for (const b of BS) q += .8 * Math.min(300, Math.hypot(b.x - px, b.y - py));
 		if (q > best) {
 			best = q;
@@ -17190,12 +18914,12 @@ function sealPlace() {
 			y = py;
 		}
 	}
-	P.door.seal = {
+	P.door.seal = mapAt({
 		x,
 		y,
 		t: 0,
 		st: "ready"
-	};
+	});
 	sfx("paper");
 }
 function sealFire() {
@@ -18050,6 +19774,7 @@ function enemies(dt) {
 			dx = Math.cos(e.id * 2.4 + e.t * .4) * m;
 			dy = Math.sin(e.id * 2.4 + e.t * .4) * m;
 		}
+		if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m);
 		const fz = e.stun > 0;
 		e.stun -= dt;
 		e.root -= dt;
@@ -18159,6 +19884,7 @@ function enemies(dt) {
 		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1), 0, e.el > 2 ? "elite:" + e.k : e.k);
 		if (mode !== "play") return;
 	}
+	if (P.map) mapEnemies(dt);
 	setE(E.filter((e) => e.hp > 0));
 }
 
@@ -18757,6 +20483,7 @@ function step(dt, mv = input()) {
 			P.walk += dt;
 		} else P.walk = 0;
 	}
+	if (P.map) mapStep(dt);
 	P.hp = Math.min(P.mhp, P.hp + regen() * dt);
 	director(dt);
 	if (mode !== "play" || P.winT > 0) return;
@@ -20289,6 +22016,7 @@ function finaleStep(dt, mv) {
 	P.vy += (mv[1] * v - P.vy) * f;
 	P.x += P.vx * dt;
 	P.y += P.vy * dt;
+	if (P.map) mapFinale(dt);
 	if (mv[0] || mv[1]) {
 		if (Math.abs(mv[0]) > .1) P.face = Math.sign(mv[0]);
 		P.walk += dt;
@@ -20436,6 +22164,24 @@ var TOUR = [
 			go: () => void doorDrop()
 		},
 		{
+			k: "water",
+			n: () => "江南水乡",
+			tip: "妖怪过不了河，要绕桥。你翻滚能跳过去",
+			icon: "waterway",
+			cfg: {
+				map: "water",
+				startMin: 3.2,
+				wp: {
+					cracker: 4,
+					gong: 5
+				}
+			},
+			go: () => {
+				wtTour();
+				for (let i = 0; i < 16; i++) add(i % 5 === 4 ? "stone" : "nian", P.x - 260 + i * 34, P.y + 330 + i % 3 * 40);
+			}
+		},
+		{
 			k: "rival",
 			n: () => "隔壁村的狮子",
 			tip: "跟它抢青菜",
@@ -20548,7 +22294,8 @@ function labDefaultCfg() {
 		up: {},
 		cp: cpNorm(null),
 		zo: "",
-		zl: 0
+		zl: 0,
+		map: ""
 	};
 }
 function labNormCfg(raw) {
@@ -20580,6 +22327,7 @@ function labNormCfg(raw) {
 	o.cp = cpNorm(raw.cp);
 	o.zo = zdNorm(raw.zo);
 	o.zl = o.zo ? labInt(raw.zl, 0, ZD.max, 0) : 0;
+	o.map = mapNorm(raw.map);
 	return o;
 }
 var labCfg = {
@@ -20593,7 +22341,8 @@ var labCfg = {
 	up: {},
 	cp: null,
 	zo: "",
-	zl: 0
+	zl: 0,
+	map: ""
 }, labCfgLoaded = false;
 var labOpenFlag = false;
 var labTab = "when";
@@ -20874,6 +22623,7 @@ function labStart() {
 	P.cp.noB = false;
 	cpLoad(c.cp);
 	zdSet(c.zo, c.zl);
+	mapStart(c.map);
 	labSeek(c.startMin * 60);
 	P.lab = 1;
 	labSaveCfg();
@@ -20964,6 +22714,7 @@ function labSetupHtml() {
 	const c = labCfg;
 	return `<div class="lab-cfg">${tourHtml()}<h2>自己配 <small>往下选好，再点“开始练功”</small></h2><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
 <h2>角色</h2><div class="chs">${Object.keys(CH).map((k) => `<button type="button" data-lab="ch" data-key="${k}" class="${c.ch === k ? "on" : ""} ${labHid(k) ? "hid" : ""}"><img alt="" src="${icon(k)}"><b>${labHid(k) ? "？？？" : CH[k].n}</b></button>`).join("")}</div><p class="cd">${labPeek ? "这是还没解锁的隐藏角色。想先试玩就再点一次" : CH[c.ch].d}</p>
+<h2>地图</h2><div class="seg">${Object.keys(MAP_N).map((k) => `<button type="button" data-lab="map" data-key="${k}" class="${c.map === k ? "on" : ""}">${MAP_N[k]}</button>`).join("")}</div>${c.map ? "<p class=\"cd\">妖怪过不了河，要绕桥；你翻滚能跳过去。把小怪打进河里，把灯船打炸</p>" : ""}
 <h2>难度</h2><div class="seg">${DF.map((d, i) => `<button type="button" data-lab="df" data-key="${i}" class="${c.df === i ? "on" : ""}">${d.n}</button>`).join("")}</div>
 <h2>开始时间</h2><div class="seg lab-time">${[
 		0,
@@ -21109,6 +22860,7 @@ function labPreset(name) {
 	o.df = labCfg.df;
 	o.startMin = labCfg.startMin;
 	o.zo = labCfg.zo;
+	o.map = labCfg.map;
 	if (name === "max") {
 		o.zl = ZD.max;
 		for (const k in WP) {
@@ -21181,6 +22933,12 @@ function labDo(a, k, v) {
 		if (a === "df") {
 			const i = labInt(k, 0, DF.length - 1, 0);
 			labCfg.df = i;
+			labSaveCfg();
+			labRender();
+			return;
+		}
+		if (a === "map") {
+			labCfg.map = mapNorm(k);
 			labSaveCfg();
 			labRender();
 			return;
@@ -26937,6 +28695,7 @@ var grow = () => {
 function add(k, x, y, o = {}) {
 	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
 	if (mode === "play") M.seen[k] = 1;
+	if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
 	const e = {
 		k,
 		x,
@@ -26973,7 +28732,8 @@ function add(k, x, y, o = {}) {
 }
 function edge() {
 	const a = R(0, TAU), q = Math.hypot(W, H) / 2 + 40;
-	return [P.x + Math.cos(a) * q, P.y + Math.sin(a) * q];
+	const x = P.x + Math.cos(a) * q, y = P.y + Math.sin(a) * q;
+	return P.map ? mapPut(x, y) : [x, y];
 }
 function choose() {
 	const t = T;
@@ -28262,7 +30022,8 @@ function reset(daily) {
 		mood: 0,
 		moodOn: false,
 		moodN: 0,
-		moodHit: -1e9
+		moodHit: -1e9,
+		map: ""
 	});
 	P.bag = shuf([
 		"cai",
@@ -30938,6 +32699,7 @@ var DECO = {
 	})
 };
 function ground(cx, cy) {
+	if (P.map) return mapNow().ground(cx, cy);
 	g.fillStyle = "#1b776f";
 	g.fillRect(0, 0, W, H);
 	const C = 150, i0 = Math.floor(cx / C) - 1, j0 = Math.floor(cy / C) - 1;
@@ -31584,6 +33346,7 @@ function draw() {
 		g.globalAlpha = 1;
 	}
 	nightGround(cx, cy);
+	if (P.map) mapNow().glow(cx, cy);
 	g.translate(-cx, -cy);
 	const vis = (o, m = 60) => o.x > cx - m && o.x < cx + W + m && o.y > cy - m && o.y < cy + H + m;
 	for (const z of ZN) if (vis(z, 160)) {
@@ -31677,7 +33440,7 @@ function draw() {
 	if (P.wx?.k === "snow") iceDraw();
 	leftDraw();
 	if (!pcBusy()) w2Ground();
-	for (const e of E) if (vis(e)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * .36, "#0f4f4988");
+	for (const e of E) if (vis(e) && !(e.wet > 0)) ell(e.x, e.y + e.r * (e.boss ? 1.25 : 1) + 4, e.r, e.r * .36, "#0f4f4988");
 	const sz = size();
 	ell(P.x, P.y + 33 * sz, 17 * sz, 6 * sz, "#0f4f49aa");
 	for (const f of FX) {
@@ -31771,6 +33534,10 @@ function draw() {
 		}
 		if (e.fin && nianPose(e)) continue;
 		const skin = e.fin ? nianSkinOf(e) : skinOf(e), face = P.x < e.x ? -1 : 1;
+		if (e.wet > 0) {
+			wetDraw(e, face < 0 && skin.l || skin, face);
+			continue;
+		}
 		put(face < 0 && skin.l || skin, e.x + scareShake(e), e.y + by + (!e.boss && e.el > 2 && e.stand > 0 ? 5 : 0), e.z * sq * (e.scare > 0 ? .92 : 1), face, e.stun > 0 ? .18 : Math.sin(e.t * 7) * .06, e.fl > 0 || e.fuse && Math.sin(e.t * 40) > 0);
 		if (e.stun > 0) for (let i = 0; i < 3; i++) {
 			const a = T * 6 + i * 2.1;
@@ -31852,6 +33619,7 @@ function draw() {
 	pcTop();
 	sealTop();
 	zdTop();
+	if (P.map) mapNow().top();
 	roleTop(sz, pcBusy());
 	fuDizzy();
 	for (const q of EB) if (vis(q)) {

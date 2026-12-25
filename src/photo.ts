@@ -9,6 +9,7 @@ import { note, say, spark } from './stats';
 import { PHOTO } from './parade-data';
 import { coinPop } from './happen2';
 import { SP } from './sprites';
+import { mapAt } from './map';
 
 export function phStart(s) {
   const a = s.r() * TAU,
@@ -23,6 +24,7 @@ export function phStart(s) {
     snap: 0,
     res: null,
   });
+  mapAt(s);
   note('来拍全家福！妖怪越多样越好', 24);
 }
 const phIn = (s, o, pad = 0) => Math.abs(o.x - s.x) < PHOTO.w / 2 + pad && Math.abs(o.y - s.y) < PHOTO.h / 2 + pad;
