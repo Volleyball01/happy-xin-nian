@@ -21,7 +21,7 @@ import { wfKill } from './happen3';
 import { yrKill } from './yuanri';
 import { zdHard } from './zodiac';
 import { roleKill, roleLoud } from './roles';
-import { godHurt, godHit, godKill } from './gods';
+import { godHurt, godHit, godKill, godGuard } from './gods';
 import { yanSave } from './gods-2';
 import { morphHit } from './morph';
 import { lootBurst } from './loot';
@@ -225,7 +225,7 @@ export function ouch(d, bullet?, by?: string) {
     say('挡住！', P.x, P.y - 40, '#a9d4ff', 20);
     return;
   }
-  d *= armor() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
+  d *= armor() * godGuard() * (bullet && P.ch === 'stilts' ? 1.5 : 1);
   P.hp -= d;
   P.hurtN = (P.hurtN || 0) + 1; // 灶王爷记账用
   P.moodHit = T;

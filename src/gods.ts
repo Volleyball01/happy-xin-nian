@@ -1,7 +1,7 @@
 // 后加的 12 位神明的总管：开始、每帧、结束、绘制和几个倍率。别的模块只从这里接入；每位神的规则写在 gods-1/2/3.ts，画面写在同名的 -draw.ts。
 // 场上状态在 P.gd[神明]：t 已过几秒，l 一共几秒，o 归这位神自己用。整局留着的计数在 P.gk。数值和文案在 gods-data.ts。
 import { P } from './state';
-import { GD, GOD2 } from './gods-data';
+import { GD, GOD2, GOD_GUARD } from './gods-data';
 import { gods1 } from './gods-1';
 import { gods2 } from './gods-2';
 import { gods3 } from './gods-3';
@@ -75,6 +75,7 @@ export function godHit(e: any, d: number, src: string) {
 export function godKill(e: any) {
   if (P.gd) each((r, s) => r.kill?.(s, e));
 }
+export const godGuard = () => (P.gd && GOD_GUARD.who.some(k => P.gd[k]) ? GOD_GUARD.mul : 1);
 export const godSpeed = () => (P.gd?.nezha ? 1 + GD.nezha.sp : 1);
 export const godFoe = () => (P.gd?.longwang ? GD.longwang.slow : 1);
 export const godLuck = () => GD.fulushou.luck * godKeep('fulushou');

@@ -5805,6 +5805,16 @@ var GD = {
 		hp: 40
 	}
 };
+var GOD_GUARD = {
+	mul: .7,
+	who: [
+		"wukong",
+		"nezha",
+		"erlang",
+		"leigong",
+		"longwang"
+	]
+};
 var WK = {
 	staff: {
 		l: .9,
@@ -5889,19 +5899,19 @@ var GOD2 = {
 	},
 	nezha: {
 		n: "哪吒借轮",
-		d: `踩上风火轮 ${GD.nezha.sec} 秒，跑得快 ${pc(GD.nezha.sp)}，跑过的地方一路着火`,
+		d: `踩上风火轮 ${GD.nezha.sec} 秒，跑得快 ${pc(GD.nezha.sp)}，跑过的地方一路着火，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.nezha.sec} 秒`,
 		seal: "哪"
 	},
 	erlang: {
 		n: "二郎神开眼",
-		d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬`,
+		d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.erlang.sec} 秒`,
 		seal: "郎"
 	},
 	wukong: {
 		n: "孙悟空来也",
-		d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒`,
+		d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.wukong.sec} 秒`,
 		seal: "猴"
 	},
@@ -5925,13 +5935,13 @@ var GOD2 = {
 	},
 	leigong: {
 		n: "雷公电母",
-		d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼`,
+		d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.leigong.sec} 秒`,
 		seal: "雷"
 	},
 	longwang: {
 		n: "龙王布雨",
-		d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}`,
+		d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.longwang.sec} 秒`,
 		seal: "龙"
 	},
@@ -30938,6 +30948,7 @@ function godHit(e, d, src) {
 function godKill(e) {
 	if (P.gd) each((r, s) => r.kill?.(s, e));
 }
+var godGuard = () => P.gd && GOD_GUARD.who.some((k) => P.gd[k]) ? GOD_GUARD.mul : 1;
 var godSpeed = () => P.gd?.nezha ? 1 + GD.nezha.sp : 1;
 var godFoe = () => P.gd?.longwang ? GD.longwang.slow : 1;
 var godLuck = () => GD.fulushou.luck * godKeep("fulushou");
@@ -32419,7 +32430,7 @@ function ouch(d, bullet, by) {
 		say("挡住！", P.x, P.y - 40, "#a9d4ff", 20);
 		return;
 	}
-	d *= armor() * (bullet && P.ch === "stilts" ? 1.5 : 1);
+	d *= armor() * godGuard() * (bullet && P.ch === "stilts" ? 1.5 : 1);
 	P.hp -= d;
 	P.hurtN = (P.hurtN || 0) + 1;
 	P.moodHit = T;

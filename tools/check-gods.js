@@ -8,4 +8,9 @@ module.exports=h=>{const{ok,eq,create,quiet,steps}=h;return[
     ok(!/undefined|NaN/.test(G.x(`GOD['${k}'].d+GOD['${k}'].dur+GOD['${k}'].n`)),k+' 说明')}
   const G=quiet();G.x("for(const k in GOD)if(k!=='tudi')M.god[k]=1");for(let i=0;i<12;i++){G.x('gods()');ok(G.x("opts.some(o=>o.k==='tudi')"),'没请过的在里面');G.x('close()')}
 }],
+['打怪型的神在场时少受三成伤，走了就恢复，几位一起也只算一次',()=>{
+  const G=quiet();G.x('P.wp={};P.mhp=P.hp=1000');const hit=()=>{G.x('P.hp=1000;P.inv=0;P.dash=0;P.sh=0;ouch(100)');return 1000-G.x('P.hp')};const base=hit();
+  for(const k of G.x('GOD_GUARD.who')){G.x(`godStart('${k}')`);ok(Math.abs(hit()/base-G.x('GOD_GUARD.mul'))<.01,k);ok(G.x(`GOD['${k}'].d`).includes('受伤少 30%'),k+' 说明')}
+  G.x('godStop()');eq(hit(),base,'走了恢复');
+}],
 ]};

@@ -14,6 +14,8 @@ export const GD = {
   tudi: { n: 8, gap: 0.55, trap: 0.1 },
   fulushou: { luck: 0.25, money: 80, hp: 40 },
 };
+// 打怪型的神在场时你受伤打几折。光加伤害帮不上忙：多半是一点点被磨掉血倒下的。几位同时在也只算一次
+export const GOD_GUARD = { mul: 0.7, who: ['wukong', 'nezha', 'erlang', 'leigong', 'longwang'] };
 // 孙悟空变的各样家伙：t 开打时刻（秒），l 整段多长，r/len/w 打多大
 export const WK = {
   staff: { l: 0.9, r: 190 },
@@ -46,19 +48,19 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   nezha: {
     n: '哪吒借轮',
-    d: `踩上风火轮 ${GD.nezha.sec} 秒，跑得快 ${pc(GD.nezha.sp)}，跑过的地方一路着火`,
+    d: `踩上风火轮 ${GD.nezha.sec} 秒，跑得快 ${pc(GD.nezha.sp)}，跑过的地方一路着火，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.nezha.sec} 秒`,
     seal: '哪',
   },
   erlang: {
     n: '二郎神开眼',
-    d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬`,
+    d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.erlang.sec} 秒`,
     seal: '郎',
   },
   wukong: {
     n: '孙悟空来也',
-    d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒`,
+    d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.wukong.sec} 秒`,
     seal: '猴',
   },
@@ -82,13 +84,13 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   leigong: {
     n: '雷公电母',
-    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼`,
+    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.leigong.sec} 秒`,
     seal: '雷',
   },
   longwang: {
     n: '龙王布雨',
-    d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}`,
+    d: `下 ${GD.longwang.sec} 秒大雨，小怪速度只剩 ${pc(GD.longwang.slow)}，打雷的伤害 +${pc(GD.longwang.thunder - 1)}，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.longwang.sec} 秒`,
     seal: '龙',
   },
