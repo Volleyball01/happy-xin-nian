@@ -215,24 +215,37 @@ function wtMend() {
 
 // ---------- 灯船 ----------
 export const wtBoatY = (b: Boat) => wtRiverY(b.j, b.x) - 4;
-function boatNew(): Boat | null {
-  // 玩家身边看得见的横河
-  const j0 = Math.floor(P.y / WT.py),
-    n = ++P.wt.n;
-  let j = 0,
-    best = H / 2 + 60;
-  for (let q = j0 - 1; q <= j0 + 1; q++) {
-    const d = Math.abs(wtRiverY(q, P.x) - P.y);
-    if (d < best) {
-      best = d;
-      j = q;
+function boatAt(j: number, x: number): Boat | null {
+  if (P.wt.boats.some(b => b.j === j && Math.abs(b.x - x) < 200)) return null;
+  const n = ++P.wt.n,
+    old = P.wt.boats.find(b => b.j === j);
+  // 同一条河上的船往一个方向漂，免得对撞
+  return { x, j, y: wtRiverY(j, x) - 4, d: old ? old.d : hash(n, 5) < 0.5 ? -1 : 1, t: hash(n, 9) * 9, fuse: 0, s: n };
+}
+// 河还没进画面就先摆好几条；之后少了就从画面外漂进来补
+function boatFill(dt: number) {
+  const w = P.wt,
+    j0 = Math.floor(P.y / WT.py);
+  w.next -= dt;
+  for (let j = j0 - 1; j <= j0 + 1; j++) {
+    const off = Math.abs(wtRiverY(j, P.x) - P.y);
+    if (off > H / 2 + 260) continue;
+    const n = w.boats.filter(b => b.j === j).length;
+    if (!n && off > H / 2 + 70) {
+      for (let i = 0; i < WT.boats; i++) {
+        const b = boatAt(j, P.x + ((i + 0.5) / WT.boats - 0.5) * Math.max(W, 760));
+        if (b) w.boats.push(b);
+      }
+    } else if (n < WT.boats && w.next <= 0) {
+      const d = w.boats.find(b => b.j === j)?.d ?? (hash(w.n, 7) < 0.5 ? -1 : 1),
+        b = boatAt(j, P.x - d * (W / 2 + 70));
+      if (b) {
+        b.d = d;
+        w.boats.push(b);
+        w.next = WT.boatGap;
+      }
     }
   }
-  if (best >= H / 2 + 60) return null;
-  const d = hash(n, 5) < 0.5 ? -1 : 1,
-    x = P.x - d * (W / 2 + 70);
-  if (P.wt.boats.some(b => b.j === j && Math.abs(b.x - x) < 260)) return null;
-  return { x, j, y: wtRiverY(j, x) - 4, d, t: hash(n, 9) * 9, fuse: 0, s: n };
 }
 // 玩家的武器碰到没有：子弹、爆炸、雷、锣声、灯笼
 // 武器是自动开火的：怪不够多就先不炸，免得白白炸掉
@@ -296,14 +309,8 @@ function boatsStep(dt: number) {
       }
     }
   }
-  const n = w.boats.length;
-  w.boats = w.boats.filter(b => b.fuse >= 0 && Math.abs(b.x - P.x) < W / 2 + 260 && Math.abs(b.y - P.y) < H / 2 + 500);
-  if (w.boats.length < n) w.next = Math.max(w.next, WT.boatGap);
-  if (w.boats.length < WT.boats && (w.next -= dt) <= 0) {
-    const b = boatNew();
-    w.next = b ? WT.boatGap : 1;
-    if (b) w.boats.push(b);
-  }
+  w.boats = w.boats.filter(b => b.fuse >= 0 && Math.abs(b.x - P.x) < W / 2 + 460 && Math.abs(b.y - P.y) < H / 2 + 500);
+  boatFill(dt);
 }
 function wtStep(dt: number) {
   wtMend();

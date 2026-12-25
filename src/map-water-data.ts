@@ -10,9 +10,9 @@ export const WT = {
   mend: 20, // 几秒后架好
   soon: 3, // 架好前几秒搭起架子
   // 灯船
-  boats: 2, // 同时几条
-  boatV: 36,
-  boatGap: 9, // 炸掉或漂走后多久再来一条
+  boats: 3, // 一条河上几条
+  boatV: 55,
+  boatGap: 3, // 少了的话，隔多久补一条
   boatR: 30, // 被武器碰到的范围
   boatMin: 4, // 身边至少几只妖怪才点得着，有 Boss 也行
   boatIn: 30, // 进画面这么多才能打着
