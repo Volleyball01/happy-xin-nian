@@ -201,7 +201,7 @@ const GOD_LOOK: Record<string, () => GalLook[]> = {
     { n: '二郎神', s: galGod1.erMan },
     { n: '哮天犬', s: galGod1.erDog },
   ],
-  wukong: () => [{ n: '孙悟空', s: SP.g2wk }],
+  wukong: () => [{ n: '齐天大圣', s: SP.g2wk }],
   mengpo: () => [{ n: '孟婆', s: SP.g2mp }],
   yanwang: () => [{ n: '阎王', s: SP.g2yw }],
   laojun: () => [

@@ -59,7 +59,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
     seal: '郎',
   },
   wukong: {
-    n: '孙悟空来也',
+    n: '大圣来也',
     d: `${GD.wukong.sec} 秒内每隔 ${GD.wukong.every} 秒，变成你带的一件武器放一记大的；没带武器就抡金箍棒，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.wukong.sec} 秒`,
     seal: '猴',
