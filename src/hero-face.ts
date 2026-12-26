@@ -174,11 +174,17 @@ export function rigFacePaint(face: RigFace, mood: RigMood, blink: boolean) {
   if (m.sweat) face.sweat();
 }
 // 做帧时不画五官，只记下脸在帧里的位置和角度
-export const rigRec = { on: false, m: null as any };
+export const rigRec = { on: false, m: null as any, d: null as any };
 // 角色的画法走到脸的地方调一次，原点是脸的正中。不做帧时（大图、图鉴、合影）就地画上
 export function rigFaceAt(face: RigFace, p: { k: string; blink: boolean; mood?: RigMood }) {
   if (rigRec.on) rigRec.m = g.getTransform();
   else rigFacePaint(face, p.mood || (p.k === 'hurt' ? 'hurt' : 'base'), p.blink);
+}
+
+// 字这类不能镜像的小图：做帧时记下位置，不做帧时就地画
+export function rigDecalAt(d: { draw: () => void }) {
+  if (rigRec.on) rigRec.d = g.getTransform();
+  else d.draw();
 }
 
 // ---------- 什么时候换表情 ----------

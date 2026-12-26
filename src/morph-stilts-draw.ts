@@ -1,10 +1,8 @@
-// 踩云仙人的画面：主角贴纸 SP.stilts2、脚下和头顶的效果。只读状态，不影响玩法。
+// 彩云仙人的画面：脚下和头顶的效果（人在 hero-stilts.ts）。只读状态，不影响玩法。
 import { P, T } from './state';
 import { calm } from './dom';
 import { TAU, clamp } from './util';
-import { g, GOLD, INK, PAPER, circ, ell, rect, poly, line, arc, sprite, swirl, texOf, stamp } from './gfx';
-import { SP } from './sprites';
-import { face } from './sprites-hero';
+import { g, PAPER, circ, ell, line, arc, swirl, texOf, stamp } from './gfx';
 import { STM } from './morph-stilts';
 import type { Morph } from './morph';
 
@@ -49,93 +47,6 @@ const stiltsBloom = (x: number, y: number, r: number, rot = 0) => {
   circ(x, y, r * 0.3, '#ffe9a8');
   circ(x, y, r * 0.13, STC.rose);
 };
-const stiltsArt = (k: number) => {
-  g.save();
-  g.translate(0, -7); // 人踩高一截，露出金高跷
-  // 身后的光环和垂发
-  arc(GOLD, 2.6, 0, -16, 24, Math.PI * 0.86, Math.PI * 2.14);
-  arc(STC.gold2, 1.2, 0, -16, 20.5, Math.PI * 0.9, Math.PI * 2.1);
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * (1.02 + (i / 6) * 0.96);
-    circ(Math.cos(a) * 24, -16 + Math.sin(a) * 24, i % 2 ? 2 : 2.8, i % 2 ? STC.teal : STC.pink);
-  }
-  poly(INK, -14, -14, 14, -14, 16, 8, 10, 13, -10, 13, -16, 8);
-  // 飘带的根：单独看贴纸时也有仙气，走起来由动态飘带接上
-  for (const f of [-1, 1]) {
-    const c = f < 0 ? STC.teal : STC.rose;
-    g.lineCap = 'round';
-    for (const [w, col] of [
-      [6, c],
-      [1.6, '#ffffffaa'],
-    ] as [number, string][]) {
-      g.strokeStyle = col;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(9 * f, -4);
-      g.bezierCurveTo(30 * f, -26, 40 * f, -4, 31 * f, 6);
-      g.bezierCurveTo(24 * f, 14, 34 * f, 20, 41 * f, 14 + k * 0.6);
-      g.stroke();
-    }
-  }
-  g.restore();
-  // 金高跷
-  for (const f of [-1, 1]) {
-    line('#b06f12', 5.4, 6 * f, 8, 8 * f + k, 31);
-    line('#ffd45e', 3, 6 * f, 8, 8 * f + k, 31);
-    line('#b06f12', 1.6, 4.5 * f + k * 0.5, 21, 10 * f + k * 0.5, 21);
-  }
-  stiltsCloud(-14 + k, 33, 0.82);
-  stiltsCloud(14 + k, 33, 0.82, -1);
-  g.save();
-  g.translate(0, -7);
-  // 层层的裙子
-  poly(STC.deep, -8, 2, 8, 2, 19 + k, 21, 9, 24, 0, 21, -9, 24, -19 + k, 21);
-  poly(STC.lilac, -7, 2, 7, 2, 14 + k, 18, 6, 21, 0, 17, -6, 21, -14 + k, 18);
-  poly('#fff', -4, 4, 4, 4, 5 + k * 0.6, 19, 0, 22, -5 + k * 0.6, 19);
-  line(GOLD, 1.7, -19 + k, 21, -9, 24, 0, 21, 9, 24, 19 + k, 21);
-  // 广袖
-  for (const f of [-1, 1]) {
-    const s = f * k * 0.7;
-    poly(STC.rose, 6 * f, -1, 12 * f, 0, 27 * f, 8 + s, 24 * f, 23 + s, 13 * f, 14 + s);
-    poly(STC.pink, 6 * f, -1, 12 * f, 0, 27 * f, 8 + s, 20 * f, 16 + s, 11 * f, 9 + s);
-    line(GOLD, 2, 27 * f, 8 + s, 24 * f, 23 + s, 13 * f, 14 + s);
-    circ(22 * f, 12 + s, 3, '#f7cfa8');
-  }
-  rect(STC.pink, -9, -3, 18, 13, 5);
-  poly('#fff', -6, -3, 6, -3, 0, 7);
-  poly(STC.teal, -9, 7, 9, 7, 9, 11, -9, 11);
-  circ(0, 9, 2.8, GOLD);
-  line(STC.teal, 2.4, 0, 11, -2 + k * 0.4, 20);
-  // 脸和冠
-  g.save();
-  g.translate(0, -12);
-  face('#fbd9bd');
-  poly(INK, -14, -5, -13, -13, 0, -19, 13, -13, 14, -5, 8, -11, 0, -13, -8, -11);
-  ell(0, -9.4, 1.4, 2.6, '#e0395f');
-  // 莲花金冠
-  rect(GOLD, -10, -20, 20, 5, 2);
-  for (const [x, h] of [
-    [-8, 8],
-    [8, 8],
-    [-4.5, 13],
-    [4.5, 13],
-    [0, 19],
-  ])
-    poly(x ? GOLD : STC.gold2, x - 3.6, -19, x * 1.35 - 1, -20 - h, x * 1.35 + 1, -20 - h, x + 3.6, -19);
-  circ(0, -26, 3.2, STC.rose);
-  circ(-0.9, -27, 1, '#fff');
-  circ(0, -40, 2.4, STC.teal);
-  for (const f of [-1, 1]) {
-    line(GOLD, 2, 9 * f, -18, 18 * f, -21);
-    circ(18 * f, -21, 2.2, STC.pink);
-    line(STC.teal, 1.5, 18 * f, -19, 18 * f + k * 0.3, -10);
-    circ(18 * f + k * 0.3, -9, 1.7, GOLD);
-  }
-  g.restore();
-  g.restore();
-};
-SP.stilts2 = [0, 1].map(f => sprite(92, 126, () => stiltsArt(f ? 2.5 : -2.5)));
-
 // 地上的云和花、飞散的花瓣，各做一张
 const stiltsTex = [
   texOf(76, 56, 2, () => {
@@ -249,8 +160,8 @@ export function stiltsGround(m: Morph, sz: number) {
     g.globalAlpha = 1;
   }
   if (o.rib) {
-    stiltsRibbon(o.rib[0], P.x - 9 * sz, P.y - 12 * sz, STC.teal, 0, sz);
-    stiltsRibbon(o.rib[1], P.x + 9 * sz, P.y - 12 * sz, STC.rose, 1, sz);
+    stiltsRibbon(o.rib[0], P.x - 20 * sz, P.y - 6 * sz, STC.lilac, 0, sz);
+    stiltsRibbon(o.rib[1], P.x + 20 * sz, P.y - 6 * sz, STC.lilac, 1, sz);
   }
 }
 export function stiltsTop(m: Morph, sz: number) {

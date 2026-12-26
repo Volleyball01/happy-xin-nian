@@ -1,97 +1,13 @@
-// 火树银花的画面：主角贴纸 SP.smith2、脚下和头顶的效果。只读状态，不影响玩法。
+// 火树银花的画面：脚下和头顶的效果（人在 hero-smith.ts）。只读状态，不影响玩法。
 import { P, T, W } from './state';
 import { calm } from './dom';
 import { TAU, clamp, hash } from './util';
-import { g, RED, GOLD, circ, ell, rect, poly, line, sprite, texOf, stamp } from './gfx';
-import { SP } from './sprites';
-import { body, face } from './sprites-hero';
+import { g, circ, ell, line, texOf, stamp } from './gfx';
+import { SMITH_TIPS } from './hero-smith';
 import { qualNow } from './quality-ui';
 import { SMM } from './morph-smith';
 import { treeSparks } from './sparks';
 import type { Morph } from './morph';
-
-// 火树的枝杈：[起点, 拐点, 枝头]，左右各一份；枝头的位置画面里还要点亮
-const SMT_BR = [
-  [5, 6, 16, -14, 19, -40],
-  [15, -12, 26, -22, 33, -35],
-  [11, -3, 25, -6, 37, -17],
-  [18, -5, 28, 0, 37, -2],
-  [17, -26, 10, -36, 10, -50],
-  [18, -34, 26, -42, 27, -51],
-];
-const SMT_TIP = SMT_BR.flatMap(([, , , , x, y]) => [
-  [x, y],
-  [-x, y],
-]);
-const smithTree = () => {
-  for (const [c, w] of [
-    ['#a8481a', 5],
-    ['#f0a02e', 3],
-    ['#ffe9a0', 1.1],
-  ] as [string, number][])
-    for (const f of [-1, 1])
-      SMT_BR.forEach(([a, b, x, y, u, v], i) => {
-        g.strokeStyle = c;
-        g.lineWidth = w * (i ? 0.72 : 1);
-        g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(a * f, b);
-        g.quadraticCurveTo(x * f, y, u * f, v);
-        g.stroke();
-      });
-  // 枝头一簇簇铁花：长短不一的金丝，梢上一点亮
-  for (const f of [-1, 1])
-    SMT_BR.forEach(([, , , , x, y], i) => {
-      circ(x * f, y, 4.4, '#e8661a');
-      for (let j = 0; j < 9; j++) {
-        const a = (j / 9) * TAU + i,
-          r = j % 2 ? 5.4 : 8,
-          c = Math.cos(a),
-          d = Math.sin(a);
-        line('#ffb52e', 1.5, x * f, y, x * f + c * r, y + d * r);
-        circ(x * f + c * r, y + d * r, j % 2 ? 1 : 1.5, j % 2 ? '#ff7a1e' : '#fff0a0');
-      }
-      circ(x * f, y, 2.8, '#fff3b8');
-    });
-};
-const smithArt = (k: number) => {
-  smithTree();
-  body(k, '#8f2a1c', '#5a1a16', '#2a1c1a');
-  // 围裙正中绣一朵炸开的铁花
-  rect('#2b1a18', -9, 9, 18, 19, 3);
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU - Math.PI / 2,
-      r = i % 2 ? 4.8 : 7.2,
-      x = Math.cos(a) * r,
-      y = 19 + Math.sin(a) * r;
-    line(i % 2 ? '#ff7a1e' : '#ffc04a', 1.5, Math.cos(a) * 2.4, 19 + Math.sin(a) * 2.4, x, y);
-    circ(x, y, i % 2 ? 0.9 : 1.3, '#fff0a0');
-  }
-  circ(0, 19, 2, '#fff3b8');
-  rect(GOLD, -11, 7.6, 22, 2.6, 1);
-  // 通红的长柄大勺，扛在右手
-  line('#5a2a1c', 5, 14, 27 + k, 27, -20 + k);
-  line('#d9542a', 2.4, 14, 27 + k, 27, -20 + k);
-  circ(17, 17 + k, 3.8, '#e0a57a');
-  ell(29, -24 + k, 11, 8, '#a82a12', -0.25);
-  ell(29, -26 + k, 9.4, 5.6, '#ff7a1e', -0.25);
-  ell(28.6, -26.6 + k, 6.4, 3.4, '#ffe27a', -0.25);
-  ell(27.6, -27 + k, 3, 1.5, '#fffbe6', -0.25);
-  face('#e8ab7c');
-  line('#5a2418', 2.6, -6, 3.6, 0, 2.4, 6, 3.6);
-  line('#5a2418', 2, -9, -8, -3, -7);
-  line('#5a2418', 2, 9, -8, 3, -7);
-  // 火红滚金边的斗笠
-  poly('#a3151c', -25, -9, 0, -30, 25, -9);
-  poly(RED, -25, -9, 0, -30, 9, -9);
-  poly('#e8452e', -14, -9, 0, -30, 0, -9);
-  for (const x of [-15, -5, 5, 15]) line('#ffb63e', 1.3, x, -11, x * 0.12, -28);
-  line('#a86a10', 5.4, -25, -9, 25, -9);
-  line('#ffd35e', 3, -25, -9, 25, -9);
-  circ(0, -30, 4, GOLD);
-  circ(-1, -31, 1.4, '#fff6c8');
-};
-SP.smith2 = [0, 1].map(f => sprite(96, 124, () => smithArt(f ? 3 : -3), 1.8));
 
 const smithGlow = (rgb: string, a: number) =>
   texOf(128, 128, 1, () => {
@@ -162,7 +78,7 @@ function smithShow(s: any, low: boolean) {
     const q = 1 + s.t / SMM.up,
       y1 = SMM.high * (1 - (1 - q) ** 2),
       y0 = SMM.high * Math.max(0, 1 - (1.5 - q) ** 2),
-      bend = z => s.f * 34 * Math.sin((z / SMM.high) * Math.PI) + s.f * 26 * (1 - z / SMM.high);
+      bend = z => s.f * 34 * Math.sin((z / SMM.high) * Math.PI) + s.f * 31 * (1 - z / SMM.high);
     for (const [c, w] of [
       ['#e2501a', 13],
       ['#ffb03a', 7.5],
@@ -172,7 +88,7 @@ function smithShow(s: any, low: boolean) {
       g.beginPath();
       for (let i = 0; i <= 8; i++) {
         const z = Math.min(y0, y1) + (Math.abs(y1 - y0) * i) / 8;
-        g.lineTo(s.x + bend(z), s.y - 20 - z);
+        g.lineTo(s.x + bend(z), s.y - 8 - z);
       }
       g.lineWidth = w;
       g.stroke();
@@ -185,7 +101,7 @@ function smithShow(s: any, low: boolean) {
       const z = y1 * hash(i, 8),
         d = (hash(i, 9) - 0.5) * 60 * q,
         x = s.x + bend(z) + d,
-        y = s.y - 20 - z + q * 14;
+        y = s.y - 8 - z + q * 14;
       g.moveTo(x, y);
       g.lineTo(x + d * 0.1, y - 5);
     }
@@ -300,30 +216,27 @@ export function smithGround(m: Morph, sz: number) {
 }
 export function smithTop(m: Morph, sz: number) {
   const low = qualNow() >= 2;
-  // 枝头一直往外迸火星
-  if (!calm) treeSparks(SMT_TIP, P.y, sz, P.dash <= 0);
-  if (!calm && P.dash <= 0) {
-    const by = P.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0);
+  // 枝头一直往外迸火星。人朝哪边，树就朝哪边
+  const f = P.face || 1,
+    tips = SMITH_TIPS.map(([x, y]) => [x * f, y]);
+  if (!calm) treeSparks(tips, P.y, sz, P.dash <= 0);
+  if (!calm && !low && P.dash <= 0) {
     // 枝头轮流闪
-    if (!low) {
-      g.beginPath();
-      SMT_BR.forEach(([, , , , x, y], i) => {
-        for (const f of [-1, 1]) {
-          const q = Math.sin(T * 5 + i * 2.3 + f);
-          if (q < 0.2) continue;
-          const X = P.x + x * f * sz,
-            Y = by + y * sz,
-            r = 7.5 * q * sz;
-          g.moveTo(X - r, Y);
-          g.lineTo(X + r, Y);
-          g.moveTo(X, Y - r);
-          g.lineTo(X, Y + r);
-        }
-      });
-      g.strokeStyle = '#fff6cf';
-      g.lineWidth = 1.5;
-      g.stroke();
-    }
+    g.beginPath();
+    tips.forEach(([x, y], i) => {
+      const q = Math.sin(T * 5 + i * 2.3);
+      if (q < 0.2) return;
+      const X = P.x + x * sz,
+        Y = P.y + y * sz,
+        r = 7.5 * q * sz;
+      g.moveTo(X - r, Y);
+      g.lineTo(X + r, Y);
+      g.moveTo(X, Y - r);
+      g.lineTo(X, Y + r);
+    });
+    g.strokeStyle = '#fff6cf';
+    g.lineWidth = 1.5;
+    g.stroke();
   }
   for (const s of m.o.show || []) smithShow(s, low);
 }

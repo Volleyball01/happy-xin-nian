@@ -155,7 +155,7 @@ const TOUR: [string, Stop[]][] = [
         evo: { cracker: 1 },
       }),
       role('lion', '变身金狮王，翻滚试试', 'morph'),
-      role('stilts', '变身踩云仙人，多走走', 'morph'),
+      role('stilts', '变身彩云仙人，多走走', 'morph'),
       role('smith', '变身火树银花，看铁花', 'morph', { wp: { ironI: 5, cracker: 4 } }),
       role('chef', '灶神附体，先送你一锅饺子', 'dough'),
       role('cub', '年年变成大年兽，凑够 6 只跟班吼一声', 'full'),

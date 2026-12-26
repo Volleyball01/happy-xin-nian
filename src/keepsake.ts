@@ -9,6 +9,7 @@ import { CH, DF, ENAME } from './data-world';
 import { WP, PS } from './data-gear';
 import { CP_B, CP_L, CP_U } from './couplet';
 import { cardMine, cardCode, cardWhat } from './card';
+import { clamp } from './util';
 import { dayKey } from './menu';
 import { score } from './results';
 import { lfCuts, lfBow } from './lantern-draw';
@@ -228,7 +229,10 @@ function ksHero(d: KsData) {
     ksPut(SP[k], x, y, 80);
   });
   ksRole(ksPut, false);
-  ksPut(ksHeroSp(), 540, 750, 310);
+  // 高跷、铁花树让整张贴纸变高，按同一高度缩人就小了：高的相应放大一点
+  const hero = ksHeroSp(),
+    big = clamp((hero?.h || 0) / 92, 1, 1.35);
+  ksPut(hero, 540, 750 - (big - 1) * 90, 310 * big);
   ksRole(ksPut, true);
   if (P.rv?.friend) ksPut(SP.rival?.[0], 792, 858, 164, -1);
 }

@@ -2,7 +2,7 @@
 // 舞龙姑娘的金龙在 roles-data.ts 的 DRG.gold。目标：普通玩家 5 分钟左右变身，变了就一直到这局结束。
 export const MORPH: Record<string, { n: string; hi: string; need: number }> = {
   lion: { n: '金狮王', hi: '金狮王登场！', need: 1850 },
-  stilts: { n: '踩云仙人', hi: '踩云仙人下凡！', need: 285 },
+  stilts: { n: '彩云仙人', hi: '彩云仙人下凡！', need: 285 },
   smith: { n: '火树银花', hi: '火树银花不夜天！', need: 2600 },
   chef: { n: '灶神附体', hi: '灶神附体，开大席！', need: 22 },
   cub: { n: '大年兽', hi: '年年长大啦！', need: 2400 },

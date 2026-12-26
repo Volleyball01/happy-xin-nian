@@ -1,7 +1,7 @@
 // 贴纸：金龙装的舞龙姑娘、厨子和灶具食材、小年兽（平常和吓一跳两套）
 import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite, swirl } from './gfx';
 import { SP } from './sprites';
-import { face, body, two } from './sprites-hero';
+import { two } from './sprites-hero';
 
 const PURPLE = '#9a63c4',
   PURPLE2 = '#7d4ea3';
@@ -57,53 +57,7 @@ const cubArt = (k: number, scared = false) => {
   circ(0, 13, 3.6, GOLD);
   circ(0, 14, 1.1, INK);
 };
-const chefArt = (k: number) => {
-  body(k, '#fff', RED, '#3f5560');
-  rect(RED, -8, 12, 16, 15, 3);
-  circ(-4, 10, 1.4, GOLD);
-  circ(4, 10, 1.4, GOLD);
-  face('#f7cfa8');
-  // 两撇胡子
-  line(INK, 2.6, -1, 2, -7, 3.6);
-  line(INK, 2.6, 1, 2, 7, 3.6);
-  // 高帽子
-  for (const [x, y, r] of [
-    [-9, -26, 8],
-    [9, -26, 8],
-    [0, -30, 9],
-  ])
-    circ(x, y, r, '#fff');
-  rect('#fff', -13, -25, 26, 12, 2);
-  rect(RED, -14, -16, 28, 5, 2);
-  line('#d8cdbb', 1.6, -5, -26, -5, -19);
-  line('#d8cdbb', 1.6, 5, -26, 5, -19);
-  // 别在身后的大勺
-  line('#8a4b2a', 3, 18, 20 + k, 22, 2 + k);
-  circ(22, 0 + k, 5, '#8d9aa0');
-  circ(22, 0 + k, 2.8, '#59666b');
-};
 Object.assign(SP, {
-  dragon2: two(k => {
-    body(k, RED, GOLD, '#7a0f18');
-    line('#ffe08a', 2, -9, 12, 9, 12);
-    face();
-    g.fillStyle = GOLD;
-    g.beginPath();
-    g.arc(0, -10, 16, Math.PI, 0);
-    g.fill();
-    rect('#c9252d', -16, -11, 32, 4);
-    // 金龙角分两叉
-    for (const f of [-1, 1]) {
-      line('#a86a10', 5, 9 * f, -20, 17 * f, -35);
-      line('#ffe08a', 2.6, 9 * f, -20, 17 * f, -35);
-      line('#ffe08a', 2.6, 13 * f, -28, 22 * f, -29);
-    }
-    for (let i = -2; i < 3; i++)
-      poly(i % 2 ? RED : '#ff8a2e', i * 6 - 4, -23, i * 6, -33 + Math.abs(i) * 3, i * 6 + 4, -23);
-    circ(0, -16, 5, '#fff6d8');
-    circ(0, -16, 2.6, RED);
-  }),
-  chef: two(chefArt),
   cub: two(k => cubArt(k)),
   cubJ: two(k => cubArt(k, true)),
   ing_meat: sprite(
@@ -233,17 +187,6 @@ Object.assign(SP, {
     2,
   ),
 });
-// 龙尾巴尖
-export const drgTail = sprite(
-  34,
-  26,
-  () => {
-    poly('#f0b429', -4, -9, 16, -12, 6, -2, 17, 1, 5, 4, 14, 12, -5, 9);
-    ell(-6, 0, 8, 8, '#2f9e8f');
-    swirl('#59c9a5', 1.8, -6, 0, 4);
-  },
-  2,
-);
 // 纸龙的一节：红纸折的，和真龙身一眼分得开
 export const drgPaper = sprite(
   26,

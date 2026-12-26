@@ -5009,7 +5009,7 @@ var arc = (c, w, x, y, r, a, b) => {
 	g.stroke();
 };
 var artOf = new WeakMap();
-function sprite(w, h, fn, edge = 2.5) {
+function sprite(w, h, fn, edge = 2.5, back) {
 	const z = 2, mk = () => {
 		const c = document.createElement("canvas");
 		c.width = (w + 10) * z;
@@ -5037,6 +5037,16 @@ function sprite(w, h, fn, edge = 2.5) {
 	}
 	nx.drawImage(base, 0, 0);
 	fx.drawImage(k, 0, 0);
+	if (back) {
+		const b = mk();
+		setG(b.getContext("2d"));
+		g.setTransform(z, 0, 0, z, cw / 2, ch / 2);
+		back();
+		setG(old);
+		nx.globalCompositeOperation = "destination-over";
+		nx.drawImage(b, 0, 0);
+		nx.globalCompositeOperation = "source-over";
+	}
 	const s = {
 		n,
 		f,
@@ -5044,7 +5054,8 @@ function sprite(w, h, fn, edge = 2.5) {
 		h: h + 10,
 		url: n.toDataURL(),
 		fn,
-		edge
+		edge,
+		back
 	};
 	artOf.set(n, s);
 	return s;
@@ -5705,11 +5716,16 @@ function rigFacePaint(face, mood, blink) {
 }
 var rigRec = {
 	on: false,
-	m: null
+	m: null,
+	d: null
 };
 function rigFaceAt(face, p) {
 	if (rigRec.on) rigRec.m = g.getTransform();
 	else rigFacePaint(face, p.mood || (p.k === "hurt" ? "hurt" : "base"), p.blink);
+}
+function rigDecalAt(d) {
+	if (rigRec.on) rigRec.d = g.getTransform();
+	else d.draw();
 }
 var RIGM = {
 	hold: .8,
@@ -5859,7 +5875,7 @@ function rigBake(art, pose, z) {
 	try {
 		g.setTransform(z, 0, 0, z, w / 2, h / 2);
 		rigRec.on = !!art.face;
-		rigRec.m = null;
+		rigRec.m = rigRec.d = null;
 		art.draw(pose);
 	} finally {
 		rigRec.on = false;
@@ -5872,7 +5888,23 @@ function rigBake(art, pose, z) {
 	x.fillRect(0, 0, w, h);
 	for (let i = 0; i < 12; i++) o.drawImage(tint, Math.cos(i / 12 * TAU) * RIG_EDGE * z, Math.sin(i / 12 * TAU) * RIG_EDGE * z);
 	o.drawImage(base, 0, 0);
+	if (art.back) {
+		const q = tint.getContext("2d");
+		q.globalCompositeOperation = "source-over";
+		q.clearRect(0, 0, w, h);
+		setG(q);
+		try {
+			g.setTransform(z, 0, 0, z, w / 2, h / 2);
+			art.back(pose);
+		} finally {
+			setG(old);
+		}
+		o.globalCompositeOperation = "destination-over";
+		o.drawImage(tint, 0, 0);
+		o.globalCompositeOperation = "source-over";
+	}
 	out.face = rigRec.m;
+	out.decal = rigRec.d;
 	return out;
 }
 var rigFrameList = (art, low) => {
@@ -5921,6 +5953,20 @@ function rigFramePose(n, quiet) {
 }
 var rigNow = null;
 var rigFaceList = (few) => (few ? RIG_FEW : Object.keys(MOODS)).flatMap((m) => rigCanBlink(m) ? [m, m + ":k"] : [m]);
+function rigDecalBake(d, z) {
+	const c = document.createElement("canvas");
+	c.width = Math.ceil(d.w * z);
+	c.height = Math.ceil(d.h * z);
+	const old = g;
+	setG(c.getContext("2d"));
+	try {
+		g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2);
+		d.draw();
+	} finally {
+		setG(old);
+	}
+	return c;
+}
 function rigFaceBake(face, name, z) {
 	const c = document.createElement("canvas");
 	c.width = Math.ceil(face.w * z);
@@ -5937,7 +5983,11 @@ function rigFaceBake(face, name, z) {
 }
 function rigFree() {
 	if (!rigNow) return;
-	for (const c of [...Object.values(rigNow.f), ...Object.values(rigNow.faces)]) c.width = c.height = 0;
+	for (const c of [
+		...Object.values(rigNow.f),
+		...Object.values(rigNow.faces),
+		rigNow.decal
+	]) if (c) c.width = c.height = 0;
 	for (const c of rigScratch) c.width = c.height = 0;
 	rigNow = null;
 }
@@ -5960,6 +6010,7 @@ function rigWarm(k, low) {
 			faces: {},
 			mood: rigMoodNew()
 		};
+		if (art.decal) rigNow.decal = rigDecalBake(art.decal, z);
 	}
 	const first = !Object.keys(rigNow.f).length;
 	for (let n = first ? 2 : 1; n > 0 && rigNow.todo.length; n--) {
@@ -6051,6 +6102,17 @@ function rigDraw(k, o, sz, opt = {}) {
 	if (opt.rot) g.rotate(opt.rot);
 	g.scale(sz * (show ? show.face : s.face) * turn * (opt.sx || 1), sz * (opt.sy || 1));
 	g.drawImage(c, -w / 2, -h / 2, w, h);
+	const t = c.decal, dc = rigNow.decal;
+	if (t && dc) {
+		const d = rigNow.art.decal;
+		g.save();
+		g.translate(-w / 2, -h / 2);
+		g.scale(1 / rigNow.z, 1 / rigNow.z);
+		g.transform(t.a, t.b, t.c, t.d, t.e, t.f);
+		if ((show ? show.face : s.face) < 0) g.scale(-1, 1);
+		g.drawImage(dc, -d.w / 2, -d.h / 2, d.w, d.h);
+		g.restore();
+	}
 	const m = c.face;
 	if (m && rigNow.art.face) {
 		if (o === P && mode === "play") rigMoodStep(rigNow.mood, low);
@@ -6067,12 +6129,30 @@ function rigDraw(k, o, sz, opt = {}) {
 	g.restore();
 	return true;
 }
+var rigStill = (k, pose) => {
+	const a = RIG[k], at = (fn) => () => {
+		g.save();
+		if (a.still) g.translate(0, -(a.still[0] + a.still[1]) / 2);
+		fn(pose());
+		g.restore();
+	};
+	return {
+		h: a.still ? a.still[1] - a.still[0] : a.h,
+		oy: a.still ? (a.still[0] + a.still[1]) / 2 : 0,
+		fn: at(a.draw),
+		back: a.back && at(a.back)
+	};
+};
+function rigSprite(k, pose) {
+	const q = rigStill(k, pose), s = sprite(RIG[k].w, q.h, q.fn, 2.5, q.back);
+	return Object.assign(s, { oy: q.oy });
+}
 var rigMoodSp = (k, base, mood, blink = false) => RIG[k]?.face && {
 	...base,
-	fn: () => RIG[k].draw({
+	fn: rigStill(k, () => ({
 		...heroPose("stand", 0, 0, blink),
 		mood
-	})
+	})).fn
 };
 
 // src/hero-lion.ts
@@ -6325,6 +6405,1859 @@ RIG.lion = {
 	draw: lkDraw
 };
 
+// src/hero-kit.ts
+var HK = {
+	skin: "#ffd9b3",
+	skinLn: "#eeae84",
+	blush: "#ff8f8288",
+	white: "#fffaf0",
+	whiteLn: "#ddc9b4",
+	gold: "#f7bd2e",
+	goldLn: "#c98a1c",
+	red: "#d9303a",
+	redLn: "#a81c2a"
+};
+var hkFill = (c, rim, w) => {
+	if (rim) {
+		g.strokeStyle = rim;
+		g.lineWidth = w;
+		g.lineJoin = "round";
+		g.stroke();
+	}
+	g.fillStyle = c;
+	g.fill();
+};
+function hkShape(c, rim, x, y, ...p) {
+	g.beginPath();
+	g.moveTo(x, y);
+	for (let i = 0; i < p.length; i += 6) g.bezierCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5]);
+	g.closePath();
+	hkFill(c, rim, 1.5);
+}
+function hkBlob(c, rim, x, y, ...p) {
+	g.beginPath();
+	g.moveTo(x, y);
+	for (let i = 0; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]);
+	g.closePath();
+	hkFill(c, rim, 1.5);
+}
+function hkCurve(c, w, x, y, ...p) {
+	g.strokeStyle = c;
+	g.lineWidth = w;
+	g.lineCap = g.lineJoin = "round";
+	g.beginPath();
+	g.moveTo(x, y);
+	for (let i = 0; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]);
+	g.stroke();
+}
+var hkDot = (x, y, r, c, rim) => {
+	circ(x, y, r + .7, rim);
+	circ(x, y, r, c);
+};
+var hkLimb = (c, rim, w, ...p) => {
+	line(rim, w + 1.4, ...p);
+	line(c, w, ...p);
+};
+var hkBlush = (x, y, rx = 3.4, c = HK.blush) => ell(x, y, rx, rx * .64, c);
+function hkLeg(p, i, o) {
+	const near = i === 0, st = p.step[i], walk = p.k === "walk", wide = o.wide ?? 6, hx = near ? -wide * .75 : wide * .85, hy = o.hip + p.bob * .7, fx = walk ? (near ? -2.4 : 2.6) + st.x * 9 : near ? -wide : wide * 1.07, fy = 30 - st.y * 5.5, [kx, ky] = rigJoint(hx, hy, fx, fy, walk ? 4 : 3, 1);
+	hkLimb(near ? o.pants : o.far, o.rim, o.w ?? 7.6, hx, hy, kx, ky, fx, fy - 1);
+	g.save();
+	g.translate(fx, fy);
+	g.rotate(st.toe);
+	hkShape(o.boot, o.bootRim, -4.4, .4, -4.4, -3, 1.6, -3.4, 4, -1.6, 7.6, -.8, 8, 3.8, 3.4, 3.8, 0, 3.8, -3, 3.8, -3, 3.8, -5, 3.8, -4.4, 1, -4.4, .4);
+	if (o.trim) line(o.trim, 1.5, -3.6, 2, 6.2, 2);
+	g.restore();
+}
+function hkRoll(o, head, extra) {
+	g.save();
+	g.translate(0, 5);
+	extra?.();
+	circ(-2, 0, 20, o.rim);
+	circ(-2, 0, 19, o.body);
+	arc(o.trim, 2.2, -2, 0, 15.6, 1.6, 4);
+	g.save();
+	g.translate(3, -1);
+	g.rotate(.55);
+	g.scale(.78, .78);
+	head();
+	g.restore();
+	for (const [x, y, r] of [[
+		-9,
+		17,
+		.5
+	], [
+		6,
+		18,
+		-.2
+	]]) {
+		g.save();
+		g.translate(x, y);
+		g.rotate(r);
+		ell(0, 0, 7, 4.6, o.bootRim);
+		ell(0, -.4, 6.2, 3.8, o.boot);
+		g.restore();
+	}
+	g.restore();
+}
+
+// src/hero-dragon.ts
+var DGC = {
+	hair: "#2b2340",
+	hairHi: "#4a3f68",
+	ink: "#241424",
+	mouth: "#c2414e",
+	teal: "#22a08c",
+	tealLn: "#127063",
+	teal2: "#63d0ba",
+	dark: "#1d5560",
+	darkLn: "#123a44"
+};
+var dgKit = rigFaceKit({
+	x: [-6.2, 9],
+	y: 1.6,
+	my: 7.4,
+	ink: DGC.ink,
+	brow: DGC.hair,
+	mouth: DGC.mouth,
+	browW: 2.1
+});
+var DG_FACE = {
+	...dgKit,
+	eye(k, blink) {
+		if (blink || k !== "bean" && k !== "big") return dgKit.eye(k, blink);
+		const big = k === "big" ? .6 : 0;
+		for (const [x, f] of [[-6.2, -1], [9, 1]]) {
+			ell(x, 1.6, 3.3 + big, 3.7 + big, DGC.ink, -f * .3);
+			circ(x - .8, .2, 1.2, "#fff");
+		}
+	},
+	brow(k) {
+		if (k !== "flat") return dgKit.brow(k);
+		line(DGC.hair, 2.1, -3.6, -5.8, -9.8, -7.2);
+		line(DGC.hair, 2.1, 6.4, -5.8, 12.6, -7.2);
+	},
+	mouth(k) {
+		if (k !== "open") return dgKit.mouth(k);
+		hkBlob(DGC.mouth, "", -2, 7.2, 1.6, 8.6, 6, 6.6, 4.8, 11.4, 1.8, 11.4, -1.2, 11.4, -2, 7.2);
+	}
+};
+function dgBraid(x, y, mx, my, ex, ey) {
+	const at = (t) => [(1 - t) ** 2 * x + 2 * t * (1 - t) * mx + t * t * ex, (1 - t) ** 2 * y + 2 * t * (1 - t) * my + t * t * ey];
+	for (let i = 0; i < 5; i++) {
+		const [a, b] = at(i / 5.2), [c, d] = at((i + 1) / 5.2), r = Math.atan2(d - b, c - a);
+		ell((a + c) / 2, (b + d) / 2, 4.6 - i * .25, 4 - i * .22, DGC.hair, r + (i % 2 ? .5 : -.5));
+		arc(DGC.hairHi, 1, (a + c) / 2, (b + d) / 2, 2.2, 3.4, 5);
+	}
+	const [tx, ty] = at(1), [px, py] = at(.86), r = Math.atan2(ty - py, tx - px) - Math.PI / 2;
+	g.save();
+	g.translate(tx, ty);
+	g.rotate(r);
+	hkBlob(DGC.hair, "", -2.4, 1, -4, 7, -1, 9.6, 0, 6, 2.6, 9, 3.4, 5, 2.4, 1);
+	ell(0, 0, 3.8, 2.2, HK.red);
+	poly(HK.red, -2, 0, -6, 4.4, -2.4, 4.6);
+	circ(0, 0, 1.2, HK.gold);
+	g.restore();
+}
+function dgHeadBase(up = 0, fly = 0, sway = 0) {
+	ell(0, -4, 21, 19, DGC.hair);
+	hkShape(HK.skin, HK.skinLn, -16.4, -4, -17, 7, -9, 14, 2, 17.4, 12, 15, 19.6, 8, 19.4, -4, 18.6, -15, 11, -19, 1, -19, -9, -19, -16, -15, -16.4, -4);
+	hkBlush(-10.6, 7);
+	hkBlush(13.6, 6.8, 2.8);
+	g.fillStyle = DGC.hair;
+	g.beginPath();
+	g.moveTo(-17.6, 8);
+	g.bezierCurveTo(-24, -16, -10, -23, 1, -22.6);
+	g.bezierCurveTo(14, -23, 24, -15, 19.4, 7);
+	g.quadraticCurveTo(15.6, 1, 16.4, -8);
+	g.quadraticCurveTo(10, -7, 6, -14);
+	g.quadraticCurveTo(2, -6.4 + up * .4, -8, -8 + up * .4);
+	g.quadraticCurveTo(-7.4, -10, -8.4, -11);
+	g.quadraticCurveTo(-11, -7.4, -14.4, -6);
+	g.quadraticCurveTo(-14, 2, -17.6, 8);
+	g.fill();
+	hkCurve(DGC.hairHi, 1.4, -12, -16, -6, -20, 1, -19);
+	dgBraid(-16.4, 4, -26 - fly * 6 + sway * .6, 14 - fly * 8, -19 - fly * 14 + sway * 1.6, 25 - fly * 14 + up - Math.abs(sway) * .5);
+	dgBraid(17.6, 4, 24 - fly * 2 + sway * .5, 15 - fly * 4, 19 - fly * 6 + sway * 1.3, 25 - fly * 6 + up - Math.abs(sway) * .4);
+}
+function dgBand(up) {
+	for (const f of [-1, 1]) {
+		g.save();
+		g.translate(9 * f, -20);
+		g.rotate(f * (.34 + up * .04));
+		hkLimb(HK.gold, HK.goldLn, 3.4, 0, 0, .6 * f, -6, 2 * f, -10.6);
+		hkLimb(HK.gold, HK.goldLn, 2.4, .6 * f, -5.4, -3 * f, -8.4);
+		circ(2 * f, -10.6, 1.4, "#fff3c4");
+		g.restore();
+	}
+	hkCurve(HK.redLn, 6, -17.6, -13, 0, -24.6, 18, -13);
+	hkCurve(HK.red, 4.4, -17.6, -13, 0, -24.6, 18, -13);
+	hkDot(.4, -19, 3.4, HK.gold, HK.goldLn);
+	circ(.4, -19, 1.7, "#3fc2a8");
+}
+function dgHead(p) {
+	g.save();
+	g.translate(.4, -7 - p.br * .6 + p.lag * .5);
+	if (p.k === "hurt") g.rotate(-.12);
+	const walk = p.k === "walk";
+	dgHeadBase(p.lag, walk ? p.cape * .3 : 0, walk ? Math.sin(p.wave) * 3.4 : 0);
+	rigFaceAt(DG_FACE, p);
+	dgBand(p.lag);
+	g.restore();
+}
+function dgPearl(x, y, x2, y2, r = 6.4) {
+	hkLimb(HK.red, HK.redLn, 3.4, x, y, x2, y2);
+	for (const t of [
+		.3,
+		.55,
+		.8
+	]) {
+		const a = x + (x2 - x) * t, b = y + (y2 - y) * t;
+		line(HK.gold, 3.4, a - .4, b + 1.2, a + .4, b - 1.2);
+	}
+	for (const [dx, dy, s] of [
+		[
+			-1,
+			-1,
+			1
+		],
+		[
+			1,
+			-.5,
+			.8
+		],
+		[
+			0,
+			-1.4,
+			1.1
+		]
+	]) hkBlob("#ff8a2e", "", x2 + dx * r * .9, y2 + dy * r * .3, x2 + dx * r * 2.1 * s, y2 + dy * r * .9 * s, x2 + dx * r * 1.1, y2 + dy * r * 2 * s, x2 + dx * r * .2, y2 - r * .6);
+	hkDot(x2, y2, r, HK.gold, HK.goldLn);
+	swirl("#e8602a", 1.6, x2 + .4, y2 + .4, r * .62, 1);
+	circ(x2 - r * .4, y2 - r * .45, r * .24, "#fff");
+}
+function dgScale(x, y, r, c, ln) {
+	g.beginPath();
+	g.arc(x, y - .6, r, 0, Math.PI);
+	g.closePath();
+	g.fillStyle = c;
+	g.fill();
+	arc(ln, 1.2, x, y - .6, r, 0, Math.PI);
+}
+function dgTorso(p) {
+	hkShape(DGC.teal, DGC.tealLn, -7, 9, -11, 11, -10, 16, -12.6, 25, -6, 27, 6, 27, 12.6, 25, 10, 16, 11, 11, 7, 9, 3, 7, -3, 7, -7, 9);
+	for (const [y, xs] of [
+		[25.6, [
+			-9,
+			-3,
+			3,
+			9
+		]],
+		[22.4, [
+			-6,
+			0,
+			6
+		]],
+		[19.6, [
+			-9,
+			-3,
+			3,
+			9
+		]]
+	]) for (const x of xs) dgScale(x, y, 3.4, "#8ae6cf", "#0d5a4e");
+	hkCurve(HK.gold, 2, -12, 24.8, 0, 28.4, 12, 24.8);
+	hkCurve(HK.gold, 2, -5.4, 9.4, 0, 14, 8.6, 16.6);
+	for (const [x, y] of [[.4, 12.6], [5, 15.2]]) {
+		line(HK.gold, 1.6, x - 2, y + 1.2, x + 2, y - 1.2);
+		circ(x, y, 1.1, "#fff3c4");
+	}
+	hkLimb(HK.red, HK.redLn, 3.4, -10.4, 17.6, 0, 19.2, 10.4, 17.6);
+}
+function dgArm(p, i, hx, hy, bone = 4.8, bend = 1) {
+	const near = i === 0, sx = near ? -8.4 : 9.4, sy = 12.6, [ex, ey] = rigJoint(sx, sy, hx, hy, bone, bend);
+	hkLimb(near ? DGC.teal : "#1c8c7a", DGC.tealLn, 6.2, sx, sy, ex, ey, hx, hy);
+	line(HK.red, 6.2, ex + (hx - ex) * .45, ey + (hy - ey) * .45, ex + (hx - ex) * .72, ey + (hy - ey) * .72);
+	hkDot(hx, hy, 3.2, HK.skin, HK.skinLn);
+}
+var dgLegs = {
+	hip: 22,
+	pants: DGC.dark,
+	far: "#17444e",
+	rim: DGC.darkLn,
+	boot: HK.red,
+	bootRim: HK.redLn,
+	trim: HK.gold,
+	wide: 6.6
+};
+function dgWhole(p) {
+	if (p.k === "roll") return hkRoll({
+		body: DGC.teal,
+		rim: DGC.tealLn,
+		trim: DGC.teal2,
+		boot: HK.red,
+		bootRim: HK.redLn
+	}, () => {
+		dgHeadBase(0, .4);
+		rigFaceAt(DG_FACE, {
+			...p,
+			blink: true
+		});
+		dgBand(0);
+	});
+	const walk = p.k === "walk", hurt = p.k === "hurt", sw = walk ? p.arm[0] : 0;
+	hkLeg(p, 1, dgLegs);
+	hkLeg(p, 0, dgLegs);
+	rigUpper(p, 22, () => {
+		dgTorso(p);
+		dgHead(p);
+		const up = p.br + (walk ? Math.sin(p.wave) * 1.2 : 0);
+		dgArm(p, 1, 22.6, 14 - up * .5, 7.8, -1);
+		dgPearl(18.5, 30 - up * .5, 31 + (hurt ? 2 : 0), -18 - up);
+		hkDot(22.6, 14 - up * .5, 3.2, HK.skin, HK.skinLn);
+		dgArm(p, 0, hurt ? -22 : -19 + sw * 6, hurt ? 10 : 21 - p.br * .6 - Math.max(0, sw) * 4);
+	});
+}
+function dgCrown(up) {
+	for (const f of [-1, 1]) {
+		g.save();
+		g.translate(10 * f, -20);
+		g.rotate(f * (.5 + up * .04));
+		hkLimb("#ffd75e", "#b9781a", 4.2, 0, 0, 0, -8, 2.6 * f, -15);
+		hkLimb("#ffd75e", "#b9781a", 3, 0, -6.4, -5 * f, -11.4);
+		hkLimb("#ffd75e", "#b9781a", 2.6, 1.2 * f, -10.6, 6.4 * f, -12.4);
+		g.restore();
+	}
+	for (const [x, h, c] of [
+		[
+			-12,
+			8,
+			HK.red
+		],
+		[
+			12,
+			8,
+			HK.red
+		],
+		[
+			-6.4,
+			11,
+			"#ff8a2e"
+		],
+		[
+			6.4,
+			11,
+			"#ff8a2e"
+		],
+		[
+			.4,
+			14,
+			HK.red
+		]
+	]) hkBlob(c, "", x - 4.6, -18, x - 2, -20 - h * .6, x, -20 - h, x + 2, -20 - h * .6, x + 4.6, -18);
+	hkShape(HK.gold, HK.goldLn, -18, -12, -14, -21, -6, -23, .4, -23, 7, -23, 15, -21, 18.6, -12, 10, -16.6, -9, -16.6, -18, -12);
+	hkDot(.4, -20, 4, HK.red, HK.goldLn);
+	circ(-.8, -21.2, 1.3, "#ffd0c4");
+	for (const f of [-1, 1]) circ(9 * f, -18.2, 2, "#3fc2a8");
+}
+function dgGold(p0) {
+	if (p0.k === "roll") return hkRoll({
+		body: HK.red,
+		rim: HK.redLn,
+		trim: HK.gold,
+		boot: HK.gold,
+		bootRim: HK.goldLn
+	}, () => {
+		dgHeadBase(0, .6);
+		rigFaceAt(DG_FACE, {
+			...p0,
+			blink: true
+		});
+		dgCrown(0);
+	});
+	const ride = p0.k === "walk", rest = {
+		x: 0,
+		y: 0,
+		toe: 0
+	}, p = ride ? {
+		...p0,
+		step: [rest, rest],
+		bob: Math.sin(p0.wave) * 1.6,
+		sq: 0,
+		lean: .09,
+		k: "walk"
+	} : p0, hurt = p.k === "hurt", b = ride ? p.cape : .25, sw = ride ? Math.sin(p.wave) * 1.6 : 0;
+	rigUpper(p, 22, () => {
+		for (const f of [-1, 1]) hkBlob(HK.red, HK.redLn, 6 * f, 12, 20 * f, 14, (25 + b * 4) * f - b * 8, 30 - b * 6 + sw, 16 * f - b * 6, 27, 11 * f - b * 4, 33, 4 * f, 25);
+	});
+	const legs = {
+		hip: 22,
+		pants: "#8f1c28",
+		far: "#741520",
+		rim: "#5a0f18",
+		boot: HK.gold,
+		bootRim: HK.goldLn,
+		trim: HK.red,
+		wide: 6.6
+	};
+	const stand = ride ? {
+		...p,
+		k: "stand"
+	} : p;
+	hkLeg(stand, 1, legs);
+	hkLeg(stand, 0, legs);
+	rigUpper(p, 22, () => {
+		hkShape(HK.red, HK.redLn, -7, 9, -11, 11, -11, 17, -14.6, 27.6, -7, 29.6, 7, 29.6, 14.6, 27.6, 11, 17, 11, 11, 7, 9, 3, 7, -3, 7, -7, 9);
+		hkCurve(HK.gold, 2.4, -14, 27, 0, 31.6, 14, 27);
+		hkBlob(HK.gold, HK.goldLn, -5.4, 18, 0, 19.6, 6.2, 18, 7.6, 26, .4, 29.4, -6.8, 26, -5.4, 18);
+		for (const [x, y] of [
+			[-2.6, 21.4],
+			[3.4, 21.4],
+			[.4, 25]
+		]) dgScale(x, y, 3.2, "#ffe68a", "#a8690f");
+		hkLimb(HK.gold, HK.goldLn, 3.6, -10.6, 16.6, 0, 18.4, 10.6, 16.6);
+		hkDot(.4, 18, 2.6, "#3fc2a8", HK.goldLn);
+		for (const f of [-1, 1]) {
+			for (const [dx, dy, r] of [
+				[
+					15,
+					13.4,
+					4
+				],
+				[
+					11.4,
+					11.6,
+					4.8
+				],
+				[
+					6.8,
+					9.8,
+					4.6
+				]
+			]) hkDot(dx * f, dy, r, HK.gold, HK.goldLn);
+			arc("#b9781a", 1.2, 11.4 * f, 10.6, 2.8, .3, 2.85);
+			arc("#b9781a", 1.2, 15 * f, 12.4, 2.4, .3, 2.85);
+		}
+		g.save();
+		g.translate(.4, -7 - p.br * .6 + p.lag * .5);
+		if (hurt) g.rotate(-.12);
+		dgHeadBase(p.lag, .55 + (ride ? p.cape * .25 : 0), ride ? Math.sin(p.wave) * 3 : 0);
+		rigFaceAt(DG_FACE, p);
+		dgCrown(p.lag);
+		g.restore();
+		dgArm2(p, 1, 25, 11 - p.br * .6, 8.4, -1);
+		dgPearl(20, 30, 34, -23 - p.br, 7.4);
+		hkDot(25, 11 - p.br * .6, 3.2, HK.skin, HK.skinLn);
+		dgArm2(p, 0, hurt ? -23 : -19, hurt ? 9 : 21 - p.br * .6);
+	});
+}
+function dgArm2(p, i, hx, hy, bone = 5, bend = 1) {
+	const near = i === 0, sx = near ? -10 : 10, sy = 13, [ex, ey] = rigJoint(sx, sy, hx, hy, bone, bend);
+	hkLimb(HK.red, HK.redLn, 6.6, sx, sy, ex, ey, hx, hy);
+	line(HK.gold, 7, ex + (hx - ex) * .4, ey + (hy - ey) * .4, ex + (hx - ex) * .74, ey + (hy - ey) * .74);
+	hkDot(hx, hy, 3.3, HK.skin, HK.skinLn);
+}
+var DGD = {
+	body: "#2aa891",
+	ln: "#127063",
+	belly: "#ffe9b0",
+	fin: "#ef5a3c",
+	finLn: "#b8361f"
+};
+function dgSeg() {
+	hkBlob(DGD.fin, DGD.finLn, -8, -9, -8, -19, -2, -19, -1, -14, 6, -18, 7, -9);
+	ell(0, 0, 16.2, 13.2, DGD.ln);
+	ell(0, 0, 15.4, 12.4, DGD.body);
+	g.save();
+	g.beginPath();
+	g.ellipse(0, 0, 15.4, 12.4, 0, 0, Math.PI * 2);
+	g.clip();
+	ell(0, 11, 17, 6.6, DGD.belly);
+	g.restore();
+	for (const [x, y] of [
+		[-5, -4],
+		[4, -4],
+		[-.5, 2]
+	]) arc(DGC.teal2, 1.5, x, y - 2, 4, .3, 2.85);
+}
+function dgDragonHead() {
+	for (const [x, y, r] of [
+		[
+			-13,
+			-8,
+			7
+		],
+		[
+			-16,
+			2,
+			6.4
+		],
+		[
+			-12,
+			11,
+			5.6
+		]
+	]) hkDot(x, y, r, DGD.fin, DGD.finLn);
+	for (const [x, k] of [[-7, -.5], [3, .1]]) {
+		g.save();
+		g.translate(x, -14);
+		g.rotate(k - .2);
+		hkLimb(HK.gold, HK.goldLn, 3.6, 0, 0, -1, -7, -5, -12);
+		hkLimb(HK.gold, HK.goldLn, 2.6, -.8, -6.4, 3.4, -10.4);
+		g.restore();
+	}
+	hkShape(DGD.body, DGD.ln, -15, 0, -16, -16, 4, -20, 10, -9, 16, -8, 25, -7, 24.6, 1, 24, 7, 16, 6, 10, 6, 8, 16, -15, 16, -15, 0);
+	hkBlob(DGD.belly, DGD.ln, -6, 9, 4, 15, 14, 12, 20, 9, 18, 7, 8, 7, -6, 9);
+	hkCurve("#8f2430", 2.2, 5, 7.4, 13, 9.6, 20, 6.4);
+	poly("#fff", 14.5, 8.4, 17.5, 7.6, 16.6, 11.4);
+	hkDot(21.4, -4, 2.6, DGD.body, DGD.ln);
+	circ(21.8, -4.4, 1, DGD.ln);
+	hkDot(1.6, -7, 5, "#fff", DGD.ln);
+	circ(3, -6.6, 2.9, DGC.ink);
+	circ(2, -7.8, 1, "#fff");
+	hkCurve(DGD.fin, 3, -5, -13, 1, -16.6, 9, -12.6);
+	hkCurve(HK.gold, 1.6, 17, 3, 28, 6, 27, 15);
+	hkCurve(HK.gold, 1.6, 11, 3.6, 12, 16, 4, 20);
+	ell(-2, 3.4, 3.4, 2, HK.blush);
+}
+function dgDragonTail() {
+	for (const [a, l] of [
+		[-.7, 1],
+		[0, 1.3],
+		[.7, 1]
+	]) {
+		g.save();
+		g.rotate(a);
+		hkBlob(DGD.fin, DGD.finLn, -2, -5, -12 * l, -9, -21 * l, 0, -12 * l, 3, -2, 5);
+		g.restore();
+	}
+	hkDot(2, 0, 8, DGD.body, DGD.ln);
+	arc(DGC.teal2, 1.5, 3, -2, 4, .3, 2.85);
+}
+SP.scale = sprite(36, 44, dgSeg);
+SP.dgHead = sprite(64, 60, dgDragonHead);
+SP.dgTail = sprite(52, 40, dgDragonTail);
+RIG.dragon = {
+	w: 100,
+	h: 100,
+	still: [-45, 41],
+	stride: 84,
+	face: DG_FACE,
+	draw: dgWhole
+};
+RIG.dragon2 = {
+	w: 116,
+	h: 116,
+	still: [-49, 41],
+	stride: 84,
+	face: DG_FACE,
+	draw: dgGold
+};
+
+// src/hero-stilts.ts
+var GQC = {
+	hair: "#1f1a33",
+	hairHi: "#453b66",
+	ink: "#241424",
+	mouth: "#d0334f",
+	purple: "#8d5bb8",
+	purpleLn: "#62388c",
+	lilac: "#c3a2e6",
+	pink: "#ff9fbc",
+	pinkLn: "#d76a8c",
+	rose: "#e8547c",
+	wood: "#b8743c",
+	woodLn: "#80491f"
+};
+var gqKit = rigFaceKit({
+	x: [-5.8, 8.6],
+	y: 1.8,
+	my: 8,
+	ink: GQC.ink,
+	brow: GQC.hair,
+	mouth: GQC.mouth,
+	browW: 1.6
+});
+var GQ_FACE = {
+	...gqKit,
+	brow(k) {
+		if (k !== "flat") return gqKit.brow(k);
+		hkCurve(GQC.hair, 1.6, -9.6, -5.2, -6.4, -8.6, -2.6, -6.6);
+		hkCurve(GQC.hair, 1.6, 5.4, -6.6, 9.2, -8.6, 12.4, -5.2);
+	},
+	mouth(k) {
+		if (k !== "open") return gqKit.mouth(k);
+		hkBlob(GQC.mouth, "", -.8, 8.4, .2, 7, 1.7, 8.2, 3.2, 7, 4.2, 8.4, 3, 11.8, 1.7, 11.8, .4, 11.8, -.8, 8.4);
+	}
+};
+function gqBloom(x, y, r, c = GQC.pink, rot = 0) {
+	for (let i = 0; i < 5; i++) {
+		const a = rot + i / 5 * Math.PI * 2 - Math.PI / 2;
+		circ(x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, r * .5, c);
+	}
+	circ(x, y, r * .36, "#ffe38a");
+}
+function gqHeadBase(up = 0) {
+	ell(.4, -23, 10.6, 10, GQC.hair);
+	hkCurve(GQC.hairHi, 1.5, -6, -26, -1, -31, 6, -28.6);
+	for (const f of [-1, 1]) ell(10.6 * f, -19, 6, 5.4, GQC.hair);
+	ell(0, -3, 19.6, 19, GQC.hair);
+	hkShape(HK.skin, HK.skinLn, -15.4, -4, -15.6, 8, -7, 17.6, 2, 18, 11, 17.6, 18.8, 8, 18.2, -4, 17.6, -15, 10, -18.6, 1, -18.6, -8, -18.6, -15, -15, -15.4, -4);
+	ell(-10.4, .2, 4.6, 2.6, "#f2577a66", .5);
+	ell(13.4, .2, 4, 2.6, "#f2577a66", -.5);
+	hkBlush(-9.6, 8, 3);
+	hkBlush(12.6, 7.8, 2.6);
+	g.fillStyle = GQC.hair;
+	g.beginPath();
+	g.moveTo(-17, 6);
+	g.bezierCurveTo(-23, -18, -10, -22.4, 1, -22);
+	g.bezierCurveTo(13, -22.4, 24, -16, 18.6, 6);
+	g.quadraticCurveTo(13.6, 4, 15.4, -5);
+	g.quadraticCurveTo(12.6, -12, 8, -10.6);
+	g.quadraticCurveTo(5.4, -15.4, 1.2, -13.4);
+	g.quadraticCurveTo(-3, -15.6, -6, -10.8);
+	g.quadraticCurveTo(-11, -12, -12.6, -5);
+	g.quadraticCurveTo(-13, 3, -17, 6);
+	g.fill();
+	for (const f of [-1, 1]) hkCurve(GQC.hair, 2.6, 15.6 * f + 1, 0, 19 * f, 11, 15 * f + .6, 17 + up);
+	for (const [dx, dy, a] of [
+		[
+			0,
+			-2.2,
+			0
+		],
+		[
+			-2.2,
+			0,
+			1.57
+		],
+		[
+			2.2,
+			0,
+			1.57
+		]
+	]) ell(1.4 + dx, -8.4 + dy, 1.1, 1.9, GQC.rose, a);
+	circ(1.4, -8.4, .9, "#ffe38a");
+}
+function gqPins(up) {
+	gqBloom(-10, -20.6, 6.4);
+	gqBloom(9.6, -22.4, 4.6, "#ffd0de", .6);
+	gqBloom(13.6, -16, 3.4, GQC.pink, .2);
+	hkLimb(HK.gold, HK.goldLn, 2, 4, -28, 15, -31);
+	hkDot(15.4, -31, 2.4, GQC.rose, HK.goldLn);
+	for (const dx of [-2, 1.6]) {
+		line(HK.gold, 1, 15.4 + dx * .4, -29, 15.4 + dx, -23 + up);
+		circ(15.4 + dx, -22.4 + up, 1.5, HK.gold);
+	}
+}
+function gqStilt(p, i, top) {
+	const near = i === 0, st = p.step[i], walk = p.k === "walk", hx = near ? -4.6 : 5.2, fx = walk ? (near ? -2.4 : 2.6) + st.x * 9 : near ? -7.4 : 8, fy = 31.6 - st.y * 6, hy = top + p.bob * .7, [kx, ky] = rigJoint(hx, hy, fx, fy, (fy - hy) / 2 + (walk ? .5 : .3), 1);
+	hkLimb(near ? GQC.wood : "#9a5e30", GQC.woodLn, 3.6, hx, hy, kx, ky, fx, fy);
+	for (const [t, c] of [
+		[.2, GQC.rose],
+		[.45, HK.gold],
+		[.7, GQC.rose]
+	]) {
+		const x = kx + (fx - kx) * t, y = ky + (fy - ky) * t;
+		line(c, 2.4, x - 2.6, y - 1.2, x + 2.6, y + 1.2);
+	}
+	g.save();
+	g.translate(fx, fy);
+	g.rotate(st.toe);
+	hkShape(GQC.wood, GQC.woodLn, -4, -.8, -3, -2, 4, -2, 5.6, -.8, 6, 2.4, 5, 2.4, 0, 2.4, -4, 2.4, -4, 2.4, -4.6, 2.4, -4.4, 0, -4, -.8);
+	g.restore();
+}
+function gqSleeve(p, f, hx, hy) {
+	const w = p.k === "walk" ? Math.sin(p.wave + (f > 0 ? 1 : 0)) * 2 : p.br * .6, b = p.k === "walk" ? p.cape : 0, ex = hx + 13 * f - b * 9, ey = hy + 17 - b * 8 + w;
+	hkBlob(HK.white, "#d9c4dd", hx - 2 * f, hy - 2, hx + 9 * f - b * 3, hy + 2, hx + 6 * f - b * 5, hy + 11, hx + 7 * f - b * 7, hy + 18, ex + 4 * f, ey, ex - 2 * f, ey - 8, hx + 2 * f, hy + 14, hx + 2 * f, hy + 9, hx - 4 * f, hy + 4, hx - 2 * f, hy - 2);
+	hkCurve(GQC.lilac, 2, hx + 7 * f - b * 7, hy + 17, ex + 2 * f, ey - 1, ex + 1 * f, ey - 2);
+}
+function gqArm(p, i, hx, hy) {
+	const near = i === 0, f = near ? -1 : 1, sx = 8 * f, sy = -1, [ex, ey] = rigJoint(sx, sy, hx, hy, 4.6, f);
+	hkLimb(GQC.purple, GQC.purpleLn, 6.4, sx, sy, ex, ey, hx, hy);
+	gqSleeve(p, f, hx, hy);
+	hkDot(hx, hy, 3, HK.skin, HK.skinLn);
+}
+function gqSway(p, k, fn) {
+	g.save();
+	g.translate(0, 34);
+	g.rotate(p.k === "walk" ? Math.sin(p.wave) * k : p.k === "hurt" ? -.09 : 0);
+	g.translate(0, -34);
+	fn();
+	g.restore();
+}
+function gqWhole(p) {
+	if (p.k === "roll") return hkRoll({
+		body: GQC.purple,
+		rim: GQC.purpleLn,
+		trim: GQC.pink,
+		boot: GQC.wood,
+		bootRim: GQC.woodLn
+	}, () => {
+		gqHeadBase();
+		rigFaceAt(GQ_FACE, {
+			...p,
+			blink: true
+		});
+		gqPins(0);
+	}, () => {
+		for (const f of [-1, 1]) hkLimb(GQC.wood, GQC.woodLn, 3.6, 0, 6, 25 * f, 21);
+	});
+	gqSway(p, .05, () => gqStand(p));
+}
+function gqStand(p) {
+	const sw = p.k === "walk" ? p.arm[0] : 0, hurt = p.k === "hurt";
+	gqStilt(p, 1, 1);
+	gqStilt(p, 0, 1);
+	rigUpper(p, 4, () => {
+		g.translate(0, -8);
+		hkBlob(GQC.pink, GQC.pinkLn, -8, 5, -13, 10, -15.6, 17, -9, 15, -5.4, 19.6, 0, 16.4, 5.4, 19.6, 9, 15, 15.6, 17, 13, 10, 8, 5);
+		hkBlob(GQC.lilac, GQC.purpleLn, -8, 4, -10, 7, -11.6, 12, -5.6, 10.4, 0, 13.6, 5.6, 10.4, 11.6, 12, 10, 7, 8, 4);
+		hkShape(GQC.purple, GQC.purpleLn, -6, -5, -9.6, -3, -9, 2, -9.6, 7, -4, 8.4, 4, 8.4, 9.6, 7, 9, 2, 9.6, -3, 6, -5, 3, -7, -3, -7, -6, -5);
+		hkBlob(HK.white, "", -5.4, -5.4, -1, -2, 1.4, 2.6, 4, -2, 6, -5.4, .4, -6.4, -5.4, -5.4);
+		hkCurve(GQC.pink, 2, -5.6, -5, -1, -1.4, 1.4, 3.6);
+		hkCurve(GQC.pink, 2, 6, -5, 4, -1.4, 1.4, 3.6);
+		hkLimb(HK.gold, HK.goldLn, 3, -8.6, 4.8, 0, 6.2, 8.6, 4.8);
+		hkDot(1, 6, 2.2, GQC.rose, HK.goldLn);
+		g.save();
+		g.translate(.4, -22 - p.br * .6 + p.lag * .5);
+		gqHeadBase(p.lag);
+		rigFaceAt(GQ_FACE, p);
+		gqPins(p.lag);
+		g.restore();
+		gqArm(p, 1, hurt ? 19 : 16 - sw * 4, hurt ? -11 : -3 - p.br * .5);
+		gqArm(p, 0, hurt ? -19 : -15 + sw * 5, hurt ? -9 : 3 - p.br * .6 - Math.max(0, sw) * 3);
+	});
+}
+function gqCloud(x, y, k, c) {
+	g.save();
+	g.translate(x, y);
+	g.scale(k, k);
+	const puffs = [
+		[
+			-10,
+			1,
+			6.4
+		],
+		[
+			0,
+			-2.6,
+			8.4
+		],
+		[
+			10,
+			1,
+			6.8
+		],
+		[
+			-18,
+			4,
+			4
+		],
+		[
+			18,
+			4,
+			4.4
+		]
+	];
+	for (const [a, b, r] of puffs) circ(a, b, r + 1.3, "#d99ac0");
+	ell(0, 4.6, 22, 5.4, "#d99ac0");
+	for (const [a, b, r] of puffs) circ(a, b, r, c);
+	ell(0, 4.4, 21, 4.4, c);
+	for (const [a, f] of [
+		[-10, -1],
+		[1, 1],
+		[11, 1]
+	]) {
+		g.strokeStyle = "#d77fb0";
+		g.lineWidth = 1.4;
+		g.lineCap = "round";
+		g.beginPath();
+		for (let i = 0; i <= 14; i++) {
+			const t = i / 14, q = f * (Math.PI + t * Math.PI * 2.4), r = 4.2 * (1 - t * .75);
+			g.lineTo(a + Math.cos(q) * r, 1 + Math.sin(q) * r);
+		}
+		g.stroke();
+	}
+	g.restore();
+}
+function gqSky(y0, y1, ...c) {
+	const q = g.createLinearGradient(0, y0, 0, y1);
+	c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v));
+	return q;
+}
+function gqRibbon(f, c, w) {
+	const [x0, y0, x1, y1, x2, y2, x3, y3] = c, up = [], down = [], mid = [];
+	for (let i = 0; i <= 14; i++) {
+		const t = i / 14, u = 1 - t, x = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, y = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3, dx = u * u * (x1 - x0) + 2 * u * t * (x2 - x1) + t * t * (x3 - x2), dy = u * u * (y1 - y0) + 2 * u * t * (y2 - y1) + t * t * (y3 - y2), l = Math.hypot(dx, dy) || 1, h = (t < .5 ? w[0] + (w[1] - w[0]) * t * 2 : w[1] + (w[2] - w[1]) * (t * 2 - 1)) / 2;
+		up.push([(x - dy / l * h) * f, y + dx / l * h]);
+		down.push([(x + dy / l * h) * f, y - dx / l * h]);
+		mid.push([x * f, y]);
+	}
+	g.beginPath();
+	for (const [x, y] of up.concat(down.reverse())) g.lineTo(x, y);
+	g.closePath();
+	g.strokeStyle = "#c06fa6";
+	g.lineWidth = 1.3;
+	g.lineJoin = "round";
+	g.stroke();
+	g.fillStyle = gqSky(-14, 30, "#ffd9a8", "#ffaac6", "#b7a1ee", "#8fd8e0");
+	g.fill();
+	g.strokeStyle = "#ffffffb0";
+	g.lineWidth = 1;
+	g.beginPath();
+	for (const [x, y] of mid.slice(1, -3)) g.lineTo(x, y);
+	g.stroke();
+}
+function gqCrown(up) {
+	for (const f of [-1, 1]) {
+		hkCurve(HK.goldLn, 3.4, 4 * f, -22, 17 * f, -22, 19 * f, -33);
+		hkCurve(HK.gold, 2, 4 * f, -22, 17 * f, -22, 19 * f, -33);
+		gqBloom(19 * f, -33, 4.6, "#ffd0de", f * .5);
+		gqBloom(13.6 * f, -17.6, 4.2, GQC.pink, f);
+		line(HK.gold, 1.1, 17.4 * f, -24, 19.4 * f, -12 + up);
+		circ(19.4 * f, -11 + up, 1.8, "#7fd6cf");
+	}
+	gqBloom(.4, -28.4, 10.4, GQC.pink);
+	gqBloom(.4, -28.4, 5, "#ffd0de", .63);
+}
+function gqFairy(p0) {
+	if (p0.k === "roll") return hkRoll({
+		body: "#c6adf0",
+		rim: "#c583b4",
+		trim: "#fff0d8",
+		boot: GQC.pink,
+		bootRim: GQC.pinkLn
+	}, () => {
+		gqHeadBase();
+		rigFaceAt(GQ_FACE, {
+			...p0,
+			blink: true
+		});
+		gqCrown(0);
+	}, () => gqCloud(0, 17, 1.05, "#fff3f8"));
+	const fly = p0.k === "walk", p = fly ? {
+		...p0,
+		step: p0.step.map((q) => ({
+			x: q.x * .25,
+			y: q.y * .3,
+			toe: 0
+		})),
+		bob: Math.sin(p0.wave) * 1.8,
+		sq: 0,
+		lean: .07
+	} : p0, hurt = p.k === "hurt", sw = fly ? Math.sin(p.wave) * 2.6 : p.br * .8;
+	rigUpper(p, 2, () => {
+		g.translate(0, -10);
+		for (const f of [-1, 1]) gqRibbon(f, [
+			0,
+			-9,
+			18,
+			-22,
+			39,
+			-15,
+			26,
+			4
+		], [
+			3,
+			6.4,
+			4.6
+		]);
+	});
+	g.globalAlpha = .85;
+	gqStilt(p, 1, 2);
+	gqStilt(p, 0, 2);
+	g.globalAlpha = 1;
+	gqCloud(0, 32.6 + sw * .3, .92, "#fff3f8");
+	rigUpper(p, 2, () => {
+		g.translate(0, -10);
+		hkBlob(gqSky(2, 24, "#ffb3c9", "#ffd2a8", "#c6adf0"), "#c583b4", -8, 3, -11, 13, -21 + sw * .4, 22, -14, 20.4, -10.6, 25, -5, 21.6, 0, 25.6, 5, 21.6, 10.6, 25, 14, 20.4, 21 + sw * .4, 22, 11, 13, 8, 3);
+		hkBlob("#fff6fa", "", -3.4, 7, -5, 14, -7.6, 21, 0, 23.4, 7.6, 21, 5, 14, 3.4, 7);
+		for (const y of [13.6, 18.4]) hkCurve(HK.gold, 1.3, -6, y, -3, y + 3, 0, y, 3, y + 3, 6, y);
+		hkShape(gqSky(-6, 8, "#fff0d8", "#ffb9cf"), "#c583b4", -6, -5, -9.6, -3, -9, 2, -9.6, 7, -4, 8.4, 4, 8.4, 9.6, 7, 9, 2, 9.6, -3, 6, -5, 3, -7, -3, -7, -6, -5);
+		hkCurve(GQC.purple, 2, -5.6, -5, -1, -1.4, 1.4, 3.6);
+		hkCurve(GQC.purple, 2, 6, -5, 4, -1.4, 1.4, 3.6);
+		hkLimb(HK.gold, HK.goldLn, 3.2, -8.6, 4.8, 0, 6.2, 8.6, 4.8);
+		hkLimb(GQC.purple, GQC.purpleLn, 2.4, .4, 7, -.4, 14, 1 + sw * .4, 19);
+		hkDot(1, 6, 2.6, "#7fd6cf", HK.goldLn);
+		g.save();
+		g.translate(.4, -22 - p.br * .6 + p.lag * .5);
+		gqHeadBase(p.lag);
+		rigFaceAt(GQ_FACE, p);
+		gqCrown(p.lag);
+		g.restore();
+		for (const f of [-1, 1]) {
+			hkBlob(gqSky(-4, 18, "#ffb9cf", "#c6adf0"), "#c583b4", 6 * f, -3, 15 * f, -4, 21 * f, 1, 23 * f, 8, 22 * f, 17 + sw, 14 * f, 15, 10 * f, 6, 7 * f, 4, 6 * f, -3);
+			hkCurve(HK.gold, 1.8, 22.6 * f, 9, 22 * f, 16 + sw, 14.6 * f, 14.6);
+			hkDot(20 * f, hurt ? -5 : 2.4, 3, HK.skin, HK.skinLn);
+		}
+		for (const f of [-1, 1]) {
+			gqRibbon(f, [
+				26,
+				4,
+				23,
+				9,
+				18,
+				6,
+				17,
+				10
+			], [
+				4.6,
+				3.4,
+				3
+			]);
+			gqRibbon(f, [
+				17,
+				10,
+				17,
+				22,
+				30,
+				12 + sw,
+				37,
+				21 + sw
+			], [
+				3,
+				5.6,
+				6.2
+			]);
+			gqRibbon(f, [
+				37,
+				21 + sw,
+				43,
+				29 + sw,
+				47,
+				20 + sw * 1.6,
+				55,
+				25 + sw * 1.8
+			], [
+				6.2,
+				3.8,
+				.3
+			]);
+			hkDot(20 * f, hurt ? -5 : 2.4, 3, HK.skin, HK.skinLn);
+		}
+	});
+	gqCloud(-17, 35.6, .5, "#ffe4ee");
+	gqCloud(18, 36, .46, "#e9e0ff");
+}
+RIG.stilts = {
+	w: 92,
+	h: 144,
+	still: [-70, 41],
+	stride: 84,
+	face: GQ_FACE,
+	draw: gqWhole
+};
+RIG.stilts2 = {
+	w: 124,
+	h: 148,
+	still: [-78, 47],
+	stride: 84,
+	face: GQ_FACE,
+	draw: gqFairy
+};
+
+// src/hero-smith.ts
+var THC = {
+	skin: "#e6a878",
+	skinLn: "#b9784c",
+	hair: "#2a1c1a",
+	ink: "#1f1212",
+	mouth: "#a03a36",
+	vest: "#35506b",
+	vestLn: "#213349",
+	apron: "#9a5a30",
+	apronLn: "#6b3a1c",
+	straw: "#eec463",
+	strawLn: "#ae7f2c",
+	wood: "#8a5430"
+};
+var thKit = rigFaceKit({
+	x: [-6, 9],
+	y: .6,
+	my: 7.6,
+	ink: THC.ink,
+	brow: THC.hair,
+	mouth: THC.mouth,
+	browW: 3.4
+});
+var TH_FACE = {
+	...thKit,
+	eye(k, blink) {
+		if (blink || k !== "bean") return thKit.eye(k, blink);
+		for (const x of [-6, 9]) {
+			ell(x, .8, 2.7, 3, THC.ink);
+			circ(x - .8, -.2, .95, "#fff");
+		}
+	},
+	brow(k) {
+		if (k !== "flat") return thKit.brow(k);
+		line(THC.hair, 3.4, -9.4, -5.6, -3, -5.4);
+		line(THC.hair, 3.4, 5.8, -5.4, 12.2, -5.6);
+	},
+	mouth(k) {
+		if (k !== "open") return thKit.mouth(k);
+		hkBlob(THC.mouth, "", -2.4, 7.4, 2, 8.8, 7, 6, 6, 10.8, 2.6, 11.2, -1, 11.4, -2.4, 7.4);
+	}
+};
+function thHeadBase() {
+	hkDot(-17.4, 1, 3.8, THC.skin, THC.skinLn);
+	hkShape(THC.skin, THC.skinLn, -17, -6, -17.6, 6, -16, 13, -8, 16.6, -2, 18, 8, 18, 13, 16, 19, 12, 20, 5, 19.4, -6, 18, -17, 10, -18, 0, -18, -9, -18, -16.4, -15, -17, -6);
+	hkShape(THC.hair, "", -17.6, -8, -18.4, 6, -15, 15.6, -7, 17.8, -1, 19.6, 8, 19.6, 13, 17.6, 18, 15, 20.4, 9, 19.8, -7, 18, -6, 17.6, 2, 16.6, 8, 12, 13, 7, 17, -2, 16.6, -8, 15, -13, 10, -15.6, 4, -15.6, -1, -16, -5, -17.6, -8);
+	hkBlush(-10.8, 5.6, 2.8, "#d9604a66");
+	hkBlush(13.8, 5.4, 2.2, "#d9604a66");
+	hkShape(THC.hair, "", -18, -5, -20, -20, -6, -22, 2, -22, 14, -22, 21, -16, 19.6, -5, 16, -12, 8, -13, 0, -13, -8, -13, -14, -12, -18, -5);
+}
+function thHat(up) {
+	g.save();
+	g.translate(.6, -12 + up * .5);
+	g.rotate(-.05);
+	hkBlob(THC.straw, THC.strawLn, -25, 0, -18, -4.6, -13, -5, -12, -18, 1, -18, 13.6, -18, 14.6, -5, 20, -4.6, 26, 0, 14, 4.6, 0, 4.2, -14, 4.6, -25, 0);
+	for (const y of [-13.4, -10]) hkCurve(THC.strawLn, .9, -11, y + 1.4, 0, y - 1.6, 12, y + 1.4);
+	for (let i = -5; i <= 5; i++) line(THC.strawLn, .8, i * 4.4, -.4, i * 4.8 + 1.6, 3);
+	hkCurve("#8a2f20", 3.4, -13.4, -5, 0, -2, 15, -5);
+	for (const [x, y, k] of [
+		[
+			-7,
+			-12,
+			1
+		],
+		[
+			-19,
+			-.4,
+			.85
+		],
+		[
+			16,
+			1,
+			.6
+		]
+	]) {
+		ell(x, y, 2.6 * k, 1.9 * k, "#b0742c", .5);
+		ell(x + .3, y, 1.4 * k, .9 * k, "#3a2014", -.6);
+		circ(x - 1.8 * k, y + 1.2 * k, .6 * k, "#3a2014");
+	}
+	g.restore();
+}
+function thLadle(x, y, x2, y2, r) {
+	hkLimb(THC.wood, "#5a3218", 3.4, x, y, x2 - r * .6, y2 + r * .5);
+	line("#4a5258", 4.6, x + (x2 - x) * .72, y + (y2 - y) * .72, x2 - r * .6, y2 + r * .5);
+	hkBlob("#4a5258", "#2a3034", x2 - r, y2 - r * .2, x2 - r * .9, y2 + r, x2, y2 + r, x2 + r * .9, y2 + r, x2 + r, y2 - r * .2);
+	ell(x2, y2 - r * .2, r, r * .46, "#2a3034");
+	ell(x2, y2 - r * .24, r * .84, r * .34, "#ff6a1e");
+	ell(x2 - r * .1, y2 - r * .3, r * .52, r * .2, "#ffd34a");
+	ell(x2 - r * .2, y2 - r * .34, r * .22, r * .1, "#fffbe0");
+	for (const [dx, dy, s] of [
+		[
+			-.5,
+			-1.1,
+			.16
+		],
+		[
+			.2,
+			-1.6,
+			.2
+		],
+		[
+			.8,
+			-1,
+			.13
+		],
+		[
+			1.05,
+			.9,
+			.17
+		]
+	]) {
+		circ(x2 + dx * r, y2 + dy * r, r * s + .6, "#ff7a1e");
+		circ(x2 + dx * r, y2 + dy * r, r * s * .6, "#fff0a0");
+	}
+}
+function thArm(p, i, hx, hy) {
+	const near = i === 0, sx = near ? -9 : 9, sy = 11.6, [ex, ey] = rigJoint(sx, sy, hx, hy, 5.4, near ? -1 : 1);
+	hkLimb(near ? THC.skin : "#d8986a", THC.skinLn, 6.2, sx, sy, ex, ey, hx, hy);
+	ell((sx + ex) / 2, (sy + ey) / 2, 3.8, 3.4, near ? THC.skin : "#d8986a");
+	line("#8a2f20", 6.4, ex + (hx - ex) * .55, ey + (hy - ey) * .55, ex + (hx - ex) * .72, ey + (hy - ey) * .72);
+	hkDot(hx, hy, 3.5, near ? THC.skin : "#d8986a", THC.skinLn);
+}
+function thTorso(vest, vestLn, trim) {
+	hkShape(vest, vestLn, -7, 8, -11, 9, -10, 15, -11, 24, -5, 25.6, 5, 25.6, 11, 24, 10, 15, 11, 9, 7, 8, 3, 6, -3, 6, -7, 8);
+	poly(THC.skin, -4, 7.6, 1, 14, 6, 7.6);
+	line(THC.apronLn, 2, -6, 8, -5.4, 16);
+	line(THC.apronLn, 2, 7, 8, 6.4, 16);
+	hkShape(THC.apron, THC.apronLn, -7.4, 14, -3, 15, 3, 15, 8.4, 14, 10.4, 20, 11.6, 25, 11, 28, 4, 30, -4, 30, -10.6, 28, -10.6, 25, -10, 20, -7.4, 14);
+	hkCurve("#d9a066", .9, -8.4, 25.6, .4, 29, 9.4, 25.6);
+	rect(THC.apronLn, -4.4, 19.4, 9.6, 5.6, 1.6);
+	rect("#b06c3c", -3.6, 20.4, 8, 3.8, 1.2);
+	hkLimb(trim, THC.apronLn, 2.6, -9.6, 17, 0, 18.4, 10, 17);
+	circ(-5.6, 14.8, 1.1, HK.gold);
+	circ(6.6, 14.8, 1.1, HK.gold);
+}
+var thLegs = {
+	hip: 22,
+	pants: "#4a3a36",
+	far: "#3b2e2b",
+	rim: "#2a201e",
+	boot: "#3a2c2a",
+	bootRim: "#20161a",
+	trim: "#b98a5a",
+	wide: 6.6
+};
+var thSteady = (p) => ({
+	...p,
+	bob: p.bob * .5,
+	sq: p.sq * .5,
+	lean: p.lean * .7
+});
+function thRoll(p, o, hat) {
+	hkRoll(o, () => {
+		thHeadBase();
+		rigFaceAt(TH_FACE, {
+			...p,
+			blink: true
+		});
+		hat();
+	});
+}
+function thWhole(p0) {
+	if (p0.k === "roll") return thRoll(p0, {
+		body: THC.vest,
+		rim: THC.vestLn,
+		trim: THC.apron,
+		boot: "#3a2c2a",
+		bootRim: "#20161a"
+	}, () => thHat(0));
+	const p = thSteady(p0), hurt = p.k === "hurt", sw = p.k === "walk" ? p.arm[0] : 0;
+	rigUpper(p, 22, () => thArm(p, 1, 16.4, 17 - p.br * .5));
+	hkLeg(p, 1, thLegs);
+	hkLeg(p, 0, thLegs);
+	rigUpper(p, 22, () => {
+		thTorso(THC.vest, THC.vestLn, "#8a2f20");
+		hkShape(HK.white, HK.whiteLn, -12.6, 9, -10, 6, -5, 7, -4.4, 9, -5.4, 14, -5.8, 18, -5.6, 21, -8, 21.6, -10, 21.6, -12.4, 21, -12, 16, -13.6, 12, -12.6, 9);
+		line("#3f77b8", 1.6, -11.6, 17.4, -6, 17.6);
+		line("#3f77b8", 1, -11.6, 19.4, -6, 19.6);
+		g.save();
+		g.translate(.4, -7 - p.br * .6 + p.lag * .5);
+		if (hurt) g.rotate(-.11);
+		thHeadBase();
+		rigFaceAt(TH_FACE, p);
+		thHat(p.lag);
+		g.restore();
+		thLadle(10, 29, 28.4, -2 - p.br, 8);
+		hkDot(16.4, 17 - p.br * .5, 3.5, THC.skin, THC.skinLn);
+		thArm(p, 0, hurt ? -20 : -14.6 + sw * 6, hurt ? 11 : 21 - p.br * .6 - Math.max(0, sw) * 4);
+	});
+}
+function thBranch(c, w0, w1, p) {
+	const [x0, y0, cx, cy, x1, y1] = p;
+	g.fillStyle = c;
+	for (let i = 0; i <= 48; i++) {
+		const t = i / 48, u = 1 - t;
+		circ(u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1, (w0 + (w1 - w0) * t) / 2, c);
+	}
+}
+function thBurst(x, y, r, seed) {
+	const n = Math.round(r * .9) + 5;
+	for (let j = 0; j < n; j++) {
+		const a = (j + hash(seed, j) * .7) / n * Math.PI * 2, l = r * (.55 + .65 * hash(j, seed + 3)), ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l + l * .22;
+		hkCurve(j % 3 ? "#ffb52e" : "#ff7a1e", 1.3, x + Math.cos(a) * l * .25, y + Math.sin(a) * l * .25, x + Math.cos(a) * l * .75, y + Math.sin(a) * l * .7, ex, ey);
+		circ(ex, ey, .8 + hash(j, seed) * 1.1, j % 2 ? "#fff0a0" : "#ffc23a");
+	}
+	circ(x, y, r * .2, "#fff6c8");
+}
+var TH_BURSTS = [
+	[
+		-2,
+		-48,
+		15
+	],
+	[
+		-33,
+		-35,
+		13
+	],
+	[
+		29,
+		-41,
+		14
+	],
+	[
+		-19,
+		-55,
+		8.6
+	],
+	[
+		14,
+		-59,
+		9.6
+	],
+	[
+		-42,
+		-10,
+		8
+	],
+	[
+		41,
+		-17,
+		9.4
+	],
+	[
+		-14,
+		-28,
+		6
+	],
+	[
+		20,
+		-22,
+		5
+	]
+];
+var TH_GROW = 1.22, TH_BASE = 16;
+var SMITH_TIPS = TH_BURSTS.map(([x, y]) => [x * TH_GROW, TH_BASE + (y - TH_BASE) * TH_GROW]);
+function thTree(sway) {
+	const br = [
+		[
+			0,
+			8,
+			-4,
+			-22,
+			-2,
+			-44
+		],
+		[
+			-1,
+			-10,
+			-18,
+			-18,
+			-31,
+			-34
+		],
+		[
+			1,
+			-16,
+			18,
+			-24,
+			27,
+			-40
+		],
+		[
+			-2,
+			-28,
+			-16,
+			-40,
+			-19,
+			-54
+		],
+		[
+			0,
+			-32,
+			10,
+			-44,
+			13,
+			-58
+		],
+		[
+			-1,
+			0,
+			-24,
+			-2,
+			-40,
+			-10
+		],
+		[
+			1,
+			-2,
+			24,
+			-8,
+			39,
+			-16
+		]
+	];
+	for (const [c, k] of [
+		["#8a3a1a", 1.6],
+		["#e8822a", 1],
+		["#ffd66a", .42]
+	]) br.forEach((b, i) => thBranch(c, (i ? 4.6 : 8.4) * k, 1.2 * k, b));
+	TH_BURSTS.forEach(([x, y, r], i) => thBurst(x + sway * (i % 3 === 0 ? 1 : -.6), y, r, i + 2));
+	for (let i = 0; i < 26; i++) {
+		const x = -46 + hash(i, 71) * 92, y = -56 + hash(i, 72) * 56;
+		circ(x, y, .6 + hash(i, 73) * .9, i % 2 ? "#ffd66a" : "#ff9a2e");
+	}
+}
+function thFireHat(up) {
+	g.save();
+	g.translate(.6, -12 + up * .5);
+	g.rotate(-.05);
+	for (const [x, h, c] of [
+		[
+			-9,
+			9,
+			"#ff6a1e"
+		],
+		[
+			10,
+			8,
+			"#ff6a1e"
+		],
+		[
+			-2,
+			12,
+			"#ff8a2e"
+		],
+		[
+			5,
+			10,
+			"#ffa62e"
+		]
+	]) hkBlob(c, "", x - 6, -13, x - 7, -18 - h * .4, x - 1, -15 - h, x - 1, -18 - h * .3, x + 3, -18, x + 7, -16, x + 6, -12);
+	for (let i = -6; i <= 6; i++) {
+		const x = i * 4.7, y = 5.6 - Math.abs(i) * .5, l = (i % 2 ? 3 : 6) + hash(i + 9, 5) * 2;
+		if (Math.abs(i) < 4) continue;
+		line("#ff9a2e", 1.3, x, y - 2, x, y + l);
+		circ(x, y + l + 1, 1.6, "#ffd34a");
+		circ(x, y + l + .6, .7, "#fffbe0");
+	}
+	hkBlob("#d9952e", "#9a4a14", -29, 0, -20, -5, -13.6, -5.6, -12, -19, 1, -19, 13.6, -19, 15, -5.6, 22, -5, 30, 0, 16, 5.4, 0, 4.6, -15, 5.4, -29, 0);
+	for (const y of [-14, -10.4]) hkCurve("#9a4a14", .9, -11, y + 1.4, 0, y - 1.6, 12, y + 1.4);
+	for (let i = -5; i <= 5; i++) line("#9a4a14", .8, i * 5, -.4, i * 5.4 + 1.6, 3);
+	hkCurve("#ff5a1e", 3.2, -28, .4, -14, 6, 0, 4.8, 15, 6, 29, .4);
+	hkCurve("#ffd34a", 1.3, -28, .4, -14, 6, 0, 4.8, 15, 6, 29, .4);
+	hkCurve("#a8261a", 3.6, -13.6, -5.6, 0, -2.6, 15, -5.6);
+	circ(.8, -4.2, 2.4, HK.gold);
+	g.restore();
+}
+function thBloom(p0) {
+	if (p0.k === "roll") return thRoll(p0, {
+		body: "#8a2418",
+		rim: "#5a140c",
+		trim: HK.gold,
+		boot: "#7a2a1a",
+		bootRim: "#48140c"
+	}, () => thFireHat(0));
+	const p = thSteady(p0), hurt = p.k === "hurt", sw = p.k === "walk" ? p.arm[0] : 0;
+	rigUpper(p, 22, () => {
+		thArm(p, 1, 17, 14 - p.br * .5);
+	});
+	const sway = p.k === "walk" ? Math.sin(p.wave) * 1.6 - p.cape * 3 : 0;
+	rigUpper(p, 22, () => {
+		for (const f of [-1, 1]) {
+			hkBlob("#c5281e", "#7a140c", 7 * f, 8, 17 * f, 11, 21 * f + sway, 27, 17 * f + sway, 25, 16 * f + sway, 32, 12 * f + sway, 27, 8 * f, 31, 5 * f, 20);
+			hkCurve("#ffb52e", 1.8, 10 * f, 11, 17 * f, 16, 19 * f + sway, 24);
+		}
+	});
+	const legs = {
+		...thLegs,
+		pants: "#5a2a20",
+		far: "#48201a",
+		rim: "#30140f",
+		boot: "#7a2a1a",
+		bootRim: "#48140c",
+		trim: HK.gold
+	};
+	hkLeg(p, 1, legs);
+	hkLeg(p, 0, legs);
+	rigUpper(p, 22, () => {
+		thTorso("#8a2418", "#5a140c", HK.gold);
+		hkCurve(HK.gold, 1.8, -10.6, 24, 0, 27, 10.6, 24);
+		hkCurve(HK.gold, 2, -5, 7.6, -3, 11, 1, 14, 4, 11, 6.6, 7.6);
+		g.save();
+		g.translate(.4, -7 - p.br * .6 + p.lag * .5);
+		if (hurt) g.rotate(-.11);
+		thHeadBase();
+		rigFaceAt(TH_FACE, p);
+		thFireHat(p.lag);
+		g.restore();
+		thLadle(8, 30, 31, -5 - p.br, 11.4);
+		hkCurve("#ff8a1e", 3, 36, -12, 46, -24, 40, -36);
+		hkCurve("#ffe27a", 1.3, 36, -12, 46, -24, 40, -36);
+		for (const [x, y, r] of [
+			[
+				46,
+				-20,
+				1.8
+			],
+			[
+				44,
+				-30,
+				1.3
+			],
+			[
+				34,
+				-36,
+				1.6
+			]
+		]) circ(x, y, r, "#ffd34a");
+		hkDot(17, 14 - p.br * .5, 3.6, THC.skin, THC.skinLn);
+		thArm(p, 0, hurt ? -22 : -15 + sw * 6, hurt ? 9 : 20 - p.br * .6 - Math.max(0, sw) * 4);
+	});
+}
+function thBack(p) {
+	if (p.k === "roll") return;
+	const q = g.createRadialGradient(0, -26, 4, 0, -26, 54);
+	q.addColorStop(0, "rgba(255,170,50,.55)");
+	q.addColorStop(1, "rgba(255,120,30,0)");
+	circ(0, -26, 54, q);
+	rigUpper(thSteady(p), 22, () => {
+		g.save();
+		g.translate(0, TH_BASE);
+		g.scale(TH_GROW, TH_GROW);
+		g.translate(0, -TH_BASE);
+		thTree(p.k === "walk" ? Math.sin(p.wave) * 1.2 : p.br * .6);
+		g.restore();
+	});
+}
+RIG.smith = {
+	w: 100,
+	h: 96,
+	still: [-43, 41],
+	stride: 84,
+	face: TH_FACE,
+	draw: thWhole
+};
+RIG.smith2 = {
+	w: 136,
+	h: 176,
+	still: [-88, 41],
+	stride: 84,
+	face: TH_FACE,
+	back: thBack,
+	draw: thBloom
+};
+
+// src/hero-chef.ts
+var CZC = {
+	hair: "#3a2620",
+	ink: "#24141a",
+	mouth: "#b9404a",
+	coatLn: "#d3bfa6",
+	steel: "#565d66",
+	steelLn: "#31363d"
+};
+var czKit = rigFaceKit({
+	x: [-7, 10],
+	y: -.6,
+	my: 10,
+	ink: CZC.ink,
+	brow: CZC.hair,
+	mouth: CZC.mouth,
+	browW: 2.6
+});
+function czStache(y) {
+	for (const f of [-1, 1]) {
+		const x = 1.5;
+		hkBlob(CZC.hair, "", x, y - 1.6, x + 4 * f, y - 4, x + 9 * f, y - .6, x + 13 * f, y - 1, x + 14.4 * f, y - 6, x + 17 * f, y - 1, x + 13 * f, y + 3.4, x + 7 * f, y + 2.6, x + 3 * f, y + 2, x, y + .6);
+	}
+}
+var CZ_FACE = {
+	...czKit,
+	eye(k, blink) {
+		if (blink || k !== "bean") return czKit.eye(k, blink);
+		ell(-7, -.6, 2.9, 3.3, CZC.ink);
+		circ(-7.8, -1.8, 1, "#fff");
+		hkCurve(CZC.ink, 2.2, 6.8, .4, 10, -4, 13.2, .4);
+	},
+	brow(k) {
+		if (k !== "flat") return czKit.brow(k);
+		hkCurve(CZC.hair, 2.8, -11, -7.4, -7.4, -9.6, -3.4, -8);
+		hkCurve(CZC.hair, 2.8, 6, -9.4, 10, -12.6, 14.4, -9);
+	},
+	mouth(k) {
+		if (k === "open") hkBlob(CZC.mouth, "", -3, 9.6, 1.5, 11, 6, 9.6, 5.4, 15, 1.5, 15, -2.4, 15, -3, 9.6);
+		else {
+			g.save();
+			g.translate(0, .8);
+			czKit.mouth(k);
+			g.restore();
+		}
+		czStache(7.6);
+	}
+};
+function czHeadBase() {
+	ell(1.2, 14.4, 15, 8, HK.skinLn);
+	ell(1.2, 14, 14.2, 7.4, HK.skin);
+	for (const f of [-1, 1]) hkDot(1 + 21 * f, 0, 4.2, HK.skin, HK.skinLn);
+	for (const f of [-1, 1]) ell(1 + 19 * f, -6, 4.6, 8, CZC.hair);
+	hkShape(HK.skin, HK.skinLn, -19.4, -4, -22, 8, -13, 16.4, 1, 16.4, 15, 16.4, 24, 8, 21.6, -4, 20, -15, 12, -18, 1, -18, -10, -18, -18, -15, -19.4, -4);
+	ell(-12.4, 5.6, 5, 3.6, "#ff6f7680");
+	ell(15.2, 5.4, 4.2, 3.6, "#ff6f7680");
+	ell(1.6, 4, 2.8, 2.2, "#f5b394");
+}
+function czHat(up) {
+	g.save();
+	g.translate(.6, -15 + up * .5);
+	g.rotate(.13);
+	const puffs = [
+		[
+			-10.4,
+			-13 + up * .4,
+			8.4
+		],
+		[
+			.6,
+			-18 + up * .6,
+			10.4
+		],
+		[
+			11.4,
+			-13 + up * .4,
+			8
+		]
+	];
+	for (const [x, y, r] of puffs) circ(x, y, r + 1.1, CZC.coatLn);
+	hkShape(HK.white, CZC.coatLn, -13, 0, -14, -6, -16, -12, -8, -13, -2, -15, 8, -15, 14, -12, 16, -8, 13, -3, 13, 0, 4, 2, -5, 2, -13, 0);
+	for (const [x, y, r] of puffs) circ(x, y, r, HK.white);
+	for (const x of [
+		-7,
+		.6,
+		8
+	]) hkCurve("#e6d6c2", 1.3, x, -3.4, x - 1.6, -8, x - .6, -12);
+	hkShape(HK.white, CZC.coatLn, -13.6, -3.4, -5, -1.6, 5, -1.6, 13.6, -3.4, 14, 0, 14, 1, 13.4, 3, 5, 4.8, -5, 4.8, -13.4, 3, -14, 1, -14, 0, -13.6, -3.4);
+	g.restore();
+}
+function czFu(x, y, s, c = "#ffe27a") {
+	g.fillStyle = c;
+	g.font = `bold ${s}px "Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.textBaseline = "middle";
+	g.fillText("福", x, y);
+}
+var czDecal = (c) => ({
+	w: 16,
+	h: 16,
+	draw: () => czFu(0, .4, 10, c)
+});
+var CZ_FU = czDecal("#ffe27a"), CZ_FU2 = czDecal("#b81f2c");
+function czFuAt(x, y, d) {
+	g.save();
+	g.translate(x, y);
+	rigDecalAt(d);
+	g.restore();
+}
+function czWaddle(p, k, fn) {
+	g.save();
+	g.translate(0, 34);
+	g.rotate(p.k === "walk" ? Math.sin(p.wave) * k : p.k === "hurt" ? -.1 : 0);
+	g.translate(0, -34);
+	fn();
+	g.restore();
+}
+function czRoll(p, o, hat) {
+	hkRoll(o, () => {
+		czHeadBase();
+		rigFaceAt(CZ_FACE, {
+			...p,
+			blink: true
+		});
+		hat();
+	});
+}
+function czWok(x, y, up, body, rim, food) {
+	hkLimb("#8a5430", "#5a3218", 3.6, x, y, x + 7, y - 1.4);
+	const cx = x + 17.6, cy = y - 3;
+	hkBlob(body, rim, cx - 12, cy, cx - 10, cy + 10, cx, cy + 10.4, cx + 10, cy + 10, cx + 12, cy);
+	ell(cx, cy, 12, 4, rim);
+	ell(cx, cy - .2, 10.4, 2.9, body);
+	if (!food) return;
+	for (const [dx, dy, r, c] of [
+		[
+			-6,
+			-7,
+			2.6,
+			"#ff8a3a"
+		],
+		[
+			0,
+			-11,
+			2.2,
+			"#4fb05a"
+		],
+		[
+			6,
+			-7.6,
+			2.4,
+			"#ffd34a"
+		],
+		[
+			2,
+			-4,
+			2,
+			"#e2473c"
+		]
+	]) hkDot(cx + dx, cy + dy - up, r, c, "#8a4a20");
+}
+function czArm(p, i, hx, hy, c, ln, cuff) {
+	const near = i === 0, sx = near ? -11.4 : 11.4, sy = 13, [ex, ey] = rigJoint(sx, sy, hx, hy, 4.4, near ? -1 : 1);
+	hkLimb(c, ln, 7.6, sx, sy, ex, ey, hx, hy);
+	line(cuff, 7.8, ex + (hx - ex) * .5, ey + (hy - ey) * .5, ex + (hx - ex) * .72, ey + (hy - ey) * .72);
+	hkDot(hx, hy, 3.8, HK.skin, HK.skinLn);
+}
+var czLegs = {
+	hip: 24,
+	pants: "#4d5670",
+	far: "#404860",
+	rim: "#2e3448",
+	boot: "#3a2c30",
+	bootRim: "#20161a",
+	trim: "#b98a5a",
+	wide: 8,
+	w: 8.4
+};
+var czJiggle = (p) => p.k === "walk" ? Math.sin(p.wave * 2) * .9 : p.br * .7;
+function czWhole(p) {
+	if (p.k === "roll") return czRoll(p, {
+		body: HK.white,
+		rim: CZC.coatLn,
+		trim: HK.red,
+		boot: "#3a2c30",
+		bootRim: "#20161a"
+	}, () => czHat(0));
+	czWaddle(p, .055, () => czStand(p));
+}
+function czStand(p) {
+	const sw = p.k === "walk" ? p.arm[0] : 0, hurt = p.k === "hurt", j = czJiggle(p);
+	rigUpper(p, 24, () => czArm(p, 1, 17.4, 19 - p.br * .5, "#f1e6d6", CZC.coatLn, HK.red));
+	hkLeg(p, 1, czLegs);
+	hkLeg(p, 0, czLegs);
+	rigUpper(p, 24, () => {
+		hkShape(HK.white, CZC.coatLn, -8, 8, -14, 9, -16 - j, 18, -14 - j, 24, -10, 30, 10, 30, 14 + j, 24, 16 + j, 18, 14, 9, 8, 8, 3, 7, -3, 7, -8, 8);
+		for (const y of [12, 16.4]) {
+			line(HK.redLn, 1.3, -10.6, y, -6.6, y);
+			circ(-8.6, y, 1.3, HK.red);
+		}
+		hkShape(HK.red, HK.redLn, -7, 12, -2, 13.4, 4, 13.4, 9, 12, 12 + j, 20, 12 + j, 28, 8, 29.6, 3, 31, -2, 31, -7, 29.6, -11 - j, 28, -10 - j, 20, -7, 12);
+		hkCurve(HK.gold, 1.2, -9 - j, 26.6, 1, 30.6, 11 + j, 26.6);
+		ell(1, 21.4, 6.6, 6.2, "#b81f2c");
+		czFuAt(1, 21.4, CZ_FU);
+		g.save();
+		g.translate(0, -8 - p.br * .6 + p.lag * .5);
+		czHeadBase();
+		rigFaceAt(CZ_FACE, p);
+		czHat(p.lag);
+		g.restore();
+		czWok(13, 21 - p.br * .5, p.k === "walk" ? Math.abs(Math.sin(p.wave)) * 3 : p.br, CZC.steel, CZC.steelLn, true);
+		hkDot(15.4, 20.6 - p.br * .5, 3.8, HK.skin, HK.skinLn);
+		czArm(p, 0, hurt ? -23 : -18 + sw * 5, hurt ? 11 : 22 - p.br * .6 - Math.max(0, sw) * 3, HK.white, CZC.coatLn, HK.red);
+	});
+}
+function czCloudFire(sway) {
+	const tongue = (x, y, a, l, w, c) => {
+		g.save();
+		g.translate(x, y);
+		g.rotate(a);
+		hkBlob(c, "", -w, 0, -w * 1.1, -l * .5, w * .5 + sway, -l, -w * .1, -l * .45, w, -l * .55, w * 1.3, -l * .2, w, 0);
+		g.restore();
+	};
+	const at = [
+		[
+			-30,
+			16,
+			-1.5,
+			16
+		],
+		[
+			-33,
+			-2,
+			-1.05,
+			20
+		],
+		[
+			-28,
+			-20,
+			-.7,
+			21
+		],
+		[
+			-15,
+			-33,
+			-.35,
+			18
+		],
+		[
+			2,
+			-37,
+			.05,
+			16
+		],
+		[
+			19,
+			-32,
+			.45,
+			18
+		],
+		[
+			31,
+			-19,
+			.8,
+			21
+		],
+		[
+			34,
+			-1,
+			1.15,
+			20
+		],
+		[
+			30,
+			17,
+			1.55,
+			16
+		]
+	];
+	for (const [x, y, a, l] of at) tongue(x, y, a, l, 8, "#e8432a");
+	for (const [x, y, r] of [
+		[
+			-28,
+			14,
+			10
+		],
+		[
+			-31,
+			-3,
+			11
+		],
+		[
+			-25,
+			-18,
+			11.6
+		],
+		[
+			-12,
+			-29,
+			11
+		],
+		[
+			4,
+			-32,
+			11
+		],
+		[
+			19,
+			-27,
+			11.6
+		],
+		[
+			30,
+			-14,
+			11
+		],
+		[
+			31,
+			3,
+			10.6
+		],
+		[
+			27,
+			17,
+			9
+		]
+	]) {
+		circ(x, y, r, "#f4642a");
+		circ(x * .94, y * .94 + .6, r * .66, "#ff962e");
+		swirl("#ffd766", 1.8, x * .99, y * .99, r * .52, x < 0 ? -1 : 1);
+	}
+	for (const [x, y, a, l] of at) tongue(x * .95, y * .95, a, l * .6, 4, "#ffb52e");
+}
+function czGodHat(up) {
+	g.save();
+	g.translate(.6, -15 + up * .4);
+	for (const f of [-1, 1]) {
+		g.save();
+		g.translate(12 * f, -5);
+		g.scale(f, 1);
+		g.rotate(-up * .05);
+		hkBlob(HK.red, HK.redLn, 0, -3, 9, -3, 16, -7, 21, -13, 26, -12, 25, -6, 29, -6, 26, 4, 15, 5, 7, 5, 0, 3);
+		hkBlob("#ffb52e", "", 5, 0, 13, -.4, 19, -6, 23, -9, 21, -3, 19, 2, 11, 2.4);
+		circ(3, 0, 2.4, HK.gold);
+		g.restore();
+	}
+	hkShape(HK.red, HK.redLn, -13, 0, -15, -14, -8, -19, 0, -19, 8, -19, 15, -14, 13, 0, 4, 2.6, -4, 2.6, -13, 0);
+	hkCurve(HK.gold, 2.2, -12, -10, 0, -15.4, 12, -10);
+	hkShape(HK.gold, HK.goldLn, -15, -3.4, -5, -.6, 5, -.6, 15, -3.4, 15.4, -1, 15.4, 1, 15, 3, 5, 6, -5, 6, -15, 3, -15.4, 1, -15.4, -1, -15, -3.4);
+	hkDot(0, 1.4, 3.4, "#3fc2a8", HK.goldLn);
+	circ(-1, .4, 1.1, "#fff");
+	hkDot(0, -13.4, 2.6, HK.gold, HK.goldLn);
+	g.restore();
+}
+function czGod(p) {
+	if (p.k === "roll") return czRoll(p, {
+		body: HK.red,
+		rim: HK.redLn,
+		trim: HK.gold,
+		boot: "#35282c",
+		bootRim: "#1c1215"
+	}, () => czGodHat(0));
+	czWaddle(p, .045, () => czGodStand(p));
+}
+function czGodStand(p) {
+	const sw = p.k === "walk" ? p.arm[0] : 0, hurt = p.k === "hurt", j = czJiggle(p), legs = {
+		...czLegs,
+		pants: "#8f1c28",
+		far: "#741520",
+		rim: "#5a0f18",
+		boot: "#35282c",
+		bootRim: "#1c1215",
+		trim: HK.gold
+	};
+	rigUpper(p, 24, () => czArm(p, 1, 19, 14 - p.br * .5, "#b8252f", HK.redLn, HK.gold));
+	hkLeg(p, 1, legs);
+	hkLeg(p, 0, legs);
+	rigUpper(p, 24, () => {
+		hkShape(HK.red, HK.redLn, -8, 8, -15, 9, -17 - j, 18, -15.6 - j, 26, -14, 32, 14, 32, 15.6 + j, 26, 17 + j, 18, 15, 9, 8, 8, 3, 7, -3, 7, -8, 8);
+		hkCurve(HK.gold, 2.8, -14, 30, 0, 34, 14, 30);
+		for (const x of [
+			-9.4,
+			-3.2,
+			3.2,
+			9.4
+		]) arc(HK.gold, 1.3, x, 29, 2.8, 3.3, 6.1);
+		hkBlob(HK.gold, HK.goldLn, -6.4, 17, 1, 18.4, 8.4, 17, 9.4, 27.4, 1, 28.8, -7.4, 27.4, -6.4, 17);
+		czFuAt(1, 22.6, CZ_FU2);
+		for (const f of [-1, 1]) {
+			hkLimb(HK.gold, HK.goldLn, 3.6, f * (15 + j) + 1, 23.6, f * 8 + 1, 25.4);
+			circ(f * 11.6 + 1, 24.6, 1.7, "#3fc2a8");
+		}
+		g.save();
+		g.translate(0, -8 - p.br * .6 + p.lag * .5);
+		hkBlob(CZC.hair, "", -9, 16, -8, 22, 1.4, 25.4, 10.6, 22, 11.4, 16, 1.2, 20, -9, 16);
+		czHeadBase();
+		rigFaceAt(CZ_FACE, p);
+		czGodHat(p.lag);
+		g.restore();
+		czWok(14, 17 - p.br * .5, 0, HK.gold, HK.goldLn, false);
+		ell(31.6, 14 - p.br * .5, 8, 2, "#ff8a2e");
+		ell(30, 13.6 - p.br * .5, 3.6, 1.1, "#ffe27a");
+		hkDot(16.4, 16.4 - p.br * .5, 3.8, HK.skin, HK.skinLn);
+		const hx = hurt ? -23 : -20 + sw * 4, hy = hurt ? 9 : 17 - p.br * .6 - Math.max(0, sw) * 3;
+		hkLimb(HK.gold, HK.goldLn, 3, hx + 2, hy + 7, hx - 3.4, hy - 12);
+		hkDot(hx - 5, hy - 17, 5.4, HK.gold, HK.goldLn);
+		circ(hx - 5, hy - 17, 3, "#e79a1c");
+		circ(hx - 6.4, hy - 18.6, 1.2, "#fff3c4");
+		czArm(p, 0, hx, hy, HK.red, HK.redLn, HK.gold);
+	});
+}
+function czBack(p) {
+	if (p.k === "roll") return;
+	rigUpper(p, 24, () => czCloudFire(p.k === "walk" ? Math.sin(p.wave) * 2.4 : p.br * 1.2));
+}
+RIG.chef = {
+	w: 100,
+	h: 104,
+	still: [-58, 41],
+	stride: 84,
+	face: CZ_FACE,
+	decal: CZ_FU,
+	draw: czWhole
+};
+RIG.chef2 = {
+	w: 112,
+	h: 120,
+	still: [-56, 41],
+	stride: 84,
+	face: CZ_FACE,
+	decal: CZ_FU2,
+	back: czBack,
+	draw: czGod
+};
+
 // src/sprites-hero.ts
 var face = (skin = "#f7cfa8") => {
 	circ(0, -4, 13, skin);
@@ -6369,47 +8302,18 @@ var lionHat = () => {
 	circ(-16, -25, 4, GOLD);
 	circ(16, -25, 4, GOLD);
 };
-var rigPair = (k) => ["stand", "walk"].map((p) => sprite(RIG[k].w, RIG[k].h, () => RIG[k].draw(heroPose(p))));
+var rigPair = (k) => ["stand", "walk"].map((p) => rigSprite(k, () => heroPose(p)));
 var two = (fn) => [0, 1].map((f) => sprite(52, 78, () => fn(f ? 3 : -3)));
 Object.assign(SP, {
 	lion: rigPair("lion"),
-	dragon: two((k) => {
-		body$1(k, "#2f9e8f", "#f0b429");
-		face();
-		g.fillStyle = "#1d7568";
-		g.beginPath();
-		g.arc(0, -10, 15, Math.PI, 0);
-		g.fill();
-		rect("#1d7568", -15, -11, 30, 4);
-		poly(GOLD, -12, -18, -20, -33, -5, -23);
-		poly(GOLD, 12, -18, 20, -33, 5, -23);
-		for (let i = -2; i < 3; i++) circ(i * 6, -23 + Math.abs(i) * 2, 3, "#59c9a5");
-		circ(0, -15, 3.5, RED);
-	}),
-	stilts: two((k) => {
-		line("#8a4b2a", 4, -6, 18, -7 + k, 37);
-		line("#8a4b2a", 4, 6, 18, 7 + k, 37);
-		rect("#8a4b2a", -11 + k, 34, 9, 4, 1);
-		rect("#8a4b2a", 3 + k, 34, 9, 4, 1);
-		g.save();
-		g.translate(0, -8);
-		body$1(0, "#7d4ea3", "#e58a96", "#fff");
-		face();
-		rect(INK, -14, -17, 28, 5, 2);
-		poly(INK, -10, -17, -7, -28, 7, -28, 10, -17);
-		circ(0, -20, 3, GOLD);
-		circ(13, -22, 4, "#e5566a");
-		g.restore();
-	}),
-	smith: two((k) => {
-		body$1(k, "#6b4a34", "#3f5560");
-		rect("#3a2a22", -8, 10, 16, 16, 3);
-		face("#e0a57a");
-		poly("#e0b45c", -22, -10, 0, -27, 22, -10);
-		line("#a8783a", 2, -19, -11, 19, -11);
-		line("#a8783a", 1.5, -9, -14, 0, -25, 9, -14);
-		line("#6b4a34", 2.2, -4, 3, 4, 3);
-	})
+	dragon: rigPair("dragon"),
+	stilts: rigPair("stilts"),
+	smith: rigPair("smith"),
+	chef: rigPair("chef"),
+	dragon2: rigPair("dragon2"),
+	stilts2: rigPair("stilts2"),
+	smith2: rigPair("smith2"),
+	chef2: rigPair("chef2")
 });
 
 // src/sprites-roles.ts
@@ -6463,59 +8367,7 @@ var cubArt = (k, scared = false) => {
 	circ(0, 13, 3.6, GOLD);
 	circ(0, 14, 1.1, INK);
 };
-var chefArt = (k) => {
-	body$1(k, "#fff", RED, "#3f5560");
-	rect(RED, -8, 12, 16, 15, 3);
-	circ(-4, 10, 1.4, GOLD);
-	circ(4, 10, 1.4, GOLD);
-	face("#f7cfa8");
-	line(INK, 2.6, -1, 2, -7, 3.6);
-	line(INK, 2.6, 1, 2, 7, 3.6);
-	for (const [x, y, r] of [
-		[
-			-9,
-			-26,
-			8
-		],
-		[
-			9,
-			-26,
-			8
-		],
-		[
-			0,
-			-30,
-			9
-		]
-	]) circ(x, y, r, "#fff");
-	rect("#fff", -13, -25, 26, 12, 2);
-	rect(RED, -14, -16, 28, 5, 2);
-	line("#d8cdbb", 1.6, -5, -26, -5, -19);
-	line("#d8cdbb", 1.6, 5, -26, 5, -19);
-	line("#8a4b2a", 3, 18, 20 + k, 22, 2 + k);
-	circ(22, 0 + k, 5, "#8d9aa0");
-	circ(22, 0 + k, 2.8, "#59666b");
-};
 Object.assign(SP, {
-	dragon2: two((k) => {
-		body$1(k, RED, GOLD, "#7a0f18");
-		line("#ffe08a", 2, -9, 12, 9, 12);
-		face();
-		g.fillStyle = GOLD;
-		g.beginPath();
-		g.arc(0, -10, 16, Math.PI, 0);
-		g.fill();
-		rect("#c9252d", -16, -11, 32, 4);
-		for (const f of [-1, 1]) {
-			line("#a86a10", 5, 9 * f, -20, 17 * f, -35);
-			line("#ffe08a", 2.6, 9 * f, -20, 17 * f, -35);
-			line("#ffe08a", 2.6, 13 * f, -28, 22 * f, -29);
-		}
-		for (let i = -2; i < 3; i++) poly(i % 2 ? RED : "#ff8a2e", i * 6 - 4, -23, i * 6, -33 + Math.abs(i) * 3, i * 6 + 4, -23);
-		circ(0, -16, 5, "#fff6d8");
-		circ(0, -16, 2.6, RED);
-	}),
-	chef: two(chefArt),
 	cub: two((k) => cubArt(k)),
 	cubJ: two((k) => cubArt(k, true)),
 	ing_meat: sprite(30, 26, () => {
@@ -6602,11 +8454,6 @@ Object.assign(SP, {
 		ell(0, 6, 20, 3, "#f0b429");
 	}, 2)
 });
-var drgTail = sprite(34, 26, () => {
-	poly("#f0b429", -4, -9, 16, -12, 6, -2, 17, 1, 5, 4, 14, 12, -5, 9);
-	ell(-6, 0, 8, 8, "#2f9e8f");
-	swirl("#59c9a5", 1.8, -6, 0, 4);
-}, 2);
 var drgPaper = sprite(26, 26, () => {
 	circ(0, 0, 11, "#e8453c");
 	poly("#ffd873", -3, -10, 4, 0, -3, 10, -8, 0);
@@ -6621,8 +8468,8 @@ var MORPH = {
 		need: 1850
 	},
 	stilts: {
-		n: "踩云仙人",
-		hi: "踩云仙人下凡！",
+		n: "彩云仙人",
+		hi: "彩云仙人下凡！",
 		need: 285
 	},
 	smith: {
@@ -25498,6 +27345,16 @@ function bigArt(s, px, shade = "") {
 		o.drawImage(p, 0, 0);
 		bigFree(p);
 	} else o.drawImage(base, 0, 0);
+	if (s.back && !shade) {
+		const b = bigOn(out.width, out.height, 1, () => {
+			g.setTransform(k, 0, 0, k, out.width / 2, out.height / 2);
+			s.back();
+		});
+		o.globalCompositeOperation = "destination-over";
+		o.drawImage(b, 0, 0);
+		o.globalCompositeOperation = "source-over";
+		bigFree(b);
+	}
 	bigFree(base);
 	return out;
 }
@@ -31824,7 +33681,7 @@ var TOUR = [
 			evo: { cracker: 1 }
 		}),
 		role("lion", "变身金狮王，翻滚试试", "morph"),
-		role("stilts", "变身踩云仙人，多走走", "morph"),
+		role("stilts", "变身彩云仙人，多走走", "morph"),
 		role("smith", "变身火树银花，看铁花", "morph", { wp: {
 			ironI: 5,
 			cracker: 4
@@ -35347,81 +37204,6 @@ var stiltsBloom = (x, y, r, rot = 0) => {
 	circ(x, y, r * .3, "#ffe9a8");
 	circ(x, y, r * .13, STC.rose);
 };
-var stiltsArt = (k) => {
-	g.save();
-	g.translate(0, -7);
-	arc(GOLD, 2.6, 0, -16, 24, Math.PI * .86, Math.PI * 2.14);
-	arc(STC.gold2, 1.2, 0, -16, 20.5, Math.PI * .9, Math.PI * 2.1);
-	for (let i = 0; i < 7; i++) {
-		const a = Math.PI * (1.02 + i / 6 * .96);
-		circ(Math.cos(a) * 24, -16 + Math.sin(a) * 24, i % 2 ? 2 : 2.8, i % 2 ? STC.teal : STC.pink);
-	}
-	poly(INK, -14, -14, 14, -14, 16, 8, 10, 13, -10, 13, -16, 8);
-	for (const f of [-1, 1]) {
-		const c = f < 0 ? STC.teal : STC.rose;
-		g.lineCap = "round";
-		for (const [w, col] of [[6, c], [1.6, "#ffffffaa"]]) {
-			g.strokeStyle = col;
-			g.lineWidth = w;
-			g.beginPath();
-			g.moveTo(9 * f, -4);
-			g.bezierCurveTo(30 * f, -26, 40 * f, -4, 31 * f, 6);
-			g.bezierCurveTo(24 * f, 14, 34 * f, 20, 41 * f, 14 + k * .6);
-			g.stroke();
-		}
-	}
-	g.restore();
-	for (const f of [-1, 1]) {
-		line("#b06f12", 5.4, 6 * f, 8, 8 * f + k, 31);
-		line("#ffd45e", 3, 6 * f, 8, 8 * f + k, 31);
-		line("#b06f12", 1.6, 4.5 * f + k * .5, 21, 10 * f + k * .5, 21);
-	}
-	stiltsCloud(-14 + k, 33, .82);
-	stiltsCloud(14 + k, 33, .82, -1);
-	g.save();
-	g.translate(0, -7);
-	poly(STC.deep, -8, 2, 8, 2, 19 + k, 21, 9, 24, 0, 21, -9, 24, -19 + k, 21);
-	poly(STC.lilac, -7, 2, 7, 2, 14 + k, 18, 6, 21, 0, 17, -6, 21, -14 + k, 18);
-	poly("#fff", -4, 4, 4, 4, 5 + k * .6, 19, 0, 22, -5 + k * .6, 19);
-	line(GOLD, 1.7, -19 + k, 21, -9, 24, 0, 21, 9, 24, 19 + k, 21);
-	for (const f of [-1, 1]) {
-		const s = f * k * .7;
-		poly(STC.rose, 6 * f, -1, 12 * f, 0, 27 * f, 8 + s, 24 * f, 23 + s, 13 * f, 14 + s);
-		poly(STC.pink, 6 * f, -1, 12 * f, 0, 27 * f, 8 + s, 20 * f, 16 + s, 11 * f, 9 + s);
-		line(GOLD, 2, 27 * f, 8 + s, 24 * f, 23 + s, 13 * f, 14 + s);
-		circ(22 * f, 12 + s, 3, "#f7cfa8");
-	}
-	rect(STC.pink, -9, -3, 18, 13, 5);
-	poly("#fff", -6, -3, 6, -3, 0, 7);
-	poly(STC.teal, -9, 7, 9, 7, 9, 11, -9, 11);
-	circ(0, 9, 2.8, GOLD);
-	line(STC.teal, 2.4, 0, 11, -2 + k * .4, 20);
-	g.save();
-	g.translate(0, -12);
-	face("#fbd9bd");
-	poly(INK, -14, -5, -13, -13, 0, -19, 13, -13, 14, -5, 8, -11, 0, -13, -8, -11);
-	ell(0, -9.4, 1.4, 2.6, "#e0395f");
-	rect(GOLD, -10, -20, 20, 5, 2);
-	for (const [x, h] of [
-		[-8, 8],
-		[8, 8],
-		[-4.5, 13],
-		[4.5, 13],
-		[0, 19]
-	]) poly(x ? GOLD : STC.gold2, x - 3.6, -19, x * 1.35 - 1, -20 - h, x * 1.35 + 1, -20 - h, x + 3.6, -19);
-	circ(0, -26, 3.2, STC.rose);
-	circ(-.9, -27, 1, "#fff");
-	circ(0, -40, 2.4, STC.teal);
-	for (const f of [-1, 1]) {
-		line(GOLD, 2, 9 * f, -18, 18 * f, -21);
-		circ(18 * f, -21, 2.2, STC.pink);
-		line(STC.teal, 1.5, 18 * f, -19, 18 * f + k * .3, -10);
-		circ(18 * f + k * .3, -9, 1.7, GOLD);
-	}
-	g.restore();
-	g.restore();
-};
-SP.stilts2 = [0, 1].map((f) => sprite(92, 126, () => stiltsArt(f ? 2.5 : -2.5)));
 var stiltsTex = [texOf(76, 56, 2, () => {
 	ell(0, 10, 32, 13, "#ffd3e233");
 	stiltsCloud(0, 4, 1.2);
@@ -35531,8 +37313,8 @@ function stiltsGround(m, sz) {
 		g.globalAlpha = 1;
 	}
 	if (o.rib) {
-		stiltsRibbon(o.rib[0], P.x - 9 * sz, P.y - 12 * sz, STC.teal, 0, sz);
-		stiltsRibbon(o.rib[1], P.x + 9 * sz, P.y - 12 * sz, STC.rose, 1, sz);
+		stiltsRibbon(o.rib[0], P.x - 20 * sz, P.y - 6 * sz, STC.lilac, 0, sz);
+		stiltsRibbon(o.rib[1], P.x + 20 * sz, P.y - 6 * sz, STC.lilac, 1, sz);
 	}
 }
 function stiltsTop(m, sz) {
@@ -35672,118 +37454,6 @@ function treeSparks(tips, by, sz, emit) {
 }
 
 // src/morph-smith-draw.ts
-var SMT_BR = [
-	[
-		5,
-		6,
-		16,
-		-14,
-		19,
-		-40
-	],
-	[
-		15,
-		-12,
-		26,
-		-22,
-		33,
-		-35
-	],
-	[
-		11,
-		-3,
-		25,
-		-6,
-		37,
-		-17
-	],
-	[
-		18,
-		-5,
-		28,
-		0,
-		37,
-		-2
-	],
-	[
-		17,
-		-26,
-		10,
-		-36,
-		10,
-		-50
-	],
-	[
-		18,
-		-34,
-		26,
-		-42,
-		27,
-		-51
-	]
-];
-var SMT_TIP = SMT_BR.flatMap(([, , , , x, y]) => [[x, y], [-x, y]]);
-var smithTree = () => {
-	for (const [c, w] of [
-		["#a8481a", 5],
-		["#f0a02e", 3],
-		["#ffe9a0", 1.1]
-	]) for (const f of [-1, 1]) SMT_BR.forEach(([a, b, x, y, u, v], i) => {
-		g.strokeStyle = c;
-		g.lineWidth = w * (i ? .72 : 1);
-		g.lineCap = "round";
-		g.beginPath();
-		g.moveTo(a * f, b);
-		g.quadraticCurveTo(x * f, y, u * f, v);
-		g.stroke();
-	});
-	for (const f of [-1, 1]) SMT_BR.forEach(([, , , , x, y], i) => {
-		circ(x * f, y, 4.4, "#e8661a");
-		for (let j = 0; j < 9; j++) {
-			const a = j / 9 * TAU + i, r = j % 2 ? 5.4 : 8, c = Math.cos(a), d = Math.sin(a);
-			line("#ffb52e", 1.5, x * f, y, x * f + c * r, y + d * r);
-			circ(x * f + c * r, y + d * r, j % 2 ? 1 : 1.5, j % 2 ? "#ff7a1e" : "#fff0a0");
-		}
-		circ(x * f, y, 2.8, "#fff3b8");
-	});
-};
-var smithArt = (k) => {
-	smithTree();
-	body$1(k, "#8f2a1c", "#5a1a16", "#2a1c1a");
-	rect("#2b1a18", -9, 9, 18, 19, 3);
-	for (let i = 0; i < 10; i++) {
-		const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 4.8 : 7.2, x = Math.cos(a) * r, y = 19 + Math.sin(a) * r;
-		line(i % 2 ? "#ff7a1e" : "#ffc04a", 1.5, Math.cos(a) * 2.4, 19 + Math.sin(a) * 2.4, x, y);
-		circ(x, y, i % 2 ? .9 : 1.3, "#fff0a0");
-	}
-	circ(0, 19, 2, "#fff3b8");
-	rect(GOLD, -11, 7.6, 22, 2.6, 1);
-	line("#5a2a1c", 5, 14, 27 + k, 27, -20 + k);
-	line("#d9542a", 2.4, 14, 27 + k, 27, -20 + k);
-	circ(17, 17 + k, 3.8, "#e0a57a");
-	ell(29, -24 + k, 11, 8, "#a82a12", -.25);
-	ell(29, -26 + k, 9.4, 5.6, "#ff7a1e", -.25);
-	ell(28.6, -26.6 + k, 6.4, 3.4, "#ffe27a", -.25);
-	ell(27.6, -27 + k, 3, 1.5, "#fffbe6", -.25);
-	face("#e8ab7c");
-	line("#5a2418", 2.6, -6, 3.6, 0, 2.4, 6, 3.6);
-	line("#5a2418", 2, -9, -8, -3, -7);
-	line("#5a2418", 2, 9, -8, 3, -7);
-	poly("#a3151c", -25, -9, 0, -30, 25, -9);
-	poly(RED, -25, -9, 0, -30, 9, -9);
-	poly("#e8452e", -14, -9, 0, -30, 0, -9);
-	for (const x of [
-		-15,
-		-5,
-		5,
-		15
-	]) line("#ffb63e", 1.3, x, -11, x * .12, -28);
-	line("#a86a10", 5.4, -25, -9, 25, -9);
-	line("#ffd35e", 3, -25, -9, 25, -9);
-	circ(0, -30, 4, GOLD);
-	circ(-1, -31, 1.4, "#fff6c8");
-};
-SP.smith2 = [0, 1].map((f) => sprite(96, 124, () => smithArt(f ? 3 : -3), 1.8));
 var smithGlow = (rgb, a) => texOf(128, 128, 1, () => {
 	const l = g.createRadialGradient(0, 0, 0, 0, 0, 64);
 	l.addColorStop(0, `rgba(${rgb},${a})`);
@@ -35857,7 +37527,7 @@ function smithShow(s, low) {
 	g.save();
 	g.lineCap = "round";
 	if (s.t < 0) {
-		const q = 1 + s.t / SMM.up, y1 = SMM.high * (1 - (1 - q) ** 2), y0 = SMM.high * Math.max(0, 1 - (1.5 - q) ** 2), bend = (z) => s.f * 34 * Math.sin(z / SMM.high * Math.PI) + s.f * 26 * (1 - z / SMM.high);
+		const q = 1 + s.t / SMM.up, y1 = SMM.high * (1 - (1 - q) ** 2), y0 = SMM.high * Math.max(0, 1 - (1.5 - q) ** 2), bend = (z) => s.f * 34 * Math.sin(z / SMM.high * Math.PI) + s.f * 31 * (1 - z / SMM.high);
 		for (const [c, w] of [
 			["#e2501a", 13],
 			["#ffb03a", 7.5],
@@ -35867,7 +37537,7 @@ function smithShow(s, low) {
 			g.beginPath();
 			for (let i = 0; i <= 8; i++) {
 				const z = Math.min(y0, y1) + Math.abs(y1 - y0) * i / 8;
-				g.lineTo(s.x + bend(z), s.y - 20 - z);
+				g.lineTo(s.x + bend(z), s.y - 8 - z);
 			}
 			g.lineWidth = w;
 			g.stroke();
@@ -35876,7 +37546,7 @@ function smithShow(s, low) {
 		g.lineWidth = 2.4;
 		g.beginPath();
 		for (let i = 0; i < 16; i++) {
-			const z = y1 * hash(i, 8), d = (hash(i, 9) - .5) * 60 * q, x = s.x + bend(z) + d, y = s.y - 20 - z + q * 14;
+			const z = y1 * hash(i, 8), d = (hash(i, 9) - .5) * 60 * q, x = s.x + bend(z) + d, y = s.y - 8 - z + q * 14;
 			g.moveTo(x, y);
 			g.lineTo(x + d * .1, y - 5);
 		}
@@ -35978,26 +37648,22 @@ function smithGround(m, sz) {
 }
 function smithTop(m, sz) {
 	const low = qualNow() >= 2;
-	if (!calm) treeSparks(SMT_TIP, P.y, sz, P.dash <= 0);
-	if (!calm && P.dash <= 0) {
-		const by = P.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0);
-		if (!low) {
-			g.beginPath();
-			SMT_BR.forEach(([, , , , x, y], i) => {
-				for (const f of [-1, 1]) {
-					const q = Math.sin(T * 5 + i * 2.3 + f);
-					if (q < .2) continue;
-					const X = P.x + x * f * sz, Y = by + y * sz, r = 7.5 * q * sz;
-					g.moveTo(X - r, Y);
-					g.lineTo(X + r, Y);
-					g.moveTo(X, Y - r);
-					g.lineTo(X, Y + r);
-				}
-			});
-			g.strokeStyle = "#fff6cf";
-			g.lineWidth = 1.5;
-			g.stroke();
-		}
+	const f = P.face || 1, tips = SMITH_TIPS.map(([x, y]) => [x * f, y]);
+	if (!calm) treeSparks(tips, P.y, sz, P.dash <= 0);
+	if (!calm && !low && P.dash <= 0) {
+		g.beginPath();
+		tips.forEach(([x, y], i) => {
+			const q = Math.sin(T * 5 + i * 2.3);
+			if (q < .2) return;
+			const X = P.x + x * sz, Y = P.y + y * sz, r = 7.5 * q * sz;
+			g.moveTo(X - r, Y);
+			g.lineTo(X + r, Y);
+			g.moveTo(X, Y - r);
+			g.lineTo(X, Y + r);
+		});
+		g.strokeStyle = "#fff6cf";
+		g.lineWidth = 1.5;
+		g.stroke();
 	}
 	for (const s of m.o.show || []) smithShow(s, low);
 }
@@ -36010,173 +37676,6 @@ var chfCloud = (x, y, s, f = 1, col = GOLD) => {
 	line(col, 2 * s, x - 5 * s * f, y + 2.6 * s, x + 5.5 * s * f, y + 2.6 * s);
 	swirl(col, 1.6 * s, x + 4.8 * s * f, y + 3.6 * s, 2.4 * s, f);
 };
-var chfHalo = () => {
-	const cy = -13, R = 35;
-	for (let i = 0; i < 16; i++) {
-		const a = i / 16 * TAU + .06, len = R + (i % 2 ? 5.5 : 8.5), w = .17, sw = i % 3 === 0 ? .14 : -.08;
-		poly("#e58a1c", Math.cos(a - w) * (R - 3), cy + Math.sin(a - w) * (R - 3), Math.cos(a + sw) * len, cy + Math.sin(a + sw) * len, Math.cos(a + w) * (R - 3), cy + Math.sin(a + w) * (R - 3));
-	}
-	circ(0, cy, R, GOLD);
-	circ(0, cy, R - 5, "#ffd75e");
-	circ(0, cy, R - 11, "#ffe9a8");
-	for (let i = 0; i < 6; i++) {
-		const a = i / 6 * TAU + .28, x = Math.cos(a) * 24.5, y = cy + Math.sin(a) * 24.5;
-		swirl("#e8901c", 2.1, x, y, 5.5, i % 2 ? 1 : -1);
-		circ(x + Math.cos(a) * 4.4, y + Math.sin(a) * 4.4, 1.7, "#fff3c4");
-	}
-};
-var chfRobes = (k) => {
-	for (const f of [-1, 1]) {
-		const x = (f < 0 ? -14 : 2) + k;
-		rect("#2b1a1c", x, 28, 12, 5.8, 2.8);
-		rect(GOLD, x, 31.6, 12, 2.8, 1.4);
-	}
-	poly("#8f141c", -14, 6, 14, 6, 25 + k * .5, 29, 8, 27, 0, 31.5, -8, 27, -25 + k * .5, 29);
-	poly(RED, -15, 4, 15, 4, 16, 14, 21 + k * .4, 29, 0, 31.5, -21 + k * .4, 29, -16, 14);
-	line(GOLD, 4.4, -20 + k * .4, 28, 0, 30.8, 20 + k * .4, 28);
-	line("#ffe9a0", 1.7, -18 + k * .4, 27.8, 0, 30.1, 18 + k * .4, 27.8);
-	rect(GOLD, -16, 13.5, 32, 4.4, 2);
-	rect("#ffd75e", -13, 14.3, 26, 1.4, .7);
-	circ(0, 15.7, 3.5, "#ffe9a0");
-	circ(0, 15.7, 1.6, RED);
-	chfCloud(-7.2, 8.6, 1, 1);
-	chfCloud(7.2, 8.6, 1, -1);
-	chfCloud(-11.5, 23, .9, 1);
-	chfCloud(11.5, 23, .9, -1);
-	for (const f of [-1, 1]) {
-		poly("#a81a22", 13 * f, 3, 28 * f, 10, 26 * f, 20, 13 * f, 17);
-		poly(RED, 13 * f, 3, 26.5 * f, 10, 24.5 * f, 19, 13 * f, 16);
-		line(GOLD, 3, 26 * f, 10.5, 24 * f, 18.5);
-		circ(26 * f, 16.2, 3.4, "#f7cfa8");
-	}
-	g.save();
-	g.translate(-31, 19.5);
-	g.rotate(-.42);
-	line("#a86a10", 4, 9, -4, 20, -8);
-	line(GOLD, 2.2, 9, -4, 19, -7.6);
-	g.fillStyle = "#e8a020";
-	g.beginPath();
-	g.arc(0, 0, 12.5, .1, Math.PI - .1);
-	g.closePath();
-	g.fill();
-	ell(0, 0, 13.5, 4.8, "#ffe9a0");
-	ell(0, .4, 10, 3, "#a86a10");
-	arc("#ffd75e", 1.7, 0, 1.5, 8.5, .5, 2.6);
-	g.restore();
-	g.save();
-	g.translate(26.5, 16);
-	g.rotate(.22);
-	line("#a86a10", 4.8, 0, 0, 6, -17);
-	line(GOLD, 2.5, 0, 0, 6, -17);
-	ell(7, -21.5, 7.6, 5.6, "#ffe08a");
-	ell(7, -21, 5.4, 3.6, "#a86a10");
-	ell(7, -20.4, 4.2, 2.4, "#ffd75e");
-	g.restore();
-};
-var chfPuffs = [
-	[
-		-10,
-		-34,
-		8.4
-	],
-	[
-		10,
-		-34,
-		8.4
-	],
-	[
-		0,
-		-39.5,
-		10.4
-	]
-];
-var chfHat = () => {
-	for (const [x, y, r] of chfPuffs) {
-		circ(x, y, r + 1.4, "#9a5a12");
-		circ(x, y, r, "#eba41f");
-		circ(x - 1.2, y - 1.3, r * .8, "#ffc93c");
-		arc("#fff0b0", 1.7, x, y, r * .66, 3.55, 4.75);
-	}
-	line("#c9800f", 1.2, -5, -44, -6.4, -36);
-	line("#c9800f", 1.2, 5, -44, 6.4, -36);
-	poly("#8a4a10", -15.4, -19, -16.4, -32.4, -8, -27.6, 0, -36, 8, -27.6, 16.4, -32.4, 15.4, -19);
-	poly("#ffd75e", -13.8, -20, -14.5, -29.6, -7.6, -25.6, 0, -33.4, 7.6, -25.6, 14.5, -29.6, 13.8, -20);
-	line("#fff3b8", 1.3, -12.8, -27, -7.6, -24, -2.4, -30);
-	for (const [x, y] of [
-		[-15.6, -32.2],
-		[0, -35.6],
-		[15.6, -32.2]
-	]) {
-		circ(x, y, 2.4, "#8a4a10");
-		circ(x, y, 1.6, "#e8352a");
-		circ(x - .5, y - .6, .6, "#ffd0c4");
-	}
-	ell(0, -25.8, 4, 4.3, "#8a4a10");
-	ell(0, -25.8, 2.9, 3.2, "#e8352a");
-	circ(-.9, -27.1, 1, "#ffd0c4");
-	for (const x of [-8.8, 8.8]) {
-		circ(x, -23.8, 1.9, "#8a4a10");
-		circ(x, -23.8, 1.2, "#2f9e8f");
-	}
-	rect("#8a4a10", -16.4, -22.4, 32.8, 7, 3);
-	rect(RED, -15.2, -21.4, 30.4, 5, 2.2);
-	line("#ffe08a", 1.3, -12.6, -18.9, 12.6, -18.9);
-	for (const f of [-1, 1]) {
-		poly("#8f141c", 13.6 * f, -15, 18 * f, -15, 19.6 * f, -5.4, 15 * f, -5.4);
-		poly(RED, 14.3 * f, -15, 17.3 * f, -15, 18.5 * f, -6.4, 15.8 * f, -6.4);
-		line("#ff9a8a", .8, 15.8 * f, -13, 17 * f, -7.6);
-		circ(15.9 * f, -15.4, 2.2, "#8a4a10");
-		circ(15.9 * f, -15.4, 1.5, GOLD);
-	}
-};
-var chfHead = () => {
-	circ(0, -4, 14.2, "#b4602a");
-	face("#f7cfa8");
-	g.save();
-	g.beginPath();
-	g.arc(0, -4, 13, 0, TAU);
-	g.clip();
-	ell(0, -18.6, 17, 6, "#d9905e66");
-	arc("#e9a87c99", 3, 0, -6.4, 13.6, .45, 2.69);
-	g.restore();
-	for (const f of [-1, 1]) {
-		arc(INK, 2, 0, -4, 12.4, f < 0 ? 2.98 : -.38, f < 0 ? 3.52 : .16);
-		ell(8.8 * f, .8, 3.7, 2.7, "#f0806a");
-		line("#ffd0bc", .9, 7.4 * f, -.2, 9 * f, -.8);
-		poly(INK, 1.9 * f, -8.4, 3.2 * f, -10.6, 7 * f, -11.2, 10.8 * f, -9.4, 6.8 * f, -9.2);
-		ell(5 * f, -3.4, 2.5, 2.9, INK);
-		circ(5 * f - .8, -4.6, 1.05, "#fff");
-		circ(5 * f + .9, -2.2, .5, "#fff");
-	}
-	circ(0, -11.6, 1.9, "#e8352a");
-	circ(-.6, -12.3, .7, "#ffc2a8");
-	g.fillStyle = INK;
-	g.beginPath();
-	g.moveTo(-3, 7.6);
-	g.quadraticCurveTo(0, 6.6, 3, 7.6);
-	g.quadraticCurveTo(2.2, 11.6, 0, 14);
-	g.quadraticCurveTo(-2.2, 11.6, -3, 7.6);
-	g.fill();
-	ell(0, 5.6, 2.6, 1.7, "#b8382c");
-	for (const f of [-1, 1]) {
-		g.fillStyle = INK;
-		g.beginPath();
-		g.moveTo(0, 1.6);
-		g.bezierCurveTo(3.4 * f, .4, 6 * f, 4, 10.8 * f, 2.6);
-		g.bezierCurveTo(9.4 * f, 6.8, 3.4 * f, 6.8, 0, 4.2);
-		g.closePath();
-		g.fill();
-	}
-	ell(0, .6, 2.2, 1.7, "#eda57e");
-	circ(-.6, .1, .7, "#ffe0cc");
-};
-var chfArt = (k) => {
-	chfHalo();
-	chfRobes(k);
-	chfHead();
-	chfHat();
-};
-SP.chef2 = [0, 1].map((f) => sprite(104, 124, () => chfArt(f ? 3 : -3)));
 var chfWok = sprite(108, 72, () => {
 	line("#8a4b12", 9, 26, -8, 48, -16);
 	line(GOLD, 5, 26, -8, 48, -16);
@@ -36254,7 +37753,7 @@ function chefGroundM(m, sz) {
 function chefTopM(m, sz) {
 	const o = m?.o;
 	if (!o) return;
-	const tm = calm ? 0 : T, hx = P.x, hy = P.y - 13 * sz;
+	const tm = calm ? 0 : T, hx = P.x, hy = P.y - 4 * sz;
 	for (let i = 0; i < 5; i++) {
 		const ph = calm ? (i + .5) / 5 : ((T * .6 + i / 5) % 1 + 1) % 1;
 		const x = hx + Math.sin(i * 2.3 + tm * 1.4) * 15 * sz + (i - 2) * 3 * sz, y = P.y - 44 * sz - ph * 32 * sz;
@@ -36541,6 +38040,11 @@ var DRG_ART = {
 	fish: () => zdPaper(36, 26, 5, 1, SP.ing_fish.fn)
 };
 var drgTex = (k) => drgTexs[k] ??= DRG_ART[k]();
+var drgGreen = (s) => ({
+	c: s.n,
+	w: s.w,
+	h: s.h
+});
 var drgWave = (i) => calm ? 0 : Math.sin(T * 8 - i * .7) * 3;
 var drgPut = (t, x, y, k, r) => {
 	const up = Math.cos(r) < 0 ? -1 : 1;
@@ -36554,12 +38058,8 @@ function dragonChain(L, head, sz, gold) {
 		if (gold) {
 			if (i === n - 1) drgPut(drgTex("tail"), s.x, y, k * .52, r);
 			else drgPut(drgTex("seg" + (i % 4 === 3 ? 1 : 0)), s.x, y, k * .5, r);
-		} else if (i === n - 1) drgPut({
-			c: drgTail.n,
-			w: drgTail.w,
-			h: drgTail.h
-		}, s.x, y, k * 1.15, r + Math.PI);
-		else put(SP.scale, s.x, y, k);
+		} else if (i > 1) drgPut(drgGreen(i === n - 1 ? SP.dgTail : SP.scale), s.x, y, k, r);
+		else if (i === 1) drgPut(drgGreen(SP.dgHead), s.x, y - 5 * sz, k * 1.12, r);
 		g.globalAlpha = 1;
 	}
 }
@@ -36819,7 +38319,10 @@ function ksRole(put2, front) {
 		for (let i = n - 1; i >= 0; i--) {
 			const a = .42 + i / n * 4.4 * (n / 16), r = 175 + i * 3, x = 540 + Math.cos(a) * r, y = 770 + Math.sin(a) * r * .62;
 			if (gold) put2(i % 4 === 3 ? red : seg, x, y, 104 - i * 2.4, 1, a - Math.PI / 2);
-			else put2(SP.scale, x, y, 78 - i * 1.6);
+			else {
+				const s = i ? i === n - 1 ? SP.dgTail : SP.scale : SP.dgHead, r = a - Math.PI / 2;
+				put2(s, x, y, (i ? 78 : 112) - i * 1.6, Math.cos(r) < 0 ? -1 : 1, Math.cos(r) < 0 ? r + Math.PI : r);
+			}
 		}
 	}
 	if (!front) return;
@@ -37429,7 +38932,8 @@ function ksHero(d) {
 		ksPut(SP[k], x, y, 80);
 	});
 	ksRole(ksPut, false);
-	ksPut(ksHeroSp(), 540, 750, 310);
+	const hero = ksHeroSp(), big = clamp((hero?.h || 0) / 92, 1, 1.35);
+	ksPut(hero, 540, 750 - (big - 1) * 90, 310 * big);
 	ksRole(ksPut, true);
 	if (P.rv?.friend) ksPut(SP.rival?.[0], 792, 858, 164, -1);
 }
@@ -49913,12 +51417,6 @@ var seal = (t, c = RED, fg = "#ffe9b8") => sprite(36, 36, () => {
 	g.fillText(t, 0, 1);
 }, 2);
 Object.assign(SP, {
-	scale: sprite(30, 30, () => {
-		circ(0, 0, 13, "#2f9e8f");
-		arc(GOLD, 2.5, 0, 2, 8, Math.PI, 0);
-		arc("#59c9a5", 2.5, 0, 7, 8, Math.PI, 0);
-		poly(GOLD, -5, -12, 0, -17, 5, -12);
-	}, 2),
 	iron: sprite(10, 10, () => {
 		circ(0, 0, 4.5, "#ff9a2e");
 		circ(0, 0, 2.3, "#fff3b0");

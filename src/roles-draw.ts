@@ -3,7 +3,7 @@ import { W, P, T } from './state';
 import { TAU, clamp } from './util';
 import { g, RED, GOLD, PAPER, INK, circ, ell, rect, line, arc, poly, put } from './gfx';
 import { SP } from './sprites';
-import { drgTail, drgPaper } from './sprites-roles';
+import { drgPaper } from './sprites-roles';
 import { artDragonHead, artDragonSeg, artDragonTail } from './sprites-zodiac';
 import { zdPaper, zdPut, type ZdTex } from './zodiac-draw';
 import { DRG, CHEF, CUB } from './roles-data';
@@ -25,6 +25,8 @@ const DRG_ART: Record<string, () => ZdTex> = {
   fish: () => zdPaper(36, 26, 5, 1, SP.ing_fish.fn), // 年年有余那条大鱼
 };
 const drgTex = (k: string) => (drgTexs[k] ??= DRG_ART[k]());
+// 青龙三样：龙头、身节、龙尾，都朝右画
+const drgGreen = (s: any): ZdTex => ({ c: s.n, w: s.w, h: s.h });
 const drgWave = (i: number) => (calm ? 0 : Math.sin(T * 8 - i * 0.7) * 3);
 // 贴着走向转，背鳍一直朝上
 const drgPut = (t: ZdTex, x: number, y: number, k: number, r: number) => {
@@ -51,8 +53,9 @@ function dragonChain(
     if (gold) {
       if (i === n - 1) drgPut(drgTex('tail'), s.x, y, k * 0.52, r);
       else drgPut(drgTex('seg' + (i % 4 === 3 ? 1 : 0)), s.x, y, k * 0.5, r);
-    } else if (i === n - 1) drgPut({ c: drgTail.n, w: drgTail.w, h: drgTail.h }, s.x, y, k * 1.15, r + Math.PI);
-    else put(SP.scale, s.x, y, k);
+    } else if (i > 1) drgPut(drgGreen(i === n - 1 ? SP.dgTail : SP.scale), s.x, y, k, r);
+    // 青龙的头画在第二节、朝着姑娘：第一节整个被人挡着，头放那儿看不见（只挪画面，碰撞照旧）
+    else if (i === 1) drgPut(drgGreen(SP.dgHead), s.x, y - 5 * sz, k * 1.12, r);
     g.globalAlpha = 1;
   }
 }
@@ -356,7 +359,11 @@ export function ksRole(put2: KsPut, front: boolean) {
         x = 540 + Math.cos(a) * r,
         y = 770 + Math.sin(a) * r * 0.62;
       if (gold) put2(i % 4 === 3 ? red : seg, x, y, 104 - i * 2.4, 1, a - Math.PI / 2);
-      else put2(SP.scale, x, y, 78 - i * 1.6);
+      else {
+        const s = i ? (i === n - 1 ? SP.dgTail : SP.scale) : SP.dgHead,
+          r = a - Math.PI / 2; // 朝着龙头那一侧
+        put2(s, x, y, (i ? 78 : 112) - i * 1.6, Math.cos(r) < 0 ? -1 : 1, Math.cos(r) < 0 ? r + Math.PI : r);
+      }
     }
   }
   if (!front) return;

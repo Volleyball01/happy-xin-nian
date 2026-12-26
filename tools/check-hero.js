@@ -15,8 +15,8 @@ return[
 ['主角动作：变身换一套并释放旧帧；换到没换系统的角色全放掉，照旧画两张站立图',()=>{
   const G=quiet();warm(G);G.x('globalThis.old=Object.values(rigState().frames)');G.x('morphNow();P.note=null');G.render();eq(G.x('rigState().key'),'lion2','金狮王');ok(G.x('old.every(c=>c.width===0&&c.height===0)'),'旧帧放掉');
   warm(G);ok(walk(G,40).some(f=>f[0]==='w'),'变身走路');ok(G.x("rigState().done.includes('b0')"),'甩鬃的身子帧');G.x('P.mph.o.cd=0;add("nian",P.x+60,P.y).hp=1e9');for(let i=0;i<40;i++){G.x('step(1/60,[1,0])');G.render()}
-  G.x('globalThis.old=Object.values(rigState().frames)');for(const k of['dragon','stilts','smith','chef','cub']){const H=quiet({ch:k});H.render();eq(H.x('rigState()'),null,k);eq(H.x(`SP.${k}.length`),2,k+' 两张');eq(H.x(`rigDraw('${k}',P,1)`),false,k)}
-  G.x("P.ch='chef';P.mph=null");G.render();eq(G.x('rigState()'),null,'放掉');ok(G.x('old.every(c=>c.width===0)'),'画布清零');
+  G.x('globalThis.old=Object.values(rigState().frames)');{const H=quiet({ch:'cub'});H.render();eq(H.x('rigState()'),null,'小年兽');eq(H.x('SP.cub.length'),2,'两张');eq(H.x("rigDraw('cub',P,1)"),false,'小年兽不走这套')}
+  G.x("P.ch='cub';P.mph=null");G.render();eq(G.x('rigState()'),null,'放掉');ok(G.x('old.every(c=>c.width===0)'),'画布清零');
 }],
 ['主角动作：省电时少几帧但还在动；做帧、挑帧都不碰随机数，也不改主角',()=>{
   const G=quiet();G.x("qualSet('save')");warm(G);const L=G.x('rigState().done');ok(!L.includes('w1')&&L.includes('w2')&&!L.includes('s1'),'少帧');ok(new Set(walk(G,60)).size>=4,'还在走');
@@ -32,10 +32,24 @@ return[
   G.x('P.lv++');eq(run(.02,'[1,0]'),'happy','升级');eq(run(2,'[1,0]'),'base','笑完');G.x('P.bossK++');eq(run(2,'[1,0]'),'happy','打跑 Boss 笑得久一点');run(2,'[1,0]');
   G.x('P.dash=.1');G.render();G.x('P.dash=0');eq(run(.02),'smirk','翻滚落地');run(2.5,'[1,0]');G.x("bossIn('boss')");eq(run(1,'[1,0]'),'serious','Boss 在场');G.x('BS.length=0');eq(run(.02,'[1,0]'),'base','停够了才换回');
   G.x("P.hp-=50");G.render();const m=G.x('rigState().mood');G.x("setMode('pick');P.lv++");G.render();eq(G.x('rigState().mood'),m,'暂停不换');
-  G.x("setMode('play');globalThis.old=Object.values(rigState().faces);P.ch='chef'");G.render();eq(G.x('rigState()'),null,'放掉');ok(G.x('old.every(c=>c.width===0&&c.height===0)'),'小脸清零');
+  G.x("setMode('play');globalThis.old=Object.values(rigState().faces);P.ch='cub'");G.render();eq(G.x('rigState()'),null,'放掉');ok(G.x('old.every(c=>c.width===0&&c.height===0)'),'小脸清零');
 }],
 ['主角表情：省电只备平时、受伤、没血；步子快不过一秒两个来回多一点',()=>{
   const G=quiet();G.x("qualSet('save')");warm(G);eq(G.x("Object.keys(rigState().faces).sort().join()"),'base,base:k,hurt,low,low:k');G.x('P.bf.candy=99;P.sp=600');
   let n=0,last=null;for(let i=0;i<120;i++){G.x('E.length=0;step(1/60,[1,0])');G.render();const f=G.x('rigState().last');if(f[0]==='w'&&f==='w0'&&last!=='w0')n++;last=f}ok(n<=5,'两秒里的来回数：'+n);
+}],
+  ...['dragon','stilts','smith','chef'].map(ch=>[`主角动作 ${ch}：八帧走路、翻滚、受伤、朝左、变身都有，换角色和变身时旧帧清零`,()=>{
+  const two=ch+'2',G=quiet({ch});warm(G);eq(G.x('rigState().key'),ch,'平时');eq(G.x('rigState().todo'),0,'做完');
+  const used=new Set(walk(G,90).filter(f=>f[0]==='w'));eq(used.size,8,'八帧');walk(G,10,-1);eq(G.x('P.face'),-1,'朝左');
+  G.x('step(1/60,[0,0])');G.render();ok(/^s/.test(G.x('rigState().last')),'停下');G.x('P.dash=.1');G.render();eq(G.x('rigState().last'),'r','翻滚');G.x('P.dash=0;P.hp-=5');G.render();eq(G.x('rigState().last'),'h','受伤');
+  eq(G.x('Object.keys(rigState().faces).length'),12,'表情');
+  G.x('globalThis.old=[...Object.values(rigState().frames),...Object.values(rigState().faces)]');
+  G.x(ch==='dragon'?'P.drg.gold=true':'morphNow();P.note=null');G.render();eq(G.x('rigState().key'),two,'变身');ok(G.x('old.every(c=>c.width===0&&c.height===0)'),'旧帧放掉');
+  warm(G);ok(walk(G,60).some(f=>f[0]==='w'),'变身走路');eq(G.x(`SP.${two}.length`),2,'静态两张');ok(G.x(`galItems(true).some(o=>o.look.some(l=>l.s===SP.${two}))`),'图鉴里是新形象');
+  G.x('globalThis.old=Object.values(rigState().frames);rigWarm("cub",false)');eq(G.x('rigState()'),null,'放掉');ok(G.x('old.every(c=>c.width===0)'),'画布清零');
+}]),
+['青龙换成龙头、身节、龙尾：三张都在，接龙变长照样画',()=>{
+  const G=quiet({ch:'dragon'});for(const k of['scale','dgHead','dgTail'])ok(G.x(`SP.${k}&&SP.${k}.w>0`),k);
+  for(let i=0;i<30;i++){G.x('P.eat=(P.eat||0)+1;step(1/60,['+(i<15?1:-1)+',0])');G.render()}ok(G.x('P.seg.length')>8,'接长了');
 }],
 ]};

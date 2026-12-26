@@ -1,4 +1,4 @@
-// 踩云仙人：stilts 的变身招数。走过的地方落桃花和祥云，翻滚起落各散一圈花瓣。绘制在 morph-stilts-draw.ts。
+// 彩云仙人：stilts 的变身招数。走过的地方落桃花和祥云，翻滚起落各散一圈花瓣。绘制在 morph-stilts-draw.ts。
 import { P } from './state';
 import { sfx } from './audio';
 import { near, nearest } from './stats';

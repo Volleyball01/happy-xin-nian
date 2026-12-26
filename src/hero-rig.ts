@@ -1,6 +1,6 @@
 // 主角的动作系统：角色只写一个“按动作参数画出来”的函数，这里负责取样成帧、缓存、挑帧。
 // 只改画面：不碰规则、碰撞、速度，不用随机数。帧贴图只为场上正在玩的那一个角色生成，换角色、换变身就释放。
-import { g, setG, PAPER } from './gfx';
+import { g, setG, sprite, PAPER } from './gfx';
 import {
   MOODS,
   RIG_FEW,
@@ -39,6 +39,11 @@ export type RigArt = {
   stride: number; // 走完一整步（左右脚各一下）挪多远
   bare?: boolean; // 还要不带头的走路帧
   face?: RigFace; // 眉眼嘴；画法里走到脸的地方调 rigFaceAt
+  back?: (p: HeroPose) => void; // 身后不描纸边的东西（铁花、火光）
+  // 整张静态贴图（图标、主界面、图鉴、合影）要装下的上下沿；不写就是以原点居中的 h
+  still?: [number, number];
+  // 朝左时不能跟着翻过来的小图（字）；画法里走到那个位置调 rigDecalAt
+  decal?: { w: number; h: number; draw: () => void };
   draw: (p: HeroPose) => void;
 };
 export const RIG: Record<string, RigArt> = {};
@@ -126,7 +131,7 @@ function rigBake(art: RigArt, pose: HeroPose, z: number) {
   try {
     g.setTransform(z, 0, 0, z, w / 2, h / 2);
     rigRec.on = !!art.face;
-    rigRec.m = null;
+    rigRec.m = rigRec.d = null;
     art.draw(pose);
   } finally {
     rigRec.on = false;
@@ -141,7 +146,24 @@ function rigBake(art: RigArt, pose: HeroPose, z: number) {
   for (let i = 0; i < 12; i++)
     o.drawImage(tint, Math.cos((i / 12) * TAU) * RIG_EDGE * z, Math.sin((i / 12) * TAU) * RIG_EDGE * z);
   o.drawImage(base, 0, 0);
+  if (art.back) {
+    // 身后的东西画到打底画布上，再整张垫在贴纸后面
+    const q = tint.getContext('2d');
+    q.globalCompositeOperation = 'source-over';
+    q.clearRect(0, 0, w, h);
+    setG(q);
+    try {
+      g.setTransform(z, 0, 0, z, w / 2, h / 2);
+      art.back(pose);
+    } finally {
+      setG(old);
+    }
+    o.globalCompositeOperation = 'destination-over';
+    o.drawImage(tint, 0, 0);
+    o.globalCompositeOperation = 'source-over';
+  }
   (out as any).face = rigRec.m; // 脸在这一帧里的位置
+  (out as any).decal = rigRec.d;
   return out;
 }
 // 帧名：s0-s3 站着呼吸，w0-w7 走路，r 翻滚，h 受伤；b 开头的是不带头的。眨眼和表情在脸上换，不占身体帧
@@ -172,12 +194,27 @@ type RigSet = {
   lastFace?: string; // 最近贴的是哪张脸
   f: Record<string, any>;
   faces: Record<string, any>; // 一种表情一张小贴图
+  decal?: HTMLCanvasElement;
   mood: RigMoodState;
 };
 let rigNow: RigSet | null = null;
 // 要备哪几张脸：睁眼的表情多一张闭眼的
 const rigFaceList = (few: boolean) =>
   (few ? RIG_FEW : (Object.keys(MOODS) as RigMood[])).flatMap(m => (rigCanBlink(m) ? [m, m + ':k'] : [m]));
+function rigDecalBake(d: RigArt['decal'], z: number) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(d.w * z);
+  c.height = Math.ceil(d.h * z);
+  const old = g;
+  setG(c.getContext('2d'));
+  try {
+    g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2);
+    d.draw();
+  } finally {
+    setG(old);
+  }
+  return c;
+}
 function rigFaceBake(face: RigFace, name: string, z: number) {
   const c = document.createElement('canvas');
   c.width = Math.ceil(face.w * z);
@@ -195,7 +232,8 @@ function rigFaceBake(face: RigFace, name: string, z: number) {
 }
 export function rigFree() {
   if (!rigNow) return;
-  for (const c of [...Object.values(rigNow.f), ...Object.values(rigNow.faces)]) c.width = c.height = 0;
+  for (const c of [...Object.values(rigNow.f), ...Object.values(rigNow.faces), rigNow.decal])
+    if (c) c.width = c.height = 0;
   for (const c of rigScratch) c.width = c.height = 0;
   rigNow = null;
 }
@@ -212,6 +250,7 @@ export function rigWarm(k: string, low: boolean) {
     // 脸很小，排在头两张身子后面一起做掉
     if (art.face) todo.splice(2, 0, ...rigFaceList(quiet).map(n => '@' + n));
     rigNow = { key, k, art, z, quiet, todo, f: {}, faces: {}, mood: rigMoodNew() };
+    if (art.decal) rigNow.decal = rigDecalBake(art.decal, z);
   }
   // 头两张（站姿）和脸一起做，之后一帧一张
   const first = !Object.keys(rigNow.f).length;
@@ -308,6 +347,19 @@ export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
   if (opt.rot) g.rotate(opt.rot);
   g.scale(sz * (show ? show.face : s.face) * turn * (opt.sx || 1), sz * (opt.sy || 1));
   g.drawImage(c, -w / 2, -h / 2, w, h);
+  const t = c.decal,
+    dc = rigNow.decal;
+  if (t && dc) {
+    // 字跟着身子走，但自己不翻面
+    const d = rigNow.art.decal;
+    g.save();
+    g.translate(-w / 2, -h / 2);
+    g.scale(1 / rigNow.z, 1 / rigNow.z);
+    g.transform(t.a, t.b, t.c, t.d, t.e, t.f);
+    if ((show ? show.face : s.face) < 0) g.scale(-1, 1);
+    g.drawImage(dc, -d.w / 2, -d.h / 2, d.w, d.h);
+    g.restore();
+  }
   const m = c.face;
   if (m && rigNow.art.face) {
     // 只有场上的主角换表情；暂停时不动。分身跟着主角的脸
@@ -329,6 +381,28 @@ export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
   g.restore();
   return true;
 }
-// 主界面、图鉴、合影要的带表情的大图：在原来那张贴纸上换画法
+// ---------- 静态贴图 ----------
+// 图标、主界面、图鉴、合影用的整张画。高个子、带大背景的角色按 still 把框对准内容，不然缩小了悬在半空
+const rigStill = (k: string, pose: () => HeroPose) => {
+  const a = RIG[k],
+    at = (fn: (p: HeroPose) => void) => () => {
+      g.save();
+      if (a.still) g.translate(0, -(a.still[0] + a.still[1]) / 2);
+      fn(pose());
+      g.restore();
+    };
+  return {
+    h: a.still ? a.still[1] - a.still[0] : a.h,
+    oy: a.still ? (a.still[0] + a.still[1]) / 2 : 0,
+    fn: at(a.draw),
+    back: a.back && at(a.back),
+  };
+};
+export function rigSprite(k: string, pose: () => HeroPose) {
+  const q = rigStill(k, pose),
+    s = sprite(RIG[k].w, q.h, q.fn, 2.5, q.back);
+  return Object.assign(s, { oy: q.oy });
+}
+// 带表情的大图：在原来那张贴纸上换画法
 export const rigMoodSp = (k: string, base: any, mood: RigMood, blink = false) =>
-  RIG[k]?.face && { ...base, fn: () => RIG[k].draw({ ...heroPose('stand', 0, 0, blink), mood }) };
+  RIG[k]?.face && { ...base, fn: rigStill(k, () => ({ ...heroPose('stand', 0, 0, blink), mood })).fn };

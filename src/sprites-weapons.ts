@@ -23,17 +23,6 @@ export const seal = (t, c = RED, fg = '#ffe9b8') =>
     2,
   );
 Object.assign(SP, {
-  scale: sprite(
-    30,
-    30,
-    () => {
-      circ(0, 0, 13, '#2f9e8f');
-      arc(GOLD, 2.5, 0, 2, 8, Math.PI, 0);
-      arc('#59c9a5', 2.5, 0, 7, 8, Math.PI, 0);
-      poly(GOLD, -5, -12, 0, -17, 5, -12);
-    },
-    2,
-  ),
   iron: sprite(
     10,
     10,

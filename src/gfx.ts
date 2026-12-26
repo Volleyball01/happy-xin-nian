@@ -54,7 +54,8 @@ export const arc = (c, w, x, y, r, a, b) => {
 };
 // 小图的画布记着自己是哪张贴图，拼进别的贴纸再放大时能照画法重画，见 bigart.ts
 export const artOf = new WeakMap<any, any>();
-export function sprite(w, h, fn, edge = 2.5) {
+// back 是垫在贴纸后面、不描纸边的东西（铁花、火光）
+export function sprite(w, h, fn, edge = 2.5, back?: () => void) {
   // 画一次，自动加纸边，并生成受击闪白版
   const z = 2,
     mk = () => {
@@ -96,7 +97,17 @@ export function sprite(w, h, fn, edge = 2.5) {
     }
   nx.drawImage(base, 0, 0);
   fx.drawImage(k, 0, 0);
-  const s = { n, f, w: w + 10, h: h + 10, url: n.toDataURL(), fn, edge }; // fn 留着，贺卡要按大尺寸重画
+  if (back) {
+    const b = mk();
+    setG(b.getContext('2d'));
+    g.setTransform(z, 0, 0, z, cw / 2, ch / 2);
+    back();
+    setG(old);
+    nx.globalCompositeOperation = 'destination-over';
+    nx.drawImage(b, 0, 0);
+    nx.globalCompositeOperation = 'source-over';
+  }
+  const s = { n, f, w: w + 10, h: h + 10, url: n.toDataURL(), fn, edge, back }; // fn 留着，贺卡要按大尺寸重画
   artOf.set(n, s);
   return s;
 }

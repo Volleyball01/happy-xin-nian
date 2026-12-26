@@ -81,6 +81,16 @@ export function bigArt(s: any, px: number, shade = '') {
     o.drawImage(p, 0, 0);
     bigFree(p);
   } else o.drawImage(base, 0, 0);
+  if (s.back && !shade) {
+    const b = bigOn(out.width, out.height, 1, () => {
+      g.setTransform(k, 0, 0, k, out.width / 2, out.height / 2);
+      s.back();
+    });
+    o.globalCompositeOperation = 'destination-over';
+    o.drawImage(b, 0, 0);
+    o.globalCompositeOperation = 'source-over';
+    bigFree(b);
+  }
   bigFree(base);
   return out;
 }
