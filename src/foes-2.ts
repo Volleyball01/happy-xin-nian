@@ -97,7 +97,7 @@ function gaoAct(e, dt: number, m: number) {
 function gaoDie(e) {
   // 出怪上限和 spawnTick 一样算，场上挤的时候少裂
   const cap = Math.min(330, 9 + T * 0.36 + Math.max(0, T - 300) * 0.5),
-    n = E.length >= cap ? 0 : E.length > cap * 0.8 ? 1 : gm.split,
+    n = (E.length >= cap ? 0 : E.length > cap * 0.8 ? 1 : gm.split) * (e.el > 2 ? 2 : 1), // 精英散得多
     a0 = R(0, TAU);
   for (let i = 0; i < n; i++) {
     const a = a0 + (i / n) * TAU,

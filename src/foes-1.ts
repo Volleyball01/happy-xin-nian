@@ -2,7 +2,7 @@
 import type { FoeRule } from './foes';
 import { P, T, W, H, BS, FX, GEM, rn, mode } from './state';
 import { R, TAU } from './util';
-import { FOES } from './foes-data';
+import { FOE, FOES } from './foes-data';
 import { shuf, wpick } from './save';
 import { add } from './spawn';
 import { hurt, ouch, drop } from './combat';
@@ -233,7 +233,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
         return;
       }
       if (e.f1st === 'brave') {
-        if (e.f1t >= c.rush.wind) {
+        if (e.f1t >= (e.el > 2 ? c.rush.windEl : c.rush.wind)) {
           e.f1st = 'rush';
           e.f1t = 0;
           e.f1a = Math.atan2(P.y - e.y, P.x - e.x);
@@ -253,7 +253,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
           e.f1t = 0;
           e.f1near = 0;
         }
-        if (m < c.cower.near) e.f1near = (e.f1near || 0) + dt;
+        if (m < c.cower.near + (e.r - c.type[3])) e.f1near = (e.f1near || 0) + dt;
         else e.f1near = Math.max(0, (e.f1near || 0) - dt * 0.6);
         if ((e.f1near || 0) >= c.cower.hold) {
           e.f1st = 'cower';
@@ -294,7 +294,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
         st = e.f1st;
       if (st === 'flee') {
         const [rx, ry] = f1Safe(e, -ux, -uy),
-          v = Math.min(s * 1.5, c.flee);
+          v = Math.min(s * 1.5, e.el > 2 ? FOE.flee : c.flee);
         return [rx * v, ry * v];
       }
       if (st === 'follow') return [ux * s, uy * s];
@@ -394,7 +394,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
       if (!s) return [0, 0];
       if (e.hp < e.mhp * FOES.miser.run) {
         const [rx, ry] = f1Safe(e, -ux, -uy),
-          v = Math.min(s * 1.8, 140);
+          v = Math.min(s * 1.8, e.el > 2 ? FOE.flee : 140);
         return [rx * v, ry * v];
       }
       return [ux * s, uy * s];

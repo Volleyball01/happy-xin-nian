@@ -5,6 +5,8 @@ import { shuf } from './save';
 import { FOE, FOES } from './foes-data';
 import { foes1, foe1Tick } from './foes-1';
 import { foes2, foe2Tick, foe2Slow, foe2Ground, foe2Top } from './foes-2';
+import { poorRules, poorSlow, poorTick } from './poor4';
+import { poorTop } from './poor4-draw';
 
 export type FoeRule = {
   born?: (e: any) => void;
@@ -20,7 +22,7 @@ export type FoeRule = {
   ground?: (e: any) => void; // 画在脚下的圈
 };
 let foeBook: Record<string, FoeRule> = null;
-const book = () => (foeBook ||= { ...foes1(), ...foes2() });
+const book = () => (foeBook ||= { ...foes1(), ...foes2(), ...poorRules() });
 export const foeRule = (k: string): FoeRule | undefined => book()[k];
 
 // 开局抽几种。每日一局人人相同
@@ -40,11 +42,15 @@ export const foeFrame = () => {
   if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
   foe1Tick();
   foe2Tick();
+  poorTick();
 };
 export const foeCd = () => 1 + (P.foeFx?.cd || 0); // 武器冷却变长
 export const foeLuck = () => -(P.foeFx?.luck || 0);
-export const foeSpeed = () => foe2Slow(); // 被年糕粘脚
-export const foeTop = () => foe2Top(); // 盖在最上面的：飞着的鞭炮、碎片、牌子
+export const foeSpeed = () => foe2Slow() * poorSlow(); // 被年糕、欠条粘脚
+export const foeTop = () => {
+  foe2Top();
+  poorTop();
+}; // 盖在最上面的：飞着的鞭炮、碎片、牌子
 export const foeGround = () => {
   foe2Ground();
   for (const e of E) if (e.hp > 0) book()[e.k]?.ground?.(e);

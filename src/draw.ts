@@ -298,7 +298,7 @@ export function draw() {
     if (e.fin && nianPose(e)) continue;
     const skin = e.fin ? nianSkinOf(e) : skinOf(e),
       face = P.x < e.x ? -1 : 1,
-      rule = e.boss ? null : foeRule(e.k);
+      rule = e.fin ? null : foeRule(e.k);
     if (e.wet > 0) {
       wetDraw(e, (face < 0 && skin.l) || skin, face);
       continue;
@@ -324,8 +324,10 @@ export function draw() {
     else if (e.scare > 0) scareDraw(e);
     else if (e.root > 0) put(SP.thunder, e.x, e.y - 2, 0.55);
     if (e.el > 2) {
-      rect('#06302d', e.x - 26, e.y - e.r - 22, 52, 6, 3);
-      rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
+      // 血条别压在脸上：小鬼的贴纸比身子高，按贴纸算
+      const up = Math.max(e.r + 22, rule && e.k !== 'jing' ? (SP[e.k].h * e.z) / 2 + 6 : 0);
+      rect('#06302d', e.x - 26, e.y - up, 52, 6, 3);
+      rect(GOLD, e.x - 26, e.y - up, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
     }
   }
   f1DrawWorld();
@@ -413,7 +415,7 @@ export function draw() {
   roleTop(sz, pcBusy());
   fuDizzy();
   for (const q of EB)
-    if (vis(q)) {
+    if (vis(q) && !(q.iou && !q.own)) {
       circ(q.x, q.y, q.r + 3, PAPER);
       circ(q.x, q.y, q.r, q.own ? '#3d7fc4' : '#e23b1a');
       circ(q.x - 1.5, q.y - 1.5, q.r * 0.45, '#ffd75e');

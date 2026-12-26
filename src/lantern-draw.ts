@@ -273,7 +273,7 @@ function lfMember(k: string, x: number, y: number, t: number, i: number) {
     put(SP.rival[((t * 5) | 0) % 2], x, y + (calm ? 0 : -Math.abs(Math.sin(t * 7)) * 5), 1.15);
     return;
   }
-  if (k === 'xi' || k === 'king') {
+  if (k === 'xi' || k === 'king' || k === 'poor4') {
     // 打过的 Boss 变成憨憨的彩灯花车
     const bob = calm ? 0 : Math.sin(t * 3 + i) * 3;
     ell(x, y + 40, 70, 10, '#0c3d3977');

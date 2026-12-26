@@ -14,11 +14,13 @@ import { iceOn, iceFoe } from './ice';
 import { godFoe } from './gods';
 import { nianAct } from './nianfight';
 import { mapEnemies, mapSteer } from './map';
+import { poorAI } from './poor4';
 
 export function shoot(x, y, a, v, d, r = 7) {
   EB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, d: endDmDmg(d), t: 0 });
 }
 export function bossAI(b, dt, dx, dy, m) {
+  if (b.k === 'poor4') return poorAI(b, dt, dx, dy, m);
   const rage = b.hp < b.mhp * 0.5,
     D = P.df.dmg,
     sc = b.scare > 0 ? MOOD.scareSp : 1;

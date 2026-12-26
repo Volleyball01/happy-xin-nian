@@ -30,7 +30,7 @@ export const lfLampAt = (i: number) => {
 
 // 队伍：[样子, 占多宽]，从队头排到队尾
 function lfColumn(): [string, number][] {
-  const bosses = [...new Set((P.beaten || []) as string[])].filter(k => k === 'xi' || k === 'king');
+  const bosses = [...new Set((P.beaten || []) as string[])].filter(k => k === 'xi' || k === 'king' || k === 'poor4');
   const list: [string, number][] = [
     ['lion', 120],
     ['drum', 110],

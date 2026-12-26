@@ -106,6 +106,20 @@ export const TOUR: [string, Stop[]][] = [
         },
       },
       {
+        k: 'poor4',
+        n: () => '送穷神',
+        tip: '他张开口袋就跑远点，或者使劲打，打跑了钱还你一倍半',
+        icon: 'poor4',
+        cfg: { startMin: 8.4, wp: { cracker: 6, lantern: 6, gong: 6, firework: 5 }, evo: { cracker: 1 } },
+        go: () => {
+          P.money = Math.max(P.money, 300);
+          const b = bossIn('poor4');
+          b.y = P.y - 330;
+          for (let i = 0; i < 16; i++)
+            GEM.push({ k: 'coin', v: 2, x: P.x - 150 + (i % 8) * 43, y: P.y + 70 + (i >> 3) * 60 });
+        },
+      },
+      {
         k: 'lionpet',
         n: () => '门口石狮子',
         tip: '走到另一只石狮子边上站一下，它也下来帮忙',

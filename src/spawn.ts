@@ -19,6 +19,8 @@ import { rivalTick, rivalBeat } from './rival';
 import { pcTick, pcAsk } from './papercut';
 import { mapFlies, mapPut } from './map';
 import { SUI } from './shansui';
+import { poorIn, poorScram } from './poor4';
+import { POOR, POOR_TXT } from './poor4-data';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 
 export const grow = () => {
@@ -91,11 +93,13 @@ export function bossIn(k, keep?) {
   const c = {
     xi: ['夕', 4500, 86, 15, 44],
     king: ['祟', 24000, 62, 22, 54],
+    poor4: ['穷神', POOR.hp, POOR.sp, POOR.dmg, POOR.r],
     boss: ['年兽', 110000, 76, 26, 56],
     boss2: ['年兽真身', 70000, 98, 30, 56],
   }[k];
   M.seen[k] = 1;
   if (k === 'boss' && !keep && !P.won) {
+    poorScram(); // 穷神还没走就把钱还了
     setE([]);
     setBS([]);
   }
@@ -131,13 +135,14 @@ export function bossIn(k, keep?) {
     };
   BS.push(b);
   E.push(b);
+  if (k === 'poor4') poorIn(b);
   // 灶王爷吃过糖瓜，替你说了好话
   if (P.sweet) {
     P.sweet = 0;
     (b as any).sweet = 1;
     b.hp = b.mhp = hp * (1 - ACCT.sweet);
     note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
-  } else note(k === 'king' ? SUI.inNote : c[0] + '来了！', 34);
+  } else note({ king: SUI.inNote, poor4: POOR_TXT.in }[k] || c[0] + '来了！', 34);
   moodBossIn(b);
   sfx('roar');
   P.shake = 0.8;
@@ -150,6 +155,19 @@ export const ring = (n = 26, r = 300) => {
     add('nian', P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
   }
 };
+// 精英从哪些怪里抽：老三样、这局抽中的几种小鬼，7:30 以后加上镜妖。一局里抽过的先不再抽，抽完一轮再来
+const MIRROR_AT = 450;
+export function eliteKind() {
+  const all = ['stone', 'nian', 'ghost', ...(P.foes || []), ...(T >= MIRROR_AT ? ['jing'] : [])];
+  let left = all.filter(k => !(P.elGot ||= []).includes(k));
+  if (!left.length) {
+    P.elGot = [];
+    left = all;
+  }
+  const k = left[(rn.en() * left.length) | 0];
+  P.elGot.push(k);
+  return k;
+}
 export function threat(k) {
   if (k === 'swarm') {
     note('蝙蝠群来了');
@@ -168,7 +186,9 @@ export function threat(k) {
     ring();
   } else if (k === 'elite') {
     note('精英出现，打败它请神明');
-    add(['stone', 'nian', 'ghost'][(rn.en() * 3) | 0], ...edge(), { el: T > 440 ? 15 : T > 240 ? 11 : 6, z: 2 });
+    const k = eliteKind();
+    if (k === 'jing') foeMirror();
+    else add(k, ...edge(), { el: T > 440 ? 15 : T > 240 ? 11 : 6, z: 2 });
   } else if (k === 'gang') foeGang();
   else if (k === 'night') foeNight();
   else if (k === 'mirror') foeMirror();
@@ -190,7 +210,7 @@ export function fortune(k) {
   OB.push(o);
   note({ cai: '采青！站进圈里撑 8 秒', market: '年货摊开张了', gamble: '灶王爷摆了赌局', riddle: '有人挂出了灯谜' }[k]);
 }
-const ENDLESS_THREAT = ['swarm', 'ring', 'elite', 'elite', 'xi', 'king'];
+const ENDLESS_THREAT = ['swarm', 'ring', 'elite', 'elite', 'xi', 'king', 'poor4'];
 // 出怪和定时事件
 function spawnTick(dt) {
   P.spawn -= dt;

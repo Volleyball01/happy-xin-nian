@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>年兽来了</title>
-<meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of several folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat three bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
+<meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of several folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat four bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9252d'/%3E%3Cpath d='M12 27 10 7l15 11zM52 27l2-20-15 11z' fill='%23f0b429'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%237d4ea3'/%3E%3Ccircle cx='23' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='41' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='24' cy='32' r='3.5' fill='%233a1416'/%3E%3Ccircle cx='40' cy='32' r='3.5' fill='%233a1416'/%3E%3Cpath d='m20 44 4 8 4-8 4 8 4-8 4 8 4-8z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
@@ -5999,6 +5999,17 @@ function sfx(k) {
 		95,
 		86
 	].forEach((n, i) => tone(hz(n), t + i * .07, .4, .022, "sine"));
+	if (k === "suck") [
+		0,
+		.7,
+		1.4,
+		2.1,
+		2.8
+	].forEach((d) => tone(160, t + d, .65, .05, "triangle", 520));
+	if (k === "crack") {
+		tone(1700, t, .05, .09, "square", 180);
+		tone(140, t, .14, .12, "triangle", 50);
+	}
 	if (k === "roar") {
 		tone(95, t, 1.3, .35, "sawtooth", 38);
 		tone(70, t + .1, 1.3, .3, "square", 30);
@@ -6714,6 +6725,7 @@ var FOES = {
 		rush: {
 			cd: 4.5,
 			wind: .42,
+			windEl: .7,
 			run: .5,
 			sp: 2.3
 		},
@@ -6907,7 +6919,8 @@ var FOE = {
 		270,
 		345,
 		345
-	]
+	],
+	flee: 95
 };
 var PARADE_Q = {
 	rows: 28,
@@ -21459,7 +21472,7 @@ function happenForce(k) {
 }
 var hapAsk = (f) => P.q.push(Object.assign(f, { hap: 1 }));
 var hapUnask = () => P.q = P.q.filter((f) => !f.hap);
-var bossSoon = (span) => [...END_CFG.returnTimes, END_CFG.dawnAt].some((t) => P.won && t >= T && t < T + span) || THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + span);
+var bossSoon = (span) => [...END_CFG.returnTimes, END_CFG.dawnAt].some((t) => P.won && t >= T && t < T + span) || THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "poor4" || k === "boss") && t >= T && t < T + span);
 var hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some((o) => o.k === "papercut"));
 var sbLucky = (seed) => mul(seed ^ 40503)() < SNOWBALL.p;
 function ownAuto(h) {
@@ -23907,6 +23920,7 @@ var TALK = {
 	jing: ["一面成了精的老铜镜，照见谁就变成谁，学得还挺像。", "古人相信镜子能照出妖怪的原形，照妖镜就是这么来的。"],
 	xi: ["一只眼的大块头，横冲直撞，年夜里头一个上门捣乱的。", "民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。"],
 	king: ["黑乎乎胖墩墩，披着小花被，专挑除夕夜来摸小孩的头。其实它怕铜钱。", "压岁钱早先有个说法叫“压祟钱”：枕头边放几枚铜钱，祟就不敢来了。"],
+	poor4: ["走到哪儿穷到哪儿的倒霉老头，口袋是漏的，装多少漏多少。他也不想的。给他放挂鞭炮，他就高高兴兴地走了。", "正月初五叫“破五”，不少地方这天大扫除、放鞭炮，把穷神送出门，叫“送穷”。"],
 	boss: ["年画里的胖娃娃也想守岁，大人总催他睡觉。他把历年的旧年画一层层糊在身上，装成年兽出来闹腾。红灯笼、铜锣、长鞭炮一吓，就露馅了。", "传说年兽怕红、怕火、怕响，贴春联、放鞭炮都是用来吓它的。"],
 	boss2: ["换了一身真家伙回来的年兽，更凶，也更爱面子。撕开看看，它还有别的衣裳。"],
 	guanyin: ["一片柳叶，一点清水，身上的伤就好了大半。"],
@@ -24021,6 +24035,36 @@ var FOE_LOOK = {
 		n: "抱着钱跑",
 		s: SP.miserRun
 	}],
+	poor4: () => [
+		{
+			n: "原样",
+			s: SP.poor4
+		},
+		{
+			n: "招手吸钱",
+			s: SP.poor4Suck
+		},
+		{
+			n: "抡口袋",
+			s: SP.poor4Up
+		},
+		{
+			n: "撒欠条",
+			s: SP.poor4Iou
+		},
+		{
+			n: "追着讨钱",
+			s: SP.poor4Beg
+		},
+		{
+			n: "坐地上耍赖",
+			s: SP.poor4Cry
+		},
+		{
+			n: "欢欢喜喜送走",
+			s: SP.poor4Bye
+		}
+	],
 	boss: () => nianLooks("boss", "原样", ["青花瓷", "大花袄"], "红肚兜"),
 	boss2: () => nianLooks("boss2", "真身", ["锦鲤", "虎头帽"], "绿肚兜")
 };
@@ -24215,6 +24259,7 @@ function galItems(all) {
 		const big = [
 			"xi",
 			"king",
+			"poor4",
 			"boss",
 			"boss2"
 		].includes(k);
@@ -26847,6 +26892,671 @@ $("spd").onclick = (e) => {
 	if (e?.currentTarget?.blur) e.currentTarget.blur();
 };
 
+// src/poor4-data.ts
+var POOR = {
+	hp: 48e3,
+	sp: 60,
+	dmg: 24,
+	r: 50,
+	far: 1.9,
+	cap: .4,
+	back: 1.5,
+	coins: 44,
+	rest: [1.5, .95],
+	suck: {
+		open: .8,
+		sec: 3.4,
+		r: 340,
+		pull: 56,
+		rate: .045,
+		coin: 430,
+		stop: .045,
+		spill: .5,
+		daze: 1.6
+	},
+	swing: {
+		near: 190,
+		r: 150,
+		wind: .95,
+		d: 22,
+		whirl: .45,
+		at: [
+			95,
+			195,
+			300,
+			405
+		],
+		slam: 66,
+		gap: .17
+	},
+	iou: {
+		wind: .5,
+		n: [9, 13],
+		v: 105,
+		sway: 62,
+		stick: 1.6,
+		slow: .58
+	},
+	beg: {
+		aim: .55,
+		run: .95,
+		sp: 350,
+		legs: 3,
+		rate: .04,
+		tired: 1.1
+	},
+	flop: 1.5,
+	cry: 1.7,
+	bye: 3,
+	fly: 2.6
+};
+var POOR_TXT = {
+	in: "穷神来了！看好你的钱袋",
+	out: "送走穷神，破五大吉！",
+	scram: "穷神扔下口袋跑了，钱还你",
+	suck: [
+		"铜钱铜钱，跟我走～",
+		"来～都到我袋里来～",
+		"借我两个花花～"
+	],
+	swing: ["看我口袋！", "抡你一口袋！"],
+	iou: ["打张欠条，明年还！", "先欠着先欠着～"],
+	beg: [
+		"行行好吧～",
+		"大过年的～",
+		"给一个嘛～",
+		"就一个！就一个！"
+	],
+	flop: "我不管我不管！",
+	burp: "嗝！吐出来了",
+	broke: "你咋比我还穷？",
+	stuck: "欠条粘脚上了",
+	bye: [
+		"好嘞！我这就走！",
+		"有炮仗送，值了！",
+		"明年……明年再说！"
+	]
+};
+
+// src/poor4-draw.ts
+var p4Text = (s, x, y, px, c) => {
+	g.font = `800 ${px}px system-ui,"Microsoft YaHei",sans-serif`;
+	g.textAlign = "center";
+	g.lineJoin = "round";
+	g.lineWidth = 4;
+	g.strokeStyle = INK;
+	g.strokeText(s, x, y);
+	g.fillStyle = c;
+	g.fillText(s, x, y);
+};
+var p4Since = (b) => T - (b.sT ?? T);
+var P4_UP = 24;
+function p4SackAt(b) {
+	const q = p4Since(b) - b.wind, c = POOR.swing;
+	if (b.st === "whirl") {
+		const u = clamp((q + .22) / .45, 0, 1), a = (b.a || 0) - 2 + u * (TAU + 1.2), r = c.r * .8 * Math.sin(Math.min(1, u * 2.2) * 1.57);
+		return [
+			b.x + Math.cos(a) * r,
+			b.y - 10 + Math.sin(a) * r * .8,
+			a + 1.57
+		];
+	}
+	const n = b.spots.length, f = q / c.gap;
+	let i = clamp(Math.ceil(f), 0, n - 1);
+	const to = b.spots[i], from = i ? b.spots[i - 1] : [b.x, b.y - 96], u = i ? clamp(f - i + 1, 0, 1) : clamp(1 + q / .26, 0, 1), back = clamp((q - c.gap * (n - 1) - .12) / .22, 0, 1), x = from[0] + (to[0] - from[0]) * u, y = from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * (i ? 46 : 20);
+	return [
+		x + (b.x - x) * back,
+		y - 12 + (b.y - 84 - y) * back,
+		u * 2 + i
+	];
+}
+function poorDraw(b, face) {
+	const st = b.st, s = p4Since(b), fl = b.fl > 0 && T % .4 < .09;
+	let sp = SP.poor4, x = b.x, y = b.y - P4_UP, rot = 0, k = 1;
+	if (b.stun > 0) {
+		sp = SP.poor4Daze;
+		rot = .1;
+	} else if (st === "open" || st === "suck") {
+		sp = SP.poor4Suck;
+		const full = st === "suck" ? clamp((b.hp0 - b.hp) / (b.mhp * POOR.suck.stop), 0, 1) : 0;
+		k = (st === "open" ? .92 + .08 * clamp(s / .3, 0, 1) : 1) + full * .1;
+		if (!calm && st === "suck") {
+			x += Math.sin(T * 38) * (1 + full * 2.4);
+			k += Math.sin(T * 13) * .018;
+		}
+		face = 1;
+	} else if (st === "whirl" || st === "slam") {
+		const q = s - b.wind;
+		face = Math.cos(b.a) < 0 ? -1 : 1;
+		if (q < -.26) {
+			sp = SP.poor4Up;
+			rot = calm ? 0 : Math.sin(s * 14) * .05;
+			y -= 14;
+		} else {
+			const [bx, by, r] = p4SackAt(b);
+			put(SP.poor4Arm, x, y - 14, 1, face, st === "slam" ? .16 * face : Math.sin(q * 16) * .12, fl);
+			line("#8a5f22", 6, x, y - 72, bx, by);
+			line("#dcb868", 3, x, y - 72, bx, by);
+			put(SP.poor4Sack, bx, by, .95, 1, r, fl);
+			return true;
+		}
+	} else if (st === "iou" || st === "threw") {
+		sp = face < 0 ? SP.poor4IouL : SP.poor4Iou;
+		rot = (st === "iou" ? -.12 : .12) * face;
+	} else if (st === "begaim") {
+		sp = SP.poor4Beg;
+		face = Math.cos(b.a) < 0 ? -1 : 1;
+		rot = calm ? 0 : Math.sin(T * 30) * .04;
+		x -= Math.cos(b.a) * 8 * clamp(s / .4, 0, 1);
+	} else if (st === "beg") {
+		face = Math.cos(b.a) < 0 ? -1 : 1;
+		sp = (s * 11 | 0) % 2 ? SP.poor4Beg2 : SP.poor4Beg;
+		y -= calm ? 0 : Math.abs(Math.sin(s * 17)) * 9;
+	} else if (st === "flop") {
+		sp = SP.poor4Cry;
+		rot = calm ? 0 : Math.sin(T * 17) * .09;
+		y -= calm ? 0 : Math.abs(Math.sin(T * 17)) * 4;
+	} else if (st === "daze") {
+		sp = SP.poor4Daze;
+		rot = calm ? .06 : Math.sin(s * 7) * .12;
+	} else if (st === "tired") {
+		sp = SP.poor4Pant;
+		y += calm ? 0 : Math.sin(s * 11) * 2.5;
+	} else {
+		sp = SP.poor4Walk[(b.t * 3.4 | 0) % 2];
+		y -= calm ? 0 : Math.abs(Math.sin(b.t * 10.7)) * 4;
+		rot = calm ? 0 : Math.sin(b.t * 5.3) * .04;
+	}
+	put(sp, x, y, k, face, rot, fl);
+	return true;
+}
+function poorGround(b) {
+	const s = p4Since(b);
+	if (b.st === "open" || b.st === "suck") {
+		const c = POOR.suck, on = b.st === "suck", q = on ? 1 : clamp(s / c.open, 0, 1), R0 = c.r * (.3 + .7 * q);
+		g.globalAlpha = .13;
+		circ(b.x, b.y, R0, "#3a2412");
+		g.globalAlpha = .85;
+		g.setLineDash([16, 12]);
+		g.lineDashOffset = calm ? 0 : T * 40;
+		arc("#ffd35e", 3, b.x, b.y, R0, 0, TAU);
+		g.setLineDash([]);
+		if (on || q > .4) for (let i = 0; i < 5; i++) {
+			const u = calm ? (i + .5) / 5 : (T * .75 + i / 5) % 1, r = R0 * (1 - u) + 24, a = u * 4 + i * 1.3;
+			g.globalAlpha = .55 * Math.sin(u * Math.PI);
+			for (let j = 0; j < 3; j++) arc("#fff3da", 4 * (1 - u) + 1.5, b.x, b.y, r, a + j * 2.1, a + j * 2.1 + .7);
+		}
+		g.globalAlpha = 1;
+	}
+	if (b.st === "begaim" || b.st === "beg") {
+		const dx = b.tx - b.x, dy = b.ty - b.y, l = Math.hypot(dx, dy);
+		if (l > 8) {
+			g.save();
+			g.translate(b.x, b.y + 8);
+			g.rotate(Math.atan2(dy, dx));
+			g.globalAlpha = .3;
+			rect("#e23b1a", 0, -44, l + 40, 88, 40);
+			g.globalAlpha = .6;
+			for (let i = 0, n = Math.floor(l / 46); i < n; i++) {
+				const u = 40 + i * 46 + (calm ? 0 : T * 90 % 46);
+				if (u < l + 10) line("#ffd9a0", 6, u - 9, -16, u + 7, 0, u - 9, 16);
+			}
+			g.restore();
+			g.globalAlpha = 1;
+		}
+	}
+}
+function poorOver(b) {
+	const y = b.y - (b.st === "whirl" || b.st === "slam" ? 196 : 146), s = `口袋里 ${Math.floor(b.bag)} 铜钱`, w = 26 + s.length * 13;
+	rect(GOLD, b.x - w / 2 - 2, y - 14, w + 4, 28, 14);
+	rect("#5a2a14", b.x - w / 2, y - 12, w, 24, 12);
+	put(SP.coin[0], b.x - w / 2 + 14, y, .8);
+	g.font = "800 15px system-ui,\"Microsoft YaHei\",sans-serif";
+	g.textAlign = "center";
+	g.fillStyle = "#ffe9a8";
+	g.fillText(s, b.x + 9, y + 5.5);
+	if (b.st === "suck") {
+		const q = clamp((b.hp0 - b.hp) / (b.mhp * POOR.suck.stop), 0, 1);
+		rect(INK, b.x - 42, y + 18, 84, 11, 5);
+		rect("#7fdc8a", b.x - 40, y + 20, 80 * q, 7, 3);
+		if (!(b.cry && T - b.cry.t < POOR.cry)) p4Text("使劲打！", b.x, y - 24, 18, "#9df0b0");
+	}
+	if (b.cry && T - b.cry.t < POOR.cry) {
+		const t = T - b.cry.t;
+		g.globalAlpha = clamp((POOR.cry - t) * 4, 0, 1);
+		p4Text(b.cry.s, b.x, y - 26, 16 + 6 * clamp(t / .15, 0, 1), b.cry.c);
+		g.globalAlpha = 1;
+	}
+}
+function poorTop() {
+	const st = P.p4;
+	if (!st) return;
+	for (const q of EB) if (q.iou && !q.own && q.t < 90) put(SP.poor4Note, q.x, q.y, 1, Math.cos(q.t * 4 + q.ph) * .35 + .72, Math.sin(q.t * 3.2 + q.ph) * .45);
+	if (P.winT > 0) return;
+	for (const q of st.fly) {
+		const u = clamp((T - (q.t0 ?? T)) / q.l, 0, 1), e = u * u;
+		put(SP.coin[0], q.x + (q.b.x - q.x) * e, q.y + (q.b.y - 6 - q.y) * e - Math.sin(u * Math.PI) * 38, 1.1 - .4 * u);
+	}
+	if (T < st.stick) {
+		const k = size();
+		for (const s of [-1, 1]) put(SP.poor4Note, P.x + s * 11 * k, P.y + 25 * k, .62, 1, s * .5 + (calm ? 0 : Math.sin(T * 9) * .12));
+	}
+	for (const q of st.bye) p4ByeDraw(q);
+}
+function p4ByeDraw(q) {
+	const t = T - q.t0, run = Math.max(0, t - (q.n ? .9 : 0)), x = q.x + q.f * (run * 120 + run * run * 90), hop = calm ? 0 : Math.abs(Math.sin(t * (run ? 9 : 7))) * (run ? 20 : 30), y = q.y - P4_UP - hop, al = clamp((POOR.bye - t) * 2, 0, 1);
+	g.globalAlpha = al * .5;
+	ell(x, q.y + 56, 44 - hop * .5, 13 - hop * .16, "#0f4f49");
+	g.globalAlpha = al;
+	put(q.n ? SP.poor4Bye : SP.poor4Beg, x, y, 1, q.f, calm ? 0 : Math.sin(t * 9) * .07);
+	if (q.s && t > .25) p4Text(q.s, x, y - 104, 21, "#ffe9a8");
+	if (q.sum >= 1 && t < 2.2) {
+		const u = clamp(t / .25, 0, 1);
+		p4Text(`还你 ${q.sum} 铜钱`, q.x, q.y - 168 - t * 14, 20 + 10 * u, "#ffd35e");
+	}
+	g.globalAlpha = 1;
+}
+
+// src/poor4.ts
+var p4St = () => P.p4 ||= {
+	took: 0,
+	back: 0,
+	beat: 0,
+	fly: [],
+	bye: [],
+	pops: [],
+	stick: 0,
+	late: 0
+};
+var p4Rand = (b, i) => hash((b.no || 1) * 7.3 + (b.mv || 0) * 1.7, i);
+var p4Line = (b, a) => a[Math.floor(p4Rand(b, 5) * a.length)];
+var p4Shout = (b, s, c = "#ffe9a8") => b.cry = {
+	s,
+	c,
+	t: T
+};
+function poorIn(b) {
+	Object.assign(b, {
+		bag: 0,
+		xpv: 0,
+		took: 0,
+		m0: Math.max(0, P.money),
+		mv: 0,
+		cd: 1.4
+	});
+	p4St();
+}
+function poorTake(b, want) {
+	const n = Math.max(0, Math.min(want, b.m0 * POOR.cap - b.took, P.money));
+	if (!(n > 0)) return 0;
+	P.money -= n;
+	b.took += n;
+	b.bag += n;
+	p4St().took += n;
+	return n;
+}
+var p4Coin = (b, x, y, l = .45) => {
+	const f = p4St().fly;
+	if (f.length < 24) f.push({
+		x,
+		y,
+		b,
+		t: 0,
+		l
+	});
+};
+function p4Throw(x, y, n, money, xp, far, late) {
+	p4St().late = 1;
+	const k = (1 + .1 * (P.mu.coin || 0)) * zdMoney(), v = xp / n, m = money / k / n - v * .055;
+	for (let i = 0; i < n; i++) {
+		const a = i * 2.4 + R(-.2, .2), r = far * Math.sqrt((i + .6) / n);
+		GEM.push({
+			k: "coin",
+			v,
+			m,
+			cp: 1,
+			p4: T,
+			x,
+			y,
+			air: {
+				x,
+				y,
+				tx: x + Math.cos(a) * r,
+				ty: y + Math.sin(a) * r * .8,
+				t: -late * (i / n),
+				l: R(.5, .75)
+			}
+		});
+	}
+}
+var p4Go = (b, st, cd) => {
+	b.st = st;
+	b.cd = cd;
+	b.sT = T;
+	b.sL = cd;
+};
+var p4Rest = (b, rage) => p4Go(b, "walk", POOR.rest[rage ? 1 : 0]);
+function p4Suck(b) {
+	p4Go(b, "open", POOR.suck.open);
+	b.hp0 = b.hp;
+	b.got = 0;
+	b.out = 0;
+	b.acc = 0;
+	p4Shout(b, p4Line(b, POOR_TXT.suck));
+	sfx("swish");
+}
+function p4Swing(b, dx, dy, m, rage) {
+	const c = POOR.swing, wind = c.wind * (rage ? .85 : 1);
+	b.a = Math.atan2(dy, dx);
+	b.spots = [];
+	if (m < c.near) {
+		p4Go(b, "whirl", wind + c.whirl);
+		HZ.push({
+			x: b.x,
+			y: b.y,
+			r: c.r,
+			t: 0,
+			l: wind,
+			d: endDmDmg(c.d)
+		});
+	} else {
+		const n = rage ? 4 : 3;
+		p4Go(b, "slam", wind + c.gap * (n - 1) + .35);
+		for (let i = 0; i < n; i++) {
+			const x = b.x + Math.cos(b.a) * c.at[i], y = b.y + Math.sin(b.a) * c.at[i];
+			b.spots.push([x, y]);
+			HZ.push({
+				x,
+				y,
+				r: c.slam,
+				t: 0,
+				l: wind + i * c.gap,
+				d: endDmDmg(c.d)
+			});
+		}
+	}
+	b.wind = wind;
+	b.hit = 0;
+	p4Shout(b, p4Line(b, POOR_TXT.swing));
+}
+function p4Iou(b, rage) {
+	const c = POOR.iou, n = c.n[rage ? 1 : 0], a0 = Math.atan2(P.y - b.y, P.x - b.x);
+	for (let i = 0; i < n; i++) {
+		const a = a0 + (i / (n - 1) - .5) * (rage ? 3.4 : 2.3);
+		shoot(b.x + Math.cos(a) * 40, b.y - 20 + Math.sin(a) * 30, a, c.v * (.8 + .4 * p4Rand(b, i + 9)), 4, 11);
+		const q = EB[EB.length - 1];
+		q.iou = 1;
+		q.sw = Math.cos(a);
+		q.sx = -Math.sin(a);
+		q.ph = i * 1.9;
+	}
+	sfx("paper");
+}
+function p4Beg(b) {
+	const c = POOR.beg;
+	let x = P.x - b.x, y = P.y - b.y;
+	const m = Math.hypot(x, y) || 1, l = Math.min(m + 90, c.sp * c.run);
+	x = b.x + x / m * l;
+	y = b.y + y / m * l;
+	if (P.map) [x, y] = mapPut(x, y + b.r * .9, 20).map((v, i) => v - (i ? b.r * .9 : 0));
+	b.tx = x;
+	b.ty = y;
+	b.a = Math.atan2(y - b.y, x - b.x);
+	b.grab = 0;
+	p4Go(b, "begaim", c.aim);
+	p4Shout(b, POOR_TXT.beg[(b.mv + b.legs) % POOR_TXT.beg.length]);
+}
+function poorBurp(b) {
+	const n = Math.min(b.bag, b.got * POOR.suck.spill);
+	if (n >= 1) {
+		b.bag -= n;
+		p4St().back += n;
+		p4Throw(b.x, b.y, Math.min(8, Math.ceil(n)), n, 0, 120, .1);
+	}
+	p4Shout(b, POOR_TXT.burp, "#9df0b0");
+	spark(b.x, b.y - 20, 14, [GOLD, PAPER], 220);
+	sfx("pop");
+	p4Go(b, "daze", POOR.suck.daze);
+}
+function p4SuckStep(b, dt, m, rage) {
+	const c = POOR.suck;
+	if (b.hp0 - b.hp > b.mhp * c.stop) return poorBurp(b);
+	const near = m < c.r, ux = (b.x - P.x) / m, uy = (b.y - P.y) / m;
+	if (near && m > b.r && !(P.dash > 0) && !P.mp?.hop) {
+		P.x += ux * c.pull * dt;
+		P.y += uy * c.pull * dt;
+	}
+	if (near && P.inv <= 0) {
+		const n = poorTake(b, b.m0 * c.rate * dt);
+		b.got += n;
+		if (n > 0 && (b.acc += dt) > .13) {
+			b.acc = 0;
+			p4Coin(b, P.x + R(-8, 8), P.y - 10);
+		}
+	}
+	if (!b.said && T - b.sT > 1 && near && P.money < 1 && b.took < 1) {
+		b.said = 1;
+		p4Shout(b, POOR_TXT.broke);
+	}
+	let k = 0;
+	for (const q of GEM) {
+		if (q.k !== "coin" || q.fly || q.air || q.got || q.p4) continue;
+		const dx = b.x - q.x, dy = b.y - 8 - q.y, d = Math.hypot(dx, dy) || 1;
+		if (d > c.coin) continue;
+		if (d < 34) {
+			q.got = true;
+			b.xpv += q.v || 0;
+			b.bag += (q.v || 0) * .055 + (q.m || 0);
+			if (!k++) sfx("coin");
+			continue;
+		}
+		const v = Math.min(d, (130 + (c.coin - d) * 1.1) * dt);
+		q.x += dx / d * v;
+		q.y += dy / d * v;
+	}
+	b.out = near ? 0 : b.out + dt;
+	if (b.cd <= 0 || b.out > .7) p4Rest(b, rage);
+}
+function poorAI(b, dt, dx, dy, m) {
+	const rage = b.hp < b.mhp * .5;
+	b.cd -= dt;
+	if (rage && !b.floped && (b.st === "walk" || b.st === "daze")) {
+		b.floped = 1;
+		p4Go(b, "flop", POOR.flop);
+		p4Shout(b, POOR_TXT.flop, "#a9d4ff");
+		sfx("slap");
+		return;
+	}
+	switch (b.st) {
+		case "open":
+			if (b.cd <= 0) {
+				p4Go(b, "suck", POOR.suck.sec);
+				sfx("suck");
+			}
+			return;
+		case "suck": return p4SuckStep(b, dt, m, rage);
+		case "whirl":
+		case "slam": {
+			const n = b.st === "slam" ? b.spots.length : 1, q = T - b.sT - b.wind;
+			while (b.hit < n && q >= b.hit * POOR.swing.gap) {
+				const [x, y] = b.spots[b.hit] || [b.x, b.y];
+				FX.push({
+					k: "wave",
+					x,
+					y,
+					r: b.st === "slam" ? 66 : POOR.swing.r,
+					t: 0,
+					l: .3,
+					c: "#e2c79a"
+				});
+				P.shake = Math.max(P.shake, .22);
+				sfx("slap");
+				b.hit++;
+			}
+			if (b.cd <= 0) p4Rest(b, rage);
+			return;
+		}
+		case "iou":
+			if (b.cd <= 0) {
+				p4Iou(b, rage);
+				p4Go(b, "threw", .35);
+			}
+			return;
+		case "begaim":
+			if (b.cd <= 0) {
+				p4Go(b, "beg", POOR.beg.run);
+				sfx("dash");
+			}
+			return;
+		case "beg": {
+			const x = b.tx - b.x, y = b.ty - b.y, l = Math.hypot(x, y), v = POOR.beg.sp * (b.slow > 0 ? .6 : 1) * (P.fast || 1) * dt;
+			if (l > 1) {
+				b.x += x / l * Math.min(l, v);
+				b.y += y / l * Math.min(l, v);
+			}
+			if (!b.grab && m < b.r + 13 * size() + 8 && !(P.dash > 0) && !(P.inv > 0)) {
+				b.grab = 1;
+				const n = poorTake(b, Math.max(1, b.m0 * POOR.beg.rate));
+				if (n >= 1) {
+					for (let i = 0; i < Math.min(6, n); i++) p4Coin(b, P.x + R(-14, 14), P.y + R(-14, 6), .3 + i * .05);
+					say("-" + Math.round(n) + " 铜钱", P.x, P.y - 62, "#ffd35e", 19);
+				}
+			}
+			if (l < 4 || b.cd <= 0) {
+				if (--b.legs > 0) p4Beg(b);
+				else p4Go(b, "tired", POOR.beg.tired);
+			}
+			return;
+		}
+		case "threw":
+		case "daze":
+		case "tired":
+		case "flop":
+			if (b.cd > 0) return;
+			if (b.st === "flop") {
+				b.legs = POOR.beg.legs;
+				return p4Beg(b);
+			}
+			return p4Rest(b, rage);
+	}
+	const s = b.sp * (m > 360 ? POOR.far : 1) * (rage ? 1.3 : 1) * (b.slow > 0 ? .6 : 1) * (P.fast || 1);
+	b.x += dx / m * s * dt;
+	b.y += dy / m * s * dt;
+	if (b.cd > 0 || m > 460) return;
+	if (P.map && mapSd(b.x, b.y + b.r * .9) < 0 && (b.wait = (b.wait || 0) + dt) < 4) return;
+	b.wait = 0;
+	const last = b.last, tab = { ...MOVE.poor4 };
+	if (!rage) delete tab.beg;
+	delete tab[last];
+	const k = b.mv ? wpick(tab, () => p4Rand(b, 1)) : "suck";
+	b.mv++;
+	b.last = k;
+	if (k === "suck") p4Suck(b);
+	if (k === "swing") p4Swing(b, dx, dy, m, rage);
+	if (k === "iou") {
+		p4Go(b, "iou", POOR.iou.wind);
+		p4Shout(b, p4Line(b, POOR_TXT.iou));
+	}
+	if (k === "beg") {
+		b.legs = POOR.beg.legs;
+		p4Beg(b);
+	}
+}
+function poorStick(q) {
+	if (P.dash > 0 || P.inv > 0) return;
+	q.t = 99;
+	const st = p4St(), b = BS.find((o) => o.k === "poor4" && o.hp > 0);
+	if (T > st.stick) say(POOR_TXT.stuck, P.x, P.y - 58, "#ffe9a8", 17);
+	st.stick = T + POOR.iou.stick;
+	sfx("paper");
+	if (b && poorTake(b, 1) > 0) p4Coin(b, P.x, P.y - 10, .6);
+}
+var poorSlow = () => P.p4 && T < P.p4.stick ? POOR.iou.slow : 1;
+function poorScram() {
+	for (const b of BS) {
+		if (b.k !== "poor4" || b.hp <= 0) continue;
+		P.money += b.bag;
+		p4St().back += b.bag;
+		p4St().bye.push({
+			x: b.x,
+			y: b.y,
+			f: b.x < P.x ? -1 : 1,
+			t0: T,
+			n: 0
+		});
+		say(POOR_TXT.scram, P.x, P.y - 84, "#9df0b0", 20);
+		b.bag = 0;
+	}
+}
+function poorDie(b) {
+	const st = p4St(), n = b.bag * POOR.back, f = b.x < P.x ? -1 : 1;
+	st.beat++;
+	st.back += n;
+	const c = Math.round(clamp(12 + n * .12, 12, POOR.coins));
+	p4Throw(b.x, b.y - 10, c, n, b.xpv, Math.min(230, 150 + n * .2), .75);
+	b.bag = 0;
+	st.bye.push({
+		x: b.x,
+		y: b.y,
+		f,
+		t0: T,
+		n: 1,
+		s: p4Line(b, POOR_TXT.bye),
+		sum: Math.round(n)
+	});
+	for (let i = 0; i < 12; i++) st.pops.push({
+		at: T + i * .13,
+		x: b.x + Math.cos(i * 1.9) * (40 + i % 3 * 26),
+		y: b.y + 20 + Math.sin(i * 1.9) * 46
+	});
+	sfx("boom");
+	note(POOR_TXT.out, 34);
+}
+function poorTick() {
+	const st = P.p4;
+	if (!st) return;
+	for (const q of EB) if (q.iou && !q.own) {
+		const s = Math.cos(q.t * 3.2 + q.ph) * POOR.iou.sway, v = POOR.iou.v * (1 - q.t * .09);
+		q.vx = q.sw * v + q.sx * s;
+		q.vy = -q.sx * v + q.sw * s;
+	}
+	st.fly = st.fly.filter((q) => T - (q.t0 ??= T) < q.l && q.b.hp > 0);
+	st.pops = st.pops.filter((q) => {
+		if (T < q.at) return true;
+		FX.push({
+			k: "boom",
+			x: q.x,
+			y: q.y,
+			r: 34,
+			t: 0,
+			l: .32,
+			c: RED
+		});
+		spark(q.x, q.y, 5, [
+			RED,
+			GOLD,
+			PAPER
+		], 200);
+		sfx("crack");
+		return false;
+	});
+	st.bye = st.bye.filter((q) => T - q.t0 < POOR.bye);
+	if (st.late) {
+		let left = 0;
+		for (const q of GEM) if (q.p4) {
+			left = 1;
+			if (!q.fly && !q.air && T - q.p4 > POOR.fly) q.fly = 260;
+		}
+		st.late = left;
+	}
+}
+var poorRules = () => ({ poor4: {
+	die: poorDie,
+	draw: poorDraw,
+	ground: poorGround,
+	over: poorOver
+} });
+
 // src/projectiles.ts
 function bullets(dt) {
 	for (const b of B) {
@@ -27000,6 +27710,10 @@ function bullets(dt) {
 			continue;
 		}
 		if (m < b.r + pr) {
+			if (b.iou) {
+				poorStick(b);
+				continue;
+			}
 			if (P.dash <= 0 && P.inv <= 0) b.t = 99;
 			ouch(b.d, 1, "bullet");
 		}
@@ -27299,7 +28013,7 @@ var lfLampAt = (i) => {
 	};
 };
 function lfColumn() {
-	const bosses = [...new Set(P.beaten || [])].filter((k) => k === "xi" || k === "king");
+	const bosses = [...new Set(P.beaten || [])].filter((k) => k === "xi" || k === "king" || k === "poor4");
 	const list = [
 		["lion", 120],
 		["drum", 110],
@@ -28834,7 +29548,7 @@ function pcAuto(s) {
 	else s.at = null;
 	pcStall(s);
 }
-var pcBossSoon = () => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "boss") && t >= T && t < T + PC.soon);
+var pcBossSoon = () => THREAT.some(([t, k]) => (k === "xi" || k === "king" || k === "poor4" || k === "boss") && t >= T && t < T + PC.soon);
 function pcPlan(N, tm = PC_TIME.long) {
 	const o = [];
 	let a = 0, b = 1, side = -1;
@@ -29741,6 +30455,33 @@ var TOUR = [
 			}
 		},
 		{
+			k: "poor4",
+			n: () => "送穷神",
+			tip: "他张开口袋就跑远点，或者使劲打，打跑了钱还你一倍半",
+			icon: "poor4",
+			cfg: {
+				startMin: 8.4,
+				wp: {
+					cracker: 6,
+					lantern: 6,
+					gong: 6,
+					firework: 5
+				},
+				evo: { cracker: 1 }
+			},
+			go: () => {
+				P.money = Math.max(P.money, 300);
+				const b = bossIn("poor4");
+				b.y = P.y - 330;
+				for (let i = 0; i < 16; i++) GEM.push({
+					k: "coin",
+					v: 2,
+					x: P.x - 150 + i % 8 * 43,
+					y: P.y + 70 + (i >> 3) * 60
+				});
+			}
+		},
+		{
 			k: "lionpet",
 			n: () => "门口石狮子",
 			tip: "走到另一只石狮子边上站一下，它也下来帮忙",
@@ -29858,6 +30599,7 @@ var tourList = () => TOUR.flatMap(([, L]) => L);
 var labBosses = [
 	["xi", "夕"],
 	["king", "祟"],
+	["poor4", "穷神"],
 	["boss", "年兽"],
 	["boss2", "年兽真身"]
 ];
@@ -30385,7 +31127,8 @@ var labWhen = () => [
 var labThreats = [
 	["swarm", "蝙蝠群"],
 	["ring", "包围"],
-	["elite", "精英"]
+	["elite", "精英"],
+	["mirror", "镜妖"]
 ];
 function labConsHtml() {
 	let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs.map(([k, n]) => `<button type="button" data-lab="tab" data-key="${k}" class="${labTab === k ? "on" : ""}">${n}</button>`).join("")}</div>${labTab === "board" ? "" : `<p class="labmsg">${labMsg || "点下面的按钮立即生效"}</p>`}`;
@@ -31573,6 +32316,9 @@ function briefFacts() {
 	else if (P.thiefGot) add("thiefGot", 7, `小毛贼摸走 ${P.thiefGot} 铜钱，至今在逃`, `失窃启事：铜钱 ${P.thiefGot} 枚`);
 	if (P.hbCaught) add("runner", 6, "长腿红包被当场追上", "大红包跑不过人，爆了一地铜钱");
 	else if (P.hbGone) add("runnerGone", 6, "大红包做着鬼脸跑了", "追红包未果，红包：略略略");
+	const poor = P.p4;
+	if (poor?.beat) add("poorBye", 8, "鞭炮一响，穷神欢欢喜喜出了村", ...poor.back >= 5 ? [`送走穷神，口袋里倒出 ${poor.back | 0} 铜钱`] : []);
+	else if (poor?.took - poor?.back >= 1) add("poorTook", 7, `穷神揣走 ${poor.took - poor.back | 0} 铜钱，说明年还`, `破五没破成：穷神还欠 ${poor.took - poor.back | 0} 铜钱`);
 	if (had.train) add("train", 4, "绿皮火车开进院子，乘务员很淡定", "K1230 次途经本村，未停靠", "院里通了火车，虽然只有一趟");
 	if (had.rain) add("rain", 4, "本村上空下了一场红包雨", "天上掉红包，地上热闹了一阵", "气象快讯：本村局部地区有红包雨");
 	if (P.leftCaught) add("leftRun", 9, `${P.leftName}被追上了`, `长腿剩菜落网：${P.leftName}`);
@@ -35006,7 +35752,7 @@ function lfMember(k, x, y, t, i) {
 		put(SP.rival[(t * 5 | 0) % 2], x, y + (calm ? 0 : -Math.abs(Math.sin(t * 7)) * 5), 1.15);
 		return;
 	}
-	if (k === "xi" || k === "king") {
+	if (k === "xi" || k === "king" || k === "poor4") {
 		const bob = calm ? 0 : Math.sin(t * 3 + i) * 3;
 		ell(x, y + 40, 70, 10, "#0c3d3977");
 		circ(x, y - 30 + bob, 66, "#ffb45c2a");
@@ -35368,7 +36114,7 @@ function ksFront(d) {
 	if (kinds.length) {
 		const n = Math.min(9, kinds.length), gap = Math.min(116, 640 / n);
 		kinds.slice(0, n).forEach((k, i) => {
-			const x = 540 + (i - (n - 1) / 2) * gap, big = k === "xi" || k === "king";
+			const x = 540 + (i - (n - 1) / 2) * gap, big = k === "xi" || k === "king" || k === "poor4";
 			ksPut(SP[k], x, 908 + i % 2 * 26, big ? 130 : 104, x > 540 ? -1 : 1, (i - (n - 1) / 2) * .03);
 		});
 	}
@@ -37318,7 +38064,7 @@ function hud() {
 	$("boss").hidden = !b;
 	fearHud(b);
 	if (b) {
-		$("bn").textContent = b.n;
+		$("bn").textContent = b.n + (b.k === "poor4" ? `　口袋里 ${Math.floor(b.bag)} 铜钱` : "");
 		$("bf").style.width = clamp(b.hp / b.mhp * 100, 0, 100) + "%";
 	}
 	const s = Object.keys(P.bf).filter(bf).map((k) => `<span><img alt="" src="${icon(k)}">${BUFF[k]} ${Math.ceil(P.bf[k])}</span>`).join("") + godLeft().map(([k, n, t]) => `<span><img alt="" src="${icon(k)}">${n} ${Math.ceil(t)}</span>`).join("") + (P.clone ? `<span><img alt="" src="${icon("laotian")}">分身 ${Math.ceil(P.clone.t)}</span>` : "") + (P.wx ? `<span>${P.wx.k === "snow" ? "下雪" : "子时"} ${Math.ceil(P.wx.t)}</span>` : "") + (P.map && mapNow().chip?.(icon) || "");
@@ -37661,6 +38407,7 @@ function shoot(x, y, a, v, d, r = 7) {
 	});
 }
 function bossAI(b, dt, dx, dy, m) {
+	if (b.k === "poor4") return poorAI(b, dt, dx, dy, m);
 	const rage = b.hp < b.mhp * .5, D = P.df.dmg, sc = b.scare > 0 ? MOOD.scareSp : 1;
 	b.cd -= dt;
 	if (b.st === "aim") {
@@ -38243,7 +38990,7 @@ function gaoAct(e, dt, m) {
 	}
 }
 function gaoDie(e) {
-	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5), n = E.length >= cap ? 0 : E.length > cap * .8 ? 1 : gm.split, a0 = R(0, TAU);
+	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5), n = (E.length >= cap ? 0 : E.length > cap * .8 ? 1 : gm.split) * (e.el > 2 ? 2 : 1), a0 = R(0, TAU);
 	for (let i = 0; i < n; i++) {
 		const a = a0 + i / n * TAU, q = add("gao2", e.x + Math.cos(a) * 8, e.y + Math.sin(a) * 8);
 		q.kx = Math.cos(a) * 260;
@@ -38614,6 +39361,13 @@ function bossIn(k, keep) {
 			22,
 			54
 		],
+		poor4: [
+			"穷神",
+			POOR.hp,
+			POOR.sp,
+			POOR.dmg,
+			POOR.r
+		],
 		boss: [
 			"年兽",
 			11e4,
@@ -38631,6 +39385,7 @@ function bossIn(k, keep) {
 	}[k];
 	M.seen[k] = 1;
 	if (k === "boss" && !keep && !P.won) {
+		poorScram();
 		setE([]);
 		setBS([]);
 	}
@@ -38665,12 +39420,16 @@ function bossIn(k, keep) {
 	};
 	BS.push(b);
 	E.push(b);
+	if (k === "poor4") poorIn(b);
 	if (P.sweet) {
 		P.sweet = 0;
 		b.sweet = 1;
 		b.hp = b.mhp = hp * (1 - ACCT.sweet);
 		note(`${c[0]}来了！嘴被糖瓜粘住，血少 ${pct(ACCT.sweet)}`, 30);
-	} else note(k === "king" ? SUI.inNote : c[0] + "来了！", 34);
+	} else note({
+		king: SUI.inNote,
+		poor4: POOR_TXT.in
+	}[k] || c[0] + "来了！", 34);
 	moodBossIn(b);
 	sfx("roar");
 	P.shake = .8;
@@ -38683,6 +39442,24 @@ var ring = (n = 26, r = 300) => {
 		add("nian", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
 	}
 };
+var MIRROR_AT = 450;
+function eliteKind() {
+	const all = [
+		"stone",
+		"nian",
+		"ghost",
+		...P.foes || [],
+		...T >= MIRROR_AT ? ["jing"] : []
+	];
+	let left = all.filter((k) => !(P.elGot ||= []).includes(k));
+	if (!left.length) {
+		P.elGot = [];
+		left = all;
+	}
+	const k = left[rn.en() * left.length | 0];
+	P.elGot.push(k);
+	return k;
+}
 function threat(k) {
 	if (k === "swarm") {
 		note("蝙蝠群来了");
@@ -38699,11 +39476,9 @@ function threat(k) {
 		ring();
 	} else if (k === "elite") {
 		note("精英出现，打败它请神明");
-		add([
-			"stone",
-			"nian",
-			"ghost"
-		][rn.en() * 3 | 0], ...edge(), {
+		const k = eliteKind();
+		if (k === "jing") foeMirror();
+		else add(k, ...edge(), {
 			el: T > 440 ? 15 : T > 240 ? 11 : 6,
 			z: 2
 		});
@@ -38751,7 +39526,8 @@ var ENDLESS_THREAT = [
 	"elite",
 	"elite",
 	"xi",
-	"king"
+	"king",
+	"poor4"
 ];
 function spawnTick(dt) {
 	P.spawn -= dt;
@@ -39214,7 +39990,7 @@ var foes1 = () => ({
 				return;
 			}
 			if (e.f1st === "brave") {
-				if (e.f1t >= c.rush.wind) {
+				if (e.f1t >= (e.el > 2 ? c.rush.windEl : c.rush.wind)) {
 					e.f1st = "rush";
 					e.f1t = 0;
 					e.f1a = Math.atan2(P.y - e.y, P.x - e.x);
@@ -39234,7 +40010,7 @@ var foes1 = () => ({
 					e.f1t = 0;
 					e.f1near = 0;
 				}
-				if (m < c.cower.near) e.f1near = (e.f1near || 0) + dt;
+				if (m < c.cower.near + (e.r - c.type[3])) e.f1near = (e.f1near || 0) + dt;
 				else e.f1near = Math.max(0, (e.f1near || 0) - dt * .6);
 				if ((e.f1near || 0) >= c.cower.hold) {
 					e.f1st = "cower";
@@ -39272,7 +40048,7 @@ var foes1 = () => ({
 			if (!s) return [0, 0];
 			const c = FOES.coward, st = e.f1st;
 			if (st === "flee") {
-				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.5, c.flee);
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.5, e.el > 2 ? FOE.flee : c.flee);
 				return [rx * v, ry * v];
 			}
 			if (st === "follow") return [ux * s, uy * s];
@@ -39370,7 +40146,7 @@ var foes1 = () => ({
 			if (gm) return gm;
 			if (!s) return [0, 0];
 			if (e.hp < e.mhp * FOES.miser.run) {
-				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.8, 140);
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.8, e.el > 2 ? FOE.flee : 140);
 				return [rx * v, ry * v];
 			}
 			return [ux * s, uy * s];
@@ -39412,7 +40188,8 @@ function foeGang() {
 var foeBook = null;
 var book = () => foeBook ||= {
 	...foes1(),
-	...foes2()
+	...foes2(),
+	...poorRules()
 };
 var foeRule = (k) => book()[k];
 function foesNew() {
@@ -39431,11 +40208,15 @@ var foeFrame = () => {
 	if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
 	foe1Tick();
 	foe2Tick();
+	poorTick();
 };
 var foeCd = () => 1 + (P.foeFx?.cd || 0);
 var foeLuck = () => -(P.foeFx?.luck || 0);
-var foeSpeed = () => foe2Slow();
-var foeTop = () => foe2Top();
+var foeSpeed = () => foe2Slow() * poorSlow();
+var foeTop = () => {
+	foe2Top();
+	poorTop();
+};
 var foeGround = () => {
 	foe2Ground();
 	for (const e of E) if (e.hp > 0) book()[e.k]?.ground?.(e);
@@ -40383,6 +41164,7 @@ var ENAME = {
 	}).map(([k, o]) => [k, o.n])),
 	xi: "夕",
 	king: "祟",
+	poor4: "穷神",
 	boss: "年兽",
 	boss2: "年兽真身"
 };
@@ -40399,7 +41181,7 @@ var THREAT = [
 	[430, "swarm"],
 	[450, "elite"],
 	[490, "ring"],
-	[510, "mirror"],
+	[510, "poor4"],
 	[528, "elite"],
 	[565, "swarm"],
 	[BOSS_AT, "boss"]
@@ -40425,6 +41207,12 @@ var MOVE = {
 		stomp: [4.5],
 		rush: [2],
 		stones: [2.5]
+	},
+	poor4: {
+		suck: [3],
+		swing: [4.5],
+		iou: [3],
+		beg: [4]
 	},
 	boss: {
 		rush: [3],
@@ -45332,6 +46120,677 @@ function g0Top() {
 	g.globalAlpha = 1;
 }
 
+// src/poor4-art.ts
+var PSKIN = "#f6c89c", PSKIN_LO = "#c98a5c", PROBE = "#7d90b4", PROBE_LO = "#46557a", PROBE_HI = "#a3b4d2", PBAG = "#c79a5e", PBAG_LO = "#7c5426", PBAG_HI = "#e6c48c", PSTRAW = "#e6c263", PSTRAW_LO = "#96691c", PSTRAW_HI = "#fae6a0", PHAIR = "#e9e5da", PHAIR_LO = "#a39b8b";
+var pShape = (fill, rim, w, ...p) => {
+	const n = p.length / 2, X = (i) => p[(i + n) % n * 2], Y = (i) => p[(i + n) % n * 2 + 1];
+	g.beginPath();
+	g.moveTo(X(0), Y(0));
+	for (let i = 0; i < n; i++) g.bezierCurveTo(X(i) + (X(i + 1) - X(i - 1)) / 6, Y(i) + (Y(i + 1) - Y(i - 1)) / 6, X(i + 1) - (X(i + 2) - X(i)) / 6, Y(i + 1) - (Y(i + 2) - Y(i)) / 6, X(i + 1), Y(i + 1));
+	g.closePath();
+	if (w) {
+		g.strokeStyle = rim;
+		g.lineWidth = w;
+		g.lineJoin = "round";
+		g.stroke();
+	}
+	g.fillStyle = fill;
+	g.fill();
+};
+var pAt = (x, y, rot, fn, k = 1) => {
+	g.save();
+	g.translate(x, y);
+	g.rotate(rot);
+	g.scale(k, k);
+	fn();
+	g.restore();
+};
+var pCoin = (x, y, r, sq = 1) => {
+	ell(x, y, r * sq, r, "#a86a10");
+	ell(x, y, (r - 1.4) * sq, r - 1.4, "#ffd35e");
+	rect("#a86a10", x - r * .3 * sq, y - r * .3, r * .6 * sq, r * .6, .4);
+	arc("#fff3b0", 1, x, y, r * .72 * sq, 3, 4.6);
+};
+var pPatch = (x, y, w, h, rot, c, dot = "") => pAt(x, y, rot, () => {
+	rect(c, -w / 2, -h / 2, w, h, 2);
+	if (dot) for (const [a, b] of [
+		[-.25, -.2],
+		[.22, .05],
+		[-.15, .27]
+	]) circ(a * w, b * h, 1.5, dot);
+	for (let i = 0; i < 3; i++) {
+		const u = -w / 2 + (i + .5) * w / 3, v = -h / 2 + (i + .5) * h / 3;
+		for (const s of [-1, 1]) {
+			line("#fff6e0", 1.3, u, s * h / 2 - 1.8, u, s * h / 2 + 1.8);
+			line("#fff6e0", 1.3, s * w / 2 - 1.8, v, s * w / 2 + 1.8, v);
+		}
+	}
+});
+var pSack = (torn = false) => {
+	pShape(PBAG, PBAG_LO, 4, -9, -34, -15, -46, -6, -43, 0, -49, 7, -43, 15, -46, 9, -34);
+	pShape(PBAG, PBAG_LO, 4.6, -10, -33, -28, -20, -37, 4, -33, 27, -14, 37, 10, 38, 31, 28, 37, 6, 28, -19, 10, -33);
+	pShape(PBAG_HI, "", 0, -10, -27, -24, -15, -31, 3, -27, 10, -20, -4, -12, -17);
+	pShape("#a87c42", "", 0, 34, 4, 30, 25, 10, 35, -10, 34, 10, 28, 25, 17);
+	line(PBAG_LO, 1.8, -5, -31, -9, -20);
+	line(PBAG_LO, 1.8, 5, -31, 10, -18);
+	line("#a87c42", 1.6, 18, -18, 23, -6);
+	line(RED, 5, -10, -34, 10, -34);
+	line("#ff7a6e", 1.6, -8, -35, 6, -35);
+	g3Strip([[RED, 3]], 9, -34, 16, -32, 14, -24, 19, -22);
+	pPatch(-14, 10, 20, 17, -.18, "#b9566a", "#ffd0c8");
+	pPatch(15, 1, 15, 14, .24, "#5f8f7c");
+	if (torn) {
+		pShape("#3a2412", PBAG_LO, 2.4, -14, 24, -6, 21, 2, 26, 11, 21, 19, 27, 12, 36, 2, 33, -8, 37);
+	} else {
+		ell(12, 23, 7.4, 5.4, "#3a2412", .2);
+		pCoin(13, 25, 4.6, .8);
+		line("#fff6e0", 1.4, 3, 18, 8, 22);
+		line("#fff6e0", 1.4, 8, 17, 4, 23);
+	}
+};
+var pShoe = () => {
+	pShape("#4c4658", "#2b2735", 2.6, -8, -3, -9, 6, 4, 7, 14, 6, 13, 0, 4, -3);
+	line("#e9dfc8", 2.4, -8, 7, 13, 7);
+	pShape(PSKIN, PSKIN_LO, 1.6, 8, -2, 8, 5, 14, 5.6, 17, 2, 14, -2.4);
+	arc("#fff", 1.4, 14, .6, 2, 4.4, 6);
+	line("#e9dfc8", 1.4, 2, -2, 6, 1);
+};
+var pLeg = (x0, y0, x1, y1, rot = 0) => {
+	line(PSKIN_LO, 10, x0, y0, x1, y1);
+	line(PSKIN, 6.8, x0, y0, x1, y1);
+	const u = .45, kx = x0 + (x1 - x0) * u, ky = y0 + (y1 - y0) * u;
+	line("#3c3a4c", 16, x0, y0, kx, ky);
+	line("#5c5a72", 12, x0, y0, kx, ky);
+	pAt(x1, y1, rot, pShoe);
+};
+var pRobe = (sway = 0) => {
+	pShape(PROBE, PROBE_LO, 5, ...[
+		-20,
+		-2,
+		-29,
+		16,
+		-34 + sway,
+		42,
+		-31 + sway,
+		53,
+		-22 + sway,
+		48,
+		-13 + sway,
+		56,
+		-4 + sway,
+		49,
+		6 + sway,
+		56
+	], ...[
+		15 + sway,
+		49,
+		24 + sway,
+		55,
+		33 + sway,
+		50,
+		34 + sway,
+		40,
+		29,
+		14,
+		20,
+		-2
+	]);
+	pShape(PROBE_HI, "", 0, -19, 4, -26, 18, -30 + sway, 38, -22 + sway, 40, -18, 20);
+	pShape("#5f7197", "", 0, 24, 8, 30, 28, 31 + sway, 46, 22 + sway, 48, 22, 26);
+	line("#e9dfc8", 6, -11, -2, 4, 16);
+	line("#e9dfc8", 6, 15, -2, 3, 16);
+	line(PROBE_LO, 2, -15, 0, 2, 19, 5, 30);
+	pPatch(-17, 38, 16, 14, .12, "#d49a4e", "#8a4a1a");
+	pPatch(17, 14, 13, 12, -.2, "#b9566a");
+	pPatch(9, 43, 12, 11, .16, "#5f8f7c", "#d8f0dc");
+	line("#8a5f22", 7, -30, 27, -10, 31, 12, 31, 31, 26);
+	line("#dcb868", 4, -30, 27, -10, 31, 12, 31, 31, 26);
+	for (let i = 0; i < 9; i++) line("#8a5f22", 1.3, -27 + i * 7, 26.5 + Math.sin(i / 8 * 3.1) * 4, -24 + i * 7, 31);
+	pAt(24, 40, .1, () => {
+		line("#8a5f22", 2.4, 0, -12, 0, -6);
+		pShape("#d8434c", "#7a1a24", 3, -5, -7, -10, 2, -7, 11, 7, 11, 10, 2, 5, -7);
+		line("#ffd35e", 2.4, -5, -6, 5, -6);
+		ell(1, 10, 5, 3.4, "#3a1416");
+		circ(-3, 0, 1.6, "#ff9d94");
+		pCoin(2, 17, 4.2, .75);
+	});
+};
+var pHead = (f, flower = false) => {
+	for (const [x, y, a] of [
+		[
+			-27,
+			-4,
+			2.7
+		],
+		[
+			-28,
+			4,
+			3
+		],
+		[
+			-26,
+			11,
+			3.4
+		],
+		[
+			27,
+			-4,
+			.4
+		],
+		[
+			28,
+			4,
+			.1
+		]
+	]) {
+		line(PHAIR_LO, 8, x * .7, y, x + Math.cos(a) * 9, y + Math.sin(a) * 6);
+		line(PHAIR, 5, x * .7, y, x + Math.cos(a) * 8, y + Math.sin(a) * 5);
+	}
+	for (const s of [-1, 1]) {
+		circ(s * 26, 2, 7.4, PSKIN_LO);
+		circ(s * 26, 2, 5.4, PSKIN);
+		circ(s * 26.4, 2.6, 2.6, "#e8a67c");
+	}
+	const puff = f === "suck" || f === "daze" ? 5 : 0;
+	pShape(PSKIN, PSKIN_LO, 3.4, -25, -10, -27 - puff, 8, -18, 23, 0, 28, 18, 23, 27 + puff, 8, 25, -10, 0, -22);
+	ell(-14, -8, 7, 5, "#ffdfbd", -.5);
+	g3Blush(-17 - puff * .6, 9, 6.6);
+	g3Blush(20 + puff * .6, 9, 6.6);
+	const L = -8, Rr = 13;
+	if (f === "joy") {
+		g3Smile(L, -3, 6, INK, 3.2);
+		g3Smile(Rr, -3, 6, INK, 3.2);
+	} else if (f === "cry") {
+		for (const [x, s] of [[L, 1], [Rr, -1]]) {
+			line(INK, 3, x - 5 * s, -6, x + 4 * s, -2, x - 5 * s, 2);
+			g3Strip([["#3f9ade", 8], ["#bfe8ff", 4.6]], x, 3, x - 4 * s, 8, x - 6 * s, 14, x - 13 * s, 20);
+		}
+	} else if (f === "daze") {
+		for (const x of [L, Rr]) {
+			circ(x, -2, 7.6, "#fff");
+			arc(INK, 1.4, x, -2, 7.6, 0, TAU);
+			swirl(INK, 1.8, x, -2, 6);
+		}
+	} else {
+		for (const x of [L, Rr]) {
+			ell(x, -1, 7.8, f === "sly" ? 6 : 8.4, INK);
+			ell(x, -1, 6.4, f === "sly" ? 4.8 : 7.2, "#fff");
+			if (f === "suck") {
+				pCoin(x + 1, -.5, 5.2, .9);
+			} else g3Eye(x + (f === "sly" ? 2.2 : 1.6), f === "sad" ? 1 : -.6, f === "sly" ? 3.6 : 4.6);
+		}
+		if (f === "sad" || f === "pant" || f === "sly") for (const [x, s] of [[L, -1], [Rr, 1]]) {
+			g.fillStyle = "#e8b284";
+			g.beginPath();
+			g.moveTo(x - 8.6, -4 + (s < 0 ? 2.4 : -1.6));
+			g.quadraticCurveTo(x, -12, x + 8.6, -4 + (s < 0 ? -1.6 : 2.4));
+			g.lineTo(x + 7, -9);
+			g.lineTo(x - 7, -9);
+			g.fill();
+			line(PSKIN_LO, 2, x - 8, -3.4 + (s < 0 ? 2.2 : -1.8), x, -6, x + 8, -3.4 + (s < 0 ? -1.8 : 2.2));
+			arc(PSKIN_LO, 1.6, x, 4, 7, .8, 2.3);
+		}
+	}
+	const up = f === "suck" || f === "yell" || f === "joy" ? -4 : 0;
+	for (const [x, s] of [[L, -1], [Rr, 1]]) {
+		const a = f === "yell" ? 5 : 0;
+		g3Strip([[PHAIR_LO, 7.6], [PHAIR, 5]], x - s * 5, -15 + up + a, x + s * 3, -17 + up, x + s * 10, -12 + up - a * .6, x + s * 14, f === "yell" ? -10 : f === "sad" || f === "cry" || f === "pant" ? 6 : 0);
+	}
+	if (f === "sad") {
+		g3Strip([["#8a3a34", 3]], -5, 19, -1, 14.5, 3, 18, 6, 15.5, 9, 14, 11, 17, 12, 19);
+		ell(4, 21.6, 4, 1.6, "#e8a67c");
+	} else if (f === "suck") {
+		circ(3, 18, 7, "#8a3a34");
+		circ(3, 18, 4.6, "#3a1416");
+	} else if (f === "sly") {
+		pShape("#8a2a30", "#5a1a20", 1.6, -7, 13, 4, 16, 16, 11, 11, 21, 0, 21);
+		rect("#fff", 2, 14, 5, 4.4, 1);
+		rect("#ffd35e", 8, 13.4, 4, 4.2, 1);
+	} else if (f === "yell" || f === "cry") {
+		const h = f === "cry" ? 6 : 3;
+		pShape("#8a2a30", "#5a1a20", 1.6, -9, 13, 3, 11, 15, 13, 14, 19 + h, 3, 22 + h, -7, 19 + h);
+		ell(4, 18 + h, 6, 3.4, "#ff8a80");
+		rect("#fff", -2, 11.6, 5, 4.4, 1);
+		rect("#fff", 7, 11.8, 4, 4, 1);
+	} else if (f === "joy") {
+		pShape("#8a2a30", "#5a1a20", 1.6, -10, 11, 3, 14, 17, 11, 13, 22, 3, 26, -6, 22);
+		ell(4, 21, 5.6, 3.4, "#ff8a80");
+		rect("#fff", -1, 13, 5, 4.4, 1);
+	} else if (f === "pant") {
+		ell(4, 18, 7, 5, "#8a2a30");
+		pShape("#ff8a80", "#c9505a", 1.4, 2, 18, 1, 26, 6, 30, 11, 26, 9, 18);
+	} else {
+		g3Strip([["#8a3a34", 3]], -4, 18, 0, 14, 3, 21, 6, 17, 9, 14, 11, 20, 13, 17);
+	}
+	ell(4, 6.6, 7.4, 6, "#d9775e");
+	ell(3.6, 5.8, 6, 4.8, "#f29a80");
+	circ(1.6, 3.8, 1.8, "#ffd9cc");
+	for (const s of [-1, 1]) g3Strip([[PHAIR_LO, 4.6], [PHAIR, 2.6]], 4 + s * 3, 12, 4 + s * 11, 11, 4 + s * 17, 16, 4 + s * 19, f === "joy" ? 11 : 24);
+	if (f !== "pant") for (const [x, l] of [
+		[-1, 9],
+		[4, 13],
+		[9, 9]
+	]) {
+		line(PHAIR_LO, 4, 4 + (x - 4) * .5, 27, x, 27 + l);
+		line(PHAIR, 2.2, 4 + (x - 4) * .5, 27, x, 26 + l);
+	}
+	pHat(flower);
+};
+var pHat = (flower = false) => {
+	pAt(1, -26, -.06, () => {
+		for (const [x, y, a] of [
+			[
+				-39,
+				3,
+				2.9
+			],
+			[
+				-34,
+				7,
+				2.5
+			],
+			[
+				-24,
+				10,
+				2.1
+			],
+			[
+				30,
+				9,
+				.9
+			],
+			[
+				38,
+				5,
+				.4
+			],
+			[
+				41,
+				0,
+				-.1
+			]
+		]) line(PSTRAW_LO, 2.4, x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 7);
+		pShape(PSTRAW, PSTRAW_LO, 4, ...[
+			-42,
+			0,
+			-34,
+			8,
+			-20,
+			7,
+			-16,
+			13,
+			-10,
+			8,
+			6,
+			10,
+			20,
+			9,
+			27,
+			14,
+			30,
+			7,
+			42,
+			2,
+			34,
+			-8,
+			0,
+			-13,
+			-34,
+			-9
+		]);
+		for (const [x, y, x2, y2] of [
+			[
+				-36,
+				0,
+				-22,
+				-3
+			],
+			[
+				-30,
+				4,
+				-14,
+				3
+			],
+			[
+				16,
+				4,
+				34,
+				2
+			],
+			[
+				20,
+				-2,
+				36,
+				-2
+			],
+			[
+				-6,
+				5,
+				8,
+				5
+			]
+		]) line(PSTRAW_LO, 1.4, x, y, x2, y2);
+		line(PSTRAW_HI, 2, -34, -4, -24, -7);
+		pShape(PSTRAW, PSTRAW_LO, 4, -23, -4, -21, -21, -8, -31, 10, -30, 21, -19, 23, -4, 0, 0);
+		pShape(PSTRAW_HI, "", 0, -18, -9, -16, -20, -6, -27, -8, -14);
+		for (const y of [-22, -15]) g3Strip([[PSTRAW_LO, 1.4]], -20, y + 4, -8, y + 8, 8, y + 8, 21, y + 4);
+		for (const x of [
+			-12,
+			-2,
+			9
+		]) line(PSTRAW_LO, 1.2, x, -28, x * 1.2, -8);
+		ell(9, -26, 8, 5, "#6e4a12", .3);
+		for (const [a, l] of [
+			[-2, 13],
+			[-1.5, 16],
+			[-1, 12]
+		]) {
+			line(PHAIR_LO, 4.4, 9, -25, 9 + Math.cos(a) * l, -25 + Math.sin(a) * l);
+			line(PHAIR, 2.6, 9, -25, 9 + Math.cos(a) * (l - 1), -25 + Math.sin(a) * (l - 1));
+		}
+		g3Strip([["#7a2a38", 6], ["#b9566a", 3.6]], -23, -6, -10, -1, 10, -1, 23, -6);
+		pPatch(-10, -17, 11, 10, .2, "#5f8f7c");
+		if (flower) {
+			for (let i = 0; i < 7; i++) circ(20 + Math.cos(i / 7 * TAU) * 7, -8 + Math.sin(i / 7 * TAU) * 7, 5.4, i % 2 ? "#ff5a5e" : RED);
+			circ(20, -8, 5, "#ffd35e");
+			circ(20, -8, 2.4, "#e8861a");
+		}
+	});
+};
+var pArm = (...p) => {
+	line(PROBE_LO, 17, ...p);
+	line(PROBE, 12.4, ...p);
+};
+var pHand = (x, y, r = 7) => {
+	circ(x, y, r, PSKIN_LO);
+	circ(x, y, r - 1.7, PSKIN);
+};
+var pPalm = (x, y, rot) => pAt(x, y, rot, () => {
+	for (const [a, l] of [
+		[-.75, 12],
+		[-.28, 15],
+		[.08, 16],
+		[.42, 14]
+	]) {
+		line(PSKIN_LO, 6.4, 3, 0, Math.cos(a) * l, Math.sin(a) * l);
+		line(PSKIN, 3.8, 3, 0, Math.cos(a) * l, Math.sin(a) * l);
+	}
+	circ(0, 0, 8, PSKIN_LO);
+	circ(0, 0, 6.4, PSKIN);
+	arc("#e8a67c", 1.4, 1, -1, 3.4, .3, 2.4);
+});
+var pBowl = (x, y, rot = 0) => pAt(x, y, rot, () => {
+	ell(0, -3, 14, 5, "#4a5a6e");
+	pShape("#dfe9f2", "#4a5a6e", 2.6, -14, -4, -11, 6, -5, 11, 5, 11, 11, 6, 14, -4, 9, -2, 6, 3, 2, -2, -6, -1);
+	line("#3f78c2", 2, -10, 3, -4, 6, 4, 6, 10, 3);
+	line("#4a5a6e", 1.4, -7, 0, -4, 5, -6, 9);
+});
+var pStand = (f, ph) => () => {
+	g.translate(0, 5);
+	pAt(-42, 2, -.28, () => pSack(), 1.02);
+	pLeg(-13, 48, -16 + ph * 7, 66 - Math.max(0, ph) * 5, ph > 0 ? -.2 : 0);
+	pLeg(12, 48, 13 - ph * 7, 66 - Math.max(0, -ph) * 5, ph < 0 ? -.2 : 0);
+	pRobe(ph * 2);
+	pArm(-19, 6, -32, 10, -26, -8);
+	pHand(-26, -10);
+	pAt(5, -24, 0, () => pHead(f));
+	pArm(20, 8, 32, 20, 43, 15);
+	line("#e9dfc8", 3, 38, 9, 42, 21);
+	pBowl(53, 9, -.12);
+	pHand(48, 15);
+};
+var pSuck = () => {
+	g.translate(0, 7);
+	pLeg(-18, 46, -26, 66);
+	pLeg(18, 46, 24, 66);
+	pRobe();
+	pAt(3, -25, 0, () => pHead("suck"));
+	pArm(-20, 4, -42, 8, -37, 20);
+	pArm(21, 4, 45, 8, 41, 20);
+	pShape(PBAG, PBAG_LO, 5, -36, 22, -43, 46, -34, 68, -12, 74, 14, 74, 36, 68, 45, 46, 40, 22);
+	pShape(PBAG_HI, "", 0, -34, 36, -37, 50, -30, 62, -24, 48);
+	pShape("#a87c42", "", 0, 40, 42, 34, 64, 12, 70, 26, 56);
+	pPatch(-15, 60, 17, 14, -.1, "#b9566a", "#ffd0c8");
+	pPatch(20, 61, 14, 12, .2, "#5f8f7c");
+	ell(2, 25, 42, 19, PBAG_LO);
+	ell(2, 25, 39, 16.4, PBAG_HI);
+	ell(2, 26, 34, 13.4, "#2c1a0c");
+	ell(2, 29, 25, 8.6, "#120904");
+	for (const [r, a, b] of [
+		[
+			27,
+			.4,
+			2.2
+		],
+		[
+			20,
+			3.4,
+			5.2
+		],
+		[
+			12,
+			1,
+			3
+		]
+	]) {
+		g.strokeStyle = "#8a6a40";
+		g.lineWidth = 2.2;
+		g.beginPath();
+		g.ellipse(2, 27, r, r * .38, 0, a, b);
+		g.stroke();
+	}
+	pCoin(-11, 23, 5.4, .8);
+	pCoin(13, 28, 5, .6);
+	for (const s of [-1, 1]) {
+		pHand(2 + s * 38, 23, 8);
+		for (const d of [
+			-3,
+			0,
+			3
+		]) line(PSKIN_LO, 1.4, 2 + s * 38 + d, 21, 2 + s * 38 + d, 27);
+	}
+};
+var pUp = (bag) => () => {
+	g.translate(0, 8);
+	pLeg(-15, 46, -24, 64, .1);
+	pLeg(16, 46, 25, 64);
+	pRobe(-3);
+	pArm(-19, 6, -38, -14, -20, -58);
+	pArm(20, 6, 42, -14, 14, -60);
+	pAt(3, -20, .05, () => pHead("yell"));
+	pArm(-34, -28, -20, -58);
+	pArm(37, -28, 14, -60);
+	if (bag) pAt(2, -78, .35, () => pSack(), .62);
+	pHand(-11, -62, 8);
+	pHand(8, -63, 8);
+};
+var pBack = 1;
+var pIou = () => {
+	g.translate(0, 5);
+	pAt(-42, 2, -.28, () => pSack(), 1.02);
+	pLeg(-13, 48, -18, 66);
+	pLeg(13, 48, 20, 66);
+	pRobe(2);
+	pArm(-19, 8, -26, 26, -8, 30);
+	pAt(4, 28, -.12, () => {
+		for (let i = 3; i >= 0; i--) rect(i ? "#d8c08c" : "#fff3da", -13 + i * 1.6, -9 - i * 2, 25, 18, 1.5);
+		pOwe(0, 0, .62);
+	});
+	pHand(-8, 32);
+	pAt(5, -24, 0, () => {
+		pHead("sly");
+		pAt(34, -9, -1, () => {
+			line("#8a4b2a", 4, -14, 0, 13, 0);
+			line("#c98a4e", 1.6, -13, -1, 12, -1);
+			poly("#2a2030", 13, -3, 22, 0, 13, 3);
+		});
+	});
+	pArm(20, 8, 38, 6, 46, -16);
+	for (const [x, y, r] of [
+		[
+			57,
+			-30,
+			.4
+		],
+		[
+			66,
+			-10,
+			.9
+		],
+		[
+			44,
+			-38,
+			-.1
+		]
+	]) pAt(x, y, r, pNote, .72);
+	pPalm(47, -20, -.9);
+};
+var pBeg = (ph) => () => {
+	g.translate(0, 5);
+	pAt(-46, -6, -1.05, () => pSack(), .92);
+	g.save();
+	g.rotate(.16);
+	pLeg(-10, 44, ph ? -36 : -6, ph ? 52 : 66, ph ? 1.1 : .1);
+	pLeg(12, 44, ph ? 26 : 38, ph ? 62 : 48, ph ? -.1 : -.7);
+	pRobe(-8);
+	pArm(-18, 6, -34, 4, -36, -12);
+	pHand(-36, -13);
+	pAt(9, -24, 0, () => pHead("cry"));
+	pArm(20, 10, 38, 6, 54, -2);
+	line("#e9dfc8", 3, 49, -8, 53, 5);
+	pPalm(62, -4, -.1);
+	g.restore();
+};
+var pCry = () => {
+	g.translate(0, 10);
+	pAt(-46, 22, -.5, () => pSack(), .86);
+	pRobe();
+	for (const s of [-1, 1]) {
+		line("#3c3a4c", 18, s * 14, 46, s * 30, 52);
+		line("#5c5a72", 14, s * 14, 46, s * 30, 52);
+		line(PSKIN_LO, 10, s * 30, 52, s * 41, 48);
+		line(PSKIN, 6.8, s * 30, 52, s * 41, 48);
+		g.save();
+		g.scale(s, 1);
+		pAt(47, 45, -1.2, pShoe);
+		g.restore();
+	}
+	pArm(-20, 6, -42, 0, -44, -22);
+	pArm(21, 6, 45, 4, 50, -16);
+	pHand(-44, -25, 8);
+	pHand(51, -20, 8);
+	pAt(3, -22, -.1, () => pHead("cry"));
+	for (const [x, y, a] of [
+		[
+			-34,
+			-36,
+			3.8
+		],
+		[
+			42,
+			-36,
+			5.6
+		],
+		[
+			-36,
+			-8,
+			3.2
+		],
+		[
+			40,
+			-4,
+			6
+		]
+	]) line("#8ad0ff", 3.4, x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8);
+};
+var pBye = () => {
+	g.translate(0, 5);
+	pAt(-44, 4, -.4, () => pSack(true), 1);
+	for (const [x, y, r] of [
+		[
+			-34,
+			46,
+			5.4
+		],
+		[
+			-46,
+			54,
+			4.8
+		],
+		[
+			-26,
+			60,
+			5
+		],
+		[
+			-40,
+			68,
+			4.6
+		],
+		[
+			-54,
+			40,
+			4.4
+		]
+	]) pCoin(x, y, r, .8);
+	pLeg(-11, 46, -20, 58, .7);
+	pLeg(14, 46, 30, 54, -.5);
+	pRobe(5);
+	pArm(-19, 6, -36, -4, -34, -24);
+	pHand(-34, -27, 8);
+	pAt(5, -24, .06, () => pHead("joy", true));
+	pArm(20, 8, 42, 0, 46, -26);
+	g3Strip([["#8a5f22", 2.4]], 47, -30, 60, -34, 62, -18, 58, 6);
+	for (let i = 0; i < 5; i++) pAt(60 + Math.sin(i * 1.4) * 2, -22 + i * 8, i % 2 ? .7 : -.7, () => {
+		rect("#8a1019", -4, -2, 8, 11, 2);
+		rect("#e8343c", -3, -1, 6, 9, 1.4);
+		rect(GOLD, -3, .4, 6, 2);
+	});
+	for (let i = 0; i < 6; i++) {
+		const a = i / 6 * TAU;
+		line("#ffd35e", 2.6, 58 + Math.cos(a) * 4, 22 + Math.sin(a) * 4, 58 + Math.cos(a) * 10, 22 + Math.sin(a) * 10);
+	}
+	circ(58, 22, 4, "#fff6c4");
+	pHand(47, -29, 8);
+};
+var pOwe = (x, y, k) => pAt(x, y, 0, () => {
+	g.scale(pBack, 1);
+	line(INK, 2.6, -1, -9, -7, -2);
+	line(INK, 2.6, -4, -5, 7, -6, 5, -2);
+	line(INK, 2.6, 0, -3, -2, 4, -8, 9);
+	line(INK, 2.6, 0, 1, 4, 6, 9, 9);
+}, k);
+var pNote = () => {
+	poly("#b48a4e", -12, -16, 13, -16, 12, 17, 6, 15, 0, 17, -7, 15, -12, 17);
+	poly("#fff6de", -10.4, -14.4, 11.4, -14.4, 10.4, 14.6, 5, 13, 0, 15, -6, 13, -10.4, 14.6);
+	pOwe(0, -3, .82);
+	line("#b9a884", 1.4, -7, 9, 1, 9);
+	ell(6, 9.4, 3, 3.8, "#e2483f", .3);
+	arc("#fff6de", .8, 6, 9.6, 1.4, 3.4, 6);
+};
+var PS4 = 176;
+Object.assign(SP, {
+	poor4: sprite(PS4, PS4, pStand("sad", 0), 3.5),
+	poor4Walk: [sprite(PS4, PS4, pStand("sad", -1), 3.5), sprite(PS4, PS4, pStand("sad", 1), 3.5)],
+	poor4Daze: sprite(PS4, PS4, pStand("daze", 0), 3.5),
+	poor4Pant: sprite(PS4, PS4, pStand("pant", 0), 3.5),
+	poor4Suck: sprite(PS4, PS4, pSuck, 3.5),
+	poor4Up: sprite(PS4, 224, pUp(true), 3.5),
+	poor4Arm: sprite(PS4, 224, pUp(false), 3.5),
+	poor4Iou: sprite(PS4, PS4, pIou, 3.5),
+	poor4IouL: sprite(PS4, PS4, () => {
+		pBack = -1;
+		pIou();
+		pBack = 1;
+	}, 3.5),
+	poor4Beg: sprite(PS4, PS4, pBeg(0), 3.5),
+	poor4Beg2: sprite(PS4, PS4, pBeg(1), 3.5),
+	poor4Cry: sprite(PS4, PS4, pCry, 3.5),
+	poor4Bye: sprite(PS4, PS4, pBye, 3.5),
+	poor4Sack: sprite(92, 100, () => pSack(), 3.5),
+	poor4Note: sprite(30, 38, pNote, 2)
+});
+
 // src/sprites-items.ts
 var folkFace = (x, y, who) => {
 	const hair = "#2b1c1c", cap = [
@@ -47168,7 +48627,7 @@ function draw() {
 			}
 		}
 		if (e.fin && nianPose(e)) continue;
-		const skin = e.fin ? nianSkinOf(e) : skinOf(e), face = P.x < e.x ? -1 : 1, rule = e.boss ? null : foeRule(e.k);
+		const skin = e.fin ? nianSkinOf(e) : skinOf(e), face = P.x < e.x ? -1 : 1, rule = e.fin ? null : foeRule(e.k);
 		if (e.wet > 0) {
 			wetDraw(e, face < 0 && skin.l || skin, face);
 			continue;
@@ -47184,8 +48643,9 @@ function draw() {
 		else if (e.scare > 0) scareDraw(e);
 		else if (e.root > 0) put(SP.thunder, e.x, e.y - 2, .55);
 		if (e.el > 2) {
-			rect("#06302d", e.x - 26, e.y - e.r - 22, 52, 6, 3);
-			rect(GOLD, e.x - 26, e.y - e.r - 22, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
+			const up = Math.max(e.r + 22, rule && e.k !== "jing" ? SP[e.k].h * e.z / 2 + 6 : 0);
+			rect("#06302d", e.x - 26, e.y - up, 52, 6, 3);
+			rect(GOLD, e.x - 26, e.y - up, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
 		}
 	}
 	f1DrawWorld();
@@ -47264,7 +48724,7 @@ function draw() {
 	if (!pcBusy()) g0Top();
 	roleTop(sz, pcBusy());
 	fuDizzy();
-	for (const q of EB) if (vis(q)) {
+	for (const q of EB) if (vis(q) && !(q.iou && !q.own)) {
 		circ(q.x, q.y, q.r + 3, PAPER);
 		circ(q.x, q.y, q.r, q.own ? "#3d7fc4" : "#e23b1a");
 		circ(q.x - 1.5, q.y - 1.5, q.r * .45, "#ffd75e");

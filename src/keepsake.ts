@@ -241,7 +241,7 @@ function ksFront(d: KsData) {
       gap = Math.min(116, 640 / n);
     kinds.slice(0, n).forEach((k, i) => {
       const x = 540 + (i - (n - 1) / 2) * gap,
-        big = k === 'xi' || k === 'king';
+        big = k === 'xi' || k === 'king' || k === 'poor4';
       ksPut(SP[k], x, 908 + (i % 2) * 26, big ? 130 : 104, x > 540 ? -1 : 1, (i - (n - 1) / 2) * 0.03);
     });
   }

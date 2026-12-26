@@ -59,6 +59,7 @@ export interface EnemyBullet {
   d: number;
   t: number;
   own?: number;
+  iou?: number; // 穷神的欠条
 }
 
 /** 地上的红圈预警（跺脚、爆竹精自爆） */

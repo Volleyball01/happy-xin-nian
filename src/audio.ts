@@ -81,6 +81,12 @@ export function sfx(k) {
   }
   if (k === 'cpheal') [72, 76, 79].forEach((n, i) => tone(hz(n), t + i * 0.06, 0.3, 0.035, 'sine'));
   if (k === 'cpsnow') [91, 88, 95, 86].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.4, 0.022, 'sine'));
+  // 穷神：口袋呼呼往里吸；送走时的小鞭炮
+  if (k === 'suck') [0, 0.7, 1.4, 2.1, 2.8].forEach(d => tone(160, t + d, 0.65, 0.05, 'triangle', 520));
+  if (k === 'crack') {
+    tone(1700, t, 0.05, 0.09, 'square', 180);
+    tone(140, t, 0.14, 0.12, 'triangle', 50);
+  }
   if (k === 'roar') {
     tone(95, t, 1.3, 0.35, 'sawtooth', 38);
     tone(70, t + 0.1, 1.3, 0.3, 'square', 30);

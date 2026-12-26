@@ -180,7 +180,7 @@ function pcAuto(s) {
   pcStall(s);
 }
 const pcBossSoon = () =>
-  THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'boss') && t >= T && t < T + PC.soon);
+  THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'poor4' || k === 'boss') && t >= T && t < T + PC.soon);
 
 // ---------- 开剪 ----------
 // 纸的展开顺序：半瓣 → 1 瓣 → 2 → 4 → 8……每次绕一条边翻过去

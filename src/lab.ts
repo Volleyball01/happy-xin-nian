@@ -61,6 +61,7 @@ import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
   ['king', '祟'],
+  ['poor4', '穷神'],
   ['boss', '年兽'],
   ['boss2', '年兽真身'],
 ];
@@ -638,6 +639,7 @@ const labThreats: [string, string][] = [
   ['swarm', '蝙蝠群'],
   ['ring', '包围'],
   ['elite', '精英'],
+  ['mirror', '镜妖'],
 ];
 function labConsHtml() {
   let h = `<div class="lab-cfg"><div class="lab-tabs">${labTabs

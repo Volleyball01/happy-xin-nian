@@ -73,6 +73,10 @@ const TALK: Record<string, [string, string?]> = {
     '黑乎乎胖墩墩，披着小花被，专挑除夕夜来摸小孩的头。其实它怕铜钱。',
     '压岁钱早先有个说法叫“压祟钱”：枕头边放几枚铜钱，祟就不敢来了。',
   ],
+  poor4: [
+    '走到哪儿穷到哪儿的倒霉老头，口袋是漏的，装多少漏多少。他也不想的。给他放挂鞭炮，他就高高兴兴地走了。',
+    '正月初五叫“破五”，不少地方这天大扫除、放鞭炮，把穷神送出门，叫“送穷”。',
+  ],
   boss: [
     '年画里的胖娃娃也想守岁，大人总催他睡觉。他把历年的旧年画一层层糊在身上，装成年兽出来闹腾。红灯笼、铜锣、长鞭炮一吓，就露馅了。',
     '传说年兽怕红、怕火、怕响，贴春联、放鞭炮都是用来吓它的。',
@@ -159,6 +163,15 @@ const FOE_LOOK: Record<string, () => GalLook[]> = {
   miser: () => [
     { n: '原样', s: SP.miser },
     { n: '抱着钱跑', s: SP.miserRun },
+  ],
+  poor4: () => [
+    { n: '原样', s: SP.poor4 },
+    { n: '招手吸钱', s: SP.poor4Suck },
+    { n: '抡口袋', s: SP.poor4Up },
+    { n: '撒欠条', s: SP.poor4Iou },
+    { n: '追着讨钱', s: SP.poor4Beg },
+    { n: '坐地上耍赖', s: SP.poor4Cry },
+    { n: '欢欢喜喜送走', s: SP.poor4Bye },
   ],
   boss: () => nianLooks('boss', '原样', ['青花瓷', '大花袄'], '红肚兜'),
   boss2: () => nianLooks('boss2', '真身', ['锦鲤', '虎头帽'], '绿肚兜'),
@@ -250,7 +263,7 @@ export function galItems(all?: any): GalItem[] {
       count = true,
     ) => out.push({ id: `${g}.${k}`, g, sec, n, d, folk: '', ok: !!(all || ok), how, look, count });
   for (const k of Object.keys(ENAME)) {
-    const big = ['xi', 'king', 'boss', 'boss2'].includes(k);
+    const big = ['xi', 'king', 'poor4', 'boss', 'boss2'].includes(k);
     add(
       big ? 'boss' : 'foe',
       '',

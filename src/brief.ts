@@ -139,6 +139,22 @@ function briefFacts(): [string, number, string[]][] {
   else if (P.thiefGot) add('thiefGot', 7, `小毛贼摸走 ${P.thiefGot} 铜钱，至今在逃`, `失窃启事：铜钱 ${P.thiefGot} 枚`);
   if (P.hbCaught) add('runner', 6, '长腿红包被当场追上', '大红包跑不过人，爆了一地铜钱');
   else if (P.hbGone) add('runnerGone', 6, '大红包做着鬼脸跑了', '追红包未果，红包：略略略');
+  // 穷神
+  const poor = P.p4;
+  if (poor?.beat)
+    add(
+      'poorBye',
+      8,
+      '鞭炮一响，穷神欢欢喜喜出了村',
+      ...(poor.back >= 5 ? [`送走穷神，口袋里倒出 ${poor.back | 0} 铜钱`] : []),
+    );
+  else if (poor?.took - poor?.back >= 1)
+    add(
+      'poorTook',
+      7,
+      `穷神揣走 ${(poor.took - poor.back) | 0} 铜钱，说明年还`,
+      `破五没破成：穷神还欠 ${(poor.took - poor.back) | 0} 铜钱`,
+    );
   // 别的见闻
   if (had.train)
     add('train', 4, '绿皮火车开进院子，乘务员很淡定', 'K1230 次途经本村，未停靠', '院里通了火车，虽然只有一趟');

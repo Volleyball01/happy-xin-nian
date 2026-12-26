@@ -106,7 +106,7 @@ export function hud() {
   $('boss').hidden = !b;
   fearHud(b);
   if (b) {
-    $('bn').textContent = b.n;
+    $('bn').textContent = b.n + (b.k === 'poor4' ? `　口袋里 ${Math.floor(b.bag)} 铜钱` : '');
     $('bf').style.width = clamp((b.hp / b.mhp) * 100, 0, 100) + '%';
   }
   const s =

@@ -8,7 +8,7 @@ export const FOES = {
     w: 6,
     back: 230,
     flee: 142,
-    rush: { cd: 4.5, wind: 0.42, run: 0.5, sp: 2.3 },
+    rush: { cd: 4.5, wind: 0.42, windEl: 0.7, run: 0.5, sp: 2.3 },
     cower: { near: 55, hold: 0.9, time: 1.1 },
   },
   jinx: {
@@ -89,6 +89,7 @@ export const FOE_EXTRA = {
 export const FOE = {
   pick: 4, // 每局抽几种
   from: [270, 270, 345, 345], // 抽中的第几种从第几秒开始出
+  flee: 95, // 当了精英还想跑的（胆小鬼、小气鬼）最多跑这么快，免得追不上
 };
 // 7:00 百鬼夜行：rows 排、隔 every 秒进一排、速度 v、排内间距 lane、蜿蜒幅度 amp 和波长 len、走满 sec 秒没走完就散开；wing 是镜妖两翼每边几只
 export const PARADE_Q = { rows: 28, every: 0.75, v: 95, lane: 40, amp: 60, len: 520, sec: 38, wing: 7 };

@@ -8,6 +8,7 @@ import { fuStops } from './fu';
 import { sfx } from './audio';
 import { GONG_PUSH } from './data-gear';
 import { w2Bullet } from './weapons2';
+import { poorStick } from './poor4';
 import { syn, bf, area, size, spark, near } from './stats';
 import { hurt, ouch, push, boom, zap, lvD } from './combat';
 
@@ -167,6 +168,10 @@ export function bullets(dt) {
       continue;
     }
     if (m < b.r + pr) {
+      if (b.iou) {
+        poorStick(b); // 穷神的欠条：只粘脚，不扣血
+        continue;
+      }
       if (P.dash <= 0 && P.inv <= 0) b.t = 99;
       ouch(b.d, 1, 'bullet');
     }

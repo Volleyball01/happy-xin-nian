@@ -249,6 +249,7 @@ export const ENAME = {
   ...Object.fromEntries(Object.entries({ ...FOES, ...FOE_EXTRA }).map(([k, o]) => [k, o.n])),
   xi: '夕',
   king: '祟',
+  poor4: '穷神',
   boss: '年兽',
   boss2: '年兽真身',
 };
@@ -266,7 +267,7 @@ export const THREAT: [number, string][] = [
   [430, 'swarm'],
   [450, 'elite'],
   [490, 'ring'],
-  [510, 'mirror'],
+  [510, 'poor4'],
   [528, 'elite'],
   [565, 'swarm'],
   [BOSS_AT, 'boss'],
@@ -277,6 +278,7 @@ export const FORT = [55, 105, 155, 212, 285, 335, 400, 470, 540];
 export const MOVE = {
   xi: { rush: [5], bats: [2.5], ring: [2.5] },
   king: { stomp: [4.5], rush: [2], stones: [2.5] },
+  poor4: { suck: [3], swing: [4.5], iou: [3], beg: [4] }, // 招式在 poor4.ts，beg 要半血以后
   boss: { rush: [3], ring: [2.5], stomp: [2.5], bats: [2] },
   boss2: { rush: [3], spiral: [3], stomp: [2.5], ring: [1.5] },
 };

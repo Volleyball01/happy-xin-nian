@@ -714,7 +714,7 @@ export const hapAsk = (f: () => void) => P.q.push(Object.assign(f, { hap: 1 }));
 export const hapUnask = () => (P.q = P.q.filter(f => !f.hap));
 const bossSoon = (span: number) =>
   [...END_CFG.returnTimes, END_CFG.dawnAt].some(t => P.won && t >= T && t < T + span) ||
-  THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'boss') && t >= T && t < T + span);
+  THREAT.some(([t, k]) => (k === 'xi' || k === 'king' || k === 'poor4' || k === 'boss') && t >= T && t < T + span);
 // 剪窗花的摊子或隔壁的狮子在场时，不再往上叠
 const hapCrowded = () => !!(P.pc?.show || P.rv?.L.length || OB.some(o => o.k === 'papercut'));
 export const sbLucky = (seed: number) => mul(seed ^ 40503)() < SNOWBALL.p;
