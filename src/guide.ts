@@ -5,6 +5,7 @@ import { panel } from './panel';
 import { menu } from './menu';
 import { labDo, labSetup } from './lab';
 import { PS, WP, evoName } from './data-gear';
+import { yhDo, yhOpen } from './shoplist';
 import { BUILDS, GUIDE_BASIC, GUIDE_PRO, buildSyn } from './guide-data';
 
 const GD_TABS: [string, string][] = [
@@ -29,7 +30,7 @@ const gdBuilds = () =>
         )
         .join(
           '',
-        )}</div><p><b>宝物</b>${b.ps.map(p => PS[p].n).join('、')}</p><p><b>连携</b>${syn.join('、')}</p><p>${b.how}</p><div class="lab-presets"><button type="button" data-gd="lab" data-k="${k}">去练功房试试</button></div></section>`;
+        )}</div><p><b>宝物</b>${b.ps.map(p => PS[p].n).join('、')}</p><p><b>连携</b>${syn.join('、')}</p><p>${b.how}</p><div class="lab-presets"><button type="button" data-gd="lab" data-k="${k}">去练功房试试</button>${yhOpen() ? `<button type="button" data-gd="yh" data-k="${k}">抄进年货单</button>` : ''}</div></section>`;
     })
     .join('')}`;
 export function guidePage() {
@@ -43,6 +44,9 @@ export function guideDo(a: string, k: string) {
   if (a === 'tab') {
     gdTab = k;
     guidePage();
+  } else if (a === 'yh') {
+    menu('yh');
+    yhDo('build', k);
   } else if (a === 'lab') {
     labSetup();
     labDo('preset', k);

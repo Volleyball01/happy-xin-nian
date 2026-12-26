@@ -4235,17 +4235,26 @@ body.tigo #panel {
 .opt {
   position: relative;
 }
-.opt .tip {
+.opt .tags {
   position: absolute;
   top: -9px;
   right: 10px;
+  display: flex;
+  gap: 8px;
+}
+.opt .tags i {
   padding: 2px 9px;
   border-radius: 99px;
   background: var(--red);
   color: #ffe9a8;
   font-size: 13px;
+  font-style: normal;
   line-height: 1.4;
   box-shadow: 0 0 0 2px var(--gold);
+}
+.opt .tags .yhtag {
+  background: #1f6f5c;
+  color: #fff;
 }
 .gd {
   text-align: left;
@@ -4312,9 +4321,95 @@ body.tigo #panel {
   justify-content: flex-start;
 }
 @media (max-width: 620px) {
-  .opt .tip {
+  .opt .tags {
     right: auto;
     left: 10px;
+  }
+}
+
+/* 年货单 */
+#menu .yh h2 {
+  margin: 16px 0 8px;
+  text-align: left;
+}
+.yh-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 8px;
+}
+#menu .yh-g button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 2px solid #e6c793;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+#menu .yh-g .on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+#menu .yh-g button:disabled:not(.on) {
+  opacity: 0.45;
+}
+.yh-g img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.yh-g b {
+  font-size: 15px;
+}
+.yh-g small {
+  min-height: 1.3em;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.yh .lab-presets {
+  justify-content: flex-start;
+}
+.yh-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.yh-now span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.75;
+}
+.yh-now .got {
+  opacity: 1;
+  font-weight: 700;
+  color: #1f6f5c;
+}
+.yh-now .no {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.yh-now img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+#menu .lab-presets button:hover {
+  color: #fff;
+}
+.seg:has([data-yh]) button {
+  padding: 0 20px;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .seg:has([data-yh]) button {
+    padding: 0 11px;
   }
 }
 /* 剪纸年味皮肤：只改样子，不改版式。颜色和尺寸集中在下面这组变量里 */
@@ -5076,7 +5171,7 @@ input:focus-visible {
 <button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash" aria-label="翻滚"><span class="sk-well"><i id="dashf"></i></span><img id="dashz" alt=""><b>翻滚</b><small id="dashn"></small><span id="dashp"></span></button><button id="ult" aria-label="大招"><span class="sk-well"><i id="ultf"></i></span><img id="ultz" alt=""><b>大招</b><small id="ultn"></small></button>
 <button id="skip" type="button" tabindex="-1" hidden><i id="skipf"></i><b>跳过</b><small id="skipk">或按住空格</small></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="snd" type="button" aria-label="声音开关" title="声音（M）"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button><div id="shutbar"><button id="shut" type="button" hidden aria-label="返回" title="返回（Esc）"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
-<section id="log" hidden><h2>v4.0.0 · 2026-12-26</h2><p>过年啦！这是开张以来最大的一次更新：新地图、新神明、新妖怪、新 Boss，主角也全部重画了。</p><h3 class="log-h">两张新地图</h3><ul class="log-list"><li>开局前能选去哪儿守岁了：老家院子、江南水乡、现代小区。</li><li>江南水乡：妖怪过不了河，得绕桥走，你翻滚就能过去。把妖怪打进河里，再点炸漂过来的灯船。</li><li>现代小区：花坛和汽车能挡妖怪，炸响汽车还能震晕它们。可爆竹烟花放多了，物业大叔会追过来。他抓你，也不放过年兽。</li></ul><h3 class="log-h">神仙来了一大拨</h3><ul class="log-list"><li>新来 12 位：大圣、哪吒、二郎神、月老、门神、雷公电母、龙王、土地公、太上老君、福禄寿、孟婆、阎王，各有各的本事，和老几位一起排班。</li><li>钟馗上岗，老神明也都有了自己的模样，请来会当面亮个相。</li><li>大圣会变成你手里的兵器打一记大的；阎王能宽限你一会儿，打够了就还阳；孟婆那碗汤，喝不喝随你。</li></ul><h3 class="log-h">一院子新妖怪</h3><ul class="log-list"><li>天黑以后小鬼陆续上门：胆小鬼、倒霉鬼、赌鬼、酒鬼、瞌睡鬼、小气鬼、拜年僵尸。都不吓人，都挺好笑，越晚来得越多。</li><li>倒霉鬼真的很倒霉：走着走着就被花盆砸倒，要不就脚滑，铲倒一圈自己人。</li><li>年糕怪打散了会变成几块小年糕，还粘脚；熊孩子到处扔鞭炮，连妖怪一起炸。</li><li>后半夜更热闹：小鬼会手拉手结伴来，7 分钟有百鬼夜行，队伍里还藏着会学你武器的镜妖。</li><li>新 Boss 穷神，8 分半上门讨钱，看好你的钱袋。把他打跑，被他拿走的钱还你一倍半。</li><li>山臊顶替了小石狮子，祟顶替了石狮王。</li></ul><h3 class="log-h">石狮子站你这边了</h3><ul class="log-list"><li>门口那对石狮子不再是妖怪。走到跟前站一下，它就活过来帮你打一阵，每只每局帮一次。</li></ul><h3 class="log-h">主角全部重画</h3><ul class="log-list"><li>舞狮少年、舞龙姑娘、高跷艺人、打铁花匠、颠勺厨子，连变身都重新画了。走路真的会迈步，还有表情，挨打也会变脸。</li><li>踩云仙人改名叫彩云仙人。</li><li>铁花重画了：泼出去是密密一片火星，一路往下坠。</li></ul><h3 class="log-h">铜钱有地方花了</h3><ul class="log-list"><li>3、6、9 分钟附近一定有年货摊，打赢年兽以后也会定时来。</li><li>摊上新加豪华年货：掏一次钱摆出 3 样好货，任挑 2 样，越买越贵。</li><li>放心花：年货摊上花掉的钱，80% 照样算进压岁钱。</li><li>财神给的铜钱、灯谜奖金这些，会跟着时间涨。</li></ul><h3 class="log-h">模样大变</h3><ul class="log-list"><li>主界面铺满整个屏幕，按钮、顶栏和面板都换成了剪纸样子。</li><li>图鉴里的东西都能点开看大图，还写着它们的来历和年俗。</li><li>练功房的“快速体验”能单独试每一位神明、新地图和新妖怪。</li></ul><h3 class="log-h">攻略和推荐</h3><ul class="log-list"><li>主界面“更多”里加了攻略：基础、高级、推荐出装三页。四套出装都能一键带进练功房试。</li><li>升级、挑起手武器、请神明、贴春联时，会给最合适的那张标上“推荐”，三张都一般就推荐你换一批。想自己琢磨，去操作设置里关掉。</li><li>练功房的毕业配置换新了，照高手打到年兽登场时的水平配，四套随便挑。</li></ul><h3 class="log-h">手感和难度</h3><ul class="log-list"><li>看跨年和逛灯会不怕手快了：要点“跳过”按钮，或者按住空格一秒才会跳过。</li><li>下雪天重做了：越跑越快，刹不住脚，妖怪也会冲过头。</li><li>铜锣前期更厉害，铁花会朝着妖怪泼，菩萨和分身也加强了。</li><li>幸运更有用：赌鬼更爱掷出好点，金色妖怪也更常见。</li><li>过了 5 分钟，小妖怪会慢慢跑起来。</li><li>困难名副其实了：妖怪更壮，后半夜还会越来越多。</li><li>新玩法“求签”：一局里到点求几次，三支签有好有坏，自己抽一支，抽到什么今晚就来什么。不满意能花铜钱换一次。每个难度、每日一局和天亮以后都有。</li><li>噩梦加了“夜里变数”：后半夜隔一阵就随机来一件事。可能起妖风、武器受潮、“夕”杀个回马枪，也可能天上掉红包、街坊送饺子。光会打还不够，还得看今晚手气。</li><li>选东西时数字键能按到 9 了，年货摊的第 5 样也能直接按。</li><li>每日一局里，新妖怪怎么来、怎么闹，大家碰到的更一致了。</li></ul><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
+<section id="log" hidden><h2>v4.1.0 · 上线日期待填</h2><ul class="log-list"><li>新功能“年货单”：开局前列好想凑的 4 件武器和 6 种宝物，进院子对着选，单子上的会标“单上有”。能套现成的出装再改，最多存三张。打完一局后，在主界面“更多”里找。</li><li>暂停时能看单子凑到哪儿了，也能换一张或不带。</li><li>单子只做记号：不影响东西怎么出现，也不改“推荐”。不想用就不用管它。</li></ul><h2>v4.0.0 · 2026-12-26</h2><p>过年啦！这是开张以来最大的一次更新：新地图、新神明、新妖怪、新 Boss，主角也全部重画了。</p><h3 class="log-h">两张新地图</h3><ul class="log-list"><li>开局前能选去哪儿守岁了：老家院子、江南水乡、现代小区。</li><li>江南水乡：妖怪过不了河，得绕桥走，你翻滚就能过去。把妖怪打进河里，再点炸漂过来的灯船。</li><li>现代小区：花坛和汽车能挡妖怪，炸响汽车还能震晕它们。可爆竹烟花放多了，物业大叔会追过来。他抓你，也不放过年兽。</li></ul><h3 class="log-h">神仙来了一大拨</h3><ul class="log-list"><li>新来 12 位：大圣、哪吒、二郎神、月老、门神、雷公电母、龙王、土地公、太上老君、福禄寿、孟婆、阎王，各有各的本事，和老几位一起排班。</li><li>钟馗上岗，老神明也都有了自己的模样，请来会当面亮个相。</li><li>大圣会变成你手里的兵器打一记大的；阎王能宽限你一会儿，打够了就还阳；孟婆那碗汤，喝不喝随你。</li></ul><h3 class="log-h">一院子新妖怪</h3><ul class="log-list"><li>天黑以后小鬼陆续上门：胆小鬼、倒霉鬼、赌鬼、酒鬼、瞌睡鬼、小气鬼、拜年僵尸。都不吓人，都挺好笑，越晚来得越多。</li><li>倒霉鬼真的很倒霉：走着走着就被花盆砸倒，要不就脚滑，铲倒一圈自己人。</li><li>年糕怪打散了会变成几块小年糕，还粘脚；熊孩子到处扔鞭炮，连妖怪一起炸。</li><li>后半夜更热闹：小鬼会手拉手结伴来，7 分钟有百鬼夜行，队伍里还藏着会学你武器的镜妖。</li><li>新 Boss 穷神，8 分半上门讨钱，看好你的钱袋。把他打跑，被他拿走的钱还你一倍半。</li><li>山臊顶替了小石狮子，祟顶替了石狮王。</li></ul><h3 class="log-h">石狮子站你这边了</h3><ul class="log-list"><li>门口那对石狮子不再是妖怪。走到跟前站一下，它就活过来帮你打一阵，每只每局帮一次。</li></ul><h3 class="log-h">主角全部重画</h3><ul class="log-list"><li>舞狮少年、舞龙姑娘、高跷艺人、打铁花匠、颠勺厨子，连变身都重新画了。走路真的会迈步，还有表情，挨打也会变脸。</li><li>踩云仙人改名叫彩云仙人。</li><li>铁花重画了：泼出去是密密一片火星，一路往下坠。</li></ul><h3 class="log-h">铜钱有地方花了</h3><ul class="log-list"><li>3、6、9 分钟附近一定有年货摊，打赢年兽以后也会定时来。</li><li>摊上新加豪华年货：掏一次钱摆出 3 样好货，任挑 2 样，越买越贵。</li><li>放心花：年货摊上花掉的钱，80% 照样算进压岁钱。</li><li>财神给的铜钱、灯谜奖金这些，会跟着时间涨。</li></ul><h3 class="log-h">模样大变</h3><ul class="log-list"><li>主界面铺满整个屏幕，按钮、顶栏和面板都换成了剪纸样子。</li><li>图鉴里的东西都能点开看大图，还写着它们的来历和年俗。</li><li>练功房的“快速体验”能单独试每一位神明、新地图和新妖怪。</li></ul><h3 class="log-h">攻略和推荐</h3><ul class="log-list"><li>主界面“更多”里加了攻略：基础、高级、推荐出装三页。四套出装都能一键带进练功房试。</li><li>升级、挑起手武器、请神明、贴春联时，会给最合适的那张标上“推荐”，三张都一般就推荐你换一批。想自己琢磨，去操作设置里关掉。</li><li>练功房的毕业配置换新了，照高手打到年兽登场时的水平配，四套随便挑。</li></ul><h3 class="log-h">手感和难度</h3><ul class="log-list"><li>看跨年和逛灯会不怕手快了：要点“跳过”按钮，或者按住空格一秒才会跳过。</li><li>下雪天重做了：越跑越快，刹不住脚，妖怪也会冲过头。</li><li>铜锣前期更厉害，铁花会朝着妖怪泼，菩萨和分身也加强了。</li><li>幸运更有用：赌鬼更爱掷出好点，金色妖怪也更常见。</li><li>过了 5 分钟，小妖怪会慢慢跑起来。</li><li>困难名副其实了：妖怪更壮，后半夜还会越来越多。</li><li>新玩法“求签”：一局里到点求几次，三支签有好有坏，自己抽一支，抽到什么今晚就来什么。不满意能花铜钱换一次。每个难度、每日一局和天亮以后都有。</li><li>噩梦加了“夜里变数”：后半夜隔一阵就随机来一件事。可能起妖风、武器受潮、“夕”杀个回马枪，也可能天上掉红包、街坊送饺子。光会打还不够，还得看今晚手气。</li><li>选东西时数字键能按到 9 了，年货摊的第 5 样也能直接按。</li><li>每日一局里，新妖怪怎么来、怎么闹，大家碰到的更一致了。</li></ul><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
 // src/state.ts
@@ -21710,1261 +21805,102 @@ $("menu").addEventListener("click", (e) => {
 	if (d?.tip !== undefined) tipSet(d.tip);
 });
 
-// src/flag.ts
-var FLAG = {
-	money: [
-		40,
-		80,
-		150
-	],
-	rolls: 60,
-	eat: 12,
-	cai: 3,
-	hp: .8
-};
-var FLAG_LV = [
-	"好办",
-	"有点难",
-	"硬气"
-];
-var FLAG_CAI_LAST = 9;
-function flagCaiLeft() {
-	let n = OB.filter((o) => o.k === "cai" && !o.done).length;
-	for (let i = P.fo; i < FLAG_CAI_LAST; i++) if (P.bag[i % P.bag.length] === "cai") n++;
-	return n;
-}
-var flagGods = () => P.gods?.length || 0;
-var FLAGS = {
-	reach: {
-		n: "撑到年兽现身",
-		lv: 0,
-		ok: () => T >= BOSS_AT,
-		down: "年兽还在路上，flag 先倒了。"
-	},
-	rolls: {
-		n: `一局翻 ${FLAG.rolls} 个跟头`,
-		lv: 0,
-		prog: () => `跟头 ${Math.min(P.rolls, FLAG.rolls)} / ${FLAG.rolls}`,
-		ok: () => P.rolls >= FLAG.rolls,
-		down: "跟头没翻够，flag 自己打了个滚。"
-	},
-	eat: {
-		n: `一局吃 ${FLAG.eat} 份好吃的`,
-		lv: 0,
-		prog: () => `吃了 ${Math.min(P.eat || 0, FLAG.eat)} / ${FLAG.eat}`,
-		ok: () => (P.eat || 0) >= FLAG.eat,
-		down: "没吃够，flag 饿倒了。"
-	},
-	cai: {
-		n: `一局采青 ${FLAG.cai} 次`,
-		lv: 1,
-		prog: () => `采青 ${Math.min(P.cai, FLAG.cai)} / ${FLAG.cai}`,
-		ok: () => P.cai >= FLAG.cai,
-		bad: () => !P.won && P.cai + flagCaiLeft() < FLAG.cai ? "剩下的青不够采了" : "",
-		down: "青菜还挂在那儿，flag 先蔫了。"
-	},
-	healthy: {
-		n: `通关时血量还有 ${Math.round(FLAG.hp * 100)}% 以上`,
-		lv: 1,
-		win: true,
-		prog: () => `现在血量 ${Math.max(0, Math.floor(P.hp / P.mhp * 100))}%`,
-		ok: () => P.hp >= P.mhp * FLAG.hp,
-		down: "说好的满面红光，flag 脸都白了。"
-	},
-	nogod: {
-		n: "一位神明都不请，通关",
-		lv: 1,
-		win: true,
-		ok: () => !flagGods(),
-		bad: () => flagGods() ? "已经请过神明了" : "",
-		down: "说好靠自己的，flag 上香去了。"
-	},
-	one: {
-		n: "只带一件武器通关",
-		lv: 2,
-		win: true,
-		ok: () => P.maxW <= 1,
-		bad: () => P.maxW > 1 ? "手上已经不止一件武器了" : "",
-		down: "说好一招鲜的，flag 挑花了眼。"
-	},
-	noroll: {
-		n: "全程不翻滚，通关",
-		lv: 2,
-		win: true,
-		ok: () => !P.rolls,
-		bad: () => P.rolls ? "已经翻过跟头了" : "",
-		down: "脚比嘴快，flag 跟着翻过去了。"
-	}
-};
-var flagValid = (k) => Object.hasOwn(FLAGS, k || "");
-var flagBonus = (k, coin) => Math.round(FLAG.money[FLAGS[k].lv] * coin);
-var flagUnlocked = () => !!(Object.keys(M.best || {}).length || M.day?.d);
-var flagChosen = () => flagUnlocked() && flagValid(M.flag) ? M.flag : "";
-function flagBegin(daily) {
-	P.flag = daily ? "" : flagChosen();
-	if (P.flag !== "cai") return;
-	const at = [
-		7,
-		4,
-		1,
-		6,
-		3,
-		0
-	];
-	let n = P.bag.slice(0, FLAG_CAI_LAST).filter((k) => k === "cai").length;
-	for (const i of at) if (n < FLAG.cai && P.bag[i] !== "market" && P.bag[i] !== "cai") P.bag[i] = "cai", n++;
-}
-function flagSettle(win) {
-	const k = P.flag;
-	if (!k || P.flagRes === "ok") return;
-	const f = FLAGS[k];
-	if (f.win) {
-		if (P.flagRes) return;
-		if (win) P.flagRes = f.ok() ? "ok" : "no";
-		else if (!P.won) P.flagRes = "no";
-	} else if (f.ok()) P.flagRes = "ok";
-	if (P.flagRes === "ok") {
-		P.flagGot = flagBonus(k, P.df.coin);
-		M.money += P.flagGot;
-	}
-}
-function flagState() {
-	const f = FLAGS[P.flag];
-	if (P.flagRes === "ok") return {
-		s: "ok",
-		why: "做到了"
-	};
-	if (P.flagRes === "no") return {
-		s: "no",
-		why: "已经倒了"
-	};
-	const bad = f.bad?.();
-	if (bad) return {
-		s: "no",
-		why: bad
-	};
-	if (!f.win && f.ok()) return {
-		s: "ok",
-		why: "做到了"
-	};
-	return {
-		s: "open",
-		why: [f.prog?.(), f.win ? "通关时见分晓" : ""].filter(Boolean).join("，") || "还在路上"
-	};
-}
-function flagBoard() {
-	if (!P.flag) return "";
-	const st = flagState(), money = flagBonus(P.flag, P.df.coin), tail = st.s === "ok" ? `结算时多拿 ${money} 压岁钱` : st.s === "no" ? "倒了也不扣钱" : `做到了多拿 ${money} 压岁钱`;
-	return `<section class="flag-pz ${st.s}"><h2>立的 flag</h2><p><b>${FLAGS[P.flag].n}</b></p><p>${st.why}。${tail}</p></section>`;
-}
-function flagRow(more = false) {
-	if (!P.flag) return [];
-	const f = FLAGS[P.flag];
-	if (P.flagRes === "ok") return [["目标", `${f.n}：做到了，多拿 ${P.flagGot} 压岁钱`]];
-	if (more && !P.flagRes && P.won && !f.win) return [["目标", `${f.n}：还差一点，接着守岁还能补上`]];
-	return [["目标", `flag 倒了：${f.down}`]];
-}
-var flagEntry = (open) => flagUnlocked() ? [[
-	flagChosen() ? "flag 已立" : "立个 flag",
-	open,
-	1
-]] : [];
-var flagLead = () => P.flag ? `立了 flag：${FLAGS[P.flag].n}` : "";
-var flagPage = (coin) => {
-	const item = (k, name, sub, pay) => `<button type="button" data-flag="${k}" class="${flagChosen() === k ? "on" : ""}"><b>${name}</b><span>${sub}</span><em>${pay}</em></button>`;
-	return `<div class="lst flag-lst">${item("", "这局不立", "轻轻松松守个岁", "")}${Object.entries(FLAGS).map(([k, f]) => item(k, f.n, FLAG_LV[f.lv], `+${flagBonus(k, coin)}`)).join("")}</div>`;
-};
-
-// src/morph-lion.ts
-var LIONM = {
-	pounce: {
-		air: .4,
-		v: 500,
-		high: 62,
-		r: 150,
-		d: 100,
-		push: 170,
-		sec: .75
-	},
-	mane: {
-		cd: 6,
-		r: 200,
-		arc: 2.4,
-		d: 210,
-		push: 110,
-		back: .24,
-		whip: .3,
-		sec: .86
-	}
-};
-function lionStart(m) {
-	m.o = {
-		rolls: P.rolls,
-		fly: 0,
-		leap: 9,
-		land: [],
-		cd: 1.5,
-		mane: null
-	};
-}
-function lionPounce(m) {
-	const c = LIONM.pounce;
-	m.o.land.push({
-		x: P.x,
-		y: P.y,
-		t: 0,
-		f: P.face || 1
-	});
-	near(P.x, P.y, c.r, (e) => {
-		const a = Math.atan2(e.y - P.y, e.x - P.x);
-		hurt(e, c.d * lvD(), "morph", Math.cos(a) * c.push, Math.sin(a) * c.push, 1);
-	});
-	spark(P.x, P.y + 16, 10, [
-		GOLD,
-		"#fff3da",
-		RED
-	], 260);
-	if (!calm) P.shake = Math.max(P.shake, .14);
-	sfx("boom");
-}
-function lionMane(m) {
-	const c = LIONM.mane, q = nearest(P.x, P.y, c.r), boss = BS.find((b) => Math.hypot(b.x - P.x, b.y - P.y) < c.r + b.r), to = q || boss;
-	if (!to) return;
-	const a = Math.atan2(to.y - P.y, to.x - P.x);
-	m.o.cd = c.cd;
-	m.o.mane = {
-		a,
-		t: 0,
-		d: Math.cos(a) < 0 ? -1 : 1,
-		hit: new Set(),
-		go: 0
-	};
-}
-var lionSweep = (t) => {
-	const q = Math.min(1, Math.max(0, (t - LIONM.mane.back) / LIONM.mane.whip));
-	return q * q * (3 - 2 * q);
-};
-function lionWhip(w, dt) {
-	const c = LIONM.mane, was = w.t;
-	w.t += dt;
-	if (w.t < c.back || was > c.back + c.whip) return;
-	if (was < c.back) {
-		const to = nearest(P.x, P.y, c.r);
-		if (to) w.a = Math.atan2(to.y - P.y, to.x - P.x);
-		sfx("swish");
-	}
-	w.go = lionSweep(w.t);
-	near(P.x, P.y, c.r, (e) => {
-		if (w.hit.has(e)) return;
-		const b = Math.atan2(e.y - P.y, e.x - P.x), off = (((b - w.a) * w.d + Math.PI) % TAU + TAU) % TAU - Math.PI + c.arc / 2;
-		if (off < 0 || off > c.arc * w.go) return;
-		w.hit.add(e);
-		hurt(e, c.d * lvD(), "morph", Math.cos(b) * c.push, Math.sin(b) * c.push, 1);
-		spark(e.x, e.y, 3, [GOLD, "#fff3da"], 200);
-	});
-}
-function lionStep(m, dt) {
-	const o = m.o;
-	for (const q of o.land) q.t += dt;
-	o.land = o.land.filter((q) => q.t < LIONM.pounce.sec);
-	o.leap += dt;
-	if (o.mane) {
-		lionWhip(o.mane, dt);
-		if (o.mane.t > LIONM.mane.sec) o.mane = null;
-	}
-	if (P.rolls !== o.rolls) {
-		if (o.fly) lionPounce(m);
-		o.rolls = P.rolls;
-		o.fly = 1;
-		o.leap = 0;
-	}
-	if (o.fly && P.dash <= 0) {
-		o.fly = 0;
-		lionPounce(m);
-	}
-	if ((o.cd -= dt) <= 0) lionMane(m);
-}
-function lionStop(m) {
-	m.o.land = [];
-	m.o.mane = null;
-	m.o.fly = 0;
-	m.o.leap = 9;
-	m.o.rolls = P.rolls;
-}
-var lionTip = () => `翻滚变成狮扑，腾空扑出去，落地震开身边一圈妖怪；每 ${LIONM.mane.cd} 秒朝最近的妖怪猛甩一次鬃毛，扫到的都受伤、被掀开`;
-
-// src/roles-data.ts
-var DRG = {
-	start: 8,
-	max: 24,
-	gap: 23,
-	gapBack: 17,
-	dmg: 20,
-	grow: 45,
-	early: 45,
-	later: 300,
-	r: 15,
-	again: .4,
-	push: 6,
-	pushMin: 0,
-	pushT: 90,
-	arm: {
-		at: [
-			2,
-			5,
-			8,
-			11
-		],
-		k: [
-			"cracker",
-			"lantern",
-			"gong",
-			"scissors",
+// src/guide-data.ts
+var BUILDS = {
+	fire: {
+		n: "雷火灯笼",
+		wp: [
+			"thunder",
 			"firework",
-			"ironI",
-			"skewer"
+			"lantern",
+			"ironI"
 		],
-		m: .2,
-		slow: 6,
-		gold: .35
+		evo: { firework: 2 },
+		ps: [
+			"bowl",
+			"dump",
+			"fu",
+			"lock",
+			"clock",
+			"rope"
+		],
+		how: "远处有天雷和窜天猴，近身有灯笼和铁花，没有短板，打年兽也快。拿不准就练这套。"
 	},
-	lamp: 27,
-	whip: {
-		sec: .42,
-		d: 12,
-		r0: 46,
-		r: [105, 165],
-		push: 20,
-		turns: 1.15
+	drum: {
+		n: "敲锣打鼓",
+		wp: [
+			"thunder",
+			"gong",
+			"cracker",
+			"scissors"
+		],
+		ps: [
+			"bowl",
+			"dump",
+			"fu",
+			"gourd",
+			"clock",
+			"shoes"
+		],
+		how: "锣声推开妖怪，剪刀剪断子弹，雷和爆竹负责输出。怕被围住的人用这套最踏实。"
 	},
-	paper: {
-		sec: 3,
-		d: 6,
-		r: 24,
-		tick: .35,
-		max: 3
+	yard: {
+		n: "满院灯火",
+		wp: [
+			"lantern",
+			"ironI",
+			"firework",
+			"censer"
+		],
+		ps: [
+			"bowl",
+			"dump",
+			"lock",
+			"wind",
+			"fu",
+			"clock"
+		],
+		how: "四件武器两两都能连携，烟、火、灯笼搅在一起。要贴着怪群绕圈，让它们踩进烟里。"
 	},
-	gold: {
-		d: 1.3,
-		r: 24,
-		fire: 5,
-		fireR: 58,
-		fireD: 16
+	candy: {
+		n: "糖里藏炮",
+		wp: [
+			"skewer",
+			"firework",
+			"cracker",
+			"lantern"
+		],
+		ps: [
+			"bowl",
+			"dump",
+			"rope",
+			"clock",
+			"fu",
+			"gourd"
+		],
+		how: "糖葫芦串把小怪串成一串，甩开时又蹦爆竹又炸烟花。怪越多越过瘾。"
 	}
 };
-var CHEF = {
-	need: 5,
-	every: 2.8,
-	life: 14,
-	max: 9,
-	pick: 96,
-	ladle: {
-		cd: 1.2,
-		d: 9,
-		r: 92,
-		arc: 2.1,
-		push: 50
-	},
-	wok: {
-		sec: 1.35,
-		toss: 3,
-		r: 112,
-		d: 13,
-		push: 80
-	},
-	heal: .06,
-	hot: {
-		sec: 8,
-		pw: .15,
-		r: .3
-	},
-	dump: {
-		n: 12,
-		d: 14,
-		r: 50,
-		sp: 430,
-		life: 2.6
-	},
-	fish: {
-		r: 230,
-		d: 28,
-		stun: .4,
-		push: 250,
-		money: 6
-	}
-};
-var CUB = {
-	away: 2,
-	see: 150,
-	awe: .25,
-	run: {
-		sp: 460,
-		sec: 1.2
-	},
-	joinCd: 3,
-	need: 6,
-	gap: 25,
-	bump: {
-		d: 7,
-		r: 15,
-		cd: .5,
-		push: 90
-	},
-	roar: {
-		r: 160,
-		push: 150,
-		stun: 0
-	},
-	shot: {
-		d: 14,
-		r: 24,
-		sp: 500,
-		life: .95,
-		boom: 66,
-		boomD: 14
-	},
-	loud: [
-		"cracker",
-		"firework",
-		"gong"
-	],
-	loudMul: 1.1,
-	jump: {
-		every: 5,
-		sec: .7,
-		sp: 1.35
-	},
-	elder: {
-		stun: 2.2,
-		every: 14,
-		coins: 5,
-		money: 2
-	},
-	hint: "院墙外头，好像有个小家伙在偷看灯笼"
-};
-
-// src/weapons2.ts
-function skewerFire(O, L, ev) {
-	const w = WP.skewer, n = (ev ? SKEWER.n : w.num[L]) + u("multi"), e = nearest(O.x, O.y), a0 = e ? Math.atan2(e.y - O.y, e.x - O.x) : Math.atan2(P.dy, P.dx);
-	for (let i = 0; i < n; i++) {
-		const a = a0 + (i - (n - 1) / 2) * SKEWER.fan;
-		B.push({
-			k: "skewer",
-			x: O.x,
-			y: O.y,
-			vx: Math.cos(a) * SKEWER.sp,
-			vy: Math.sin(a) * SKEWER.sp,
-			r: (ev ? SKEWER.hitR * 1.4 : SKEWER.hitR) * area(),
-			d: (ev ? SKEWER.dmg : w.dmg[L]) * O.m,
-			br: (ev ? SKEWER.r : w.r[L]) * area(),
-			cap: ev ? SKEWER.cap : w.cap[L],
-			ev,
-			lead: i === 0,
-			t: 0,
-			l: (ev ? SKEWER.evoLife : SKEWER.life) * area(),
-			rot: a,
-			list: [],
-			hit: new Set()
-		});
-	}
-	sfx("swish");
-}
-var skewerable = (e) => !e.boss && !(e.el > 2) && !e.held && !!TYPE[e.k];
-function skewerStep(b, dt) {
-	b.x += b.vx * dt;
-	b.y += b.vy * dt;
-	near(b.x, b.y, b.r, (e) => {
-		if (b.hit.has(e.id)) return;
-		b.hit.add(e.id);
-		if (skewerable(e) && b.list.length < b.cap && !(e.skw > T - .1)) {
-			b.list.push(e);
-			e.skw = T;
-			e.kx = e.ky = 0;
-		} else hurt(e, b.d, "skewer", b.vx * .2, b.vy * .2);
-	});
-	const c = Math.cos(b.rot), s = Math.sin(b.rot);
-	b.list = b.list.filter((e) => e.hp > 0 && E.includes(e));
-	b.list.forEach((e, i) => {
-		const back = 8 + i * Math.min(SKEWER.gap, SKEWER.len / b.list.length);
-		e.x += (b.x - c * back - e.x) * Math.min(1, dt * 22);
-		e.y += (b.y - s * back - e.y) * Math.min(1, dt * 22);
-		e.skw = T;
-	});
-	if (b.t >= b.l) skewerFling(b);
-}
-function skewerFling(b) {
-	b.dead = true;
-	const c = Math.cos(b.rot), s = Math.sin(b.rot);
-	b.list.forEach((e, i) => {
-		e.skw = 0;
-		const a = b.rot + (i % 2 ? 1.5 : -1.5) + (i - b.list.length / 2) * .12;
-		hurt(e, b.d, "skewer", Math.cos(a) * SKEWER.fling, Math.sin(a) * SKEWER.fling);
-	});
-	boom(b.x - c * 24, b.y - s * 24, b.br, b.d * SKEWER.burst, "skewer");
-	if (b.lead && syn(SYN2.candyBang)) for (let i = 0; i < 8; i++) {
-		const a = i / 8 * TAU + b.rot;
-		B.push(cracker(b.x, b.y, a, b.d * .5, .45));
-	}
-	if (b.lead && syn(SYN2.candyFire)) boom(b.x + c * 20, b.y + s * 20, b.br * 1.3, b.d * 1.2, "firework", true);
-}
-var cracker = (x, y, q, d, l) => ({
-	k: "cracker",
-	x,
-	y,
-	vx: Math.cos(q) * 420,
-	vy: Math.sin(q) * 420,
-	r: 9,
-	d,
-	pc: 1,
-	t: 0,
-	l,
-	rot: q + Math.PI / 2,
-	hit: new Set()
-});
-var ironDot = (x, y, q, v, d, l) => ({
-	k: "iron",
-	x,
-	y,
-	vx: Math.cos(q) * v,
-	vy: Math.sin(q) * v,
-	r: 9,
-	d,
-	pc: 2,
-	t: 0,
-	l,
-	rot: 0,
-	z: 1.3,
-	hit: new Set()
-});
-function monkeyTarget(x, y) {
-	let best = null, d = 1e18;
-	for (const e of [...E, ...BS]) {
-		if (e.hp <= 0 || !(e.boss || e.el > 2) || !onScreen(e)) continue;
-		const q = (e.x - x) ** 2 + (e.y - y) ** 2;
-		if (q < d) {
-			d = q;
-			best = e;
-		}
-	}
-	if (best) return best;
-	let hp = 0;
-	for (const e of E) if (e.hp > hp && onScreen(e)) {
-		hp = e.hp;
-		best = e;
-	}
-	return best;
-}
-function monkeyFire(O) {
-	if (!monkeyTarget(O.x, O.y)) return false;
-	const n = MONKEY.n + u("multi"), f = P.mkN = (P.mkN || 0) + 1;
-	for (let i = 0; i < n; i++) B.push({
-		k: "monkey",
-		x: O.x,
-		y: O.y - 6,
-		vx: (i - (n - 1) / 2) * 90 + (hash(f, i + 11) - .5) * 40,
-		lead: i === 0,
-		vy: -MONKEY.up,
-		d: MONKEY.dmg * O.m,
-		br: MONKEY.r * area(),
-		t: -i * .09,
-		l: MONKEY.life,
-		rot: 0,
-		e: null
-	});
-	sfx("whistle");
-	return true;
-}
-function monkeyStep(b, dt) {
-	if (b.t < 0) return;
-	if (b.t < MONKEY.rise) {
-		b.x += b.vx * dt;
-		b.y += b.vy * dt;
-		b.vy += 700 * dt;
-	} else {
-		if (!b.e || b.e.hp <= 0 || !(b.e.boss ? BS : E).includes(b.e)) b.e = monkeyTarget(b.x, b.y);
-		if (b.e) {
-			const dx = b.e.x - b.x, dy = b.e.y - b.y, m = Math.hypot(dx, dy) || 1, v = MONKEY.sp * dt;
-			b.vx = dx / m * MONKEY.sp;
-			b.vy = dy / m * MONKEY.sp;
-			if (m <= v + b.e.r) {
-				monkeyBoom(b, b.e.x, b.e.y, true);
-				return;
-			}
-		}
-		b.x += b.vx * dt;
-		b.y += b.vy * dt;
-	}
-	b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
-	if (qualNow() < 1 && (b.tr = (b.tr || 0) + dt) > .05) {
-		b.tr = 0;
-		spark(b.x, b.y, 1, ["#ffd75e", "#ff8a2e"], 50);
-	}
-	if (b.t > b.l) monkeyBoom(b, b.x, b.y);
-}
-var monkeyBoom = (b, x, y, big = false) => {
-	b.dead = true;
-	boom(x, y, b.br, b.d, "firework", big);
-	if (b.lead && syn(1) && ZN.length < 60) ZN.push({
-		k: "fire",
-		x,
-		y,
-		r: b.br * .75,
-		t: 0,
-		l: 3,
-		d: b.d * .22,
-		src: "firework",
-		tk: 0
-	});
-};
-function w2Bullet(b, dt) {
-	if (b.k === "skewer") skewerStep(b, dt);
-	else if (b.k === "monkey") monkeyStep(b, dt);
-	else return false;
-	return true;
-}
-function fuseStep(dt, O) {
-	const f = O.fuse || (O.fuse = {
-		p: [],
-		t: 0,
-		lit: false,
-		c: 0
-	}), last = f.p.at(-1) || f.from;
-	if (!last) f.from = [O.x, O.y];
-	else if (Math.hypot(O.x - last[0], O.y - last[1]) >= FUSE.gap && f.p.length < FUSE.max) f.p.push([O.x, O.y]);
-	if (!f.p.length) return;
-	f.t += dt;
-	if (!f.lit) {
-		if (f.t < FUSE.delay) return;
-		f.lit = true;
-		f.c = 0;
-		sfx("paper");
-	}
-	f.c += dt * FUSE.rate;
-	while (f.c >= 1 && f.p.length) {
-		f.c--;
-		const [x, y] = f.p.shift(), end = !f.p.length;
-		fusePop(x, y, end ? FUSE.r * FUSE.endR : FUSE.r, (end ? FUSE.endD : 1) * FUSE.dmg * O.m);
-		if (end) {
-			f.from = [x, y];
-			f.t = 0;
-			f.lit = false;
-		}
-	}
-}
-function fusePop(x, y, r, d) {
-	r *= area();
-	FX.push({
-		k: "boom",
-		x,
-		y,
-		r,
-		t: 0,
-		l: .3,
-		c: "#c9252d"
-	});
-	near(x, y, r, (e) => {
-		const a = Math.atan2(e.y - y, e.x - x);
-		hurt(e, d, "cracker", Math.cos(a) * 90, Math.sin(a) * 90);
-	});
-	fcBoom(x, y, r);
-	if (qualNow() < 1) spark(x, y, 3, ["#c9252d", "#ffd75e"], 160);
-	sfx("pop");
-}
-function netAdd(pts, d) {
-	const L = sk("chain");
-	if (!L || pts.length < 2) return;
-	const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length, p = pts.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
-	if (p.length > 2) p.push(p[0]);
-	const nets = P.nets || (P.nets = []);
-	if (nets.length >= NET.max) nets.shift();
-	nets.push({
-		p,
-		t: 0,
-		l: NET.life[L - 1],
-		d: d * NET.dmg[L - 1],
-		tk: 0
-	});
-}
-var segD2 = (x, y, a, b) => {
-	const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-	return (x - a[0] - dx * k) ** 2 + (y - a[1] - dy * k) ** 2;
-};
-function netStep(dt) {
-	if (!P.nets?.length) return;
-	for (const n of P.nets) {
-		n.t += dt;
-		if ((n.tk -= dt) > 0) continue;
-		n.tk = NET.tick;
-		const done = new Set();
-		for (let i = 1; i < n.p.length; i++) {
-			const a = n.p[i - 1], b = n.p[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-			if (len > NET.span) continue;
-			near((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, len / 2 + NET.w, (e) => {
-				if (done.has(e) || segD2(e.x, e.y, a, b) > (NET.w + e.r) ** 2) return;
-				done.add(e);
-				hurt(e, n.d, "thunder", 0, 0, 1);
-			});
-		}
-	}
-	P.nets = P.nets.filter((n) => n.t < n.l);
-}
-var FIRE_SRC = {
-	cracker: 1,
-	firework: 1,
-	ironI: 1,
-	lantern: 1
-};
-var fcList = () => P.fcs || (P.fcs = []);
-function fcIgnite(s) {
-	if (s.lit) return;
-	s.lit = 1;
-	s.t = 0;
-	s.n = 0;
-}
-function fcHit(e, src) {
-	if (!FIRE_SRC[src]) return;
-	e.fc = 0;
-	const s = {
-		x: e.x,
-		y: e.y,
-		a: hash(e.id, 3) * TAU,
-		lit: 0
-	};
-	fcList().push(s);
-	fcIgnite(s);
-}
-function fcBoom(x, y, r) {
-	if (!P.fcs) return;
-	for (const s of P.fcs) if (!s.lit && (s.x - x) ** 2 + (s.y - y) ** 2 < (r + 14) ** 2) fcIgnite(s);
-}
-function fcPop(s) {
-	const c = Math.cos(s.a), q = Math.sin(s.a), i = s.n - (FCS.pops - 1) / 2, x = s.x + c * i * 9, y = s.y + q * i * 9;
-	FX.push({
-		k: "boom",
-		x,
-		y,
-		r: FCS.r,
-		t: 0,
-		l: .26,
-		c: "#e8453c"
-	});
-	near(x, y, FCS.r, (e) => {
-		const a = Math.atan2(e.y - y, e.x - x);
-		hurt(e, FCS.dmg * lvD() * (e.boss ? FCS.boss : 1), "string", Math.cos(a) * 30, Math.sin(a) * 30, 1);
-	});
-	for (const o of P.fcs) if (!o.lit && (o.x - x) ** 2 + (o.y - y) ** 2 < FCS.link ** 2) fcIgnite(o);
-	if (qualNow() < 1) spark(x, y, 3, ["#c9252d", "#ffd75e"], 170);
-	sfx("pop");
-}
-function fcSpawn(dt) {
-	if (T < FCS.first || P.labNoSpawn || BS.some((b) => b.fin)) return;
-	const list = fcList();
-	if (T >= (P.fcAt || FCS.first)) {
-		P.fcAt = T + FCS.every;
-		const n = P.fcN = (P.fcN || 0) + 1, a = hash(n, 1) * TAU, far = Math.min(W, H) * (.24 + .16 * hash(n, 2)), cx = P.x + Math.cos(a) * far, cy = P.y + Math.sin(a) * far, m = 2 + (hash(n, 4) * 2 | 0);
-		for (let i = 0; i < m && list.filter((s) => !s.lit).length < FCS.max; i++) {
-			const q = a + 1.6 + (hash(n, 5 + i) - .5);
-			list.push(mapAt({
-				x: cx + Math.cos(q) * (i - (m - 1) / 2) * 62,
-				y: cy + Math.sin(q) * (i - (m - 1) / 2) * 62,
-				a: (hash(n, 9 + i) - .5) * 1.2,
-				lit: 0
-			}));
-		}
-	}
-	if (T >= (P.fcC || FCS.first)) {
-		P.fcC = T + FCS.carrierEvery;
-		if (E.filter((e) => e.fc).length >= FCS.carriers) return;
-		const c = E.filter((e) => skewerable(e) && !e.fc && onScreen(e));
-		if (c.length) c[hash(P.fcM = (P.fcM || 0) + 1, 11) * c.length | 0].fc = 1;
-	}
-}
-function fcStep(dt) {
-	fcSpawn(dt);
-	if (!P.fcs?.length) return;
-	for (const s of P.fcs) {
-		if (!s.lit) {
-			const hit = (x, y, r) => (s.x - x) ** 2 + (s.y - y) ** 2 < r * r;
-			if (B.some((b) => (b.k === "cracker" || b.k === "iron") && hit(b.x, b.y, 22)) || P.lan?.some((l) => hit(l[0], l[1], 26)) || ZN.some((z) => z.k === "fire" && hit(z.x, z.y, z.r))) fcIgnite(s);
-			continue;
-		}
-		s.t += dt;
-		while (s.n < FCS.pops && s.t >= FCS.delay + s.n * FCS.gap) {
-			fcPop(s);
-			s.n++;
-		}
-		if (s.n >= FCS.pops) s.done = 1;
-	}
-	const lim = Math.max(W, H) * 1.2;
-	P.fcs = P.fcs.filter((s) => !s.done && Math.hypot(s.x - P.x, s.y - P.y) < lim);
-}
-function synLantern(dt, O, pos, d) {
-	if (syn(SYN2.lanSmoke)) {
-		for (const z of ZN) if (z.k === "smoke" && !z.lit && pos.some(([x, y]) => (z.x - x) ** 2 + (z.y - y) ** 2 < (z.r * .6) ** 2)) {
-			z.k = "fire";
-			z.d *= 1.8;
-			z.lit = 1;
-		}
-	}
-	const iron = syn(SYN2.lanIron), bang = syn(SYN2.lanBang);
-	if (iron && (O.cd.lanI = (O.cd.lanI ?? 0) - dt) <= 0) {
-		O.cd.lanI = .32;
-		const [x, y] = pos[(O.lanN = (O.lanN || 0) + 1) % pos.length], a = Math.atan2(y - O.y, x - O.x);
-		for (let i = -1; i <= 1; i++) B.push(ironDot(x, y, a + i * .28, 330, d * 1.1, .4));
-	}
-	if (bang && (O.cd.lanB = (O.cd.lanB ?? 0) - dt) <= 0) {
-		O.cd.lanB = .75;
-		for (const [x, y] of pos.slice(0, 6)) B.push(cracker(x, y, Math.atan2(y - O.y, x - O.x), d * .9, .7));
-	}
-}
-function synGong(O, d) {
-	if (!syn(SYN2.gongIron)) return;
-	for (let i = 0; i < 14; i++) B.push(ironDot(O.x, O.y, i / 14 * TAU + T, 440, d, .45));
-}
-function w2Stop() {
-	P.nets = [];
-	P.fcs = [];
-	P.fuse = null;
-	if (P.clone) P.clone.fuse = null;
-}
-function w2Step(dt) {
-	netStep(dt);
-	fcStep(dt);
-}
-
-// src/weapons.ts
-function aimAt(c, O, i) {
-	if (i > 0) return pick(c);
-	let best = c[0], d = 1e18;
-	for (const e of c) {
-		const q = (e.x - O.x) ** 2 + (e.y - O.y) ** 2;
-		if (q < d) {
-			d = q;
-			best = e;
-		}
-	}
-	return best;
-}
-function weapons(dt, O) {
-	const mu = u("multi");
-	for (const k in P.wp) {
-		if (O.only && O.only !== k) continue;
-		if (P.map && mapHush(k)) continue;
-		const L = P.wp[k] - 1, w = WP[k], ev = P.evo[k], D = ((d) => d * O.m)(1);
-		if (k === "cracker" && ev === 2 && !O.only) fuseStep(dt, O);
-		if (k === "lantern") {
-			const pos = [];
-			const rings = ev ? [[
-				6 + mu,
-				100,
-				1
-			], [
-				6 + mu,
-				165,
-				-1
-			]] : [[
-				w.num[L] + mu,
-				w.r[L],
-				1
-			]], d = (ev ? LANTERN$1.evoDmg : w.dmg[L]) * D;
-			for (const [n, r, s] of rings) for (let i = 0; i < n; i++) {
-				const a = T * 2.5 * s + i / n * TAU, x = O.x + Math.cos(a) * r * area(), y = O.y + Math.sin(a) * r * area();
-				P.lan.push([x, y]);
-				pos.push([x, y]);
-				near(x, y, LANTERN$1.hitR, (e) => {
-					if (T - e.lh > .32 * cdr()) {
-						e.lh = T;
-						const q = Math.atan2(e.y - O.y, e.x - O.x);
-						hurt(e, d, k, Math.cos(q) * 110, Math.sin(q) * 110);
-					}
-				});
-			}
-			synLantern(dt, O, pos, d);
-			continue;
-		}
-		O.cd[k] = (O.cd[k] ?? .4) - dt;
-		if (O.cd[k] > 0) continue;
-		let cd = 1;
-		if (k === "cracker") {
-			const e = nearest(O.x, O.y);
-			if (!e) {
-				O.cd[k] = .1;
-				continue;
-			}
-			const full = ev === 1, n = (full ? 2 : w.num[L]) + mu, a = Math.atan2(e.y - O.y, e.x - O.x);
-			cd = full ? .13 : .85;
-			for (let i = 0; i < n; i++) {
-				const q = a + (full ? R(-.16, .16) : (i - (n - 1) / 2) * .16);
-				B.push({
-					k,
-					x: O.x,
-					y: O.y - 4,
-					vx: Math.cos(q) * 460,
-					vy: Math.sin(q) * 460,
-					r: 9,
-					d: (full ? 30 : w.dmg[L]) * D,
-					pc: full ? 4 : w.pc[L],
-					t: 0,
-					l: 1.2,
-					rot: q + Math.PI / 2,
-					hit: new Set()
-				});
-			}
-			sfx("shot");
-		}
-		if (k === "gong") {
-			cd = ev ? 1.7 : w.cd[L];
-			const r = (ev ? 185 : w.r[L]) * area();
-			for (let i = 0; i < (ev ? 3 : 1); i++) FX.push({
-				k: "gong",
-				o: O,
-				r: r * (1 + i * .18),
-				t: -i * .2,
-				l: .45,
-				d: (ev ? 46 : w.dmg[L]) * D,
-				hit: new Set()
-			});
-			synGong(O, (ev ? 46 : w.dmg[L]) * D);
-		}
-		if (k === "thunder") {
-			cd = 1.55;
-			const c = E.filter(onScreen), n = (ev ? 10 : w.num[L]) + mu;
-			if (!c.length) {
-				O.cd[k] = .2;
-				continue;
-			}
-			const pts = [];
-			for (let i = 0; i < n; i++) {
-				const e = aimAt(c, O, i), r = (ev ? 62 : 34) * area();
-				pts.push([e.x, e.y]);
-				FX.push({
-					k: "zap",
-					x: e.x,
-					y: e.y,
-					r,
-					t: 0,
-					l: .28,
-					s: Array.from({ length: 7 }, () => R(-14, 14))
-				});
-				near(e.x, e.y, r, (o) => hurt(o, (ev ? 60 : w.dmg[L]) * D, k));
-			}
-			netAdd(pts, (ev ? 60 : w.dmg[L]) * D);
-			sfx("zap");
-		}
-		if (k === "scissors") {
-			cd = 1.35;
-			const e = nearest(O.x, O.y), a0 = e ? Math.atan2(e.y - O.y, e.x - O.x) : Math.atan2(P.dy, P.dx), n = (ev ? 4 : w.num[L]) + mu;
-			for (let i = 0; i < n; i++) {
-				const a = a0 + i / n * TAU;
-				B.push({
-					k,
-					o: O,
-					x: O.x,
-					y: O.y,
-					vx: Math.cos(a) * 430,
-					vy: Math.sin(a) * 430,
-					r: (ev ? 36 : 20) * area(),
-					d: (ev ? 150 : w.dmg[L]) * D,
-					pc: 1e9,
-					t: 0,
-					l: 3,
-					rot: 0,
-					sc: 0,
-					hit: new Set(),
-					z: (ev ? 1.5 : 1.15) * area(),
-					big: !!ev
-				});
-			}
-		}
-		if (k === "skewer") {
-			cd = ev ? SKEWER.cd : SKEWER.cd0;
-			if (!nearest(O.x, O.y) && !BS.length) {
-				O.cd[k] = .15;
-				continue;
-			}
-			skewerFire(O, L, ev);
-		}
-		if (k === "firework" && ev === 2) {
-			cd = MONKEY.cd;
-			if (!monkeyFire(O)) {
-				O.cd[k] = .2;
-				continue;
-			}
-		}
-		if (k === "firework" && ev !== 2) {
-			cd = 2.3;
-			const c = E.filter(onScreen), n = (ev ? 4 : w.num[L]) + mu;
-			if (!c.length) {
-				O.cd[k] = .2;
-				continue;
-			}
-			for (let i = 0; i < n; i++) {
-				const e = aimAt(c, O, i);
-				B.push({
-					k,
-					x: O.x,
-					y: O.y,
-					sx: O.x,
-					sy: O.y,
-					tx: e.x,
-					ty: e.y,
-					r: 0,
-					t: -i * .12,
-					l: .55,
-					d: (ev ? 90 : w.dmg[L]) * D,
-					br: (ev ? 96 : w.r[L]) * area(),
-					ev,
-					rot: 0
-				});
-			}
-		}
-		if (k === "ironI") {
-			cd = .95;
-			const n = ev ? 14 : w.num[L], t = nearest(O.x, O.y, IRON_AIM), a = t ? Math.atan2(t.y - O.y, t.x - O.x) : Math.atan2(P.dy, P.dx);
-			for (let s = 0; s < (ev ? 2 : 1); s++) for (let i = 0; i < n; i++) {
-				const q = a + s * Math.PI + R(-.5, .5), v = R(300, 520);
-				B.push({
-					k: "iron",
-					x: O.x,
-					y: O.y,
-					vx: Math.cos(q) * v,
-					vy: Math.sin(q) * v,
-					r: 9,
-					d: (ev ? 64 : w.dmg[L]) * D,
-					pc: ev ? 4 : 2,
-					t: 0,
-					l: (ev ? .62 : .45) * area(),
-					rot: 0,
-					z: R(.8, 1.7),
-					hit: new Set()
-				});
-			}
-			sfx("shot");
-		}
-		if (k === "censer") {
-			cd = ev ? .6 : .75;
-			ZN.push({
-				k: "smoke",
-				x: O.x + R(-14, 14),
-				y: O.y + 14,
-				r: (ev ? 98 : w.r[L]) * area(),
-				t: 0,
-				l: ev ? 4 : 3,
-				d: (ev ? 48 : w.dmg[L]) * D,
-				src: k,
-				tk: R(0, .3),
-				slow: ev
-			});
-		}
-		O.cd[k] = cd * cdr();
-	}
-}
-
-// src/dragon.ts
-function dragonNew() {
-	P.seg = Array.from({ length: DRG.start }, (_, i) => ({
-		x: -24 * i - 24,
-		y: 0
-	}));
-	P.drg = {
-		ate: 0,
-		rolls: 0,
-		whip: null,
-		loose: 0,
-		paper: [],
-		arm: {},
-		gold: 0,
-		goldT: -9
-	};
-}
-function dragonStop() {
-	const d = P.drg;
-	d.whip = null;
-	d.loose = 0;
-	d.paper = [];
-	d.arm = {};
-	d.ate = P.eat || 0;
-	d.rolls = P.rolls;
-	for (const s of P.seg) s.born = 0;
-}
-var dragonMax = () => P.seg.length >= DRG.max;
-var dragonHung = () => Object.keys(P.wp).filter((k) => DRG.arm.k.includes(k)).filter((_, j) => j < DRG.arm.at.length && DRG.arm.at[j] < P.seg.length);
-var drgGrow = () => 1 + Math.min(T, DRG.early) / DRG.grow + Math.max(0, T - DRG.early) / DRG.later;
-var whipR = () => DRG.whip.r[0] + (DRG.whip.r[1] - DRG.whip.r[0]) * clamp((P.seg.length - DRG.start) / (DRG.max - DRG.start), 0, 1) + (P.drg.gold ? DRG.gold.r : 0);
-function dragonFollow(k = 1) {
-	let q = P;
-	for (let i = 0; i < P.seg.length; i++) {
-		const s = P.seg[i], gap = i < DRG.start ? DRG.gap : DRG.gapBack, dx = s.x - q.x, dy = s.y - q.y, m = Math.hypot(dx, dy) || 1;
-		if (m > gap) {
-			s.x += (q.x + dx / m * gap - s.x) * k;
-			s.y += (q.y + dy / m * gap - s.y) * k;
-		}
-		q = s;
-	}
-}
-function dragonEat() {
-	const d = P.drg, n = Math.min((P.eat || 0) - d.ate, DRG.max - P.seg.length);
-	d.ate = P.eat || 0;
-	if (n <= 0) return;
-	const end = P.seg.at(-1) || P;
-	for (let i = 0; i < n; i++) P.seg.push({
-		x: end.x,
-		y: end.y,
-		born: T
-	});
-	say(`龙接上一节！${P.seg.length}/${DRG.max}`, P.x, P.y - 82, "#8ff0c8", 18);
-	spark(end.x, end.y, 14, [
-		GOLD,
-		"#59c9a5",
-		"#fff"
-	], 200);
-	if (dragonMax()) note(Object.keys(P.evo).length ? "龙长满了！" : "龙长满了！再进化一件武器就能化龙", 28);
-}
-function dragonGold() {
-	const d = P.drg;
-	d.gold = 1;
-	d.goldT = T;
-	note("金龙现世！", 40);
-	sfx("evo");
-	FX.push({
-		k: "wave",
-		x: P.x,
-		y: P.y,
-		r: 420,
-		t: 0,
-		l: .8,
-		c: GOLD
-	});
-	P.glow = {
-		x: P.x,
-		y: P.y,
-		t: T
-	};
-	if (!calm) P.shake = Math.max(P.shake, .4);
-	for (const s of P.seg) spark(s.x, s.y, 4, [
-		GOLD,
-		RED,
-		"#fff"
-	], 240);
-}
-function dragonWhip(dt) {
-	const d = P.drg, w = d.whip, c = DRG.whip, R = whipR(), n = P.seg.length;
-	w.t += dt;
-	const q = Math.min(1, w.t / c.sec), turn = w.a + w.d * TAU * c.turns * (1 - (1 - q) ** 1.7), lag = Math.min(4.2, n * .17), k = 1 - Math.exp(-dt * 26);
-	P.seg.forEach((s, i) => {
-		const f = n > 1 ? i / (n - 1) : 1, r = c.r0 + (R - c.r0) * f, a = turn - w.d * lag * f;
-		s.x += (P.x + Math.cos(a) * r - s.x) * k;
-		s.y += (P.y + Math.sin(a) * r - s.y) * k;
-	});
-	w.r = R;
-	w.turn = turn;
-	near(P.x, P.y, R * Math.min(1, .35 + q * 1.1), (e) => {
-		if (w.hit.has(e.id)) return;
-		w.hit.add(e.id);
-		const m = Math.hypot(e.x - P.x, e.y - P.y) || 1;
-		hurt(e, c.d * drgGrow() * (d.gold ? DRG.gold.d : 1), "dragon", (e.x - P.x) / m * c.push, (e.y - P.y) / m * c.push, 1);
-	});
-	if (d.gold) while (w.n < DRG.gold.fire && q >= (w.n + 1) / (DRG.gold.fire + 1)) {
-		const a = w.a + w.d * w.n * TAU / DRG.gold.fire;
-		w.n++;
-		boom(P.x + Math.cos(a) * R * .86, P.y + Math.sin(a) * R * .86, DRG.gold.fireR, DRG.gold.fireD * drgGrow(), "dragon");
-	}
-	if (q >= 1) {
-		d.whip = null;
-		d.loose = .35;
-	}
-}
-function dragonPaper(dt) {
-	const d = P.drg, c = DRG.paper;
-	for (const o of d.paper) {
-		if (o.on) {
-			const l = o.p.at(-1);
-			if (Math.hypot(P.x - l[0], P.y - l[1]) >= 19) o.p.push([P.x, P.y]);
-			if (P.dash <= 0) o.on = false;
-		}
-		o.t += dt;
-		if ((o.tk -= dt) > 0) continue;
-		o.tk = c.tick;
-		const hit = new Set();
-		for (const [x, y] of o.p) near(x, y, c.r, (e) => {
-			if (hit.has(e.id)) return;
-			hit.add(e.id);
-			hurt(e, c.d * drgGrow(), "dragon", 0, 0, 1);
-		});
-	}
-	d.paper = d.paper.filter((o) => o.t < c.sec);
-}
-function dragonLamp(s, m) {
-	const L = P.wp.lantern - 1, d = WP.lantern.dmg[L] * (P.evo.lantern ? LANTERN$1.evoDmg / WP.lantern.dmg[L] : 1) * m, r = DRG.lamp * area(), a = Math.atan2(s.y - P.y, s.x - P.x) + Math.PI / 2 + Math.sin(T * 3) * .3;
-	for (const f of [-1, 1]) {
-		const x = s.x + Math.cos(a) * r * f, y = s.y + Math.sin(a) * r * f;
-		P.lan.push([x, y]);
-		near(x, y, 18, (e) => {
-			if (T - (e.dlh ?? -9) <= .32 * cdr()) return;
-			e.dlh = T;
-			hurt(e, d, "lantern", (e.x - s.x) * 3, (e.y - s.y) * 3, 1);
-		});
-	}
-}
-function dragonArms(dt) {
-	const d = P.drg, m = d.gold ? DRG.arm.gold : DRG.arm.m;
-	dragonHung().forEach((k, j) => {
-		const s = P.seg[DRG.arm.at[j]], O = d.arm[k] ??= {
-			cd: { [k]: .5 + j * .3 },
-			only: k
-		};
-		O.x = s.x;
-		O.y = s.y;
-		O.m = m;
-		if (k === "lantern") dragonLamp(s, m);
-		else {
-			const was = O.cd[k];
-			weapons(dt, O);
-			if (O.cd[k] > was) O.cd[k] *= DRG.arm.slow;
-		}
-	});
-}
-function dragonStep(dt) {
-	const d = P.drg;
-	if ((P.eat || 0) !== d.ate) dragonEat();
-	if (!d.gold && dragonMax() && Object.keys(P.evo).length) dragonGold();
-	if (P.rolls !== d.rolls) {
-		d.rolls = P.rolls;
-		d.whip = {
-			t: 0,
-			a: Math.atan2(-P.dy, -P.dx),
-			d: P.dx < 0 ? -1 : 1,
-			hit: new Set(),
-			n: 0
-		};
-		d.paper.push({
-			p: [[P.x, P.y]],
-			t: 0,
-			tk: .1,
-			on: true
-		});
-		if (d.paper.length > DRG.paper.max) d.paper.shift();
-		sfx("swish");
-	}
-	if (d.whip) dragonWhip(dt);
-	else {
-		d.loose = Math.max(0, d.loose - dt);
-		dragonFollow(d.loose > 0 ? 1 - Math.exp(-dt * (10 + (.35 - d.loose) * 90)) : 1);
-	}
-	dragonPaper(dt);
-	dragonArms(dt);
-	const dmg = DRG.dmg * drgGrow() * (d.gold ? DRG.gold.d : 1);
-	P.seg.forEach((s, i) => {
-		if (Math.abs(s.x - P.x) > W) return;
-		const kb = i < DRG.start ? DRG.push * Math.max(DRG.pushMin, 1 - T / DRG.pushT) : 0;
-		near(s.x, s.y, DRG.r, (e) => {
-			if (T - e.dh > DRG.again) {
-				e.dh = T;
-				hurt(e, dmg, "dragon", (e.x - s.x) * kb, (e.y - s.y) * kb, 1);
-			}
-		});
-	});
-}
+var buildSyn = (wp) => SY.filter(([a, b]) => wp.includes(a) && wp.includes(b)).map((s) => s[2]);
+var GUIDE_BASIC = () => [
+	["先弄清目标", `撑到 ${clock(BOSS_AT)}，年兽登场，打赢它就过年了。武器会自己打，你只管走位、翻滚和放大招。`],
+	["铜钱就是经验", "妖怪掉的铜钱要走过去捡，捡了才升级。一直躲着不捡，等级上不去，后面会越来越难。"],
+	["开局别光躲", "沿着怪群的外圈绕，边打边捡。头两分钟妖怪不多，正是攒等级的时候，打得顺能到 14 级上下。"],
+	["翻滚用来穿出去", "翻滚那一下不会受伤。别一见妖怪就滚，留着在快被围住时朝空的地方冲。"],
+	["武器怎么进化", `最多带 ${WP_SLOTS} 件武器、${PS_SLOTS} 种宝物。武器升到 ${WP_MAX} 级，再有它的搭档宝物，升级时就会出现进化。搭档是谁，图鉴里写着。`],
+	["两道坎", `3:00 的“夕”和 ${clock(BOSS_AT)} 的年兽。“夕”来之前先把血补满，大招和翻滚都留好。`],
+	["看推荐标记", "升级、请神明、贴春联时，带“推荐”的是高手会选的。想自己琢磨，可以在操作设置里关掉。"]
+];
+var GUIDE_PRO = () => [
+	["聚宝盆趁早拿", "捡得远、经验多，越早拿越赚。实测把它往后放，到 10 分钟会少十来级。"],
+	["别死守两把武器", "前期看到好武器就补上，四件都升起来，比只冲两件等级更高。宝物留好格子给搭档。"],
+	["连锁和多一发", "“连锁”和“多一发”对好几件武器都有用，见到就拿。换一批也别省，三张都一般就换。"],
+	["采青要站满", "采青得在圈里站满 8 秒，给两次强化。先清掉附近的妖怪，再进去站着。"],
+	["求签怎么选", `每局 ${LOT.at.map(clock).join("、")} 各求一次。提前留点铜钱，抽到下下签就换，第一次 ${LOT.cost} 铜钱。`],
+	["大招什么时候放", "妖怪挤成一堆、两只精英一起来、或者快没血又被围住时放。攒满了别一直捏着，打年兽时一好就用。"],
+	["打年兽靠吓", `去碰红灯笼、铜锣和鞭炮，离年兽越近吓得越狠，吓满 ${FEAR.layers} 次它就跑。比硬打平均快一分钟左右。`],
+	["噩梦看手气", "噩梦的后半夜会随机来事。起妖风、妖怪撒疯时先保命，别贪铜钱；来了好事就趁机多打。"]
+];
 
 // src/sprites-skins2.ts
 var withFu = (w, h, fn) => ({
@@ -23778,6 +22714,1401 @@ SP.scratch = sprite(30, 40, () => {
 	h2Text("刮", 0, 3, 13, "#a81a22");
 });
 
+// src/events.ts
+function gods() {
+	const pool = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm) && godCan(k)), rn.up);
+	if (!P.daily && pool.slice(0, 3).every((k) => M.god[k])) {
+		const i = pool.findIndex((k) => !M.god[k]);
+		if (i > 0) pool.unshift(...pool.splice(i, 1));
+	}
+	const o = pool.slice(0, 3).map((k) => ({
+		k,
+		n: GOD[k].n,
+		tag: "神明",
+		d: GOD[k].d,
+		dur: GOD[k].dur,
+		go() {
+			M.god[k] = 1;
+			(P.gods ||= []).push(k);
+			GOD[k].go();
+			if (Object.keys(GOD).filter((q) => M.god[q]).length >= GOD_ACH) ach("god");
+			sfx("evo");
+		}
+	}));
+	ask("请神明", "选一位保佑你", o, P.flag === "nogod" && !P.gods ? { acts: [[
+		"不请了，守住 flag",
+		close,
+		1
+	]] } : {});
+}
+function shop() {
+	const own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < WP_MAX);
+	const fixW = (o) => {
+		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
+		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
+		return o.k;
+	};
+	const goods = [
+		{
+			k: "dumpling",
+			n: "热饺子一盘",
+			dur: "立即生效",
+			cost: shopPrice(MONEY.shopPrice.dumpling),
+			d: "生命回满",
+			go() {
+				P.hp = P.mhp;
+				dishAdd("dumpling");
+			}
+		},
+		{
+			k: "shield",
+			n: "门神画",
+			dur: "用掉才没",
+			cost: shopPrice(MONEY.shopPrice.shield),
+			d: "护盾 +3，最多 6 层",
+			go() {
+				P.sh = Math.min(6, P.sh + 3);
+			}
+		},
+		...up.length ? [{
+			k: up[rn.up() * up.length | 0],
+			n: "磨兵器",
+			dur: "整局",
+			cost: shopPrice(MONEY.shopPrice.sharpen),
+			mo: 1,
+			get d() {
+				return `「${WP[this.k].n}」直接 +1 级`;
+			},
+			go() {
+				P.wp[this.k]++;
+			}
+		}] : [],
+		{
+			k: "packet",
+			n: "请神香",
+			dur: "立即生效",
+			cost: shopPrice(MONEY.shopPrice.packet),
+			d: "马上请一位神明",
+			go() {
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "bowl",
+			n: "签筒",
+			dur: "用掉才没",
+			cost: shopPrice(MONEY.shopPrice.bowl),
+			d: "换一批次数 +3",
+			go() {
+				P.rr += 3;
+			}
+		},
+		{
+			k: "crowd",
+			n: "换兵器",
+			cost: shopPrice(MONEY.shopPrice.swap),
+			d: "拿一件武器换另一件，等级不变",
+			dur: "整局",
+			swap: 1
+		}
+	];
+	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4);
+	const luxCost = luxPrice(P.luxN || 0);
+	const lux = {
+		k: "stall",
+		n: "豪华年货",
+		dur: "每摊一次",
+		cost: luxCost,
+		lux: 1,
+		cls: "lux",
+		d: `掏钱摆出 ${MONEY.luxPickFrom} 样好货，任挑 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
+		go() {}
+	};
+	let list = keep.concat([lux]);
+	const show = () => {
+		list = list.filter((o) => !o.mo || fixW(o));
+		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
+			"走了",
+			close,
+			1
+		]] });
+		if (list.some((o) => o.cost === (P.money | 0) + 1)) ach("poor1");
+	};
+	for (const o of list) {
+		const go = o.go;
+		o.go = () => {
+			if (o.lux) {
+				P.shopSpent = (P.shopSpent || 0) + o.cost;
+				P.luxN = (P.luxN || 0) + 1;
+				list = list.filter((q) => q !== o);
+				openLux(o.cost, show);
+				return;
+			}
+			if (o.swap) {
+				swap(show, () => {
+					P.money -= o.cost;
+					P.shopSpent = (P.shopSpent || 0) + o.cost;
+					list = list.filter((q) => q !== o);
+					show();
+				});
+				return;
+			}
+			P.shopSpent = (P.shopSpent || 0) + o.cost;
+			list = list.filter((q) => q !== o);
+			go.call(o);
+			show();
+		};
+	}
+	show();
+}
+function openLux(cost, done) {
+	const canUp = () => Object.keys(P.wp).some((k) => P.wp[k] < WP_MAX);
+	const pool = [
+		{
+			id: "weapon",
+			get k() {
+				return Object.keys(P.wp).find((k) => P.wp[k] < WP_MAX) || "hp";
+			},
+			get n() {
+				return MONEY.luxWeaponAll ? "武器全 +1 级" : "一件武器 +1 级";
+			},
+			dur: "已付款",
+			get d() {
+				return canUp() ? MONEY.luxWeaponAll ? "每件没满级的武器各 +1 级" : "随机一件没满级的武器 +1 级" : `武器都满级了，改成生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
+			}
+		},
+		{
+			id: "god",
+			k: "packet",
+			n: "请一位神明",
+			dur: "已付款",
+			d: "马上请一位神明"
+		},
+		{
+			id: "pend",
+			k: "cp_twice",
+			n: `多选${MONEY.luxPend === 2 ? "两" : MONEY.luxPend}次强化`,
+			dur: "已付款",
+			d: `升级时多选 ${MONEY.luxPend} 次强化`
+		},
+		{
+			id: "shield",
+			k: "shield",
+			get n() {
+				return `护盾 +${MONEY.luxShield}${MONEY.luxFullHeal ? " 回满血" : ""}`;
+			},
+			dur: "已付款",
+			get d() {
+				return `护盾 +${MONEY.luxShield}（最多 6 层）${MONEY.luxFullHeal ? "，生命回满" : ""}`;
+			}
+		}
+	];
+	const opts = shuf(pool.filter((o) => MONEY.luxOptions.includes(o.id) && (o.id !== "shield" || endShieldOk())), rn.up).slice(0, MONEY.luxPickFrom), chosen = [];
+	const apply = () => {
+		for (const id of chosen) {
+			if (id === "weapon") {
+				const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
+				if (ks.length) {
+					const list = MONEY.luxWeaponAll ? ks : [ks[rn.up() * ks.length | 0]];
+					for (const k of list) P.wp[k]++;
+					note(`${list.length} 件武器各升 1 级`, 28);
+				} else {
+					const add = P.mhp * MONEY.luxHp;
+					P.mhp += add;
+					P.hp = Math.min(P.mhp, P.hp + add);
+					note(`生命上限 +${Math.round(MONEY.luxHp * 100)}%`, 28);
+				}
+			} else if (id === "god") P.q.push(gods);
+			else if (id === "pend") P.pend += MONEY.luxPend;
+			else if (id === "shield") {
+				P.sh = Math.min(6, P.sh + MONEY.luxShield);
+				if (MONEY.luxFullHeal) P.hp = P.mhp;
+			}
+		}
+		sfx("evo");
+	};
+	const pick = (left, items) => {
+		ask("豪华年货", left === MONEY.luxPick ? `已付 ${cost} 铜钱，从这 ${items.length} 样里任选 ${MONEY.luxPick} 样` : `已付 ${cost} 铜钱，再选 ${left} 样`, items.map((o) => ({
+			...o,
+			get k() {
+				return o.k;
+			},
+			go() {
+				chosen.push(o.id);
+				if (left > 1) pick(left - 1, items.filter((q) => q !== o));
+				else {
+					apply();
+					done();
+				}
+			}
+		})));
+	};
+	pick(MONEY.luxPick, opts);
+}
+function swap(back, done) {
+	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
+	if (!alt.length) return back();
+	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
+		k,
+		n: WP[k].n,
+		tag: P.wp[k] + " 级",
+		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
+		dur: "整局",
+		go() {
+			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
+			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
+				k: q,
+				n: WP[q].n,
+				tag: L + " 级",
+				d: WP[q].d,
+				dur: "整局",
+				go() {
+					delete P.wp[k];
+					delete P.evo[k];
+					P.wp[q] = L;
+					M.seen[q] = 1;
+					done();
+				}
+			})), { acts: [[
+				"不换了",
+				choose,
+				1
+			]] });
+		}
+	})), { acts: [[
+		"不换了",
+		back,
+		1
+	]] });
+	choose();
+}
+function gamble() {
+	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
+	const o = [
+		{
+			k: "curse",
+			n: "以命相搏",
+			tag: "生命上限 -35%",
+			dur: "整局",
+			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
+			go() {
+				P.cut = (P.cut || 0) + P.mhp * .35;
+				P.mhp *= .65;
+				P.hp = Math.min(P.hp, P.mhp);
+				if (big) P.wp[big] = 6;
+				else P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "捅马蜂窝",
+			tag: "敌人永久加速 12%",
+			dur: "整局",
+			d: "所有伤害永久 +30%",
+			go() {
+				P.fast = (P.fast || 1) * 1.12;
+				P.rage *= 1.3;
+			}
+		},
+		{
+			k: "curse",
+			n: "断食守岁",
+			tag: `${DUR.nofood} 秒没有食物掉落`,
+			dur: `${DUR.nofood} 秒`,
+			get d() {
+				return `马上请一位神明，再得 ${eventMoney(MONEY.nofood)} 铜钱`;
+			},
+			go() {
+				P.nofood = T + DUR.nofood;
+				P.money += eventMoney(MONEY.nofood);
+				P.q.push(gods);
+			}
+		},
+		{
+			k: "curse",
+			n: "引妖入院",
+			tag: "立刻来两圈小年兽",
+			dur: "立即生效",
+			d: "多选两次强化",
+			go() {
+				ring(26, 300);
+				ring(26, 380);
+				P.pend += 2;
+			}
+		}
+	];
+	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
+		"不赌了",
+		close,
+		1
+	]] });
+}
+function riddle() {
+	const r = RID[rn.up() * RID.length | 0];
+	ask("猜灯谜", r[0], shuf([
+		1,
+		2,
+		3
+	], rn.up).map((i) => ({
+		k: "mi",
+		n: r[i],
+		go() {
+			if (i === 1) {
+				M.rid++;
+				if (M.rid >= 10) ach("rid");
+				riddleWin();
+				moodAdd(MOOD.riddle);
+				sfx("evo");
+			} else {
+				riddleLose();
+				note(`错啦，是「${r[1]}」！妖怪来了`);
+				ring(22);
+			}
+		}
+	})), { html: riddleBar(SP.hlOn.url, SP.hlOff.url) });
+}
+
+// src/happen2.ts
+function coinPop(x, y, money, n = 8) {
+	P.money += money;
+	const h = hapState();
+	(h.pops ||= []).push({
+		x,
+		y,
+		t: T,
+		n
+	});
+	if (h.pops.length > 24) h.pops.shift();
+	sfx("coin");
+}
+function mjDrop(s, fall, near, far) {
+	if (!s.bag.length) {
+		const kinds = shuf(MJ.kinds, s.r).slice(0, MJ.batch);
+		s.bag = shuf([
+			...kinds,
+			...kinds,
+			...kinds
+		], s.r);
+	}
+	const a = s.r() * TAU, d = near + s.r() * (far - near), mx = clamp(W / 2 - 36, 120, 320), my = clamp(H / 2 - 110, 130, 270);
+	s.tiles.push(mapAt({
+		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+		y: P.y + clamp(Math.sin(a) * d, -my, my),
+		k: s.bag.pop(),
+		t: -fall,
+		fall
+	}));
+}
+function mjStart(s) {
+	Object.assign(s, {
+		tiles: [],
+		bag: [],
+		hand: {},
+		peng: 0,
+		next: MJ.gap,
+		flash: null
+	});
+	for (let i = 0; i < MJ.first; i++) mjDrop(s, .5 + i * .08, 80, 260);
+	hapSfx("get");
+}
+function mjSfx(k) {
+	if (!ac) return;
+	const t = ac.currentTime;
+	if (k === "clack") {
+		tone(1900, t, .04, .05, "square", 700);
+		tone(1300, t + .03, .05, .035, "triangle", 600);
+	}
+	if (k === "peng") [
+		523,
+		659,
+		784
+	].forEach((f, i) => tone(f, t + i * .05, .3, .09, "square", f * .98));
+	if (k === "hu") {
+		[
+			523,
+			659,
+			784,
+			1047,
+			784,
+			1047,
+			1319
+		].forEach((f, i) => tone(f, t + i * .1, .35, .09, "triangle"));
+		for (let i = 0; i < 6; i++) tone(160, t + .2 + i * .22, .25, .12, "sawtooth", 45);
+	}
+}
+function mjClear(e, d, kx, ky) {
+	hurt(e, d, "item", kx, ky, 1);
+}
+function mjPeng(s, k) {
+	s.hand[k] = 0;
+	s.peng++;
+	P.mjPeng = (P.mjPeng || 0) + 1;
+	s.flash = {
+		k,
+		t: 0
+	};
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: MJ.r,
+		t: 0,
+		l: .5,
+		c: GOLD
+	});
+	for (const e of [...E]) {
+		const dx = e.x - P.x, dy = e.y - P.y, m = Math.hypot(dx, dy) || 1;
+		if (e.boss || e.hp <= 0 || m > MJ.r + e.r) continue;
+		mjClear(e, MJ.d * lvD(), dx / m * 300, dy / m * 300);
+		if (e.hp > 0) push(e, 700, .6);
+	}
+	coinPop(P.x, P.y, MJ.pengCoin, 10);
+	say("铜钱 +" + MJ.pengCoin, P.x, P.y - 66, "#ffe08a", 18);
+	P.shake = Math.max(P.shake, .3);
+	if (s.peng < MJ.need) {
+		mjSfx("peng");
+		return;
+	}
+	mjSfx("hu");
+	P.mjHu = 1;
+	for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
+		if (e.el > 2) mjClear(e, e.mhp * MJ.elite / pw(), 0, 0);
+		else if (e.k === "hbman" || e.k === "thief") mjClear(e, 1, 0, 0);
+		else {
+			e.hp = 0;
+			die(e);
+		}
+	}
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: 700,
+		t: 0,
+		l: .8,
+		c: RED
+	});
+	P.shake = .8;
+	P.pend += MJ.huPend;
+	coinPop(P.x, P.y, MJ.huCoin, 24);
+	hapState().hu = T;
+}
+function mjStep(s, dt) {
+	if (s.flash && (s.flash.t += dt) > .7) s.flash = null;
+	if (s.t < MJ.sec - 3) {
+		s.next -= dt;
+		while (s.next <= 0) {
+			s.next += MJ.gap;
+			mjDrop(s, .6, 60, 320);
+		}
+	}
+	for (const q of s.tiles) {
+		q.t += dt;
+		if (q.t < 0 || s.peng >= MJ.need) continue;
+		if (Math.hypot(q.x - P.x, q.y - P.y) < 26 + 14 * size()) {
+			q.gone = true;
+			s.hand[q.k] = (s.hand[q.k] || 0) + 1;
+			say(MJ.names[MJ.kinds.indexOf(q.k)], q.x, q.y - 30, "#fff", 18);
+			mjSfx("clack");
+			if (s.hand[q.k] >= 3) mjPeng(s, q.k);
+		} else if (q.t >= MJ.lie) q.gone = true;
+	}
+	s.tiles = s.tiles.filter((q) => !q.gone);
+	if (s.peng >= MJ.need) return true;
+	if (s.t < MJ.sec) return false;
+	if (s.peng) {
+		coinPop(P.x, P.y, s.peng * MJ.leftCoin);
+		note(`收摊啦，碰了 ${s.peng} 次，再得 ${s.peng * MJ.leftCoin} 铜钱`, 24);
+	} else note("收摊啦，下回再摸两圈", 24);
+	return true;
+}
+var RUN_HP = 1e12;
+function runnerAdd(k, x, y) {
+	const e = add("nian", x, y);
+	Object.assign(e, {
+		k,
+		hp: RUN_HP,
+		mhp: RUN_HP,
+		sp: 0,
+		dmg: 0,
+		r: 19
+	});
+	return e;
+}
+function runnerGone(e) {
+	e.hp = 0;
+	setE(E.filter((q) => q !== e));
+}
+function runnerHit(q, dt, cool) {
+	const e = q.e;
+	q.cool -= dt;
+	const touched = e.hp < e.mhp || Math.hypot(e.x - P.x, e.y - P.y) < 24 + 12 * size();
+	e.hp = e.mhp;
+	e.kx = e.ky = e.wkx = e.wky = 0;
+	if (!touched || q.cool > 0) return false;
+	q.cool = cool;
+	q.hits++;
+	e.fl = .09;
+	return true;
+}
+function runnerFlee(q, v, dt) {
+	const e = q.e;
+	if (e.stun > 0 || e.root > 0) return;
+	const a = Math.atan2(e.y - P.y, e.x - P.x) + Math.sin(q.t * 1.7 + q.ph) * .8;
+	if (e.slow > 0) v *= .5;
+	const [vx, vy] = mapTurn(e, Math.cos(a) * v, Math.sin(a) * v);
+	e.x += vx * dt;
+	e.y += vy * dt;
+}
+var runnerFar = () => clamp(Math.min(W, H) / 2 - 70, 170, 300);
+function hbmanStart(s) {
+	const a = s.r() * TAU;
+	Object.assign(s, {
+		e: runnerAdd("hbman", P.x + Math.cos(a) * 170, P.y + Math.sin(a) * 170),
+		ph: s.r() * TAU,
+		hits: 0,
+		cool: .6,
+		drip: RUNNER.drip,
+		moving: false,
+		bye: 0
+	});
+	note("大红包长腿了，快追！", 30);
+	hapSfx("get");
+}
+function hbmanStep(s, dt) {
+	const e = s.e;
+	if (e.hp > 0 && !E.includes(e)) return true;
+	if (s.bye) {
+		s.bye += dt;
+		e.hp = e.mhp;
+		e.kx = e.ky = e.wkx = e.wky = 0;
+		if (s.bye < RUNNER.face) return false;
+		spark(e.x, e.y, 14, ["#fff", GOLD], 160);
+		return true;
+	}
+	const dead = e.hp <= 0;
+	if (!dead && runnerHit(s, dt, RUNNER.cool)) spark(e.x, e.y, 6, [RED, GOLD], 200);
+	if (dead || s.hits >= RUNNER.hits) {
+		P.hbCaught = 1;
+		coinPop(e.x, e.y, RUNNER.coin, 28);
+		P.pend += RUNNER.pend;
+		say("铜钱 +" + RUNNER.coin, e.x, e.y - 34, "#ffe08a", 20);
+		note("追上啦！", 36);
+		spark(e.x, e.y, 30, [
+			RED,
+			GOLD,
+			"#fff"
+		], 340);
+		sfx("evo");
+		return true;
+	}
+	if (s.t >= RUNNER.sec) {
+		s.bye = .01;
+		P.hbGone = 1;
+		note("略略略，没追着！", 28);
+		hapSfx("empty");
+		return false;
+	}
+	const rest = s.t % (RUNNER.rest[0] + RUNNER.rest[1]) > RUNNER.rest[0];
+	s.moving = !rest && Math.hypot(e.x - P.x, e.y - P.y) < runnerFar();
+	if (!s.moving) return false;
+	runnerFlee(s, speed() * RUNNER.sp, dt);
+	s.drip -= dt;
+	if (s.drip <= 0) {
+		s.drip += RUNNER.drip;
+		coinPop(e.x, e.y + 8, 1, 1);
+	}
+	return false;
+}
+function hbmanEnd(s) {
+	runnerGone(s.e);
+}
+function thiefPlan(h) {
+	const r = mul(h.seed ^ 29719), n = THIEF.times.length - (r() < THIEF.third ? 0 : 1);
+	return {
+		r,
+		at: THIEF.times.slice(0, n).map((t) => t + r() * THIEF.jitter)
+	};
+}
+function thiefSpawn(h) {
+	const plan = h.thiefPlan ||= thiefPlan(h), a = plan.r() * TAU, d = clamp(Math.min(W, H) / 2 - 20, 220, 340);
+	h.thief = {
+		e: runnerAdd("thief", P.x + Math.cos(a) * d, P.y + Math.sin(a) * d),
+		ph: plan.r() * TAU,
+		hits: 0,
+		cool: 0,
+		t: 0,
+		got: null
+	};
+	note("小毛贼盯上你的铜钱了！", 26);
+	hapSfx("tick");
+}
+function thiefStep(h, dt) {
+	const q = h.thief, e = q.e;
+	q.t += dt;
+	if (e.hp > 0 && !E.includes(e)) {
+		h.thief = null;
+		return;
+	}
+	const dead = e.hp <= 0;
+	if (!dead) runnerHit(q, dt, THIEF.cool);
+	if (dead || q.hits >= THIEF.hits) {
+		if (q.got) {
+			const back = q.got * THIEF.back;
+			P.thiefBack = 1;
+			coinPop(e.x, e.y, back, 16);
+			say(`还回来啦 +${back}`, e.x, e.y - 34, "#ffe08a", 20);
+			sfx("evo");
+		} else say("没偷成！", e.x, e.y - 34, "#ffe08a", 18);
+		spark(e.x, e.y, 16, [GOLD, "#fff"], 260);
+		runnerGone(e);
+		h.thief = null;
+		return;
+	}
+	const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
+	if (q.got == null) {
+		if (m < 40) {
+			q.got = Math.max(0, Math.min(thiefCap(), Math.floor(P.money * THIEF.rate)));
+			P.money -= q.got;
+			q.t = 0;
+			q.hits = 0;
+			q.cool = .8;
+			say(q.got ? `铜钱 -${q.got}` : "兜里比我还干净", P.x, P.y - 52, "#ff9d94", 19);
+			hapSfx("empty");
+		} else if (q.t > THIEF.wait) {
+			runnerGone(e);
+			h.thief = null;
+		} else if (!(e.stun > 0 || e.root > 0)) {
+			if (P.map) mapGo(e, P.x, P.y, THIEF.sp, dt, true);
+			else {
+				e.x += dx / m * THIEF.sp * dt;
+				e.y += dy / m * THIEF.sp * dt;
+			}
+		}
+		return;
+	}
+	if (q.t > THIEF.run || Math.abs(dx) > W / 2 + 80 || Math.abs(dy) > H / 2 + 80) {
+		if (q.got) {
+			say("小毛贼溜了", P.x, P.y - 52, "#ff9d94", 18);
+			P.thiefGot = q.got;
+		}
+		spark(e.x, e.y, 10, ["#fff"], 140);
+		runnerGone(e);
+		h.thief = null;
+	} else if (q.t % 2.6 < 2) runnerFlee(q, speed() * THIEF.flee, dt);
+}
+function side2Tick(h, dt) {
+	if (h.pops?.length) h.pops = h.pops.filter((p) => T - p.t < 1);
+	if (h.thief) thiefStep(h, dt);
+	if (P.lab || P.labNoSpawn || P.won) return;
+	const plan = h.thiefPlan ||= thiefPlan(h);
+	while (plan.at.length && T > plan.at[0] + 5) plan.at.shift();
+	if (plan.at.length && T >= plan.at[0] && !h.thief) {
+		plan.at.shift();
+		thiefSpawn(h);
+	}
+}
+function side2Stop(h) {
+	if (h.thief) runnerGone(h.thief.e);
+	h.thief = null;
+	h.pops = [];
+	h.hu = null;
+}
+function scratchSfx() {
+	if (!ac) return;
+	const t = ac.currentTime;
+	for (let i = 0; i < 9; i++) tone(i % 2 ? 2600 : 3200, t + i * .09, .06, .012, "sawtooth", 1500);
+}
+function scratchRoll(seed, n, i) {
+	let u = mul(seed ^ Math.imul(n * SCRATCH.length + i + 1, 0x9e3779b1) | 0)();
+	const out = SCRATCH[i].out;
+	return out.find((o) => (u -= o.p) < 0) ?? out[out.length - 1];
+}
+function scratchOpen(n, i) {
+	const h = hapState(), o = scratchRoll(h.seed, n, i), m = eventMoney(o.money);
+	P.money += m;
+	P.pend += o.pend || 0;
+	const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? "大奖！" : "中啦！", body = o.miss ? `安慰奖 ${m} 铜钱` : scratchPrize(o, m);
+	ask("刮刮乐", `「${SCRATCH[i].n}」这张，点卡片可以直接看结果`, [{
+		k: "packet",
+		n: "收下",
+		tag: "然后请神明",
+		d: "红包里原来的那位神明照请",
+		go: gods
+	}], { html: `<div class="hsc${o.miss ? "" : " hsc-win"}"><b>${head}</b><span>${body}</span><div>恭喜发财　刮开有喜</div><i></i></div>` });
+	const el = $("menu").querySelector(".hsc");
+	if (el) el.onclick = () => el.classList.add("done");
+	scratchSfx();
+}
+function scratchAsk() {
+	const h = hapState(), n = h.scratchN = (h.scratchN || 0) + 1;
+	ask("开红包！", "三张刮刮乐挑一张，刮完照常请神明", SCRATCH.map((c, i) => ({
+		k: "hs" + i,
+		n: c.n,
+		tag: c.tag,
+		d: scratchTxt(i),
+		go: () => scratchOpen(n, i)
+	})));
+}
+function side2Force(k) {
+	if (k === "scratch") {
+		P.q.push(scratchAsk);
+		return "红包到手，点“继续”开刮";
+	}
+	if (k === "thief") {
+		if (BS.some((b) => b.fin)) return "年兽在场，先打完它";
+		const h = hapState();
+		side2Stop(h);
+		thiefSpawn(h);
+		return "小毛贼来了，点“继续”看";
+	}
+	return "";
+}
+
+// src/happen4.ts
+var h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
+function h4Spot(r, lo, hi, a = r() * TAU, pad = 34) {
+	const d = lo + r() * (hi - lo), mx = Math.max(130, W / 2 - 75), my = Math.max(150, H / 2 - 130);
+	return mapAt({
+		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
+		y: P.y + clamp(Math.sin(a) * d, -my, my),
+		a
+	}, pad);
+}
+var dishAdd = (k) => {
+	(P.dishes ||= {})[k] = 1;
+};
+function acctStart(s) {
+	const q = h4Spot(s.r, 130, 190);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		seed: s.r() * 4294967296 | 0
+	});
+	if (!acctSugar()) GEM.push({
+		k: "candy",
+		x: (P.x + q.x) / 2,
+		y: (P.y + q.y) / 2
+	});
+	note("灶王爷翻开了小账本，过去瞧瞧", 28);
+	hapSfx("get");
+}
+function acctStep(s) {
+	if (s.t > .8 && h4Dist(s) < ACCT.touch) {
+		const seed = s.seed;
+		hapAsk(() => acctAsk(seed));
+		return true;
+	}
+	if (s.t < ACCT.sec) return false;
+	note("灶王爷合上账本，回灶台去了", 24);
+	return true;
+}
+var acctUp = (k, n = ACCT.atk) => {
+	P.up[k] = (P.up[k] || 0) + n;
+};
+var acctMoney = (n) => {
+	P.money += n;
+};
+var acctHp = () => {
+	P.mhp += ACCT.hp;
+	P.hp += ACCT.hp;
+};
+function acctRows() {
+	const dumps = GEM.filter((q) => q.k === "dumpling").length, rolls = P.rolls | 0, cash = P.money | 0;
+	return [
+		{
+			id: "hurt",
+			ok: P.hurtN > 0,
+			bad: `挨了 ${P.hurtN} 下打`,
+			good: "替全村挡了灾",
+			get: `生命上限 +${ACCT.hp}`,
+			go: acctHp
+		},
+		{
+			id: "roll",
+			ok: rolls >= 5,
+			bad: `满院打滚 ${rolls} 回`,
+			good: "闻鸡起舞，勤练身法",
+			get: "走路快一点",
+			go: () => acctUp("spd")
+		},
+		{
+			id: "still",
+			ok: !rolls && T > 60,
+			bad: "一个跟头都不肯翻",
+			good: "稳如泰山，有大将之风",
+			get: "少受一点伤",
+			go: () => acctUp("arm")
+		},
+		{
+			id: "dump",
+			ok: dumps > 0,
+			bad: `地上撂着 ${dumps} 盘饺子不吃`,
+			good: "勤俭持家，年年有余粮",
+			get: "运气好一点",
+			go: () => acctUp("luck")
+		},
+		{
+			id: "kill",
+			ok: P.kills >= 100,
+			bad: `撵着 ${P.kills} 只妖怪闹了半宿`,
+			good: "热热闹闹，年味十足",
+			get: `年味 +${ACCT.mood}，伤害高一点`,
+			go: () => {
+				moodAdd(ACCT.mood);
+				acctUp("atk");
+			}
+		},
+		{
+			id: "broke",
+			ok: cash < 15,
+			bad: `兜里只剩 ${cash} 铜钱`,
+			good: "两袖清风，为官清廉",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "riddle",
+			ok: P.ridNo > 0,
+			bad: `灯谜猜错 ${P.ridNo} 回`,
+			good: "不耻下问，虚心好学",
+			get: `换一批次数 +${ACCT.rr}`,
+			go: () => {
+				P.rr += ACCT.rr;
+			}
+		},
+		{
+			id: "thief",
+			ok: P.thiefGot > 0,
+			bad: `让小毛贼摸走 ${P.thiefGot} 铜钱`,
+			good: "散财积德，福气在后头",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "eat",
+			ok: P.eat >= 6,
+			bad: `一晚偷吃了 ${P.eat} 回`,
+			good: "从不浪费一粒米",
+			get: `生命上限 +${ACCT.hp}`,
+			go: acctHp
+		},
+		{
+			id: "hello",
+			ok: false,
+			spare: true,
+			bad: "见了灶王爷也不请安",
+			good: "不见外，像一家人",
+			get: `铜钱 +${ACCT.money}`,
+			go: () => acctMoney(ACCT.money)
+		},
+		{
+			id: "sweep",
+			ok: false,
+			spare: true,
+			bad: "院子一晚上没扫",
+			good: "财气一点没往外扫",
+			get: `换一批次数 +${ACCT.rr}`,
+			go: () => {
+				P.rr += ACCT.rr;
+			}
+		},
+		{
+			id: "soot",
+			ok: false,
+			spare: true,
+			bad: "灶台上的灰三天没擦",
+			good: "留着人间烟火气",
+			get: `年味 +${ACCT.mood}`,
+			go: () => moodAdd(ACCT.mood)
+		}
+	];
+}
+var acctSugar = () => bf("candy") ? "buff" : GEM.some((q) => q.k === "candy") ? "ground" : P.wp.skewer ? "wp" : "";
+function acctFeed() {
+	const k = acctSugar();
+	if (!k || P.sweet) return false;
+	if (k === "buff") P.bf.candy = 0;
+	if (k === "ground") GEM.splice(GEM.findIndex((q) => q.k === "candy"), 1);
+	P.sweet = 1;
+	say("糖瓜真甜，嘴都粘上啦", P.x, P.y - 66, "#ffe9a8", 20);
+	sfx("level");
+	return true;
+}
+function acctAsk(seed) {
+	const r = mul(seed), all = acctRows(), rows = shuf(all.filter((o) => o.ok), r).concat(shuf(all.filter((o) => o.spare), r)).slice(0, 3);
+	const acts = [];
+	if (!P.sweet && acctSugar()) acts.push([
+		`先给他塞块糖瓜：下个 Boss 血少 ${pct(ACCT.sweet)}`,
+		() => {
+			acctFeed();
+			acctAsk(seed);
+		},
+		1
+	]);
+	ask("灶王爷记账", P.sweet ? "灶王爷嘴甜了：上天一定替你说好话。挑一条功劳" : "“这些事，我上天可以这么说……”挑一条功劳", rows.map((o) => ({
+		k: "acct",
+		n: o.good,
+		tag: o.get,
+		d: `账本原话：${o.bad}`,
+		go: () => {
+			o.go();
+			say("记上功劳啦", P.x, P.y - 58, "#ffe9a8", 20);
+			sfx("evo");
+		}
+	})), { acts });
+}
+function potStart(s) {
+	const q = h4Spot(s.r, 160, 230, undefined, 62);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		wave: POT.first,
+		stay: 0,
+		gl: [],
+		coins: 0,
+		near: false
+	});
+	note("围炉火锅开锅啦！站过去回血，小心馋鬼", 28);
+	hapSfx("get");
+}
+function potWave(s) {
+	const a0 = s.r() * TAU;
+	for (let i = 0; i < POT.n; i++) {
+		const a = a0 + i / POT.n * TAU * .8, e = add("nian", s.x + Math.cos(a) * POT.from, s.y + Math.sin(a) * POT.from);
+		e.glut = 1;
+		e.dmg *= POT.dmg;
+		s.gl.push(e);
+	}
+	say("好香啊！", s.x, s.y - 76, "#ffd9a0", 18);
+}
+function potStep(s, dt) {
+	s.near = h4Dist(s) < POT.r;
+	P.warm = s.near;
+	if (s.near) {
+		s.stay += dt;
+		P.hp = Math.min(P.mhp, P.hp + P.mhp * POT.heal * dt);
+		if (s.stay >= POT.full) dishAdd("pot");
+		s.wave -= dt;
+		if (s.wave <= 0 && s.t < POT.sec - 3) {
+			s.wave = POT.every;
+			potWave(s);
+		}
+	}
+	s.gl = s.gl.filter((e) => {
+		if (e.hp > 0) return true;
+		if (s.coins < POT.coinMax) {
+			s.coins++;
+			coinPop(e.x, e.y, 1, 1);
+		}
+		return false;
+	});
+	if (s.t < POT.sec) return false;
+	note(s.stay >= POT.full ? "火锅收摊啦，吃得浑身热乎" : "火锅收摊啦", 24);
+	return true;
+}
+function potEnd(s) {
+	P.warm = false;
+	const mine = new Set(s.gl.filter((e) => e.hp > 0));
+	for (const e of mine) {
+		e.hp = 0;
+		spark(e.x, e.y, 5, ["#fff3d6"], 160);
+	}
+	setE(E.filter((e) => !mine.has(e)));
+	s.gl = [];
+}
+function stoveStart(s) {
+	const q = h4Spot(s.r, 170, 210, undefined, 62);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		heat: 0,
+		cook: 0,
+		burn: 0,
+		on: false,
+		dish: s.r() * 3 | 0,
+		out: "",
+		at: 0
+	});
+	note("灶台生火啦！走近火旺，走远火小，停在绿圈里", 28);
+	hapSfx("get");
+}
+var stoveBand = () => [STOVE.hi, STOVE.lo].map((v) => STOVE.far - v * (STOVE.far - STOVE.near));
+function stoveServe(s, out) {
+	s.out = out;
+	s.at = s.t;
+	if (out === "good") {
+		dishAdd("stove");
+		if (s.dish === 0) {
+			heal(P.mhp * STOVE.meatHeal);
+			P.bf.laba = 10;
+			note("红烧肉出锅！红红火火，回血", 30);
+		} else if (s.dish === 1) {
+			coinPop(s.x, s.y - 30, STOVE.fishCoin, 18);
+			note(`清蒸鱼出锅！年年有余 +${STOVE.fishCoin} 铜钱`, 30);
+		} else {
+			P.pend += STOVE.riceP;
+			note("八宝饭出锅！多选一次强化", 30);
+		}
+		spark(s.x, s.y - 30, 26, [
+			GOLD,
+			RED,
+			"#fff"
+		], 280);
+		sfx("evo");
+		return;
+	}
+	if (out === "burnt") {
+		for (const e of [...E]) {
+			if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > STOVE.smokeR) continue;
+			hurt(e, runner(e) ? 1 : STOVE.smokeD * lvD(), "item", 0, 0, 1);
+			e.stun = Math.max(e.stun, STOVE.smokeStun);
+		}
+		FX.push({
+			k: "wave",
+			x: s.x,
+			y: s.y,
+			r: STOVE.smokeR,
+			t: 0,
+			l: .8,
+			c: "#6b5a52"
+		});
+		coinPop(s.x, s.y - 30, STOVE.smokeCoin);
+		note("糊啦！黑烟一冒，妖怪熏得找不着北", 28);
+		hapSfx("empty");
+		return;
+	}
+	coinPop(s.x, s.y - 30, STOVE.rawCoin);
+	note("火候欠一点，也挺香的", 24);
+}
+function stoveStep(s, dt) {
+	if (s.out) return s.t - s.at > 1.8;
+	const d = h4Dist(s);
+	if (d < STOVE.far) s.on = true;
+	s.heat += (clamp((STOVE.far - d) / (STOVE.far - STOVE.near), 0, 1) - s.heat) * Math.min(1, dt * 4);
+	if (s.heat > STOVE.hi) s.burn += dt / STOVE.burn;
+	else if (s.heat >= STOVE.lo) s.cook += dt / STOVE.need;
+	if (s.cook >= 1) stoveServe(s, "good");
+	else if (s.burn >= 1) stoveServe(s, "burnt");
+	else if (s.t >= STOVE.sec) {
+		if (!s.on) return true;
+		stoveServe(s, "raw");
+	}
+	return false;
+}
+function hpkAdd(s) {
+	const a = s.r() * TAU, q = Math.min(Math.max(W, H) / 2, 340), e = add("nian", s.x + Math.cos(a) * q, s.y + Math.sin(a) * q);
+	Object.assign(e, {
+		snatch: 1,
+		sp: 0,
+		dmg: 0,
+		z: 1.35,
+		r: e.r * 1.3,
+		hp: e.hp * HUAPAO.hp,
+		mhp: e.hp * HUAPAO.hp
+	});
+	s.gl.push(e);
+}
+function hpkStart(s) {
+	const q = h4Spot(s.r, 170, 240), g = h4Spot(s.r, 220, 300, q.a + Math.PI + (s.r() - .5) * 1.2, HUAPAO.goal);
+	Object.assign(s, {
+		x: q.x,
+		y: q.y,
+		gx: g.x,
+		gy: g.y,
+		who: null,
+		safe: 0,
+		gl: [],
+		wait: [],
+		had: false,
+		won: 0
+	});
+	for (let i = 0; i < HUAPAO.n; i++) hpkAdd(s);
+	note("花炮落下来啦！抢到手送进终点圈", 28);
+	hapSfx("tick");
+}
+function hpkDrop(s, x, y) {
+	s.who = null;
+	s.x = x;
+	s.y = y;
+	s.safe = .7;
+}
+function hpkStep(s, dt) {
+	if (s.won) return s.t - s.won > 1.6;
+	s.safe = Math.max(0, s.safe - dt);
+	s.gl = s.gl.filter((e) => {
+		if (e.hp > 0 && E.includes(e)) return true;
+		if (s.who === e) hpkDrop(s, e.x, e.y);
+		s.wait.push(HUAPAO.again);
+		return false;
+	});
+	s.wait = s.wait.map((v) => v - dt);
+	while (s.wait.length && s.wait[0] <= 0) {
+		s.wait.shift();
+		hpkAdd(s);
+	}
+	if (s.t >= HUAPAO.drop) {
+		if (!s.who && h4Dist(s) < HUAPAO.touch + 10 * size() && !(s.safe > .3)) {
+			s.who = P;
+			s.had = true;
+			s.safe = HUAPAO.safe;
+			say("抢到啦！快送到终点", P.x, P.y - 66, "#ffe08a", 19);
+			hapSfx("get");
+		}
+		if (s.who && s.who !== P) {
+			const e = s.who;
+			if (e.hp < s.hp || e.skw > T - .1 || h4Dist(e) < e.r + 22) {
+				hpkDrop(s, e.x, e.y);
+				e.stun = Math.max(e.stun, 1.4);
+				say("掉啦！", e.x, e.y - 34, "#ffe08a", 18);
+			}
+		}
+	}
+	for (const e of s.gl) {
+		const hold = s.who === e;
+		if (e.stun > 0 || e.root > 0 || e.skw > T - .1) continue;
+		const tx = s.who === P || hold ? P.x : s.x, ty = s.who === P || hold ? P.y : s.y, m = Math.hypot(tx - e.x, ty - e.y) || 1, v = (hold ? m < 250 && s.t % 3 < 2.2 ? -speed() * HUAPAO.flee : 0 : HUAPAO.sp) * (e.slow > 0 ? .5 : 1);
+		if (P.map && v > 0) mapGo(e, tx, ty, v, dt, s.who === P);
+		else {
+			const [vx, vy] = mapTurn(e, (tx - e.x) / m * v, (ty - e.y) / m * v);
+			e.x += vx * dt;
+			e.y += vy * dt;
+		}
+		if (s.t < HUAPAO.drop || s.safe > 0) continue;
+		if (!s.who && h4Dist(e, s.x, s.y) < e.r + 12 || s.who === P && P.dash <= 0 && m < e.r + 18) {
+			s.who = e;
+			s.hp = e.hp;
+			s.safe = .3;
+			say("叼走啦！", e.x, e.y - 34, "#ff9d94", 18);
+			hapSfx("empty");
+		}
+	}
+	if (s.who) {
+		s.x = s.who.x;
+		s.y = s.who.y;
+	}
+	if (s.who === P && h4Dist(P, s.gx, s.gy) < HUAPAO.goal) {
+		s.won = s.t;
+		s.who = null;
+		s.x = s.gx;
+		s.y = s.gy;
+		coinPop(s.gx, s.gy, HUAPAO.coin, 26);
+		P.pend += HUAPAO.pend;
+		heal(P.mhp * HUAPAO.heal);
+		moodAdd(MOOD.cai);
+		note("花炮进圈，头彩是你的！", 32);
+		for (const c of [
+			GOLD,
+			RED,
+			"#fff"
+		]) spark(s.gx, s.gy, 16, [c], 360);
+		P.shake = .4;
+		sfx("full");
+		return false;
+	}
+	if (s.t < HUAPAO.sec) return false;
+	if (s.had) coinPop(P.x, P.y, HUAPAO.miss);
+	note("花炮散场啦，下回再抢", 24);
+	return true;
+}
+function hpkEnd(s) {
+	const mine = new Set(s.gl.filter((e) => e.hp > 0));
+	for (const e of mine) e.hp = 0;
+	setE(E.filter((e) => !mine.has(e)));
+	s.gl = [];
+}
+function sbStart(s) {
+	Object.assign(s, {
+		x: P.x + P.dx * 60,
+		y: P.y + P.dy * 60,
+		R: SNOWBALL.r0,
+		vx: 0,
+		vy: 0,
+		roll: 0,
+		hit: new Map(),
+		n: 0,
+		boom: 0
+	});
+	mapAt(s);
+	note("下雪啦！推着雪球滚起来，越滚越大", 28);
+	hapSfx("get");
+}
+function sbHit(e, d) {
+	if (runner(e)) hurt(e, 1, "item", 0, 0, 1);
+	else if (e.el > 2) hurt(e, e.mhp * SNOWBALL.elite / pw(), "item", 0, 0, 1);
+	else hurt(e, d, "item", 0, 0, 1);
+}
+function sbBreak(s) {
+	s.boom = s.t || .01;
+	if (s.roll < 80) return;
+	for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > SNOWBALL.burst) continue;
+		if (!s.hit.has(e.id)) s.n++;
+		if (e.el <= 2 || !s.hit.has(e.id)) sbHit(e, SNOWBALL.d * lvD() * 1.5);
+		if (e.hp > 0) push(e, 700, .8);
+	}
+	const c = Math.min(SNOWBALL.coinMax, s.n);
+	if (c) coinPop(s.x, s.y, c, c);
+	heal(P.mhp * SNOWBALL.heal);
+	FX.push({
+		k: "wave",
+		x: s.x,
+		y: s.y,
+		r: SNOWBALL.burst,
+		t: 0,
+		l: .6,
+		c: "#ffffff"
+	});
+	spark(s.x, s.y, 40, ["#fff", "#d8ecf5"], 420);
+	note(`雪球开花！撞飞 ${s.n} 只`, 30);
+	P.shake = .5;
+	sfx("boom");
+}
+function sbStep(s, dt) {
+	if (s.boom) return s.t - s.boom > .8;
+	const reach = s.R + 18, d = h4Dist(s), ox = s.x, oy = s.y;
+	if (d < reach) {
+		const ux = d > .1 ? (s.x - P.x) / d : P.dx, uy = d > .1 ? (s.y - P.y) / d : P.dy;
+		s.x = P.x + ux * reach;
+		s.y = P.y + uy * reach;
+		s.vx = clamp((s.x - ox) / (dt || 1), -300, 300);
+		s.vy = clamp((s.y - oy) / (dt || 1), -300, 300);
+	} else {
+		const f = Math.exp(-1.6 * dt);
+		s.vx *= f;
+		s.vy *= f;
+		s.x += s.vx * dt;
+		s.y += s.vy * dt;
+	}
+	if (P.map && mapOut(s, s.R * .5, 9, 0)) {
+		s.vx *= .8;
+		s.vy *= .8;
+	}
+	const moved = Math.hypot(s.x - ox, s.y - oy);
+	s.roll += moved;
+	s.R = Math.min(SNOWBALL.r1, SNOWBALL.r0 + s.roll * SNOWBALL.grow);
+	if (s.R >= SNOWBALL.hitR && moved > 20 * dt) for (const e of [...E]) {
+		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > s.R + e.r || s.t - (s.hit.get(e.id) ?? -9) < 1) continue;
+		if (!s.hit.has(e.id)) s.n++;
+		s.hit.set(e.id, s.t);
+		sbHit(e, SNOWBALL.d * lvD() * s.R / SNOWBALL.r1);
+		if (e.hp > 0) {
+			const a = Math.atan2(e.y - s.y, e.x - s.x);
+			e.kx += Math.cos(a) * 900;
+			e.ky += Math.sin(a) * 900;
+			e.stun = Math.max(e.stun, .6);
+		}
+		spark(e.x, e.y, 5, ["#fff"], 220);
+	}
+	if (s.roll >= SNOWBALL.dist || s.t >= SNOWBALL.sec) sbBreak(s);
+	return false;
+}
+function kinStart(s) {
+	const n = s.r() < .4 ? 1 : 2, a = s.r() * TAU, asks = shuf(KIN_ASK.map((_, i) => i), s.r), first = s.r() * 2 | 0;
+	Object.assign(s, {
+		glow: P.glow?.t ?? -1,
+		L: Array.from({ length: n }, (_, i) => {
+			const q = h4Spot(s.r, 210, 280, a + i * 2.4);
+			return {
+				x: q.x,
+				y: q.y,
+				who: (first + i) % 2,
+				ask: asks[i],
+				charge: 0,
+				asked: false,
+				happy: 0,
+				back: ""
+			};
+		})
+	});
+	note("亲戚来串门啦！走近敲锣，或放大招，震碎问题气泡", 30);
+	hapSfx("get");
+}
+function kinPop(s, k, coin, line) {
+	if (k.happy) return;
+	k.happy = s.t || .01;
+	k.back = line || KIN_ASK[k.ask][3];
+	coinPop(k.x, k.y - 20, coin, 14);
+	say("红包 +" + coin, k.x, k.y - 62, "#ffe08a", 19);
+	spark(k.x, k.y - 80, 18, [
+		"#fff",
+		GOLD,
+		RED
+	], 260);
+	sfx("evo");
+	if (s.L.every((q) => q.happy)) {
+		heal(P.mhp * KIN.heal);
+		note("亲戚高高兴兴走啦", 24);
+	}
+}
+function kinAsk(s, k) {
+	if (k.happy) return close();
+	const [q, a, b] = KIN_ASK[k.ask];
+	ask("亲戚问你话呢", `“${q}”`, [a, b].map((t) => ({
+		k: "kin",
+		n: t,
+		tag: "俏皮回嘴",
+		d: `逗乐了，红包 ${KIN.reply} 铜钱`,
+		go: () => kinPop(s, k, KIN.reply)
+	})), { acts: [[
+		"敲锣打个哈哈",
+		() => (close(), kinPop(s, k, KIN.coin, "热闹！热闹！")),
+		1
+	]] });
+}
+function kinGong() {
+	if (!ac) return;
+	const t = ac.currentTime;
+	tone(196, t, .9, .14, "sawtooth", 185);
+	tone(392, t, .6, .05, "triangle");
+}
+function kinStep(s, dt) {
+	const roared = P.glow && P.glow.t > s.glow;
+	if (roared) s.glow = P.glow.t;
+	for (const k of s.L) {
+		const d = h4Dist(k), m = d || 1;
+		if (k.happy) {
+			if (P.map) mapGo(k, k.x * 2 - P.x, k.y * 2 - P.y, 90, dt);
+			else {
+				k.x += (k.x - P.x) / m * 90 * dt;
+				k.y += (k.y - P.y) / m * 90 * dt;
+			}
+			continue;
+		}
+		if (d > 74 && s.t < KIN.sec) {
+			if (P.map) mapGo(k, P.x, P.y, KIN.sp, dt, true);
+			else {
+				k.x += (P.x - k.x) / m * KIN.sp * dt;
+				k.y += (P.y - k.y) / m * KIN.sp * dt;
+			}
+		}
+		if (roared && Math.abs(k.x - P.x) < W / 2 && Math.abs(k.y - P.y) < H / 2) kinPop(s, k, KIN.coin, "这嗓门，有福气！");
+		else if (d < KIN.touch && !k.asked && s.t > .8) {
+			k.asked = true;
+			hapAsk(() => kinAsk(s, k));
+		} else if (d < KIN.near) {
+			k.charge += dt / KIN.gong;
+			if (k.charge >= 1) {
+				kinGong();
+				FX.push({
+					k: "wave",
+					x: P.x,
+					y: P.y,
+					r: KIN.near,
+					t: 0,
+					l: .5,
+					c: GOLD
+				});
+				kinPop(s, k, KIN.coin, "锣敲得真响，喜庆！");
+			}
+		} else k.charge = Math.max(0, k.charge - dt);
+	}
+	if (s.L.every((k) => k.happy && s.t - k.happy > 2.6)) return true;
+	if (s.t < KIN.sec + 3) return false;
+	return true;
+}
+
 // src/happen4-draw.ts
 function h4Text(s, x, y, n, c = "#fff", edge = INK) {
 	g.font = `400 ${n}px "Ma Shan Zheng",KaiTi,"Microsoft YaHei",serif`;
@@ -24569,758 +24900,6 @@ function happenScreen(cx, cy) {
 	hapCur()?.screen?.(P.hap.cur, cx, cy);
 	if (P.hap?.card) phoneCard(P.hap.card);
 	if (P.hap?.hu != null) huScreen(T - P.hap.hu);
-}
-
-// src/events.ts
-function gods() {
-	const pool = shuf(Object.keys(GOD).filter((k) => !(k === "mazu" && P.dm) && godCan(k)), rn.up);
-	if (!P.daily && pool.slice(0, 3).every((k) => M.god[k])) {
-		const i = pool.findIndex((k) => !M.god[k]);
-		if (i > 0) pool.unshift(...pool.splice(i, 1));
-	}
-	const o = pool.slice(0, 3).map((k) => ({
-		k,
-		n: GOD[k].n,
-		tag: "神明",
-		d: GOD[k].d,
-		dur: GOD[k].dur,
-		go() {
-			M.god[k] = 1;
-			(P.gods ||= []).push(k);
-			GOD[k].go();
-			if (Object.keys(GOD).filter((q) => M.god[q]).length >= GOD_ACH) ach("god");
-			sfx("evo");
-		}
-	}));
-	ask("请神明", "选一位保佑你", o, P.flag === "nogod" && !P.gods ? { acts: [[
-		"不请了，守住 flag",
-		close,
-		1
-	]] } : {});
-}
-function shop() {
-	const own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < WP_MAX);
-	const fixW = (o) => {
-		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
-		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
-		return o.k;
-	};
-	const goods = [
-		{
-			k: "dumpling",
-			n: "热饺子一盘",
-			dur: "立即生效",
-			cost: shopPrice(MONEY.shopPrice.dumpling),
-			d: "生命回满",
-			go() {
-				P.hp = P.mhp;
-				dishAdd("dumpling");
-			}
-		},
-		{
-			k: "shield",
-			n: "门神画",
-			dur: "用掉才没",
-			cost: shopPrice(MONEY.shopPrice.shield),
-			d: "护盾 +3，最多 6 层",
-			go() {
-				P.sh = Math.min(6, P.sh + 3);
-			}
-		},
-		...up.length ? [{
-			k: up[rn.up() * up.length | 0],
-			n: "磨兵器",
-			dur: "整局",
-			cost: shopPrice(MONEY.shopPrice.sharpen),
-			mo: 1,
-			get d() {
-				return `「${WP[this.k].n}」直接 +1 级`;
-			},
-			go() {
-				P.wp[this.k]++;
-			}
-		}] : [],
-		{
-			k: "packet",
-			n: "请神香",
-			dur: "立即生效",
-			cost: shopPrice(MONEY.shopPrice.packet),
-			d: "马上请一位神明",
-			go() {
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "bowl",
-			n: "签筒",
-			dur: "用掉才没",
-			cost: shopPrice(MONEY.shopPrice.bowl),
-			d: "换一批次数 +3",
-			go() {
-				P.rr += 3;
-			}
-		},
-		{
-			k: "crowd",
-			n: "换兵器",
-			cost: shopPrice(MONEY.shopPrice.swap),
-			d: "拿一件武器换另一件，等级不变",
-			dur: "整局",
-			swap: 1
-		}
-	];
-	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4);
-	const luxCost = luxPrice(P.luxN || 0);
-	const lux = {
-		k: "stall",
-		n: "豪华年货",
-		dur: "每摊一次",
-		cost: luxCost,
-		lux: 1,
-		cls: "lux",
-		d: `掏钱摆出 ${MONEY.luxPickFrom} 样好货，任挑 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
-		go() {}
-	};
-	let list = keep.concat([lux]);
-	const show = () => {
-		list = list.filter((o) => !o.mo || fixW(o));
-		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
-			"走了",
-			close,
-			1
-		]] });
-		if (list.some((o) => o.cost === (P.money | 0) + 1)) ach("poor1");
-	};
-	for (const o of list) {
-		const go = o.go;
-		o.go = () => {
-			if (o.lux) {
-				P.shopSpent = (P.shopSpent || 0) + o.cost;
-				P.luxN = (P.luxN || 0) + 1;
-				list = list.filter((q) => q !== o);
-				openLux(o.cost, show);
-				return;
-			}
-			if (o.swap) {
-				swap(show, () => {
-					P.money -= o.cost;
-					P.shopSpent = (P.shopSpent || 0) + o.cost;
-					list = list.filter((q) => q !== o);
-					show();
-				});
-				return;
-			}
-			P.shopSpent = (P.shopSpent || 0) + o.cost;
-			list = list.filter((q) => q !== o);
-			go.call(o);
-			show();
-		};
-	}
-	show();
-}
-function openLux(cost, done) {
-	const canUp = () => Object.keys(P.wp).some((k) => P.wp[k] < WP_MAX);
-	const pool = [
-		{
-			id: "weapon",
-			get k() {
-				return Object.keys(P.wp).find((k) => P.wp[k] < WP_MAX) || "hp";
-			},
-			get n() {
-				return MONEY.luxWeaponAll ? "武器全 +1 级" : "一件武器 +1 级";
-			},
-			dur: "已付款",
-			get d() {
-				return canUp() ? MONEY.luxWeaponAll ? "每件没满级的武器各 +1 级" : "随机一件没满级的武器 +1 级" : `武器都满级了，改成生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
-			}
-		},
-		{
-			id: "god",
-			k: "packet",
-			n: "请一位神明",
-			dur: "已付款",
-			d: "马上请一位神明"
-		},
-		{
-			id: "pend",
-			k: "cp_twice",
-			n: `多选${MONEY.luxPend === 2 ? "两" : MONEY.luxPend}次强化`,
-			dur: "已付款",
-			d: `升级时多选 ${MONEY.luxPend} 次强化`
-		},
-		{
-			id: "shield",
-			k: "shield",
-			get n() {
-				return `护盾 +${MONEY.luxShield}${MONEY.luxFullHeal ? " 回满血" : ""}`;
-			},
-			dur: "已付款",
-			get d() {
-				return `护盾 +${MONEY.luxShield}（最多 6 层）${MONEY.luxFullHeal ? "，生命回满" : ""}`;
-			}
-		}
-	];
-	const opts = shuf(pool.filter((o) => MONEY.luxOptions.includes(o.id) && (o.id !== "shield" || endShieldOk())), rn.up).slice(0, MONEY.luxPickFrom), chosen = [];
-	const apply = () => {
-		for (const id of chosen) {
-			if (id === "weapon") {
-				const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
-				if (ks.length) {
-					const list = MONEY.luxWeaponAll ? ks : [ks[rn.up() * ks.length | 0]];
-					for (const k of list) P.wp[k]++;
-					note(`${list.length} 件武器各升 1 级`, 28);
-				} else {
-					const add = P.mhp * MONEY.luxHp;
-					P.mhp += add;
-					P.hp = Math.min(P.mhp, P.hp + add);
-					note(`生命上限 +${Math.round(MONEY.luxHp * 100)}%`, 28);
-				}
-			} else if (id === "god") P.q.push(gods);
-			else if (id === "pend") P.pend += MONEY.luxPend;
-			else if (id === "shield") {
-				P.sh = Math.min(6, P.sh + MONEY.luxShield);
-				if (MONEY.luxFullHeal) P.hp = P.mhp;
-			}
-		}
-		sfx("evo");
-	};
-	const pick = (left, items) => {
-		ask("豪华年货", left === MONEY.luxPick ? `已付 ${cost} 铜钱，从这 ${items.length} 样里任选 ${MONEY.luxPick} 样` : `已付 ${cost} 铜钱，再选 ${left} 样`, items.map((o) => ({
-			...o,
-			get k() {
-				return o.k;
-			},
-			go() {
-				chosen.push(o.id);
-				if (left > 1) pick(left - 1, items.filter((q) => q !== o));
-				else {
-					apply();
-					done();
-				}
-			}
-		})));
-	};
-	pick(MONEY.luxPick, opts);
-}
-function swap(back, done) {
-	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
-	if (!alt.length) return back();
-	const choose = () => ask("换兵器", "换掉哪一件？", Object.keys(P.wp).map((k) => ({
-		k,
-		n: WP[k].n,
-		tag: P.wp[k] + " 级",
-		d: P.evo[k] ? "已进化，换掉就没了" : "换掉它",
-		dur: "整局",
-		go() {
-			const L = P.wp[k], pickW = shuf(alt, rn.up).slice(0, 3);
-			ask("换成哪一件？", `新武器直接 ${L} 级`, pickW.map((q) => ({
-				k: q,
-				n: WP[q].n,
-				tag: L + " 级",
-				d: WP[q].d,
-				dur: "整局",
-				go() {
-					delete P.wp[k];
-					delete P.evo[k];
-					P.wp[q] = L;
-					M.seen[q] = 1;
-					done();
-				}
-			})), { acts: [[
-				"不换了",
-				choose,
-				1
-			]] });
-		}
-	})), { acts: [[
-		"不换了",
-		back,
-		1
-	]] });
-	choose();
-}
-function gamble() {
-	const own = Object.keys(P.wp).filter((k) => P.wp[k] < 6), big = own.sort((a, b) => P.wp[b] - P.wp[a])[0];
-	const o = [
-		{
-			k: "curse",
-			n: "以命相搏",
-			tag: "生命上限 -35%",
-			dur: "整局",
-			d: big ? `「${WP[big].n}」直接满级` : "所有伤害 +30%",
-			go() {
-				P.cut = (P.cut || 0) + P.mhp * .35;
-				P.mhp *= .65;
-				P.hp = Math.min(P.hp, P.mhp);
-				if (big) P.wp[big] = 6;
-				else P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "捅马蜂窝",
-			tag: "敌人永久加速 12%",
-			dur: "整局",
-			d: "所有伤害永久 +30%",
-			go() {
-				P.fast = (P.fast || 1) * 1.12;
-				P.rage *= 1.3;
-			}
-		},
-		{
-			k: "curse",
-			n: "断食守岁",
-			tag: `${DUR.nofood} 秒没有食物掉落`,
-			dur: `${DUR.nofood} 秒`,
-			get d() {
-				return `马上请一位神明，再得 ${eventMoney(MONEY.nofood)} 铜钱`;
-			},
-			go() {
-				P.nofood = T + DUR.nofood;
-				P.money += eventMoney(MONEY.nofood);
-				P.q.push(gods);
-			}
-		},
-		{
-			k: "curse",
-			n: "引妖入院",
-			tag: "立刻来两圈小年兽",
-			dur: "立即生效",
-			d: "多选两次强化",
-			go() {
-				ring(26, 300);
-				ring(26, 380);
-				P.pend += 2;
-			}
-		}
-	];
-	ask("灶王爷的赌局", "想要好处，先付代价", shuf(o, rn.up).slice(0, 3), { acts: [[
-		"不赌了",
-		close,
-		1
-	]] });
-}
-function riddle() {
-	const r = RID[rn.up() * RID.length | 0];
-	ask("猜灯谜", r[0], shuf([
-		1,
-		2,
-		3
-	], rn.up).map((i) => ({
-		k: "mi",
-		n: r[i],
-		go() {
-			if (i === 1) {
-				M.rid++;
-				if (M.rid >= 10) ach("rid");
-				riddleWin();
-				moodAdd(MOOD.riddle);
-				sfx("evo");
-			} else {
-				riddleLose();
-				note(`错啦，是「${r[1]}」！妖怪来了`);
-				ring(22);
-			}
-		}
-	})), { html: riddleBar(SP.hlOn.url, SP.hlOff.url) });
-}
-
-// src/happen2.ts
-function coinPop(x, y, money, n = 8) {
-	P.money += money;
-	const h = hapState();
-	(h.pops ||= []).push({
-		x,
-		y,
-		t: T,
-		n
-	});
-	if (h.pops.length > 24) h.pops.shift();
-	sfx("coin");
-}
-function mjDrop(s, fall, near, far) {
-	if (!s.bag.length) {
-		const kinds = shuf(MJ.kinds, s.r).slice(0, MJ.batch);
-		s.bag = shuf([
-			...kinds,
-			...kinds,
-			...kinds
-		], s.r);
-	}
-	const a = s.r() * TAU, d = near + s.r() * (far - near), mx = clamp(W / 2 - 36, 120, 320), my = clamp(H / 2 - 110, 130, 270);
-	s.tiles.push(mapAt({
-		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
-		y: P.y + clamp(Math.sin(a) * d, -my, my),
-		k: s.bag.pop(),
-		t: -fall,
-		fall
-	}));
-}
-function mjStart(s) {
-	Object.assign(s, {
-		tiles: [],
-		bag: [],
-		hand: {},
-		peng: 0,
-		next: MJ.gap,
-		flash: null
-	});
-	for (let i = 0; i < MJ.first; i++) mjDrop(s, .5 + i * .08, 80, 260);
-	hapSfx("get");
-}
-function mjSfx(k) {
-	if (!ac) return;
-	const t = ac.currentTime;
-	if (k === "clack") {
-		tone(1900, t, .04, .05, "square", 700);
-		tone(1300, t + .03, .05, .035, "triangle", 600);
-	}
-	if (k === "peng") [
-		523,
-		659,
-		784
-	].forEach((f, i) => tone(f, t + i * .05, .3, .09, "square", f * .98));
-	if (k === "hu") {
-		[
-			523,
-			659,
-			784,
-			1047,
-			784,
-			1047,
-			1319
-		].forEach((f, i) => tone(f, t + i * .1, .35, .09, "triangle"));
-		for (let i = 0; i < 6; i++) tone(160, t + .2 + i * .22, .25, .12, "sawtooth", 45);
-	}
-}
-function mjClear(e, d, kx, ky) {
-	hurt(e, d, "item", kx, ky, 1);
-}
-function mjPeng(s, k) {
-	s.hand[k] = 0;
-	s.peng++;
-	P.mjPeng = (P.mjPeng || 0) + 1;
-	s.flash = {
-		k,
-		t: 0
-	};
-	FX.push({
-		k: "wave",
-		x: P.x,
-		y: P.y,
-		r: MJ.r,
-		t: 0,
-		l: .5,
-		c: GOLD
-	});
-	for (const e of [...E]) {
-		const dx = e.x - P.x, dy = e.y - P.y, m = Math.hypot(dx, dy) || 1;
-		if (e.boss || e.hp <= 0 || m > MJ.r + e.r) continue;
-		mjClear(e, MJ.d * lvD(), dx / m * 300, dy / m * 300);
-		if (e.hp > 0) push(e, 700, .6);
-	}
-	coinPop(P.x, P.y, MJ.pengCoin, 10);
-	say("铜钱 +" + MJ.pengCoin, P.x, P.y - 66, "#ffe08a", 18);
-	P.shake = Math.max(P.shake, .3);
-	if (s.peng < MJ.need) {
-		mjSfx("peng");
-		return;
-	}
-	mjSfx("hu");
-	P.mjHu = 1;
-	for (const e of [...E]) {
-		if (e.boss || e.hp <= 0 || !onScreen(e)) continue;
-		if (e.el > 2) mjClear(e, e.mhp * MJ.elite / pw(), 0, 0);
-		else if (e.k === "hbman" || e.k === "thief") mjClear(e, 1, 0, 0);
-		else {
-			e.hp = 0;
-			die(e);
-		}
-	}
-	FX.push({
-		k: "wave",
-		x: P.x,
-		y: P.y,
-		r: 700,
-		t: 0,
-		l: .8,
-		c: RED
-	});
-	P.shake = .8;
-	P.pend += MJ.huPend;
-	coinPop(P.x, P.y, MJ.huCoin, 24);
-	hapState().hu = T;
-}
-function mjStep(s, dt) {
-	if (s.flash && (s.flash.t += dt) > .7) s.flash = null;
-	if (s.t < MJ.sec - 3) {
-		s.next -= dt;
-		while (s.next <= 0) {
-			s.next += MJ.gap;
-			mjDrop(s, .6, 60, 320);
-		}
-	}
-	for (const q of s.tiles) {
-		q.t += dt;
-		if (q.t < 0 || s.peng >= MJ.need) continue;
-		if (Math.hypot(q.x - P.x, q.y - P.y) < 26 + 14 * size()) {
-			q.gone = true;
-			s.hand[q.k] = (s.hand[q.k] || 0) + 1;
-			say(MJ.names[MJ.kinds.indexOf(q.k)], q.x, q.y - 30, "#fff", 18);
-			mjSfx("clack");
-			if (s.hand[q.k] >= 3) mjPeng(s, q.k);
-		} else if (q.t >= MJ.lie) q.gone = true;
-	}
-	s.tiles = s.tiles.filter((q) => !q.gone);
-	if (s.peng >= MJ.need) return true;
-	if (s.t < MJ.sec) return false;
-	if (s.peng) {
-		coinPop(P.x, P.y, s.peng * MJ.leftCoin);
-		note(`收摊啦，碰了 ${s.peng} 次，再得 ${s.peng * MJ.leftCoin} 铜钱`, 24);
-	} else note("收摊啦，下回再摸两圈", 24);
-	return true;
-}
-var RUN_HP = 1e12;
-function runnerAdd(k, x, y) {
-	const e = add("nian", x, y);
-	Object.assign(e, {
-		k,
-		hp: RUN_HP,
-		mhp: RUN_HP,
-		sp: 0,
-		dmg: 0,
-		r: 19
-	});
-	return e;
-}
-function runnerGone(e) {
-	e.hp = 0;
-	setE(E.filter((q) => q !== e));
-}
-function runnerHit(q, dt, cool) {
-	const e = q.e;
-	q.cool -= dt;
-	const touched = e.hp < e.mhp || Math.hypot(e.x - P.x, e.y - P.y) < 24 + 12 * size();
-	e.hp = e.mhp;
-	e.kx = e.ky = e.wkx = e.wky = 0;
-	if (!touched || q.cool > 0) return false;
-	q.cool = cool;
-	q.hits++;
-	e.fl = .09;
-	return true;
-}
-function runnerFlee(q, v, dt) {
-	const e = q.e;
-	if (e.stun > 0 || e.root > 0) return;
-	const a = Math.atan2(e.y - P.y, e.x - P.x) + Math.sin(q.t * 1.7 + q.ph) * .8;
-	if (e.slow > 0) v *= .5;
-	const [vx, vy] = mapTurn(e, Math.cos(a) * v, Math.sin(a) * v);
-	e.x += vx * dt;
-	e.y += vy * dt;
-}
-var runnerFar = () => clamp(Math.min(W, H) / 2 - 70, 170, 300);
-function hbmanStart(s) {
-	const a = s.r() * TAU;
-	Object.assign(s, {
-		e: runnerAdd("hbman", P.x + Math.cos(a) * 170, P.y + Math.sin(a) * 170),
-		ph: s.r() * TAU,
-		hits: 0,
-		cool: .6,
-		drip: RUNNER.drip,
-		moving: false,
-		bye: 0
-	});
-	note("大红包长腿了，快追！", 30);
-	hapSfx("get");
-}
-function hbmanStep(s, dt) {
-	const e = s.e;
-	if (e.hp > 0 && !E.includes(e)) return true;
-	if (s.bye) {
-		s.bye += dt;
-		e.hp = e.mhp;
-		e.kx = e.ky = e.wkx = e.wky = 0;
-		if (s.bye < RUNNER.face) return false;
-		spark(e.x, e.y, 14, ["#fff", GOLD], 160);
-		return true;
-	}
-	const dead = e.hp <= 0;
-	if (!dead && runnerHit(s, dt, RUNNER.cool)) spark(e.x, e.y, 6, [RED, GOLD], 200);
-	if (dead || s.hits >= RUNNER.hits) {
-		P.hbCaught = 1;
-		coinPop(e.x, e.y, RUNNER.coin, 28);
-		P.pend += RUNNER.pend;
-		say("铜钱 +" + RUNNER.coin, e.x, e.y - 34, "#ffe08a", 20);
-		note("追上啦！", 36);
-		spark(e.x, e.y, 30, [
-			RED,
-			GOLD,
-			"#fff"
-		], 340);
-		sfx("evo");
-		return true;
-	}
-	if (s.t >= RUNNER.sec) {
-		s.bye = .01;
-		P.hbGone = 1;
-		note("略略略，没追着！", 28);
-		hapSfx("empty");
-		return false;
-	}
-	const rest = s.t % (RUNNER.rest[0] + RUNNER.rest[1]) > RUNNER.rest[0];
-	s.moving = !rest && Math.hypot(e.x - P.x, e.y - P.y) < runnerFar();
-	if (!s.moving) return false;
-	runnerFlee(s, speed() * RUNNER.sp, dt);
-	s.drip -= dt;
-	if (s.drip <= 0) {
-		s.drip += RUNNER.drip;
-		coinPop(e.x, e.y + 8, 1, 1);
-	}
-	return false;
-}
-function hbmanEnd(s) {
-	runnerGone(s.e);
-}
-function thiefPlan(h) {
-	const r = mul(h.seed ^ 29719), n = THIEF.times.length - (r() < THIEF.third ? 0 : 1);
-	return {
-		r,
-		at: THIEF.times.slice(0, n).map((t) => t + r() * THIEF.jitter)
-	};
-}
-function thiefSpawn(h) {
-	const plan = h.thiefPlan ||= thiefPlan(h), a = plan.r() * TAU, d = clamp(Math.min(W, H) / 2 - 20, 220, 340);
-	h.thief = {
-		e: runnerAdd("thief", P.x + Math.cos(a) * d, P.y + Math.sin(a) * d),
-		ph: plan.r() * TAU,
-		hits: 0,
-		cool: 0,
-		t: 0,
-		got: null
-	};
-	note("小毛贼盯上你的铜钱了！", 26);
-	hapSfx("tick");
-}
-function thiefStep(h, dt) {
-	const q = h.thief, e = q.e;
-	q.t += dt;
-	if (e.hp > 0 && !E.includes(e)) {
-		h.thief = null;
-		return;
-	}
-	const dead = e.hp <= 0;
-	if (!dead) runnerHit(q, dt, THIEF.cool);
-	if (dead || q.hits >= THIEF.hits) {
-		if (q.got) {
-			const back = q.got * THIEF.back;
-			P.thiefBack = 1;
-			coinPop(e.x, e.y, back, 16);
-			say(`还回来啦 +${back}`, e.x, e.y - 34, "#ffe08a", 20);
-			sfx("evo");
-		} else say("没偷成！", e.x, e.y - 34, "#ffe08a", 18);
-		spark(e.x, e.y, 16, [GOLD, "#fff"], 260);
-		runnerGone(e);
-		h.thief = null;
-		return;
-	}
-	const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
-	if (q.got == null) {
-		if (m < 40) {
-			q.got = Math.max(0, Math.min(thiefCap(), Math.floor(P.money * THIEF.rate)));
-			P.money -= q.got;
-			q.t = 0;
-			q.hits = 0;
-			q.cool = .8;
-			say(q.got ? `铜钱 -${q.got}` : "兜里比我还干净", P.x, P.y - 52, "#ff9d94", 19);
-			hapSfx("empty");
-		} else if (q.t > THIEF.wait) {
-			runnerGone(e);
-			h.thief = null;
-		} else if (!(e.stun > 0 || e.root > 0)) {
-			if (P.map) mapGo(e, P.x, P.y, THIEF.sp, dt, true);
-			else {
-				e.x += dx / m * THIEF.sp * dt;
-				e.y += dy / m * THIEF.sp * dt;
-			}
-		}
-		return;
-	}
-	if (q.t > THIEF.run || Math.abs(dx) > W / 2 + 80 || Math.abs(dy) > H / 2 + 80) {
-		if (q.got) {
-			say("小毛贼溜了", P.x, P.y - 52, "#ff9d94", 18);
-			P.thiefGot = q.got;
-		}
-		spark(e.x, e.y, 10, ["#fff"], 140);
-		runnerGone(e);
-		h.thief = null;
-	} else if (q.t % 2.6 < 2) runnerFlee(q, speed() * THIEF.flee, dt);
-}
-function side2Tick(h, dt) {
-	if (h.pops?.length) h.pops = h.pops.filter((p) => T - p.t < 1);
-	if (h.thief) thiefStep(h, dt);
-	if (P.lab || P.labNoSpawn || P.won) return;
-	const plan = h.thiefPlan ||= thiefPlan(h);
-	while (plan.at.length && T > plan.at[0] + 5) plan.at.shift();
-	if (plan.at.length && T >= plan.at[0] && !h.thief) {
-		plan.at.shift();
-		thiefSpawn(h);
-	}
-}
-function side2Stop(h) {
-	if (h.thief) runnerGone(h.thief.e);
-	h.thief = null;
-	h.pops = [];
-	h.hu = null;
-}
-function scratchSfx() {
-	if (!ac) return;
-	const t = ac.currentTime;
-	for (let i = 0; i < 9; i++) tone(i % 2 ? 2600 : 3200, t + i * .09, .06, .012, "sawtooth", 1500);
-}
-function scratchRoll(seed, n, i) {
-	let u = mul(seed ^ Math.imul(n * SCRATCH.length + i + 1, 0x9e3779b1) | 0)();
-	const out = SCRATCH[i].out;
-	return out.find((o) => (u -= o.p) < 0) ?? out[out.length - 1];
-}
-function scratchOpen(n, i) {
-	const h = hapState(), o = scratchRoll(h.seed, n, i), m = eventMoney(o.money);
-	P.money += m;
-	P.pend += o.pend || 0;
-	const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? "大奖！" : "中啦！", body = o.miss ? `安慰奖 ${m} 铜钱` : scratchPrize(o, m);
-	ask("刮刮乐", `「${SCRATCH[i].n}」这张，点卡片可以直接看结果`, [{
-		k: "packet",
-		n: "收下",
-		tag: "然后请神明",
-		d: "红包里原来的那位神明照请",
-		go: gods
-	}], { html: `<div class="hsc${o.miss ? "" : " hsc-win"}"><b>${head}</b><span>${body}</span><div>恭喜发财　刮开有喜</div><i></i></div>` });
-	const el = $("menu").querySelector(".hsc");
-	if (el) el.onclick = () => el.classList.add("done");
-	scratchSfx();
-}
-function scratchAsk() {
-	const h = hapState(), n = h.scratchN = (h.scratchN || 0) + 1;
-	ask("开红包！", "三张刮刮乐挑一张，刮完照常请神明", SCRATCH.map((c, i) => ({
-		k: "hs" + i,
-		n: c.n,
-		tag: c.tag,
-		d: scratchTxt(i),
-		go: () => scratchOpen(n, i)
-	})));
-}
-function side2Force(k) {
-	if (k === "scratch") {
-		P.q.push(scratchAsk);
-		return "红包到手，点“继续”开刮";
-	}
-	if (k === "thief") {
-		if (BS.some((b) => b.fin)) return "年兽在场，先打完它";
-		const h = hapState();
-		side2Stop(h);
-		thiefSpawn(h);
-		return "小毛贼来了，点“继续”看";
-	}
-	return "";
 }
 
 // src/happen3-data.ts
@@ -27215,647 +26794,1095 @@ function riddleBar(on, off) {
 }
 var happenButtons = () => Object.entries(HAPS).map(([k, v]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(v.icon)}">${v.n}</button>`).join("") + [["thief", "小毛贼"], ["scratch", "刮刮乐"]].map(([k, n]) => `<button type="button" data-lab="happen" data-key="${k}"><img alt="" src="${icon(k)}">${n}</button>`).join("");
 
-// src/happen4.ts
-var h4Dist = (o, x = P.x, y = P.y) => Math.hypot(o.x - x, o.y - y);
-function h4Spot(r, lo, hi, a = r() * TAU, pad = 34) {
-	const d = lo + r() * (hi - lo), mx = Math.max(130, W / 2 - 75), my = Math.max(150, H / 2 - 130);
-	return mapAt({
-		x: P.x + clamp(Math.cos(a) * d, -mx, mx),
-		y: P.y + clamp(Math.sin(a) * d, -my, my),
-		a
-	}, pad);
-}
-var dishAdd = (k) => {
-	(P.dishes ||= {})[k] = 1;
+// src/morph-lion.ts
+var LIONM = {
+	pounce: {
+		air: .4,
+		v: 500,
+		high: 62,
+		r: 150,
+		d: 100,
+		push: 170,
+		sec: .75
+	},
+	mane: {
+		cd: 6,
+		r: 200,
+		arc: 2.4,
+		d: 210,
+		push: 110,
+		back: .24,
+		whip: .3,
+		sec: .86
+	}
 };
-function acctStart(s) {
-	const q = h4Spot(s.r, 130, 190);
-	Object.assign(s, {
-		x: q.x,
-		y: q.y,
-		seed: s.r() * 4294967296 | 0
-	});
-	if (!acctSugar()) GEM.push({
-		k: "candy",
-		x: (P.x + q.x) / 2,
-		y: (P.y + q.y) / 2
-	});
-	note("灶王爷翻开了小账本，过去瞧瞧", 28);
-	hapSfx("get");
+function lionStart(m) {
+	m.o = {
+		rolls: P.rolls,
+		fly: 0,
+		leap: 9,
+		land: [],
+		cd: 1.5,
+		mane: null
+	};
 }
-function acctStep(s) {
-	if (s.t > .8 && h4Dist(s) < ACCT.touch) {
-		const seed = s.seed;
-		hapAsk(() => acctAsk(seed));
-		return true;
-	}
-	if (s.t < ACCT.sec) return false;
-	note("灶王爷合上账本，回灶台去了", 24);
-	return true;
-}
-var acctUp = (k, n = ACCT.atk) => {
-	P.up[k] = (P.up[k] || 0) + n;
-};
-var acctMoney = (n) => {
-	P.money += n;
-};
-var acctHp = () => {
-	P.mhp += ACCT.hp;
-	P.hp += ACCT.hp;
-};
-function acctRows() {
-	const dumps = GEM.filter((q) => q.k === "dumpling").length, rolls = P.rolls | 0, cash = P.money | 0;
-	return [
-		{
-			id: "hurt",
-			ok: P.hurtN > 0,
-			bad: `挨了 ${P.hurtN} 下打`,
-			good: "替全村挡了灾",
-			get: `生命上限 +${ACCT.hp}`,
-			go: acctHp
-		},
-		{
-			id: "roll",
-			ok: rolls >= 5,
-			bad: `满院打滚 ${rolls} 回`,
-			good: "闻鸡起舞，勤练身法",
-			get: "走路快一点",
-			go: () => acctUp("spd")
-		},
-		{
-			id: "still",
-			ok: !rolls && T > 60,
-			bad: "一个跟头都不肯翻",
-			good: "稳如泰山，有大将之风",
-			get: "少受一点伤",
-			go: () => acctUp("arm")
-		},
-		{
-			id: "dump",
-			ok: dumps > 0,
-			bad: `地上撂着 ${dumps} 盘饺子不吃`,
-			good: "勤俭持家，年年有余粮",
-			get: "运气好一点",
-			go: () => acctUp("luck")
-		},
-		{
-			id: "kill",
-			ok: P.kills >= 100,
-			bad: `撵着 ${P.kills} 只妖怪闹了半宿`,
-			good: "热热闹闹，年味十足",
-			get: `年味 +${ACCT.mood}，伤害高一点`,
-			go: () => {
-				moodAdd(ACCT.mood);
-				acctUp("atk");
-			}
-		},
-		{
-			id: "broke",
-			ok: cash < 15,
-			bad: `兜里只剩 ${cash} 铜钱`,
-			good: "两袖清风，为官清廉",
-			get: `铜钱 +${ACCT.money}`,
-			go: () => acctMoney(ACCT.money)
-		},
-		{
-			id: "riddle",
-			ok: P.ridNo > 0,
-			bad: `灯谜猜错 ${P.ridNo} 回`,
-			good: "不耻下问，虚心好学",
-			get: `换一批次数 +${ACCT.rr}`,
-			go: () => {
-				P.rr += ACCT.rr;
-			}
-		},
-		{
-			id: "thief",
-			ok: P.thiefGot > 0,
-			bad: `让小毛贼摸走 ${P.thiefGot} 铜钱`,
-			good: "散财积德，福气在后头",
-			get: `铜钱 +${ACCT.money}`,
-			go: () => acctMoney(ACCT.money)
-		},
-		{
-			id: "eat",
-			ok: P.eat >= 6,
-			bad: `一晚偷吃了 ${P.eat} 回`,
-			good: "从不浪费一粒米",
-			get: `生命上限 +${ACCT.hp}`,
-			go: acctHp
-		},
-		{
-			id: "hello",
-			ok: false,
-			spare: true,
-			bad: "见了灶王爷也不请安",
-			good: "不见外，像一家人",
-			get: `铜钱 +${ACCT.money}`,
-			go: () => acctMoney(ACCT.money)
-		},
-		{
-			id: "sweep",
-			ok: false,
-			spare: true,
-			bad: "院子一晚上没扫",
-			good: "财气一点没往外扫",
-			get: `换一批次数 +${ACCT.rr}`,
-			go: () => {
-				P.rr += ACCT.rr;
-			}
-		},
-		{
-			id: "soot",
-			ok: false,
-			spare: true,
-			bad: "灶台上的灰三天没擦",
-			good: "留着人间烟火气",
-			get: `年味 +${ACCT.mood}`,
-			go: () => moodAdd(ACCT.mood)
-		}
-	];
-}
-var acctSugar = () => bf("candy") ? "buff" : GEM.some((q) => q.k === "candy") ? "ground" : P.wp.skewer ? "wp" : "";
-function acctFeed() {
-	const k = acctSugar();
-	if (!k || P.sweet) return false;
-	if (k === "buff") P.bf.candy = 0;
-	if (k === "ground") GEM.splice(GEM.findIndex((q) => q.k === "candy"), 1);
-	P.sweet = 1;
-	say("糖瓜真甜，嘴都粘上啦", P.x, P.y - 66, "#ffe9a8", 20);
-	sfx("level");
-	return true;
-}
-function acctAsk(seed) {
-	const r = mul(seed), all = acctRows(), rows = shuf(all.filter((o) => o.ok), r).concat(shuf(all.filter((o) => o.spare), r)).slice(0, 3);
-	const acts = [];
-	if (!P.sweet && acctSugar()) acts.push([
-		`先给他塞块糖瓜：下个 Boss 血少 ${pct(ACCT.sweet)}`,
-		() => {
-			acctFeed();
-			acctAsk(seed);
-		},
-		1
-	]);
-	ask("灶王爷记账", P.sweet ? "灶王爷嘴甜了：上天一定替你说好话。挑一条功劳" : "“这些事，我上天可以这么说……”挑一条功劳", rows.map((o) => ({
-		k: "acct",
-		n: o.good,
-		tag: o.get,
-		d: `账本原话：${o.bad}`,
-		go: () => {
-			o.go();
-			say("记上功劳啦", P.x, P.y - 58, "#ffe9a8", 20);
-			sfx("evo");
-		}
-	})), { acts });
-}
-function potStart(s) {
-	const q = h4Spot(s.r, 160, 230, undefined, 62);
-	Object.assign(s, {
-		x: q.x,
-		y: q.y,
-		wave: POT.first,
-		stay: 0,
-		gl: [],
-		coins: 0,
-		near: false
-	});
-	note("围炉火锅开锅啦！站过去回血，小心馋鬼", 28);
-	hapSfx("get");
-}
-function potWave(s) {
-	const a0 = s.r() * TAU;
-	for (let i = 0; i < POT.n; i++) {
-		const a = a0 + i / POT.n * TAU * .8, e = add("nian", s.x + Math.cos(a) * POT.from, s.y + Math.sin(a) * POT.from);
-		e.glut = 1;
-		e.dmg *= POT.dmg;
-		s.gl.push(e);
-	}
-	say("好香啊！", s.x, s.y - 76, "#ffd9a0", 18);
-}
-function potStep(s, dt) {
-	s.near = h4Dist(s) < POT.r;
-	P.warm = s.near;
-	if (s.near) {
-		s.stay += dt;
-		P.hp = Math.min(P.mhp, P.hp + P.mhp * POT.heal * dt);
-		if (s.stay >= POT.full) dishAdd("pot");
-		s.wave -= dt;
-		if (s.wave <= 0 && s.t < POT.sec - 3) {
-			s.wave = POT.every;
-			potWave(s);
-		}
-	}
-	s.gl = s.gl.filter((e) => {
-		if (e.hp > 0) return true;
-		if (s.coins < POT.coinMax) {
-			s.coins++;
-			coinPop(e.x, e.y, 1, 1);
-		}
-		return false;
-	});
-	if (s.t < POT.sec) return false;
-	note(s.stay >= POT.full ? "火锅收摊啦，吃得浑身热乎" : "火锅收摊啦", 24);
-	return true;
-}
-function potEnd(s) {
-	P.warm = false;
-	const mine = new Set(s.gl.filter((e) => e.hp > 0));
-	for (const e of mine) {
-		e.hp = 0;
-		spark(e.x, e.y, 5, ["#fff3d6"], 160);
-	}
-	setE(E.filter((e) => !mine.has(e)));
-	s.gl = [];
-}
-function stoveStart(s) {
-	const q = h4Spot(s.r, 170, 210, undefined, 62);
-	Object.assign(s, {
-		x: q.x,
-		y: q.y,
-		heat: 0,
-		cook: 0,
-		burn: 0,
-		on: false,
-		dish: s.r() * 3 | 0,
-		out: "",
-		at: 0
-	});
-	note("灶台生火啦！走近火旺，走远火小，停在绿圈里", 28);
-	hapSfx("get");
-}
-var stoveBand = () => [STOVE.hi, STOVE.lo].map((v) => STOVE.far - v * (STOVE.far - STOVE.near));
-function stoveServe(s, out) {
-	s.out = out;
-	s.at = s.t;
-	if (out === "good") {
-		dishAdd("stove");
-		if (s.dish === 0) {
-			heal(P.mhp * STOVE.meatHeal);
-			P.bf.laba = 10;
-			note("红烧肉出锅！红红火火，回血", 30);
-		} else if (s.dish === 1) {
-			coinPop(s.x, s.y - 30, STOVE.fishCoin, 18);
-			note(`清蒸鱼出锅！年年有余 +${STOVE.fishCoin} 铜钱`, 30);
-		} else {
-			P.pend += STOVE.riceP;
-			note("八宝饭出锅！多选一次强化", 30);
-		}
-		spark(s.x, s.y - 30, 26, [
-			GOLD,
-			RED,
-			"#fff"
-		], 280);
-		sfx("evo");
-		return;
-	}
-	if (out === "burnt") {
-		for (const e of [...E]) {
-			if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > STOVE.smokeR) continue;
-			hurt(e, runner(e) ? 1 : STOVE.smokeD * lvD(), "item", 0, 0, 1);
-			e.stun = Math.max(e.stun, STOVE.smokeStun);
-		}
-		FX.push({
-			k: "wave",
-			x: s.x,
-			y: s.y,
-			r: STOVE.smokeR,
-			t: 0,
-			l: .8,
-			c: "#6b5a52"
-		});
-		coinPop(s.x, s.y - 30, STOVE.smokeCoin);
-		note("糊啦！黑烟一冒，妖怪熏得找不着北", 28);
-		hapSfx("empty");
-		return;
-	}
-	coinPop(s.x, s.y - 30, STOVE.rawCoin);
-	note("火候欠一点，也挺香的", 24);
-}
-function stoveStep(s, dt) {
-	if (s.out) return s.t - s.at > 1.8;
-	const d = h4Dist(s);
-	if (d < STOVE.far) s.on = true;
-	s.heat += (clamp((STOVE.far - d) / (STOVE.far - STOVE.near), 0, 1) - s.heat) * Math.min(1, dt * 4);
-	if (s.heat > STOVE.hi) s.burn += dt / STOVE.burn;
-	else if (s.heat >= STOVE.lo) s.cook += dt / STOVE.need;
-	if (s.cook >= 1) stoveServe(s, "good");
-	else if (s.burn >= 1) stoveServe(s, "burnt");
-	else if (s.t >= STOVE.sec) {
-		if (!s.on) return true;
-		stoveServe(s, "raw");
-	}
-	return false;
-}
-function hpkAdd(s) {
-	const a = s.r() * TAU, q = Math.min(Math.max(W, H) / 2, 340), e = add("nian", s.x + Math.cos(a) * q, s.y + Math.sin(a) * q);
-	Object.assign(e, {
-		snatch: 1,
-		sp: 0,
-		dmg: 0,
-		z: 1.35,
-		r: e.r * 1.3,
-		hp: e.hp * HUAPAO.hp,
-		mhp: e.hp * HUAPAO.hp
-	});
-	s.gl.push(e);
-}
-function hpkStart(s) {
-	const q = h4Spot(s.r, 170, 240), g = h4Spot(s.r, 220, 300, q.a + Math.PI + (s.r() - .5) * 1.2, HUAPAO.goal);
-	Object.assign(s, {
-		x: q.x,
-		y: q.y,
-		gx: g.x,
-		gy: g.y,
-		who: null,
-		safe: 0,
-		gl: [],
-		wait: [],
-		had: false,
-		won: 0
-	});
-	for (let i = 0; i < HUAPAO.n; i++) hpkAdd(s);
-	note("花炮落下来啦！抢到手送进终点圈", 28);
-	hapSfx("tick");
-}
-function hpkDrop(s, x, y) {
-	s.who = null;
-	s.x = x;
-	s.y = y;
-	s.safe = .7;
-}
-function hpkStep(s, dt) {
-	if (s.won) return s.t - s.won > 1.6;
-	s.safe = Math.max(0, s.safe - dt);
-	s.gl = s.gl.filter((e) => {
-		if (e.hp > 0 && E.includes(e)) return true;
-		if (s.who === e) hpkDrop(s, e.x, e.y);
-		s.wait.push(HUAPAO.again);
-		return false;
-	});
-	s.wait = s.wait.map((v) => v - dt);
-	while (s.wait.length && s.wait[0] <= 0) {
-		s.wait.shift();
-		hpkAdd(s);
-	}
-	if (s.t >= HUAPAO.drop) {
-		if (!s.who && h4Dist(s) < HUAPAO.touch + 10 * size() && !(s.safe > .3)) {
-			s.who = P;
-			s.had = true;
-			s.safe = HUAPAO.safe;
-			say("抢到啦！快送到终点", P.x, P.y - 66, "#ffe08a", 19);
-			hapSfx("get");
-		}
-		if (s.who && s.who !== P) {
-			const e = s.who;
-			if (e.hp < s.hp || e.skw > T - .1 || h4Dist(e) < e.r + 22) {
-				hpkDrop(s, e.x, e.y);
-				e.stun = Math.max(e.stun, 1.4);
-				say("掉啦！", e.x, e.y - 34, "#ffe08a", 18);
-			}
-		}
-	}
-	for (const e of s.gl) {
-		const hold = s.who === e;
-		if (e.stun > 0 || e.root > 0 || e.skw > T - .1) continue;
-		const tx = s.who === P || hold ? P.x : s.x, ty = s.who === P || hold ? P.y : s.y, m = Math.hypot(tx - e.x, ty - e.y) || 1, v = (hold ? m < 250 && s.t % 3 < 2.2 ? -speed() * HUAPAO.flee : 0 : HUAPAO.sp) * (e.slow > 0 ? .5 : 1);
-		if (P.map && v > 0) mapGo(e, tx, ty, v, dt, s.who === P);
-		else {
-			const [vx, vy] = mapTurn(e, (tx - e.x) / m * v, (ty - e.y) / m * v);
-			e.x += vx * dt;
-			e.y += vy * dt;
-		}
-		if (s.t < HUAPAO.drop || s.safe > 0) continue;
-		if (!s.who && h4Dist(e, s.x, s.y) < e.r + 12 || s.who === P && P.dash <= 0 && m < e.r + 18) {
-			s.who = e;
-			s.hp = e.hp;
-			s.safe = .3;
-			say("叼走啦！", e.x, e.y - 34, "#ff9d94", 18);
-			hapSfx("empty");
-		}
-	}
-	if (s.who) {
-		s.x = s.who.x;
-		s.y = s.who.y;
-	}
-	if (s.who === P && h4Dist(P, s.gx, s.gy) < HUAPAO.goal) {
-		s.won = s.t;
-		s.who = null;
-		s.x = s.gx;
-		s.y = s.gy;
-		coinPop(s.gx, s.gy, HUAPAO.coin, 26);
-		P.pend += HUAPAO.pend;
-		heal(P.mhp * HUAPAO.heal);
-		moodAdd(MOOD.cai);
-		note("花炮进圈，头彩是你的！", 32);
-		for (const c of [
-			GOLD,
-			RED,
-			"#fff"
-		]) spark(s.gx, s.gy, 16, [c], 360);
-		P.shake = .4;
-		sfx("full");
-		return false;
-	}
-	if (s.t < HUAPAO.sec) return false;
-	if (s.had) coinPop(P.x, P.y, HUAPAO.miss);
-	note("花炮散场啦，下回再抢", 24);
-	return true;
-}
-function hpkEnd(s) {
-	const mine = new Set(s.gl.filter((e) => e.hp > 0));
-	for (const e of mine) e.hp = 0;
-	setE(E.filter((e) => !mine.has(e)));
-	s.gl = [];
-}
-function sbStart(s) {
-	Object.assign(s, {
-		x: P.x + P.dx * 60,
-		y: P.y + P.dy * 60,
-		R: SNOWBALL.r0,
-		vx: 0,
-		vy: 0,
-		roll: 0,
-		hit: new Map(),
-		n: 0,
-		boom: 0
-	});
-	mapAt(s);
-	note("下雪啦！推着雪球滚起来，越滚越大", 28);
-	hapSfx("get");
-}
-function sbHit(e, d) {
-	if (runner(e)) hurt(e, 1, "item", 0, 0, 1);
-	else if (e.el > 2) hurt(e, e.mhp * SNOWBALL.elite / pw(), "item", 0, 0, 1);
-	else hurt(e, d, "item", 0, 0, 1);
-}
-function sbBreak(s) {
-	s.boom = s.t || .01;
-	if (s.roll < 80) return;
-	for (const e of [...E]) {
-		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > SNOWBALL.burst) continue;
-		if (!s.hit.has(e.id)) s.n++;
-		if (e.el <= 2 || !s.hit.has(e.id)) sbHit(e, SNOWBALL.d * lvD() * 1.5);
-		if (e.hp > 0) push(e, 700, .8);
-	}
-	const c = Math.min(SNOWBALL.coinMax, s.n);
-	if (c) coinPop(s.x, s.y, c, c);
-	heal(P.mhp * SNOWBALL.heal);
-	FX.push({
-		k: "wave",
-		x: s.x,
-		y: s.y,
-		r: SNOWBALL.burst,
+function lionPounce(m) {
+	const c = LIONM.pounce;
+	m.o.land.push({
+		x: P.x,
+		y: P.y,
 		t: 0,
-		l: .6,
-		c: "#ffffff"
+		f: P.face || 1
 	});
-	spark(s.x, s.y, 40, ["#fff", "#d8ecf5"], 420);
-	note(`雪球开花！撞飞 ${s.n} 只`, 30);
-	P.shake = .5;
-	sfx("boom");
-}
-function sbStep(s, dt) {
-	if (s.boom) return s.t - s.boom > .8;
-	const reach = s.R + 18, d = h4Dist(s), ox = s.x, oy = s.y;
-	if (d < reach) {
-		const ux = d > .1 ? (s.x - P.x) / d : P.dx, uy = d > .1 ? (s.y - P.y) / d : P.dy;
-		s.x = P.x + ux * reach;
-		s.y = P.y + uy * reach;
-		s.vx = clamp((s.x - ox) / (dt || 1), -300, 300);
-		s.vy = clamp((s.y - oy) / (dt || 1), -300, 300);
-	} else {
-		const f = Math.exp(-1.6 * dt);
-		s.vx *= f;
-		s.vy *= f;
-		s.x += s.vx * dt;
-		s.y += s.vy * dt;
-	}
-	if (P.map && mapOut(s, s.R * .5, 9, 0)) {
-		s.vx *= .8;
-		s.vy *= .8;
-	}
-	const moved = Math.hypot(s.x - ox, s.y - oy);
-	s.roll += moved;
-	s.R = Math.min(SNOWBALL.r1, SNOWBALL.r0 + s.roll * SNOWBALL.grow);
-	if (s.R >= SNOWBALL.hitR && moved > 20 * dt) for (const e of [...E]) {
-		if (e.boss || e.hp <= 0 || h4Dist(e, s.x, s.y) > s.R + e.r || s.t - (s.hit.get(e.id) ?? -9) < 1) continue;
-		if (!s.hit.has(e.id)) s.n++;
-		s.hit.set(e.id, s.t);
-		sbHit(e, SNOWBALL.d * lvD() * s.R / SNOWBALL.r1);
-		if (e.hp > 0) {
-			const a = Math.atan2(e.y - s.y, e.x - s.x);
-			e.kx += Math.cos(a) * 900;
-			e.ky += Math.sin(a) * 900;
-			e.stun = Math.max(e.stun, .6);
-		}
-		spark(e.x, e.y, 5, ["#fff"], 220);
-	}
-	if (s.roll >= SNOWBALL.dist || s.t >= SNOWBALL.sec) sbBreak(s);
-	return false;
-}
-function kinStart(s) {
-	const n = s.r() < .4 ? 1 : 2, a = s.r() * TAU, asks = shuf(KIN_ASK.map((_, i) => i), s.r), first = s.r() * 2 | 0;
-	Object.assign(s, {
-		glow: P.glow?.t ?? -1,
-		L: Array.from({ length: n }, (_, i) => {
-			const q = h4Spot(s.r, 210, 280, a + i * 2.4);
-			return {
-				x: q.x,
-				y: q.y,
-				who: (first + i) % 2,
-				ask: asks[i],
-				charge: 0,
-				asked: false,
-				happy: 0,
-				back: ""
-			};
-		})
+	near(P.x, P.y, c.r, (e) => {
+		const a = Math.atan2(e.y - P.y, e.x - P.x);
+		hurt(e, c.d * lvD(), "morph", Math.cos(a) * c.push, Math.sin(a) * c.push, 1);
 	});
-	note("亲戚来串门啦！走近敲锣，或放大招，震碎问题气泡", 30);
-	hapSfx("get");
-}
-function kinPop(s, k, coin, line) {
-	if (k.happy) return;
-	k.happy = s.t || .01;
-	k.back = line || KIN_ASK[k.ask][3];
-	coinPop(k.x, k.y - 20, coin, 14);
-	say("红包 +" + coin, k.x, k.y - 62, "#ffe08a", 19);
-	spark(k.x, k.y - 80, 18, [
-		"#fff",
+	spark(P.x, P.y + 16, 10, [
 		GOLD,
+		"#fff3da",
 		RED
 	], 260);
-	sfx("evo");
-	if (s.L.every((q) => q.happy)) {
-		heal(P.mhp * KIN.heal);
-		note("亲戚高高兴兴走啦", 24);
+	if (!calm) P.shake = Math.max(P.shake, .14);
+	sfx("boom");
+}
+function lionMane(m) {
+	const c = LIONM.mane, q = nearest(P.x, P.y, c.r), boss = BS.find((b) => Math.hypot(b.x - P.x, b.y - P.y) < c.r + b.r), to = q || boss;
+	if (!to) return;
+	const a = Math.atan2(to.y - P.y, to.x - P.x);
+	m.o.cd = c.cd;
+	m.o.mane = {
+		a,
+		t: 0,
+		d: Math.cos(a) < 0 ? -1 : 1,
+		hit: new Set(),
+		go: 0
+	};
+}
+var lionSweep = (t) => {
+	const q = Math.min(1, Math.max(0, (t - LIONM.mane.back) / LIONM.mane.whip));
+	return q * q * (3 - 2 * q);
+};
+function lionWhip(w, dt) {
+	const c = LIONM.mane, was = w.t;
+	w.t += dt;
+	if (w.t < c.back || was > c.back + c.whip) return;
+	if (was < c.back) {
+		const to = nearest(P.x, P.y, c.r);
+		if (to) w.a = Math.atan2(to.y - P.y, to.x - P.x);
+		sfx("swish");
+	}
+	w.go = lionSweep(w.t);
+	near(P.x, P.y, c.r, (e) => {
+		if (w.hit.has(e)) return;
+		const b = Math.atan2(e.y - P.y, e.x - P.x), off = (((b - w.a) * w.d + Math.PI) % TAU + TAU) % TAU - Math.PI + c.arc / 2;
+		if (off < 0 || off > c.arc * w.go) return;
+		w.hit.add(e);
+		hurt(e, c.d * lvD(), "morph", Math.cos(b) * c.push, Math.sin(b) * c.push, 1);
+		spark(e.x, e.y, 3, [GOLD, "#fff3da"], 200);
+	});
+}
+function lionStep(m, dt) {
+	const o = m.o;
+	for (const q of o.land) q.t += dt;
+	o.land = o.land.filter((q) => q.t < LIONM.pounce.sec);
+	o.leap += dt;
+	if (o.mane) {
+		lionWhip(o.mane, dt);
+		if (o.mane.t > LIONM.mane.sec) o.mane = null;
+	}
+	if (P.rolls !== o.rolls) {
+		if (o.fly) lionPounce(m);
+		o.rolls = P.rolls;
+		o.fly = 1;
+		o.leap = 0;
+	}
+	if (o.fly && P.dash <= 0) {
+		o.fly = 0;
+		lionPounce(m);
+	}
+	if ((o.cd -= dt) <= 0) lionMane(m);
+}
+function lionStop(m) {
+	m.o.land = [];
+	m.o.mane = null;
+	m.o.fly = 0;
+	m.o.leap = 9;
+	m.o.rolls = P.rolls;
+}
+var lionTip = () => `翻滚变成狮扑，腾空扑出去，落地震开身边一圈妖怪；每 ${LIONM.mane.cd} 秒朝最近的妖怪猛甩一次鬃毛，扫到的都受伤、被掀开`;
+
+// src/roles-data.ts
+var DRG = {
+	start: 8,
+	max: 24,
+	gap: 23,
+	gapBack: 17,
+	dmg: 20,
+	grow: 45,
+	early: 45,
+	later: 300,
+	r: 15,
+	again: .4,
+	push: 6,
+	pushMin: 0,
+	pushT: 90,
+	arm: {
+		at: [
+			2,
+			5,
+			8,
+			11
+		],
+		k: [
+			"cracker",
+			"lantern",
+			"gong",
+			"scissors",
+			"firework",
+			"ironI",
+			"skewer"
+		],
+		m: .2,
+		slow: 6,
+		gold: .35
+	},
+	lamp: 27,
+	whip: {
+		sec: .42,
+		d: 12,
+		r0: 46,
+		r: [105, 165],
+		push: 20,
+		turns: 1.15
+	},
+	paper: {
+		sec: 3,
+		d: 6,
+		r: 24,
+		tick: .35,
+		max: 3
+	},
+	gold: {
+		d: 1.3,
+		r: 24,
+		fire: 5,
+		fireR: 58,
+		fireD: 16
+	}
+};
+var CHEF = {
+	need: 5,
+	every: 2.8,
+	life: 14,
+	max: 9,
+	pick: 96,
+	ladle: {
+		cd: 1.2,
+		d: 9,
+		r: 92,
+		arc: 2.1,
+		push: 50
+	},
+	wok: {
+		sec: 1.35,
+		toss: 3,
+		r: 112,
+		d: 13,
+		push: 80
+	},
+	heal: .06,
+	hot: {
+		sec: 8,
+		pw: .15,
+		r: .3
+	},
+	dump: {
+		n: 12,
+		d: 14,
+		r: 50,
+		sp: 430,
+		life: 2.6
+	},
+	fish: {
+		r: 230,
+		d: 28,
+		stun: .4,
+		push: 250,
+		money: 6
+	}
+};
+var CUB = {
+	away: 2,
+	see: 150,
+	awe: .25,
+	run: {
+		sp: 460,
+		sec: 1.2
+	},
+	joinCd: 3,
+	need: 6,
+	gap: 25,
+	bump: {
+		d: 7,
+		r: 15,
+		cd: .5,
+		push: 90
+	},
+	roar: {
+		r: 160,
+		push: 150,
+		stun: 0
+	},
+	shot: {
+		d: 14,
+		r: 24,
+		sp: 500,
+		life: .95,
+		boom: 66,
+		boomD: 14
+	},
+	loud: [
+		"cracker",
+		"firework",
+		"gong"
+	],
+	loudMul: 1.1,
+	jump: {
+		every: 5,
+		sec: .7,
+		sp: 1.35
+	},
+	elder: {
+		stun: 2.2,
+		every: 14,
+		coins: 5,
+		money: 2
+	},
+	hint: "院墙外头，好像有个小家伙在偷看灯笼"
+};
+
+// src/weapons2.ts
+function skewerFire(O, L, ev) {
+	const w = WP.skewer, n = (ev ? SKEWER.n : w.num[L]) + u("multi"), e = nearest(O.x, O.y), a0 = e ? Math.atan2(e.y - O.y, e.x - O.x) : Math.atan2(P.dy, P.dx);
+	for (let i = 0; i < n; i++) {
+		const a = a0 + (i - (n - 1) / 2) * SKEWER.fan;
+		B.push({
+			k: "skewer",
+			x: O.x,
+			y: O.y,
+			vx: Math.cos(a) * SKEWER.sp,
+			vy: Math.sin(a) * SKEWER.sp,
+			r: (ev ? SKEWER.hitR * 1.4 : SKEWER.hitR) * area(),
+			d: (ev ? SKEWER.dmg : w.dmg[L]) * O.m,
+			br: (ev ? SKEWER.r : w.r[L]) * area(),
+			cap: ev ? SKEWER.cap : w.cap[L],
+			ev,
+			lead: i === 0,
+			t: 0,
+			l: (ev ? SKEWER.evoLife : SKEWER.life) * area(),
+			rot: a,
+			list: [],
+			hit: new Set()
+		});
+	}
+	sfx("swish");
+}
+var skewerable = (e) => !e.boss && !(e.el > 2) && !e.held && !!TYPE[e.k];
+function skewerStep(b, dt) {
+	b.x += b.vx * dt;
+	b.y += b.vy * dt;
+	near(b.x, b.y, b.r, (e) => {
+		if (b.hit.has(e.id)) return;
+		b.hit.add(e.id);
+		if (skewerable(e) && b.list.length < b.cap && !(e.skw > T - .1)) {
+			b.list.push(e);
+			e.skw = T;
+			e.kx = e.ky = 0;
+		} else hurt(e, b.d, "skewer", b.vx * .2, b.vy * .2);
+	});
+	const c = Math.cos(b.rot), s = Math.sin(b.rot);
+	b.list = b.list.filter((e) => e.hp > 0 && E.includes(e));
+	b.list.forEach((e, i) => {
+		const back = 8 + i * Math.min(SKEWER.gap, SKEWER.len / b.list.length);
+		e.x += (b.x - c * back - e.x) * Math.min(1, dt * 22);
+		e.y += (b.y - s * back - e.y) * Math.min(1, dt * 22);
+		e.skw = T;
+	});
+	if (b.t >= b.l) skewerFling(b);
+}
+function skewerFling(b) {
+	b.dead = true;
+	const c = Math.cos(b.rot), s = Math.sin(b.rot);
+	b.list.forEach((e, i) => {
+		e.skw = 0;
+		const a = b.rot + (i % 2 ? 1.5 : -1.5) + (i - b.list.length / 2) * .12;
+		hurt(e, b.d, "skewer", Math.cos(a) * SKEWER.fling, Math.sin(a) * SKEWER.fling);
+	});
+	boom(b.x - c * 24, b.y - s * 24, b.br, b.d * SKEWER.burst, "skewer");
+	if (b.lead && syn(SYN2.candyBang)) for (let i = 0; i < 8; i++) {
+		const a = i / 8 * TAU + b.rot;
+		B.push(cracker(b.x, b.y, a, b.d * .5, .45));
+	}
+	if (b.lead && syn(SYN2.candyFire)) boom(b.x + c * 20, b.y + s * 20, b.br * 1.3, b.d * 1.2, "firework", true);
+}
+var cracker = (x, y, q, d, l) => ({
+	k: "cracker",
+	x,
+	y,
+	vx: Math.cos(q) * 420,
+	vy: Math.sin(q) * 420,
+	r: 9,
+	d,
+	pc: 1,
+	t: 0,
+	l,
+	rot: q + Math.PI / 2,
+	hit: new Set()
+});
+var ironDot = (x, y, q, v, d, l) => ({
+	k: "iron",
+	x,
+	y,
+	vx: Math.cos(q) * v,
+	vy: Math.sin(q) * v,
+	r: 9,
+	d,
+	pc: 2,
+	t: 0,
+	l,
+	rot: 0,
+	z: 1.3,
+	hit: new Set()
+});
+function monkeyTarget(x, y) {
+	let best = null, d = 1e18;
+	for (const e of [...E, ...BS]) {
+		if (e.hp <= 0 || !(e.boss || e.el > 2) || !onScreen(e)) continue;
+		const q = (e.x - x) ** 2 + (e.y - y) ** 2;
+		if (q < d) {
+			d = q;
+			best = e;
+		}
+	}
+	if (best) return best;
+	let hp = 0;
+	for (const e of E) if (e.hp > hp && onScreen(e)) {
+		hp = e.hp;
+		best = e;
+	}
+	return best;
+}
+function monkeyFire(O) {
+	if (!monkeyTarget(O.x, O.y)) return false;
+	const n = MONKEY.n + u("multi"), f = P.mkN = (P.mkN || 0) + 1;
+	for (let i = 0; i < n; i++) B.push({
+		k: "monkey",
+		x: O.x,
+		y: O.y - 6,
+		vx: (i - (n - 1) / 2) * 90 + (hash(f, i + 11) - .5) * 40,
+		lead: i === 0,
+		vy: -MONKEY.up,
+		d: MONKEY.dmg * O.m,
+		br: MONKEY.r * area(),
+		t: -i * .09,
+		l: MONKEY.life,
+		rot: 0,
+		e: null
+	});
+	sfx("whistle");
+	return true;
+}
+function monkeyStep(b, dt) {
+	if (b.t < 0) return;
+	if (b.t < MONKEY.rise) {
+		b.x += b.vx * dt;
+		b.y += b.vy * dt;
+		b.vy += 700 * dt;
+	} else {
+		if (!b.e || b.e.hp <= 0 || !(b.e.boss ? BS : E).includes(b.e)) b.e = monkeyTarget(b.x, b.y);
+		if (b.e) {
+			const dx = b.e.x - b.x, dy = b.e.y - b.y, m = Math.hypot(dx, dy) || 1, v = MONKEY.sp * dt;
+			b.vx = dx / m * MONKEY.sp;
+			b.vy = dy / m * MONKEY.sp;
+			if (m <= v + b.e.r) {
+				monkeyBoom(b, b.e.x, b.e.y, true);
+				return;
+			}
+		}
+		b.x += b.vx * dt;
+		b.y += b.vy * dt;
+	}
+	b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+	if (qualNow() < 1 && (b.tr = (b.tr || 0) + dt) > .05) {
+		b.tr = 0;
+		spark(b.x, b.y, 1, ["#ffd75e", "#ff8a2e"], 50);
+	}
+	if (b.t > b.l) monkeyBoom(b, b.x, b.y);
+}
+var monkeyBoom = (b, x, y, big = false) => {
+	b.dead = true;
+	boom(x, y, b.br, b.d, "firework", big);
+	if (b.lead && syn(1) && ZN.length < 60) ZN.push({
+		k: "fire",
+		x,
+		y,
+		r: b.br * .75,
+		t: 0,
+		l: 3,
+		d: b.d * .22,
+		src: "firework",
+		tk: 0
+	});
+};
+function w2Bullet(b, dt) {
+	if (b.k === "skewer") skewerStep(b, dt);
+	else if (b.k === "monkey") monkeyStep(b, dt);
+	else return false;
+	return true;
+}
+function fuseStep(dt, O) {
+	const f = O.fuse || (O.fuse = {
+		p: [],
+		t: 0,
+		lit: false,
+		c: 0
+	}), last = f.p.at(-1) || f.from;
+	if (!last) f.from = [O.x, O.y];
+	else if (Math.hypot(O.x - last[0], O.y - last[1]) >= FUSE.gap && f.p.length < FUSE.max) f.p.push([O.x, O.y]);
+	if (!f.p.length) return;
+	f.t += dt;
+	if (!f.lit) {
+		if (f.t < FUSE.delay) return;
+		f.lit = true;
+		f.c = 0;
+		sfx("paper");
+	}
+	f.c += dt * FUSE.rate;
+	while (f.c >= 1 && f.p.length) {
+		f.c--;
+		const [x, y] = f.p.shift(), end = !f.p.length;
+		fusePop(x, y, end ? FUSE.r * FUSE.endR : FUSE.r, (end ? FUSE.endD : 1) * FUSE.dmg * O.m);
+		if (end) {
+			f.from = [x, y];
+			f.t = 0;
+			f.lit = false;
+		}
 	}
 }
-function kinAsk(s, k) {
-	if (k.happy) return close();
-	const [q, a, b] = KIN_ASK[k.ask];
-	ask("亲戚问你话呢", `“${q}”`, [a, b].map((t) => ({
-		k: "kin",
-		n: t,
-		tag: "俏皮回嘴",
-		d: `逗乐了，红包 ${KIN.reply} 铜钱`,
-		go: () => kinPop(s, k, KIN.reply)
-	})), { acts: [[
-		"敲锣打个哈哈",
-		() => (close(), kinPop(s, k, KIN.coin, "热闹！热闹！")),
-		1
-	]] });
+function fusePop(x, y, r, d) {
+	r *= area();
+	FX.push({
+		k: "boom",
+		x,
+		y,
+		r,
+		t: 0,
+		l: .3,
+		c: "#c9252d"
+	});
+	near(x, y, r, (e) => {
+		const a = Math.atan2(e.y - y, e.x - x);
+		hurt(e, d, "cracker", Math.cos(a) * 90, Math.sin(a) * 90);
+	});
+	fcBoom(x, y, r);
+	if (qualNow() < 1) spark(x, y, 3, ["#c9252d", "#ffd75e"], 160);
+	sfx("pop");
 }
-function kinGong() {
-	if (!ac) return;
-	const t = ac.currentTime;
-	tone(196, t, .9, .14, "sawtooth", 185);
-	tone(392, t, .6, .05, "triangle");
+function netAdd(pts, d) {
+	const L = sk("chain");
+	if (!L || pts.length < 2) return;
+	const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length, p = pts.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+	if (p.length > 2) p.push(p[0]);
+	const nets = P.nets || (P.nets = []);
+	if (nets.length >= NET.max) nets.shift();
+	nets.push({
+		p,
+		t: 0,
+		l: NET.life[L - 1],
+		d: d * NET.dmg[L - 1],
+		tk: 0
+	});
 }
-function kinStep(s, dt) {
-	const roared = P.glow && P.glow.t > s.glow;
-	if (roared) s.glow = P.glow.t;
-	for (const k of s.L) {
-		const d = h4Dist(k), m = d || 1;
-		if (k.happy) {
-			if (P.map) mapGo(k, k.x * 2 - P.x, k.y * 2 - P.y, 90, dt);
-			else {
-				k.x += (k.x - P.x) / m * 90 * dt;
-				k.y += (k.y - P.y) / m * 90 * dt;
-			}
+var segD2 = (x, y, a, b) => {
+	const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+	return (x - a[0] - dx * k) ** 2 + (y - a[1] - dy * k) ** 2;
+};
+function netStep(dt) {
+	if (!P.nets?.length) return;
+	for (const n of P.nets) {
+		n.t += dt;
+		if ((n.tk -= dt) > 0) continue;
+		n.tk = NET.tick;
+		const done = new Set();
+		for (let i = 1; i < n.p.length; i++) {
+			const a = n.p[i - 1], b = n.p[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+			if (len > NET.span) continue;
+			near((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, len / 2 + NET.w, (e) => {
+				if (done.has(e) || segD2(e.x, e.y, a, b) > (NET.w + e.r) ** 2) return;
+				done.add(e);
+				hurt(e, n.d, "thunder", 0, 0, 1);
+			});
+		}
+	}
+	P.nets = P.nets.filter((n) => n.t < n.l);
+}
+var FIRE_SRC = {
+	cracker: 1,
+	firework: 1,
+	ironI: 1,
+	lantern: 1
+};
+var fcList = () => P.fcs || (P.fcs = []);
+function fcIgnite(s) {
+	if (s.lit) return;
+	s.lit = 1;
+	s.t = 0;
+	s.n = 0;
+}
+function fcHit(e, src) {
+	if (!FIRE_SRC[src]) return;
+	e.fc = 0;
+	const s = {
+		x: e.x,
+		y: e.y,
+		a: hash(e.id, 3) * TAU,
+		lit: 0
+	};
+	fcList().push(s);
+	fcIgnite(s);
+}
+function fcBoom(x, y, r) {
+	if (!P.fcs) return;
+	for (const s of P.fcs) if (!s.lit && (s.x - x) ** 2 + (s.y - y) ** 2 < (r + 14) ** 2) fcIgnite(s);
+}
+function fcPop(s) {
+	const c = Math.cos(s.a), q = Math.sin(s.a), i = s.n - (FCS.pops - 1) / 2, x = s.x + c * i * 9, y = s.y + q * i * 9;
+	FX.push({
+		k: "boom",
+		x,
+		y,
+		r: FCS.r,
+		t: 0,
+		l: .26,
+		c: "#e8453c"
+	});
+	near(x, y, FCS.r, (e) => {
+		const a = Math.atan2(e.y - y, e.x - x);
+		hurt(e, FCS.dmg * lvD() * (e.boss ? FCS.boss : 1), "string", Math.cos(a) * 30, Math.sin(a) * 30, 1);
+	});
+	for (const o of P.fcs) if (!o.lit && (o.x - x) ** 2 + (o.y - y) ** 2 < FCS.link ** 2) fcIgnite(o);
+	if (qualNow() < 1) spark(x, y, 3, ["#c9252d", "#ffd75e"], 170);
+	sfx("pop");
+}
+function fcSpawn(dt) {
+	if (T < FCS.first || P.labNoSpawn || BS.some((b) => b.fin)) return;
+	const list = fcList();
+	if (T >= (P.fcAt || FCS.first)) {
+		P.fcAt = T + FCS.every;
+		const n = P.fcN = (P.fcN || 0) + 1, a = hash(n, 1) * TAU, far = Math.min(W, H) * (.24 + .16 * hash(n, 2)), cx = P.x + Math.cos(a) * far, cy = P.y + Math.sin(a) * far, m = 2 + (hash(n, 4) * 2 | 0);
+		for (let i = 0; i < m && list.filter((s) => !s.lit).length < FCS.max; i++) {
+			const q = a + 1.6 + (hash(n, 5 + i) - .5);
+			list.push(mapAt({
+				x: cx + Math.cos(q) * (i - (m - 1) / 2) * 62,
+				y: cy + Math.sin(q) * (i - (m - 1) / 2) * 62,
+				a: (hash(n, 9 + i) - .5) * 1.2,
+				lit: 0
+			}));
+		}
+	}
+	if (T >= (P.fcC || FCS.first)) {
+		P.fcC = T + FCS.carrierEvery;
+		if (E.filter((e) => e.fc).length >= FCS.carriers) return;
+		const c = E.filter((e) => skewerable(e) && !e.fc && onScreen(e));
+		if (c.length) c[hash(P.fcM = (P.fcM || 0) + 1, 11) * c.length | 0].fc = 1;
+	}
+}
+function fcStep(dt) {
+	fcSpawn(dt);
+	if (!P.fcs?.length) return;
+	for (const s of P.fcs) {
+		if (!s.lit) {
+			const hit = (x, y, r) => (s.x - x) ** 2 + (s.y - y) ** 2 < r * r;
+			if (B.some((b) => (b.k === "cracker" || b.k === "iron") && hit(b.x, b.y, 22)) || P.lan?.some((l) => hit(l[0], l[1], 26)) || ZN.some((z) => z.k === "fire" && hit(z.x, z.y, z.r))) fcIgnite(s);
 			continue;
 		}
-		if (d > 74 && s.t < KIN.sec) {
-			if (P.map) mapGo(k, P.x, P.y, KIN.sp, dt, true);
-			else {
-				k.x += (P.x - k.x) / m * KIN.sp * dt;
-				k.y += (P.y - k.y) / m * KIN.sp * dt;
+		s.t += dt;
+		while (s.n < FCS.pops && s.t >= FCS.delay + s.n * FCS.gap) {
+			fcPop(s);
+			s.n++;
+		}
+		if (s.n >= FCS.pops) s.done = 1;
+	}
+	const lim = Math.max(W, H) * 1.2;
+	P.fcs = P.fcs.filter((s) => !s.done && Math.hypot(s.x - P.x, s.y - P.y) < lim);
+}
+function synLantern(dt, O, pos, d) {
+	if (syn(SYN2.lanSmoke)) {
+		for (const z of ZN) if (z.k === "smoke" && !z.lit && pos.some(([x, y]) => (z.x - x) ** 2 + (z.y - y) ** 2 < (z.r * .6) ** 2)) {
+			z.k = "fire";
+			z.d *= 1.8;
+			z.lit = 1;
+		}
+	}
+	const iron = syn(SYN2.lanIron), bang = syn(SYN2.lanBang);
+	if (iron && (O.cd.lanI = (O.cd.lanI ?? 0) - dt) <= 0) {
+		O.cd.lanI = .32;
+		const [x, y] = pos[(O.lanN = (O.lanN || 0) + 1) % pos.length], a = Math.atan2(y - O.y, x - O.x);
+		for (let i = -1; i <= 1; i++) B.push(ironDot(x, y, a + i * .28, 330, d * 1.1, .4));
+	}
+	if (bang && (O.cd.lanB = (O.cd.lanB ?? 0) - dt) <= 0) {
+		O.cd.lanB = .75;
+		for (const [x, y] of pos.slice(0, 6)) B.push(cracker(x, y, Math.atan2(y - O.y, x - O.x), d * .9, .7));
+	}
+}
+function synGong(O, d) {
+	if (!syn(SYN2.gongIron)) return;
+	for (let i = 0; i < 14; i++) B.push(ironDot(O.x, O.y, i / 14 * TAU + T, 440, d, .45));
+}
+function w2Stop() {
+	P.nets = [];
+	P.fcs = [];
+	P.fuse = null;
+	if (P.clone) P.clone.fuse = null;
+}
+function w2Step(dt) {
+	netStep(dt);
+	fcStep(dt);
+}
+
+// src/weapons.ts
+function aimAt(c, O, i) {
+	if (i > 0) return pick(c);
+	let best = c[0], d = 1e18;
+	for (const e of c) {
+		const q = (e.x - O.x) ** 2 + (e.y - O.y) ** 2;
+		if (q < d) {
+			d = q;
+			best = e;
+		}
+	}
+	return best;
+}
+function weapons(dt, O) {
+	const mu = u("multi");
+	for (const k in P.wp) {
+		if (O.only && O.only !== k) continue;
+		if (P.map && mapHush(k)) continue;
+		const L = P.wp[k] - 1, w = WP[k], ev = P.evo[k], D = ((d) => d * O.m)(1);
+		if (k === "cracker" && ev === 2 && !O.only) fuseStep(dt, O);
+		if (k === "lantern") {
+			const pos = [];
+			const rings = ev ? [[
+				6 + mu,
+				100,
+				1
+			], [
+				6 + mu,
+				165,
+				-1
+			]] : [[
+				w.num[L] + mu,
+				w.r[L],
+				1
+			]], d = (ev ? LANTERN$1.evoDmg : w.dmg[L]) * D;
+			for (const [n, r, s] of rings) for (let i = 0; i < n; i++) {
+				const a = T * 2.5 * s + i / n * TAU, x = O.x + Math.cos(a) * r * area(), y = O.y + Math.sin(a) * r * area();
+				P.lan.push([x, y]);
+				pos.push([x, y]);
+				near(x, y, LANTERN$1.hitR, (e) => {
+					if (T - e.lh > .32 * cdr()) {
+						e.lh = T;
+						const q = Math.atan2(e.y - O.y, e.x - O.x);
+						hurt(e, d, k, Math.cos(q) * 110, Math.sin(q) * 110);
+					}
+				});
+			}
+			synLantern(dt, O, pos, d);
+			continue;
+		}
+		O.cd[k] = (O.cd[k] ?? .4) - dt;
+		if (O.cd[k] > 0) continue;
+		let cd = 1;
+		if (k === "cracker") {
+			const e = nearest(O.x, O.y);
+			if (!e) {
+				O.cd[k] = .1;
+				continue;
+			}
+			const full = ev === 1, n = (full ? 2 : w.num[L]) + mu, a = Math.atan2(e.y - O.y, e.x - O.x);
+			cd = full ? .13 : .85;
+			for (let i = 0; i < n; i++) {
+				const q = a + (full ? R(-.16, .16) : (i - (n - 1) / 2) * .16);
+				B.push({
+					k,
+					x: O.x,
+					y: O.y - 4,
+					vx: Math.cos(q) * 460,
+					vy: Math.sin(q) * 460,
+					r: 9,
+					d: (full ? 30 : w.dmg[L]) * D,
+					pc: full ? 4 : w.pc[L],
+					t: 0,
+					l: 1.2,
+					rot: q + Math.PI / 2,
+					hit: new Set()
+				});
+			}
+			sfx("shot");
+		}
+		if (k === "gong") {
+			cd = ev ? 1.7 : w.cd[L];
+			const r = (ev ? 185 : w.r[L]) * area();
+			for (let i = 0; i < (ev ? 3 : 1); i++) FX.push({
+				k: "gong",
+				o: O,
+				r: r * (1 + i * .18),
+				t: -i * .2,
+				l: .45,
+				d: (ev ? 46 : w.dmg[L]) * D,
+				hit: new Set()
+			});
+			synGong(O, (ev ? 46 : w.dmg[L]) * D);
+		}
+		if (k === "thunder") {
+			cd = 1.55;
+			const c = E.filter(onScreen), n = (ev ? 10 : w.num[L]) + mu;
+			if (!c.length) {
+				O.cd[k] = .2;
+				continue;
+			}
+			const pts = [];
+			for (let i = 0; i < n; i++) {
+				const e = aimAt(c, O, i), r = (ev ? 62 : 34) * area();
+				pts.push([e.x, e.y]);
+				FX.push({
+					k: "zap",
+					x: e.x,
+					y: e.y,
+					r,
+					t: 0,
+					l: .28,
+					s: Array.from({ length: 7 }, () => R(-14, 14))
+				});
+				near(e.x, e.y, r, (o) => hurt(o, (ev ? 60 : w.dmg[L]) * D, k));
+			}
+			netAdd(pts, (ev ? 60 : w.dmg[L]) * D);
+			sfx("zap");
+		}
+		if (k === "scissors") {
+			cd = 1.35;
+			const e = nearest(O.x, O.y), a0 = e ? Math.atan2(e.y - O.y, e.x - O.x) : Math.atan2(P.dy, P.dx), n = (ev ? 4 : w.num[L]) + mu;
+			for (let i = 0; i < n; i++) {
+				const a = a0 + i / n * TAU;
+				B.push({
+					k,
+					o: O,
+					x: O.x,
+					y: O.y,
+					vx: Math.cos(a) * 430,
+					vy: Math.sin(a) * 430,
+					r: (ev ? 36 : 20) * area(),
+					d: (ev ? 150 : w.dmg[L]) * D,
+					pc: 1e9,
+					t: 0,
+					l: 3,
+					rot: 0,
+					sc: 0,
+					hit: new Set(),
+					z: (ev ? 1.5 : 1.15) * area(),
+					big: !!ev
+				});
 			}
 		}
-		if (roared && Math.abs(k.x - P.x) < W / 2 && Math.abs(k.y - P.y) < H / 2) kinPop(s, k, KIN.coin, "这嗓门，有福气！");
-		else if (d < KIN.touch && !k.asked && s.t > .8) {
-			k.asked = true;
-			hapAsk(() => kinAsk(s, k));
-		} else if (d < KIN.near) {
-			k.charge += dt / KIN.gong;
-			if (k.charge >= 1) {
-				kinGong();
-				FX.push({
-					k: "wave",
-					x: P.x,
-					y: P.y,
-					r: KIN.near,
-					t: 0,
-					l: .5,
-					c: GOLD
-				});
-				kinPop(s, k, KIN.coin, "锣敲得真响，喜庆！");
+		if (k === "skewer") {
+			cd = ev ? SKEWER.cd : SKEWER.cd0;
+			if (!nearest(O.x, O.y) && !BS.length) {
+				O.cd[k] = .15;
+				continue;
 			}
-		} else k.charge = Math.max(0, k.charge - dt);
+			skewerFire(O, L, ev);
+		}
+		if (k === "firework" && ev === 2) {
+			cd = MONKEY.cd;
+			if (!monkeyFire(O)) {
+				O.cd[k] = .2;
+				continue;
+			}
+		}
+		if (k === "firework" && ev !== 2) {
+			cd = 2.3;
+			const c = E.filter(onScreen), n = (ev ? 4 : w.num[L]) + mu;
+			if (!c.length) {
+				O.cd[k] = .2;
+				continue;
+			}
+			for (let i = 0; i < n; i++) {
+				const e = aimAt(c, O, i);
+				B.push({
+					k,
+					x: O.x,
+					y: O.y,
+					sx: O.x,
+					sy: O.y,
+					tx: e.x,
+					ty: e.y,
+					r: 0,
+					t: -i * .12,
+					l: .55,
+					d: (ev ? 90 : w.dmg[L]) * D,
+					br: (ev ? 96 : w.r[L]) * area(),
+					ev,
+					rot: 0
+				});
+			}
+		}
+		if (k === "ironI") {
+			cd = .95;
+			const n = ev ? 14 : w.num[L], t = nearest(O.x, O.y, IRON_AIM), a = t ? Math.atan2(t.y - O.y, t.x - O.x) : Math.atan2(P.dy, P.dx);
+			for (let s = 0; s < (ev ? 2 : 1); s++) for (let i = 0; i < n; i++) {
+				const q = a + s * Math.PI + R(-.5, .5), v = R(300, 520);
+				B.push({
+					k: "iron",
+					x: O.x,
+					y: O.y,
+					vx: Math.cos(q) * v,
+					vy: Math.sin(q) * v,
+					r: 9,
+					d: (ev ? 64 : w.dmg[L]) * D,
+					pc: ev ? 4 : 2,
+					t: 0,
+					l: (ev ? .62 : .45) * area(),
+					rot: 0,
+					z: R(.8, 1.7),
+					hit: new Set()
+				});
+			}
+			sfx("shot");
+		}
+		if (k === "censer") {
+			cd = ev ? .6 : .75;
+			ZN.push({
+				k: "smoke",
+				x: O.x + R(-14, 14),
+				y: O.y + 14,
+				r: (ev ? 98 : w.r[L]) * area(),
+				t: 0,
+				l: ev ? 4 : 3,
+				d: (ev ? 48 : w.dmg[L]) * D,
+				src: k,
+				tk: R(0, .3),
+				slow: ev
+			});
+		}
+		O.cd[k] = cd * cdr();
 	}
-	if (s.L.every((k) => k.happy && s.t - k.happy > 2.6)) return true;
-	if (s.t < KIN.sec + 3) return false;
-	return true;
+}
+
+// src/dragon.ts
+function dragonNew() {
+	P.seg = Array.from({ length: DRG.start }, (_, i) => ({
+		x: -24 * i - 24,
+		y: 0
+	}));
+	P.drg = {
+		ate: 0,
+		rolls: 0,
+		whip: null,
+		loose: 0,
+		paper: [],
+		arm: {},
+		gold: 0,
+		goldT: -9
+	};
+}
+function dragonStop() {
+	const d = P.drg;
+	d.whip = null;
+	d.loose = 0;
+	d.paper = [];
+	d.arm = {};
+	d.ate = P.eat || 0;
+	d.rolls = P.rolls;
+	for (const s of P.seg) s.born = 0;
+}
+var dragonMax = () => P.seg.length >= DRG.max;
+var dragonHung = () => Object.keys(P.wp).filter((k) => DRG.arm.k.includes(k)).filter((_, j) => j < DRG.arm.at.length && DRG.arm.at[j] < P.seg.length);
+var drgGrow = () => 1 + Math.min(T, DRG.early) / DRG.grow + Math.max(0, T - DRG.early) / DRG.later;
+var whipR = () => DRG.whip.r[0] + (DRG.whip.r[1] - DRG.whip.r[0]) * clamp((P.seg.length - DRG.start) / (DRG.max - DRG.start), 0, 1) + (P.drg.gold ? DRG.gold.r : 0);
+function dragonFollow(k = 1) {
+	let q = P;
+	for (let i = 0; i < P.seg.length; i++) {
+		const s = P.seg[i], gap = i < DRG.start ? DRG.gap : DRG.gapBack, dx = s.x - q.x, dy = s.y - q.y, m = Math.hypot(dx, dy) || 1;
+		if (m > gap) {
+			s.x += (q.x + dx / m * gap - s.x) * k;
+			s.y += (q.y + dy / m * gap - s.y) * k;
+		}
+		q = s;
+	}
+}
+function dragonEat() {
+	const d = P.drg, n = Math.min((P.eat || 0) - d.ate, DRG.max - P.seg.length);
+	d.ate = P.eat || 0;
+	if (n <= 0) return;
+	const end = P.seg.at(-1) || P;
+	for (let i = 0; i < n; i++) P.seg.push({
+		x: end.x,
+		y: end.y,
+		born: T
+	});
+	say(`龙接上一节！${P.seg.length}/${DRG.max}`, P.x, P.y - 82, "#8ff0c8", 18);
+	spark(end.x, end.y, 14, [
+		GOLD,
+		"#59c9a5",
+		"#fff"
+	], 200);
+	if (dragonMax()) note(Object.keys(P.evo).length ? "龙长满了！" : "龙长满了！再进化一件武器就能化龙", 28);
+}
+function dragonGold() {
+	const d = P.drg;
+	d.gold = 1;
+	d.goldT = T;
+	note("金龙现世！", 40);
+	sfx("evo");
+	FX.push({
+		k: "wave",
+		x: P.x,
+		y: P.y,
+		r: 420,
+		t: 0,
+		l: .8,
+		c: GOLD
+	});
+	P.glow = {
+		x: P.x,
+		y: P.y,
+		t: T
+	};
+	if (!calm) P.shake = Math.max(P.shake, .4);
+	for (const s of P.seg) spark(s.x, s.y, 4, [
+		GOLD,
+		RED,
+		"#fff"
+	], 240);
+}
+function dragonWhip(dt) {
+	const d = P.drg, w = d.whip, c = DRG.whip, R = whipR(), n = P.seg.length;
+	w.t += dt;
+	const q = Math.min(1, w.t / c.sec), turn = w.a + w.d * TAU * c.turns * (1 - (1 - q) ** 1.7), lag = Math.min(4.2, n * .17), k = 1 - Math.exp(-dt * 26);
+	P.seg.forEach((s, i) => {
+		const f = n > 1 ? i / (n - 1) : 1, r = c.r0 + (R - c.r0) * f, a = turn - w.d * lag * f;
+		s.x += (P.x + Math.cos(a) * r - s.x) * k;
+		s.y += (P.y + Math.sin(a) * r - s.y) * k;
+	});
+	w.r = R;
+	w.turn = turn;
+	near(P.x, P.y, R * Math.min(1, .35 + q * 1.1), (e) => {
+		if (w.hit.has(e.id)) return;
+		w.hit.add(e.id);
+		const m = Math.hypot(e.x - P.x, e.y - P.y) || 1;
+		hurt(e, c.d * drgGrow() * (d.gold ? DRG.gold.d : 1), "dragon", (e.x - P.x) / m * c.push, (e.y - P.y) / m * c.push, 1);
+	});
+	if (d.gold) while (w.n < DRG.gold.fire && q >= (w.n + 1) / (DRG.gold.fire + 1)) {
+		const a = w.a + w.d * w.n * TAU / DRG.gold.fire;
+		w.n++;
+		boom(P.x + Math.cos(a) * R * .86, P.y + Math.sin(a) * R * .86, DRG.gold.fireR, DRG.gold.fireD * drgGrow(), "dragon");
+	}
+	if (q >= 1) {
+		d.whip = null;
+		d.loose = .35;
+	}
+}
+function dragonPaper(dt) {
+	const d = P.drg, c = DRG.paper;
+	for (const o of d.paper) {
+		if (o.on) {
+			const l = o.p.at(-1);
+			if (Math.hypot(P.x - l[0], P.y - l[1]) >= 19) o.p.push([P.x, P.y]);
+			if (P.dash <= 0) o.on = false;
+		}
+		o.t += dt;
+		if ((o.tk -= dt) > 0) continue;
+		o.tk = c.tick;
+		const hit = new Set();
+		for (const [x, y] of o.p) near(x, y, c.r, (e) => {
+			if (hit.has(e.id)) return;
+			hit.add(e.id);
+			hurt(e, c.d * drgGrow(), "dragon", 0, 0, 1);
+		});
+	}
+	d.paper = d.paper.filter((o) => o.t < c.sec);
+}
+function dragonLamp(s, m) {
+	const L = P.wp.lantern - 1, d = WP.lantern.dmg[L] * (P.evo.lantern ? LANTERN$1.evoDmg / WP.lantern.dmg[L] : 1) * m, r = DRG.lamp * area(), a = Math.atan2(s.y - P.y, s.x - P.x) + Math.PI / 2 + Math.sin(T * 3) * .3;
+	for (const f of [-1, 1]) {
+		const x = s.x + Math.cos(a) * r * f, y = s.y + Math.sin(a) * r * f;
+		P.lan.push([x, y]);
+		near(x, y, 18, (e) => {
+			if (T - (e.dlh ?? -9) <= .32 * cdr()) return;
+			e.dlh = T;
+			hurt(e, d, "lantern", (e.x - s.x) * 3, (e.y - s.y) * 3, 1);
+		});
+	}
+}
+function dragonArms(dt) {
+	const d = P.drg, m = d.gold ? DRG.arm.gold : DRG.arm.m;
+	dragonHung().forEach((k, j) => {
+		const s = P.seg[DRG.arm.at[j]], O = d.arm[k] ??= {
+			cd: { [k]: .5 + j * .3 },
+			only: k
+		};
+		O.x = s.x;
+		O.y = s.y;
+		O.m = m;
+		if (k === "lantern") dragonLamp(s, m);
+		else {
+			const was = O.cd[k];
+			weapons(dt, O);
+			if (O.cd[k] > was) O.cd[k] *= DRG.arm.slow;
+		}
+	});
+}
+function dragonStep(dt) {
+	const d = P.drg;
+	if ((P.eat || 0) !== d.ate) dragonEat();
+	if (!d.gold && dragonMax() && Object.keys(P.evo).length) dragonGold();
+	if (P.rolls !== d.rolls) {
+		d.rolls = P.rolls;
+		d.whip = {
+			t: 0,
+			a: Math.atan2(-P.dy, -P.dx),
+			d: P.dx < 0 ? -1 : 1,
+			hit: new Set(),
+			n: 0
+		};
+		d.paper.push({
+			p: [[P.x, P.y]],
+			t: 0,
+			tk: .1,
+			on: true
+		});
+		if (d.paper.length > DRG.paper.max) d.paper.shift();
+		sfx("swish");
+	}
+	if (d.whip) dragonWhip(dt);
+	else {
+		d.loose = Math.max(0, d.loose - dt);
+		dragonFollow(d.loose > 0 ? 1 - Math.exp(-dt * (10 + (.35 - d.loose) * 90)) : 1);
+	}
+	dragonPaper(dt);
+	dragonArms(dt);
+	const dmg = DRG.dmg * drgGrow() * (d.gold ? DRG.gold.d : 1);
+	P.seg.forEach((s, i) => {
+		if (Math.abs(s.x - P.x) > W) return;
+		const kb = i < DRG.start ? DRG.push * Math.max(DRG.pushMin, 1 - T / DRG.pushT) : 0;
+		near(s.x, s.y, DRG.r, (e) => {
+			if (T - e.dh > DRG.again) {
+				e.dh = T;
+				hurt(e, dmg, "dragon", (e.x - s.x) * kb, (e.y - s.y) * kb, 1);
+			}
+		});
+	});
 }
 
 // src/morph-stilts.ts
@@ -29114,444 +29141,6 @@ function roleLabDo(k) {
 	} });
 	if (P.chef) chefLab(k);
 	if (P.cub) cubFill();
-}
-
-// src/door.ts
-var DOOR = {
-	first: .9,
-	n: 5,
-	gap: 25,
-	late: 40,
-	sec: 5,
-	land: .18,
-	rx: 125,
-	ry: 80,
-	up: 30,
-	side: 190,
-	above: 120,
-	below: 240,
-	push: 700,
-	slow: .25,
-	blow: 320
-};
-var SEAL = {
-	wait: 2,
-	sec: 3,
-	fear: 15,
-	touch: FEAR.touch,
-	dist: 240
-};
-var doorNew = () => ({
-	on: null,
-	last: 0,
-	n0: 0,
-	join: 0,
-	want: 0,
-	seal: null,
-	wait: 0
-});
-function festClear() {
-	zdStop();
-	roleStop();
-	godStop();
-	mapStop();
-	w2Stop();
-	const d = P.door;
-	if (d) {
-		d.on = d.seal = null;
-		d.want = d.wait = 0;
-	}
-	if (P.fu) {
-		P.fu.zone = null;
-		P.fu.flip = 0;
-	}
-	if (P.yr) {
-		P.yr.show = null;
-		P.yr.q = [];
-	}
-}
-function doorSide() {
-	const sides = [
-		[P.face || 1, 0],
-		[-(P.face || 1), 0],
-		[0, -1],
-		[0, 1]
-	];
-	let best = sides[0], top = 0;
-	for (const s of sides) {
-		let q = 0;
-		for (const e of E) {
-			if (e.hp <= 0) continue;
-			const dx = e.x - P.x, dy = e.y - P.y, m = Math.hypot(dx, dy) || 1;
-			if (m < 460 && (dx * s[0] + dy * s[1]) / m > .7) q += 1.2 - m / 460;
-		}
-		if (q > top) {
-			top = q;
-			best = s;
-		}
-	}
-	return best;
-}
-function doorDrop() {
-	const d = P.door, [sx, sy] = doorSide(), far = Math.min(DOOR.side, W / 2 - DOOR.rx);
-	d.on = {
-		x: P.x + sx * far,
-		y: P.y + 30 + sy * (sy < 0 ? DOOR.above : DOOR.below),
-		t: 0,
-		hit: false
-	};
-	mapAt(d.on);
-	d.last = T;
-	d.n0 = P.cp.n;
-	d.want = 0;
-	sfx("paper");
-}
-var doorIn = (o, x, y, pad = 0) => ((x - o.x) / (DOOR.rx + pad)) ** 2 + ((y - (o.y - DOOR.up)) / (DOOR.ry + pad)) ** 2;
-function doorBlock(o, dt) {
-	const cy = o.y - DOOR.up;
-	for (const e of E) {
-		if (e.hp <= 0 || e.boss) continue;
-		const q = doorIn(o, e.x, e.y, e.r * .5);
-		if (q >= 1) continue;
-		if (e.el > 2) {
-			e.slow = Math.max(e.slow, DOOR.slow);
-			continue;
-		}
-		let dx = e.x - o.x, dy = e.y - cy;
-		if (!dx && !dy) dy = 1;
-		const out = 1 / Math.sqrt(Math.max(q, .04)) - 1, m = Math.hypot(dx, dy), step = Math.min(m * out, DOOR.push * dt);
-		e.x += dx / m * step;
-		e.y += dy / m * step;
-	}
-}
-function doorStops(b) {
-	const o = P.door.on;
-	return !!o && o.t >= DOOR.land && doorIn(o, b.x, b.y, b.r) < 1;
-}
-function doorBurst(o) {
-	for (const [dx, dy] of [
-		[-100, -20],
-		[100, -20],
-		[-100, -90],
-		[100, -90],
-		[-45, -135],
-		[45, -135]
-	]) spark(o.x + dx, o.y + dy, 9, [
-		RED,
-		RED,
-		"#e8453c",
-		GOLD
-	], 230);
-	near(o.x, o.y - DOOR.up, DOOR.rx + 20, (e) => {
-		if (e.boss || e.el > 2) return;
-		const a = Math.atan2(e.y - (o.y - DOOR.up), e.x - o.x);
-		e.kx += Math.cos(a) * DOOR.blow;
-		e.ky += Math.sin(a) * DOOR.blow;
-	});
-	sfx("paper");
-}
-var sealLeft = () => nianBosses().filter((b) => b.sealAt !== (b.layer || 0));
-function sealPlace() {
-	let best = -1e9, x = 0, y = 0;
-	const gears = P.nian?.g || [];
-	for (let i = 0; i < 12; i++) {
-		const a = ((i + .5) / 12 * 1.2 - .1) * Math.PI, px = P.x + Math.cos(a) * Math.min(SEAL.dist, Math.max(170, W / 2 - 80)), py = P.y + Math.sin(a) * SEAL.dist * .85;
-		let q = 40 * hash(i, P.cp.join + T);
-		for (const o of gears) if (o.st !== "wait") q += Math.min(320, Math.hypot(o.x - px, o.y - py));
-		if (P.map && mapSd(px, py) < 40) q -= 1500;
-		for (const b of BS) q += .8 * Math.min(300, Math.hypot(b.x - px, b.y - py));
-		if (q > best) {
-			best = q;
-			x = px;
-			y = py;
-		}
-	}
-	P.door.seal = mapAt({
-		x,
-		y,
-		t: 0,
-		st: "ready"
-	});
-	sfx("paper");
-}
-function sealFire() {
-	const s = P.door.seal;
-	s.st = "fire";
-	s.t = 0;
-	if (!P.lab) M.seen.sealTip = 1;
-	for (const b of sealLeft()) {
-		b.sealAt = b.layer || 0;
-		if (!(b.flee > 0)) {
-			b.stun = Math.max(b.stun || 0, SEAL.sec);
-			b.st = "walk";
-			b.cd = Math.max(b.cd, 1.2);
-		}
-		say(`春联镇住！恐惧 +${Math.round(fearAdd(b, SEAL.fear))}`, b.x, b.y - b.r - 40, "#ffdf5e", 22);
-	}
-	sfx("cpjoin");
-	sfx("gong");
-}
-function sealStep(d, dt) {
-	const s = d.seal;
-	if (s?.st === "fire") {
-		s.t += dt;
-		if (s.t >= SEAL.sec + .3) d.seal = null;
-		return;
-	}
-	const can = cpPair() && sealLeft().some((b) => !(b.flee > 0));
-	if (!can) {
-		d.seal = null;
-		d.wait = 0;
-		return;
-	}
-	if (!s) {
-		if ((d.wait += dt) < SEAL.wait) return;
-		d.wait = 0;
-		sealPlace();
-		note("空门框来了，走过去贴春联", 28);
-		return;
-	}
-	s.t += dt;
-	const m = Math.hypot(s.x - P.x, s.y - P.y);
-	if (s.t > .35 && m < SEAL.touch) sealFire();
-	else if (s.t > 2.5 && m > FEAR.lost) sealPlace();
-}
-function doorStep(dt) {
-	const d = P.door, c = P.cp;
-	if (d.last > T) d.last = T;
-	if (cpPair()) {
-		if (c.join !== d.join) {
-			d.join = c.join;
-			d.want = DOOR.first;
-		} else if (d.want > 0) {
-			if ((d.want -= dt) <= 0) doorDrop();
-		} else if (!d.on) {
-			const n = c.n - d.n0, since = T - d.last;
-			if (n >= DOOR.n && since >= DOOR.gap || n >= 1 && since >= DOOR.late) doorDrop();
-		}
-	}
-	const o = d.on;
-	if (o) {
-		o.t += dt;
-		if (o.t >= DOOR.land) {
-			if (!o.hit) {
-				o.hit = true;
-				sfx("slap");
-				if (!M.seen.doorTip) {
-					if (!P.lab) M.seen.doorTip = 1;
-					note("春联成对，落下一道门：挡妖怪和子弹，你能穿过去", 24);
-				}
-				P.shake = Math.max(P.shake, .14);
-				spark(o.x - 100, o.y, 10, ["#ffe9a8", RED], 190);
-				spark(o.x + 100, o.y, 10, ["#ffe9a8", RED], 190);
-			}
-			doorBlock(o, dt);
-		}
-		if (o.t >= DOOR.sec) {
-			doorBurst(o);
-			d.on = null;
-		}
-	}
-	sealStep(d, dt);
-}
-
-// src/pause-board.ts
-function pzProbe(ps = {}, bfs = {}) {
-	const old = P;
-	setP({
-		ch: old.ch,
-		mhp: old.mhp,
-		ps,
-		bf: bfs,
-		up: {},
-		mu: {},
-		sk: {},
-		rage: 1
-	});
-	try {
-		return {
-			pw: pw(),
-			speed: speed(),
-			cdr: cdr(),
-			area: area(),
-			luck: luck(),
-			crit: crit(),
-			armor: armor(),
-			roll: rollCd(),
-			ult: ultRate(),
-			regen: regen(),
-			pick: pickMul(),
-			xp: xpMul()
-		};
-	} finally {
-		setP(old);
-	}
-}
-var pzImg = (k) => `<img alt="" src="${icon(k)}">`;
-var pzNum = (n) => n >= 1e4 ? (n / 1e4).toFixed(1) + " 万" : Math.round(n).toLocaleString();
-var pzSign = (x) => (Math.round(x * 100) > 0 ? "+" : "") + pct(x);
-var pzPips = (n, max) => `<span class="pz-pips" aria-label="${n} / ${max} 级">${Array.from({ length: max }, (_, i) => `<i${i < n ? " class=\"f\"" : ""}></i>`).join("")}</span>`;
-var pzBar = (label, d, sum) => `<div class="pz-bar"><i style="width:${d / sum * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
-var pzChip = (icn, name, text, cls = "", left = 1) => `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
-var pzNone = (t) => `<p class="pz-none">${t}</p>`;
-var pzSection = (title, body, extra = "") => `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ""}</h2>${body}</section>`;
-function pzBuffText(k) {
-	const a = pzProbe(), b = pzProbe({}, { [k]: 1 });
-	return {
-		laba: () => `每秒回血 ${(b.regen - a.regen).toFixed(1)}`,
-		candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
-		wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
-		cake: () => "身边的妖怪走不快",
-		gold: () => endGoldOk() ? "无敌" : "死斗里已失效",
-		mirror: () => "子弹弹回去",
-		mist: () => "妖怪找不到你",
-		shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
-		zuzong: () => `受伤 ${pzSign(b.armor / a.armor - 1)}，经验 ${pzSign(b.xp / a.xp - 1)}，好运`
-	}[k]();
-}
-function pzTimed() {
-	const out = [];
-	const add = (icn, name, left, total, text, bad) => out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? "time bad" : "time", left / total));
-	for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
-	for (const [k, n, t, l] of godLeft()) add(k, n, t, l, "还在帮你");
-	if (P.clone) add("laotian", "分身", P.clone.t, DUR.clone, "陪你一起打");
-	for (const [k, icn, name, text] of [[
-		"villager",
-		"crowd",
-		"街坊",
-		"围着你放鞭炮"
-	], [
-		"guard",
-		"huang",
-		"官兵",
-		"护驾杀敌"
-	]]) {
-		const a = AL.filter((q) => q.k === k);
-		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
-	}
-	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，刹不住脚", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
-	const om = omenLeft();
-	if (om && P.om.k !== "empty") add(om[0].icon, om[0].n, om[1], OMEN.sec, om[0].d, om[0].bad);
-	const lot = lotLeft();
-	if (lot) add(...lot);
-	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
-	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
-}
-function pzKept() {
-	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖渡海 ${P.rev} 次`, "倒下时复活，回复一半生命") : "") + (godKeep("yanwang") ? pzChip("yanwang", `阎王宽限 ${godKeep("yanwang")} 次`, "倒下时限时打够妖怪就还阳") : "") + (P.sweet ? pzChip("tanggua", "灶王爷的好话", `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ""), run = [
-		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
-		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
-		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
-	].filter(Boolean);
-	return (use ? pzSection("用掉才没", `<div class="pz-chips">${use}</div>`) : "") + (run.length ? pzSection("赌局", `<div class="pz-chips">${pzChip("curse", "整局有效", run.join("，"), "run")}</div>`) : "");
-}
-function pzWeapon(k, sum) {
-	const L = P.wp[k], w = WP[k], ev = P.evo[k], pair = PS[w.pair].n, lack = WP_MAX - L;
-	let text, ok = false;
-	const to = `「${w.ev}」${w.ev2 ? `或「${w.ev2}」` : ""}`;
-	if (ev) text = evoDesc(k, ev);
-	else if (P.ps[w.pair]) {
-		ok = !lack;
-		text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成${to}`;
-	} else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
-	else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : "");
-	return `<div class="pz-w${ev ? " evo" : ""}">${pzImg(k)}<div class="pz-hd"><b>${ev ? evoName(k, ev) : w.n}</b>${ev ? "<b>已进化</b>" : pzPips(L, WP_MAX)}</div><p${ok ? " class=\"ok\"" : ""}>${text}</p>${pzBar("本局伤害", P.dmg[k] || 0, sum)}</div>`;
-}
-function pzTreasureText(k) {
-	const L = P.ps[k], a = pzProbe(), b = pzProbe({ [k]: L });
-	return {
-		fu: () => [`伤害 ${pzSign(b.pw / a.pw - 1)}`],
-		shoes: () => [`移速 ${pzSign(b.speed / a.speed - 1)}`],
-		clock: () => [`武器冷却 ${pzSign(b.cdr / a.cdr - 1)}`],
-		gourd: () => [`范围 ${pzSign(b.area / a.area - 1)}`],
-		dump: () => [`生命 +${DUMP_HP * L}`, `回血 ${(b.regen - a.regen).toFixed(1)}/秒`],
-		bowl: () => [`拾取 ${pzSign(b.pick / a.pick - 1)}`, `经验 ${pzSign(b.xp / a.xp - 1)}`],
-		lock: () => [`受伤 ${pzSign(b.armor / a.armor - 1)}`],
-		wind: () => [`翻滚冷却 ${pzSign(b.roll / a.roll - 1)}`, `大招 ${pzSign(b.ult / a.ult - 1)}`],
-		rope: () => [`幸运 ${pzSign(b.luck - a.luck)}`, `暴击 ${pzSign(b.crit - a.crit)}`]
-	}[k]();
-}
-function pzStats() {
-	const cell = (name, v, d) => `<div class="${d > .001 ? "up" : d < -.001 ? "dn" : ""}"><b>${v}</b>${name}</div>`, base = pzProbe(), sp = speed() / 160 - 1, cut = 1 - armor();
-	return `<section class="pz-st" aria-label="当前属性">${cell("伤害", "×" + +pw().toFixed(2), pw() - 1) + cell("移速", pzSign(sp), sp) + cell("暴击率", pct(crit()), crit() - base.crit) + cell("减伤", pct(cut), cut) + cell(`翻滚 · ${rollCd().toFixed(1)} 秒`, `${maxChg()} 次`, maxChg() - 1) + cell("幸运", pzSign(luck() - 1), luck() - 1)}</section>`;
-}
-function pzCombos() {
-	return SY.map((s, i) => ({
-		s,
-		on: syn(i),
-		a: Math.min(P.wp[s[0]] || 0, 3),
-		b: Math.min(P.wp[s[1]] || 0, 3)
-	})).filter((c) => P.wp[c.s[0]] || P.wp[c.s[1]]).sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b)).map(({ s, on, a, b }) => `<div><p><b>${s[2]}</b>${on ? "<em>已触发</em>" : ""}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`).join("");
-}
-function pzMood() {
-	const cur = Math.max(0, Math.min(MOOD.max, Math.floor(P.mood))), full = P.moodOn || P.mood >= MOOD.max, hit = MOOD.hitRest > 0 ? `挨打后 ${MOOD.hitRest} 秒内，击退小怪不涨年味（精英和 Boss 照常）。` : "";
-	return `<section class="pz-mood">
-<h2>年味 <small>${cur} / ${MOOD.max}</small></h2>
-<div class="pz-hp pz-moodbar" role="img" aria-label="年味 ${cur} / ${MOOD.max}"><i style="width:${cur / MOOD.max * 100}%"></i><span>${full ? "已满，灯火通明" : `现在 ${cur} / ${MOOD.max}`}</span></div>
-<p><b>满了：</b>全院亮灯、放烟花，灯火一直亮着；年兽在场会害怕 ${MOOD.scareT} 秒（移速 ×${MOOD.scareSp}，受到的伤害 ×${MOOD.scareHurt}）。</p>
-<p><b>怎么涨：</b>击退小怪每只 +${MOOD.kill}，越往后越少（${MOOD.killT} 秒时只有一半）；精英 +${MOOD.elite}，Boss +${MOOD.boss}；采青 +${MOOD.cai}，猜对灯谜 +${MOOD.riddle}。Boss 登场吼一声掉 ${MOOD.roar}（满格迎来年兽不掉）。</p>
-${hit ? `<p><b>注意：</b>${hit}</p>` : ""}
-</section>`;
-}
-function pzNian() {
-	const b = nianBosses()[0];
-	if (!b) return "";
-	return `<section class="pz-mood">
-<h2>怎么赶跑年兽 <small>已撕 ${b.layer || 0} / ${FEAR.layers} 层</small></h2>
-<p><b>恐惧 ${Math.floor(b.fear || 0)}%：</b>涨满就撕掉一层纸，撕满 ${FEAR.layers} 层它就逃跑。把血打空也算赢。</p>
-<p><b>怎么涨：</b>碰一下红灯笼 +${FEAR.lamp}、铜锣 +${FEAR.gong}、鞭炮 +${FEAR.crack}，哪个都行，离年兽越近涨得越多，用完 ${FEAR.back} 秒后再冒出来。醒狮吼 +${FEAR.ult}；灯笼、爆竹、铜锣这三样武器打中它也会涨一点。</p>
-<p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
-${cpPair() ? `<p><b>春联也能镇它：</b>院里会多一个空门框，走过去贴上，定住年兽 ${SEAL.sec} 秒，恐惧 +${SEAL.fear}。每撕一层可以再用一次。</p>` : ""}
-</section>`;
-}
-function pzCouplet(sum) {
-	const c = P.cp;
-	if (!c.u) return pzSection("春联", pzNone("还没有。捡到飘来的红纸就能贴：上联决定什么时候触发，下联决定触发什么"));
-	const row = (icn, what, name, pips, text, more = "") => `<div>${pzImg(icn)}<div class="pz-hd"><b><em>${what}</em>${name}</b>${pips}</div><p>${text}${more ? `<small>${more}</small>` : ""}</p></div>`, five = CP_B.five.every;
-	return pzSection("春联", `<div class="pz-cp">${row("cp_u_" + c.u, "上联", CP_U[c.u].s, pzPips(c.ul, CPS.max), cpTextU(), cpPair() ? cpLeft() : "还缺一条下联") + (c.l ? row("cp_l_" + c.l, "下联", CP_L[c.l].s, pzPips(c.ll, CPS.max), cpTextL(c.l, c.ll, ...cpMul()), c.b === "five" ? `再触发 ${five - c.n % five} 次是大号：${cpTextL(c.l, c.ll, ...cpMul(true))}` : c.b === "twice" ? "每次触发放两次" : "") : "") + (c.b ? row("cp_" + c.b, "横批", CP_B[c.b].s, "", CP_B[c.b].d()) : "")}${P.dmg.couplet ? pzBar("本局伤害", P.dmg.couplet, sum) : ""}</div>${cpPair() ? `<p class="pz-none">门框：凑齐时在身边落一道，之后隔 ${DOOR.gap} 秒且又触发 ${DOOR.n} 次，或者隔 ${DOOR.late} 秒且又触发过，就再落一道。立 ${DOOR.sec} 秒，挡住小怪和子弹，精英变慢，你能自由穿过。</p>` : ""}`, cpPair() ? `已触发 ${c.n} 次` : "");
-}
-function pzZodiac() {
-	const z = P.zo;
-	if (!z.k) return "";
-	const o = ZOO[z.k];
-	return pzSection("生肖", `<div class="pz-cp"><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>${o.n}</em>${o.s}</b>${pzPips(z.lv, ZD.max)}</div><p>大招先放醒狮吼，再接这一招：${o.d(z.lv)}。<small>每次最多打掉每只 Boss ${+(ZD.cap * 100).toFixed(1)}% 的血，醒狮吼另算；招没放完时，击退妖怪攒大招只算 ${pct(ZD.busy)}</small></p></div><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>平时</em>一直有效</b></div><p>${o.p()}</p></div>${z.lv < ZD.max ? `<div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>下一级</em>升级时偶尔能抽到</b></div><p>${o.up[z.lv]()}</p></div>` : ""}</div>`, `已强化 ${z.lv}/${ZD.max}`);
-}
-function pzRole() {
-	const L = roleRows();
-	return L.length ? pzSection(CH[P.ch].n, `<div class="pz-cp">${L.map((r) => `<div>${pzImg(r.i)}<div class="pz-hd"><b><em>${r.em}</em>${r.b}</b></div><p>${r.t}</p></div>`).join("")}</div>`) : "";
-}
-function pzYuanri() {
-	const n = P.yr.lit.filter(Boolean).length;
-	if (!n) return "";
-	return pzSection("《元日》", `<div class="pz-yr">${YR.poem.map((t, i) => P.yr.lit[i] ? `<p class="on">${t}</p>` : `<p>？？？？？？？<small>${YR.hint[i]}</small></p>`).join("")}</div>`, `${n} / 4 句`);
-}
-function pauseBoard() {
-	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, wp = Object.keys(P.wp), pk = Object.keys(P.ps), none = pzNone;
-	const sks = Object.keys(P.sk).map((k) => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ""}</span>`).join("") + Object.keys(P.up).map((k) => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`).join("");
-	const combos = pzCombos();
-	const other = Object.keys(P.dmg).filter((k) => !P.wp[k] && k !== "couplet").sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => pzBar(WP[k] ? `${WP[k].n}（已换下）` : k === "ult" && zdSrc() || SRC[k] || k, P.dmg[k], sum)).join("");
-	return `<div class="pz">
-<p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? "每日一局" : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
-<div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
-${pzNian()}
-${flagBoard()}
-<p class="pz-line">整局保留</p>
-${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
-${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
-${pzKept()}
-${pzMood()}
-${qualHtml()}${ctlHtml()}${tipHtml()}
-${rivalLine() ? pzSection("隔壁村的狮子", pzNone(rivalLine())) : ""}
-<p class="pz-line">以下整局保留</p>
-${pzRole()}
-${pzZodiac()}
-${pzCouplet(sum)}
-${pzYuanri()}
-${pzSection("宝物", pk.length ? `<div class="pz-ps">${pk.map((k) => `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k).map((t) => `<small>${t}</small>`).join("")}</div>`).join("")}</div>` : none("还没有宝物"), `${pk.length}/${PS_SLOTS}`)}
-${pzStats()}
-${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : none("还没有学到"))}
-<div class="pz-two">${pzSection("连携进度", combos ? `<div class="pz-sy">${combos}</div>` : none("暂时没有相关武器"))}${pzSection("其他伤害", other ? `<div class="pz-oth">${other}</div>` : none("暂时没有"))}</div>
-</div>`;
 }
 
 // src/gallery-data.ts
@@ -32796,6 +32385,245 @@ function lfSkip(force = false) {
 	if (!force && P.lf.t < LANTERN.skipAfter) return true;
 	lfEnd();
 	return true;
+}
+
+// src/door.ts
+var DOOR = {
+	first: .9,
+	n: 5,
+	gap: 25,
+	late: 40,
+	sec: 5,
+	land: .18,
+	rx: 125,
+	ry: 80,
+	up: 30,
+	side: 190,
+	above: 120,
+	below: 240,
+	push: 700,
+	slow: .25,
+	blow: 320
+};
+var SEAL = {
+	wait: 2,
+	sec: 3,
+	fear: 15,
+	touch: FEAR.touch,
+	dist: 240
+};
+var doorNew = () => ({
+	on: null,
+	last: 0,
+	n0: 0,
+	join: 0,
+	want: 0,
+	seal: null,
+	wait: 0
+});
+function festClear() {
+	zdStop();
+	roleStop();
+	godStop();
+	mapStop();
+	w2Stop();
+	const d = P.door;
+	if (d) {
+		d.on = d.seal = null;
+		d.want = d.wait = 0;
+	}
+	if (P.fu) {
+		P.fu.zone = null;
+		P.fu.flip = 0;
+	}
+	if (P.yr) {
+		P.yr.show = null;
+		P.yr.q = [];
+	}
+}
+function doorSide() {
+	const sides = [
+		[P.face || 1, 0],
+		[-(P.face || 1), 0],
+		[0, -1],
+		[0, 1]
+	];
+	let best = sides[0], top = 0;
+	for (const s of sides) {
+		let q = 0;
+		for (const e of E) {
+			if (e.hp <= 0) continue;
+			const dx = e.x - P.x, dy = e.y - P.y, m = Math.hypot(dx, dy) || 1;
+			if (m < 460 && (dx * s[0] + dy * s[1]) / m > .7) q += 1.2 - m / 460;
+		}
+		if (q > top) {
+			top = q;
+			best = s;
+		}
+	}
+	return best;
+}
+function doorDrop() {
+	const d = P.door, [sx, sy] = doorSide(), far = Math.min(DOOR.side, W / 2 - DOOR.rx);
+	d.on = {
+		x: P.x + sx * far,
+		y: P.y + 30 + sy * (sy < 0 ? DOOR.above : DOOR.below),
+		t: 0,
+		hit: false
+	};
+	mapAt(d.on);
+	d.last = T;
+	d.n0 = P.cp.n;
+	d.want = 0;
+	sfx("paper");
+}
+var doorIn = (o, x, y, pad = 0) => ((x - o.x) / (DOOR.rx + pad)) ** 2 + ((y - (o.y - DOOR.up)) / (DOOR.ry + pad)) ** 2;
+function doorBlock(o, dt) {
+	const cy = o.y - DOOR.up;
+	for (const e of E) {
+		if (e.hp <= 0 || e.boss) continue;
+		const q = doorIn(o, e.x, e.y, e.r * .5);
+		if (q >= 1) continue;
+		if (e.el > 2) {
+			e.slow = Math.max(e.slow, DOOR.slow);
+			continue;
+		}
+		let dx = e.x - o.x, dy = e.y - cy;
+		if (!dx && !dy) dy = 1;
+		const out = 1 / Math.sqrt(Math.max(q, .04)) - 1, m = Math.hypot(dx, dy), step = Math.min(m * out, DOOR.push * dt);
+		e.x += dx / m * step;
+		e.y += dy / m * step;
+	}
+}
+function doorStops(b) {
+	const o = P.door.on;
+	return !!o && o.t >= DOOR.land && doorIn(o, b.x, b.y, b.r) < 1;
+}
+function doorBurst(o) {
+	for (const [dx, dy] of [
+		[-100, -20],
+		[100, -20],
+		[-100, -90],
+		[100, -90],
+		[-45, -135],
+		[45, -135]
+	]) spark(o.x + dx, o.y + dy, 9, [
+		RED,
+		RED,
+		"#e8453c",
+		GOLD
+	], 230);
+	near(o.x, o.y - DOOR.up, DOOR.rx + 20, (e) => {
+		if (e.boss || e.el > 2) return;
+		const a = Math.atan2(e.y - (o.y - DOOR.up), e.x - o.x);
+		e.kx += Math.cos(a) * DOOR.blow;
+		e.ky += Math.sin(a) * DOOR.blow;
+	});
+	sfx("paper");
+}
+var sealLeft = () => nianBosses().filter((b) => b.sealAt !== (b.layer || 0));
+function sealPlace() {
+	let best = -1e9, x = 0, y = 0;
+	const gears = P.nian?.g || [];
+	for (let i = 0; i < 12; i++) {
+		const a = ((i + .5) / 12 * 1.2 - .1) * Math.PI, px = P.x + Math.cos(a) * Math.min(SEAL.dist, Math.max(170, W / 2 - 80)), py = P.y + Math.sin(a) * SEAL.dist * .85;
+		let q = 40 * hash(i, P.cp.join + T);
+		for (const o of gears) if (o.st !== "wait") q += Math.min(320, Math.hypot(o.x - px, o.y - py));
+		if (P.map && mapSd(px, py) < 40) q -= 1500;
+		for (const b of BS) q += .8 * Math.min(300, Math.hypot(b.x - px, b.y - py));
+		if (q > best) {
+			best = q;
+			x = px;
+			y = py;
+		}
+	}
+	P.door.seal = mapAt({
+		x,
+		y,
+		t: 0,
+		st: "ready"
+	});
+	sfx("paper");
+}
+function sealFire() {
+	const s = P.door.seal;
+	s.st = "fire";
+	s.t = 0;
+	if (!P.lab) M.seen.sealTip = 1;
+	for (const b of sealLeft()) {
+		b.sealAt = b.layer || 0;
+		if (!(b.flee > 0)) {
+			b.stun = Math.max(b.stun || 0, SEAL.sec);
+			b.st = "walk";
+			b.cd = Math.max(b.cd, 1.2);
+		}
+		say(`春联镇住！恐惧 +${Math.round(fearAdd(b, SEAL.fear))}`, b.x, b.y - b.r - 40, "#ffdf5e", 22);
+	}
+	sfx("cpjoin");
+	sfx("gong");
+}
+function sealStep(d, dt) {
+	const s = d.seal;
+	if (s?.st === "fire") {
+		s.t += dt;
+		if (s.t >= SEAL.sec + .3) d.seal = null;
+		return;
+	}
+	const can = cpPair() && sealLeft().some((b) => !(b.flee > 0));
+	if (!can) {
+		d.seal = null;
+		d.wait = 0;
+		return;
+	}
+	if (!s) {
+		if ((d.wait += dt) < SEAL.wait) return;
+		d.wait = 0;
+		sealPlace();
+		note("空门框来了，走过去贴春联", 28);
+		return;
+	}
+	s.t += dt;
+	const m = Math.hypot(s.x - P.x, s.y - P.y);
+	if (s.t > .35 && m < SEAL.touch) sealFire();
+	else if (s.t > 2.5 && m > FEAR.lost) sealPlace();
+}
+function doorStep(dt) {
+	const d = P.door, c = P.cp;
+	if (d.last > T) d.last = T;
+	if (cpPair()) {
+		if (c.join !== d.join) {
+			d.join = c.join;
+			d.want = DOOR.first;
+		} else if (d.want > 0) {
+			if ((d.want -= dt) <= 0) doorDrop();
+		} else if (!d.on) {
+			const n = c.n - d.n0, since = T - d.last;
+			if (n >= DOOR.n && since >= DOOR.gap || n >= 1 && since >= DOOR.late) doorDrop();
+		}
+	}
+	const o = d.on;
+	if (o) {
+		o.t += dt;
+		if (o.t >= DOOR.land) {
+			if (!o.hit) {
+				o.hit = true;
+				sfx("slap");
+				if (!M.seen.doorTip) {
+					if (!P.lab) M.seen.doorTip = 1;
+					note("春联成对，落下一道门：挡妖怪和子弹，你能穿过去", 24);
+				}
+				P.shake = Math.max(P.shake, .14);
+				spark(o.x - 100, o.y, 10, ["#ffe9a8", RED], 190);
+				spark(o.x + 100, o.y, 10, ["#ffe9a8", RED], 190);
+			}
+			doorBlock(o, dt);
+		}
+		if (o.t >= DOOR.sec) {
+			doorBurst(o);
+			d.on = null;
+		}
+	}
+	sealStep(d, dt);
 }
 
 // src/ice.ts
@@ -36578,103 +36406,6 @@ var tourAll = () => [
 ];
 var tourList = () => tourAll().flatMap(([, L]) => L);
 
-// src/guide-data.ts
-var BUILDS = {
-	fire: {
-		n: "雷火灯笼",
-		wp: [
-			"thunder",
-			"firework",
-			"lantern",
-			"ironI"
-		],
-		evo: { firework: 2 },
-		ps: [
-			"bowl",
-			"dump",
-			"fu",
-			"lock",
-			"clock",
-			"rope"
-		],
-		how: "远处有天雷和窜天猴，近身有灯笼和铁花，没有短板，打年兽也快。拿不准就练这套。"
-	},
-	drum: {
-		n: "敲锣打鼓",
-		wp: [
-			"thunder",
-			"gong",
-			"cracker",
-			"scissors"
-		],
-		ps: [
-			"bowl",
-			"dump",
-			"fu",
-			"gourd",
-			"clock",
-			"shoes"
-		],
-		how: "锣声推开妖怪，剪刀剪断子弹，雷和爆竹负责输出。怕被围住的人用这套最踏实。"
-	},
-	yard: {
-		n: "满院灯火",
-		wp: [
-			"lantern",
-			"ironI",
-			"firework",
-			"censer"
-		],
-		ps: [
-			"bowl",
-			"dump",
-			"lock",
-			"wind",
-			"fu",
-			"clock"
-		],
-		how: "四件武器两两都能连携，烟、火、灯笼搅在一起。要贴着怪群绕圈，让它们踩进烟里。"
-	},
-	candy: {
-		n: "糖里藏炮",
-		wp: [
-			"skewer",
-			"firework",
-			"cracker",
-			"lantern"
-		],
-		ps: [
-			"bowl",
-			"dump",
-			"rope",
-			"clock",
-			"fu",
-			"gourd"
-		],
-		how: "糖葫芦串把小怪串成一串，甩开时又蹦爆竹又炸烟花。怪越多越过瘾。"
-	}
-};
-var buildSyn = (wp) => SY.filter(([a, b]) => wp.includes(a) && wp.includes(b)).map((s) => s[2]);
-var GUIDE_BASIC = () => [
-	["先弄清目标", `撑到 ${clock(BOSS_AT)}，年兽登场，打赢它就过年了。武器会自己打，你只管走位、翻滚和放大招。`],
-	["铜钱就是经验", "妖怪掉的铜钱要走过去捡，捡了才升级。一直躲着不捡，等级上不去，后面会越来越难。"],
-	["开局别光躲", "沿着怪群的外圈绕，边打边捡。头两分钟妖怪不多，正是攒等级的时候，打得顺能到 14 级上下。"],
-	["翻滚用来穿出去", "翻滚那一下不会受伤。别一见妖怪就滚，留着在快被围住时朝空的地方冲。"],
-	["武器怎么进化", `最多带 ${WP_SLOTS} 件武器、${PS_SLOTS} 种宝物。武器升到 ${WP_MAX} 级，再有它的搭档宝物，升级时就会出现进化。搭档是谁，图鉴里写着。`],
-	["两道坎", `3:00 的“夕”和 ${clock(BOSS_AT)} 的年兽。“夕”来之前先把血补满，大招和翻滚都留好。`],
-	["看推荐标记", "升级、请神明、贴春联时，带“推荐”的是高手会选的。想自己琢磨，可以在操作设置里关掉。"]
-];
-var GUIDE_PRO = () => [
-	["聚宝盆趁早拿", "捡得远、经验多，越早拿越赚。实测把它往后放，到 10 分钟会少十来级。"],
-	["别死守两把武器", "前期看到好武器就补上，四件都升起来，比只冲两件等级更高。宝物留好格子给搭档。"],
-	["连锁和多一发", "“连锁”和“多一发”对好几件武器都有用，见到就拿。换一批也别省，三张都一般就换。"],
-	["采青要站满", "采青得在圈里站满 8 秒，给两次强化。先清掉附近的妖怪，再进去站着。"],
-	["求签怎么选", `每局 ${LOT.at.map(clock).join("、")} 各求一次。提前留点铜钱，抽到下下签就换，第一次 ${LOT.cost} 铜钱。`],
-	["大招什么时候放", "妖怪挤成一堆、两只精英一起来、或者快没血又被围住时放。攒满了别一直捏着，打年兽时一好就用。"],
-	["打年兽靠吓", `去碰红灯笼、铜锣和鞭炮，离年兽越近吓得越狠，吓满 ${FEAR.layers} 次它就跑。比硬打平均快一分钟左右。`],
-	["噩梦看手气", "噩梦的后半夜会随机来事。起妖风、妖怪撒疯时先保命，别贪铜钱；来了好事就趁机多打。"]
-];
-
 // src/lab.ts
 var labBosses = [
 	["xi", "夕"],
@@ -37706,6 +37437,171 @@ $("labbtn").onclick = (e) => {
 	if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
 };
 
+// src/flag.ts
+var FLAG = {
+	money: [
+		40,
+		80,
+		150
+	],
+	rolls: 60,
+	eat: 12,
+	cai: 3,
+	hp: .8
+};
+var FLAG_LV = [
+	"好办",
+	"有点难",
+	"硬气"
+];
+var FLAG_CAI_LAST = 9;
+function flagCaiLeft() {
+	let n = OB.filter((o) => o.k === "cai" && !o.done).length;
+	for (let i = P.fo; i < FLAG_CAI_LAST; i++) if (P.bag[i % P.bag.length] === "cai") n++;
+	return n;
+}
+var flagGods = () => P.gods?.length || 0;
+var FLAGS = {
+	reach: {
+		n: "撑到年兽现身",
+		lv: 0,
+		ok: () => T >= BOSS_AT,
+		down: "年兽还在路上，flag 先倒了。"
+	},
+	rolls: {
+		n: `一局翻 ${FLAG.rolls} 个跟头`,
+		lv: 0,
+		prog: () => `跟头 ${Math.min(P.rolls, FLAG.rolls)} / ${FLAG.rolls}`,
+		ok: () => P.rolls >= FLAG.rolls,
+		down: "跟头没翻够，flag 自己打了个滚。"
+	},
+	eat: {
+		n: `一局吃 ${FLAG.eat} 份好吃的`,
+		lv: 0,
+		prog: () => `吃了 ${Math.min(P.eat || 0, FLAG.eat)} / ${FLAG.eat}`,
+		ok: () => (P.eat || 0) >= FLAG.eat,
+		down: "没吃够，flag 饿倒了。"
+	},
+	cai: {
+		n: `一局采青 ${FLAG.cai} 次`,
+		lv: 1,
+		prog: () => `采青 ${Math.min(P.cai, FLAG.cai)} / ${FLAG.cai}`,
+		ok: () => P.cai >= FLAG.cai,
+		bad: () => !P.won && P.cai + flagCaiLeft() < FLAG.cai ? "剩下的青不够采了" : "",
+		down: "青菜还挂在那儿，flag 先蔫了。"
+	},
+	healthy: {
+		n: `通关时血量还有 ${Math.round(FLAG.hp * 100)}% 以上`,
+		lv: 1,
+		win: true,
+		prog: () => `现在血量 ${Math.max(0, Math.floor(P.hp / P.mhp * 100))}%`,
+		ok: () => P.hp >= P.mhp * FLAG.hp,
+		down: "说好的满面红光，flag 脸都白了。"
+	},
+	nogod: {
+		n: "一位神明都不请，通关",
+		lv: 1,
+		win: true,
+		ok: () => !flagGods(),
+		bad: () => flagGods() ? "已经请过神明了" : "",
+		down: "说好靠自己的，flag 上香去了。"
+	},
+	one: {
+		n: "只带一件武器通关",
+		lv: 2,
+		win: true,
+		ok: () => P.maxW <= 1,
+		bad: () => P.maxW > 1 ? "手上已经不止一件武器了" : "",
+		down: "说好一招鲜的，flag 挑花了眼。"
+	},
+	noroll: {
+		n: "全程不翻滚，通关",
+		lv: 2,
+		win: true,
+		ok: () => !P.rolls,
+		bad: () => P.rolls ? "已经翻过跟头了" : "",
+		down: "脚比嘴快，flag 跟着翻过去了。"
+	}
+};
+var flagValid = (k) => Object.hasOwn(FLAGS, k || "");
+var flagBonus = (k, coin) => Math.round(FLAG.money[FLAGS[k].lv] * coin);
+var flagUnlocked = () => !!(Object.keys(M.best || {}).length || M.day?.d);
+var flagChosen = () => flagUnlocked() && flagValid(M.flag) ? M.flag : "";
+function flagBegin(daily) {
+	P.flag = daily ? "" : flagChosen();
+	if (P.flag !== "cai") return;
+	const at = [
+		7,
+		4,
+		1,
+		6,
+		3,
+		0
+	];
+	let n = P.bag.slice(0, FLAG_CAI_LAST).filter((k) => k === "cai").length;
+	for (const i of at) if (n < FLAG.cai && P.bag[i] !== "market" && P.bag[i] !== "cai") P.bag[i] = "cai", n++;
+}
+function flagSettle(win) {
+	const k = P.flag;
+	if (!k || P.flagRes === "ok") return;
+	const f = FLAGS[k];
+	if (f.win) {
+		if (P.flagRes) return;
+		if (win) P.flagRes = f.ok() ? "ok" : "no";
+		else if (!P.won) P.flagRes = "no";
+	} else if (f.ok()) P.flagRes = "ok";
+	if (P.flagRes === "ok") {
+		P.flagGot = flagBonus(k, P.df.coin);
+		M.money += P.flagGot;
+	}
+}
+function flagState() {
+	const f = FLAGS[P.flag];
+	if (P.flagRes === "ok") return {
+		s: "ok",
+		why: "做到了"
+	};
+	if (P.flagRes === "no") return {
+		s: "no",
+		why: "已经倒了"
+	};
+	const bad = f.bad?.();
+	if (bad) return {
+		s: "no",
+		why: bad
+	};
+	if (!f.win && f.ok()) return {
+		s: "ok",
+		why: "做到了"
+	};
+	return {
+		s: "open",
+		why: [f.prog?.(), f.win ? "通关时见分晓" : ""].filter(Boolean).join("，") || "还在路上"
+	};
+}
+function flagBoard() {
+	if (!P.flag) return "";
+	const st = flagState(), money = flagBonus(P.flag, P.df.coin), tail = st.s === "ok" ? `结算时多拿 ${money} 压岁钱` : st.s === "no" ? "倒了也不扣钱" : `做到了多拿 ${money} 压岁钱`;
+	return `<section class="flag-pz ${st.s}"><h2>立的 flag</h2><p><b>${FLAGS[P.flag].n}</b></p><p>${st.why}。${tail}</p></section>`;
+}
+function flagRow(more = false) {
+	if (!P.flag) return [];
+	const f = FLAGS[P.flag];
+	if (P.flagRes === "ok") return [["目标", `${f.n}：做到了，多拿 ${P.flagGot} 压岁钱`]];
+	if (more && !P.flagRes && P.won && !f.win) return [["目标", `${f.n}：还差一点，接着守岁还能补上`]];
+	return [["目标", `flag 倒了：${f.down}`]];
+}
+var flagEntry = (open) => flagUnlocked() ? [[
+	flagChosen() ? "flag 已立" : "立个 flag",
+	open,
+	1
+]] : [];
+var flagLead = () => P.flag ? `立了 flag：${FLAGS[P.flag].n}` : "";
+var flagPage = (coin) => {
+	const item = (k, name, sub, pay) => `<button type="button" data-flag="${k}" class="${flagChosen() === k ? "on" : ""}"><b>${name}</b><span>${sub}</span><em>${pay}</em></button>`;
+	return `<div class="lst flag-lst">${item("", "这局不立", "轻轻松松守个岁", "")}${Object.entries(FLAGS).map(([k, f]) => item(k, f.n, FLAG_LV[f.lv], `+${flagBonus(k, coin)}`)).join("")}</div>`;
+};
+
 // src/card.ts
 var CARD = {
 	hp: 1.1,
@@ -37900,6 +37796,7 @@ var SV_READ = {
 			d: o.d
 		})) } : undefined;
 	},
+	yh: (v) => yhNorm(v),
 	cuts: (v) => {
 		const c = svList(v, 20).filter((s) => cutUnpack(s));
 		return c.length ? c : undefined;
@@ -38052,7 +37949,7 @@ var gdTab = "basic";
 var gdTips = (l) => `<ol class="gd-tips">${l.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("")}</ol>`;
 var gdBuilds = () => `<p class="gd-note">四套都让自动玩家在噩梦里打过，胜率差不多，挑顺手的就行。武器和宝物每局随机出现，凑不齐很正常，缺哪件就用带“推荐”的顶上。</p>${Object.entries(BUILDS).map(([k, b]) => {
 	const evo = (w) => b.evo?.[w] || 1, syn = buildSyn(b.wp);
-	return `<section class="gd-build"><h2>${b.n}</h2><div class="gd-wp">${b.wp.map((w) => `<div><img alt="" src="${icon(evo(w) === 2 ? WP[w].k2 : w)}"><b>${WP[w].n}</b><small>进化 ${evoName(w, evo(w))}</small><small>搭档 ${PS[WP[w].pair].n}</small></div>`).join("")}</div><p><b>宝物</b>${b.ps.map((p) => PS[p].n).join("、")}</p><p><b>连携</b>${syn.join("、")}</p><p>${b.how}</p><div class="lab-presets"><button type="button" data-gd="lab" data-k="${k}">去练功房试试</button></div></section>`;
+	return `<section class="gd-build"><h2>${b.n}</h2><div class="gd-wp">${b.wp.map((w) => `<div><img alt="" src="${icon(evo(w) === 2 ? WP[w].k2 : w)}"><b>${WP[w].n}</b><small>进化 ${evoName(w, evo(w))}</small><small>搭档 ${PS[WP[w].pair].n}</small></div>`).join("")}</div><p><b>宝物</b>${b.ps.map((p) => PS[p].n).join("、")}</p><p><b>连携</b>${syn.join("、")}</p><p>${b.how}</p><div class="lab-presets"><button type="button" data-gd="lab" data-k="${k}">去练功房试试</button>${yhOpen() ? `<button type="button" data-gd="yh" data-k="${k}">抄进年货单</button>` : ""}</div></section>`;
 }).join("")}`;
 function guidePage() {
 	panel("攻略", "", {
@@ -38065,6 +37962,9 @@ function guideDo(a, k) {
 	if (a === "tab") {
 		gdTab = k;
 		guidePage();
+	} else if (a === "yh") {
+		menu("yh");
+		yhDo("build", k);
 	} else if (a === "lab") {
 		labSetup();
 		labDo("preset", k);
@@ -38193,6 +38093,16 @@ function menu(pg = "main") {
 						more: 1
 					}
 				],
+				...yhOpen() ? [[
+					"年货单",
+					() => menu("yh"),
+					1,
+					{
+						i: "bowl",
+						more: 1,
+						s: yhNow() ? "带着" : ""
+					}
+				]] : [],
 				[
 					"成就",
 					() => menu("ach"),
@@ -38271,6 +38181,7 @@ function menu(pg = "main") {
 		acts: [["返回", () => menu()]]
 	});
 	if (pg === "guide") guidePage();
+	if (pg === "yh") yhPage();
 	if (pg === "card") cardPage();
 	if (pg === "save") svPage();
 	if (pg === "dex" || pg === "ach") {
@@ -38297,7 +38208,7 @@ $("menu").onclick = (e) => {
 	const b = e.target.closest("button");
 	if (!b || b.disabled) return;
 	const d = b.dataset;
-	if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.tip !== undefined) return;
+	if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.yh || d.tip !== undefined) return;
 	if (galClick(b) || tiClick(d)) return;
 	tiMark(d);
 	if (d.copy) {
@@ -38358,6 +38269,327 @@ $("opts").onclick = (e) => {
 	const b = e.target.closest(".opt");
 	if (b) take(+b.dataset.i);
 };
+
+// src/shoplist.ts
+var YH_N = [
+	"单子一",
+	"单子二",
+	"单子三"
+];
+var yhOpen = () => zdOpen();
+var yhData = () => M.yh ||= {
+	on: 0,
+	l: []
+};
+function yhNorm(v) {
+	const l = (Array.isArray(v?.l) ? v.l : []).slice(0, YH_N.length).map((q) => {
+		const pick = (a, tb, n) => [...new Set((Array.isArray(a) ? a : []).filter((k) => typeof k === "string" && Object.hasOwn(tb, k)))].slice(0, n), w = pick(q?.w, WP, WP_SLOTS), pair = w.map((k) => WP[k].pair);
+		return {
+			w,
+			x: pick(q?.x, PS, PS_SLOTS).filter((k) => !pair.includes(k)).slice(0, PS_SLOTS - w.length)
+		};
+	});
+	const on = Number.isInteger(v?.on) && v.on > 0 && v.on <= YH_N.length ? v.on : 0;
+	return l.length || on ? {
+		on,
+		l
+	} : undefined;
+}
+var yhAt = (i) => yhData().l[i - 1] || {
+	w: [],
+	x: []
+};
+var yhPs = (q) => [...q.w.map((k) => WP[k].pair), ...q.x];
+function yhNow() {
+	if (!M.yh?.on) return null;
+	const q = yhAt(M.yh.on);
+	return q.w.length || q.x.length ? q : null;
+}
+var YH_ASK = [
+	"升级了",
+	"选起手武器",
+	"换成哪一件？"
+];
+function yhMark(title, o) {
+	const q = YH_ASK.includes(title) ? yhNow() : null;
+	if (!q) return false;
+	return q.w.some((k) => o.k === k || o.evo && o.k === WP[k].k2) || yhPs(q).includes(o.k);
+}
+var yhSeg = () => `<div class="seg" role="group" aria-label="带哪张年货单">${["不带", ...YH_N].map((n, i) => `<button type="button" data-yh="on" data-k="${i}" class="${(M.yh?.on || 0) === i ? "on" : ""}">${n}</button>`).join("")}</div>`;
+var yhCell = (a, k, n, on, sub, off = false) => `<button type="button" data-yh="${a}" data-k="${k}" class="${on ? "on" : ""}" aria-pressed="${on}" ${off ? "disabled" : ""}><img alt="" src="${icon(k)}"><b>${n}</b><small>${sub}</small></button>`;
+function yhEdit() {
+	const q = yhAt(M.yh.on), pair = q.w.map((k) => WP[k].pair), ps = yhPs(q), syn = buildSyn(q.w);
+	return `<p class="gd-note">套一套现成的，还能再改：</p><div class="lab-presets">${Object.entries(BUILDS).map(([k, b]) => `<button type="button" data-yh="build" data-k="${k}">${b.n}</button>`).join("")}<button type="button" data-yh="clear" data-k="">清空</button></div>
+<h2>武器 <small>${q.w.length}/${WP_SLOTS}</small></h2><div class="yh-g">${Object.keys(WP).map((k) => {
+		const on = q.w.includes(k);
+		return yhCell("wp", k, WP[k].n, on, WP[k].cost && !M.wp[k] ? "还没解锁" : `搭档 ${PS[WP[k].pair].n}`, !on && q.w.length >= WP_SLOTS);
+	}).join("")}</div>
+<p class="gd-note">${syn.length ? `能凑出连携：${syn.join("、")}` : "选两件能搭的武器，这里会写出连携"}</p>
+<h2>宝物 <small>${ps.length}/${PS_SLOTS}</small></h2><div class="yh-g">${Object.keys(PS).map((k) => {
+		const by = q.w.find((w) => WP[w].pair === k), on = ps.includes(k);
+		return yhCell("ps", k, PS[k].n, on, by ? `配${WP[by].n}` : on ? "自己挑的" : "", !!by || !on && ps.length >= PS_SLOTS);
+	}).join("")}</div>${pair.length ? "<p class=\"gd-note\">武器的搭档宝物会自动填上，剩下的格子自己挑。</p>" : ""}`;
+}
+function yhPage() {
+	yhData();
+	panel("年货单", "列好想凑的，进院子对着选。只做记号，不影响东西怎么出现", {
+		html: `<div class="gd yh">${yhSeg()}${M.yh.on ? yhEdit() : "<p class=\"gd-note\">现在没带单子。选一张就能列，选了哪张就带哪张。</p>"}</div>`,
+		back: () => menu(),
+		acts: [["返回", () => menu()]]
+	});
+}
+function yhBoard() {
+	if (!M.yh?.l.some((q) => q && (q.w.length || q.x.length))) return "";
+	const q = yhNow(), cell = (k, n, L, full) => `<span class="${L ? "got" : full ? "no" : ""}"><img alt="" src="${icon(k)}">${n} ${L ? L + " 级" : full ? "没格子了" : "还没有"}</span>`, wf = Object.keys(P.wp).length >= WP_SLOTS, pf = Object.keys(P.ps).length >= PS_SLOTS;
+	return `${yhSeg()}${q ? `<div class="yh-now">${q.w.map((k) => cell(k, WP[k].n, P.wp[k] || 0, wf)).join("")}${yhPs(q).map((k) => cell(k, PS[k].n, P.ps[k] || 0, pf)).join("")}</div>` : `<p class="pz-none">${M.yh.on ? "这张还是空的" : "这局没带单子"}</p>`}`;
+}
+function yhCopy(k) {
+	const d = yhData(), b = BUILDS[k];
+	if (!d.on) d.on = 1;
+	while (d.l.length < d.on) d.l.push({
+		w: [],
+		x: []
+	});
+	const pair = b.wp.map((w) => WP[w].pair);
+	d.l[d.on - 1] = {
+		w: [...b.wp],
+		x: b.ps.filter((p) => !pair.includes(p))
+	};
+}
+function yhDo(a, k) {
+	const d = yhData(), inGame = !!$("menu").querySelector(".pz");
+	if (a === "on") d.on = +k;
+	else if (a === "build") yhCopy(k);
+	else {
+		if (!d.on) return;
+		while (d.l.length < d.on) d.l.push({
+			w: [],
+			x: []
+		});
+		const q = d.l[d.on - 1];
+		if (a === "clear") q.w = q.x = [];
+		if (a === "wp") {
+			if (q.w.includes(k)) q.w = q.w.filter((w) => w !== k);
+			else if (q.w.length < WP_SLOTS) {
+				q.w = [...q.w, k];
+				q.x = q.x.filter((p) => p !== WP[k].pair).slice(0, PS_SLOTS - q.w.length);
+			}
+		}
+		if (a === "ps") {
+			if (q.x.includes(k)) q.x = q.x.filter((p) => p !== k);
+			else if (!yhPs(q).includes(k) && yhPs(q).length < PS_SLOTS) q.x = [...q.x, k];
+		}
+	}
+	savePart("yh");
+	const el = $("panel"), m = $("menu"), y = [el.scrollTop, m.scrollTop];
+	if (inGame) m.innerHTML = pauseBoard();
+	else yhPage();
+	[el.scrollTop, m.scrollTop] = y;
+}
+$("menu").addEventListener("click", (e) => {
+	const b = e?.target?.closest?.("button"), d = b?.dataset;
+	if (d?.yh && !b.disabled) yhDo(d.yh, d.k);
+});
+
+// src/pause-board.ts
+function pzProbe(ps = {}, bfs = {}) {
+	const old = P;
+	setP({
+		ch: old.ch,
+		mhp: old.mhp,
+		ps,
+		bf: bfs,
+		up: {},
+		mu: {},
+		sk: {},
+		rage: 1
+	});
+	try {
+		return {
+			pw: pw(),
+			speed: speed(),
+			cdr: cdr(),
+			area: area(),
+			luck: luck(),
+			crit: crit(),
+			armor: armor(),
+			roll: rollCd(),
+			ult: ultRate(),
+			regen: regen(),
+			pick: pickMul(),
+			xp: xpMul()
+		};
+	} finally {
+		setP(old);
+	}
+}
+var pzImg = (k) => `<img alt="" src="${icon(k)}">`;
+var pzNum = (n) => n >= 1e4 ? (n / 1e4).toFixed(1) + " 万" : Math.round(n).toLocaleString();
+var pzSign = (x) => (Math.round(x * 100) > 0 ? "+" : "") + pct(x);
+var pzPips = (n, max) => `<span class="pz-pips" aria-label="${n} / ${max} 级">${Array.from({ length: max }, (_, i) => `<i${i < n ? " class=\"f\"" : ""}></i>`).join("")}</span>`;
+var pzBar = (label, d, sum) => `<div class="pz-bar"><i style="width:${d / sum * 100}%"></i><span><span>${label} ${pzNum(d)}</span><span>${pct(d / sum)}</span></span></div>`;
+var pzChip = (icn, name, text, cls = "", left = 1) => `<div class="pz-chip ${cls}"><span class="pz-ring" style="--p:${Math.min(1, left) * 100}%"><i>${pzImg(icn)}</i></span><span><b>${name}</b>${text}</span></div>`;
+var pzNone = (t) => `<p class="pz-none">${t}</p>`;
+var pzSection = (title, body, extra = "") => `<section><h2>${title}${extra ? ` <small>${extra}</small>` : ""}</h2>${body}</section>`;
+function pzBuffText(k) {
+	const a = pzProbe(), b = pzProbe({}, { [k]: 1 });
+	return {
+		laba: () => `每秒回血 ${(b.regen - a.regen).toFixed(1)}`,
+		candy: () => `移速 ${pzSign(b.speed / a.speed - 1)}`,
+		wine: () => `伤害 ${pzSign(b.pw / a.pw - 1)}，走路打晃`,
+		cake: () => "身边的妖怪走不快",
+		gold: () => endGoldOk() ? "无敌" : "死斗里已失效",
+		mirror: () => "子弹弹回去",
+		mist: () => "妖怪找不到你",
+		shengshang: () => `伤害 ×${+(b.pw / a.pw).toFixed(2)}`,
+		zuzong: () => `受伤 ${pzSign(b.armor / a.armor - 1)}，经验 ${pzSign(b.xp / a.xp - 1)}，好运`
+	}[k]();
+}
+function pzTimed() {
+	const out = [];
+	const add = (icn, name, left, total, text, bad) => out.push(pzChip(icn, `${name} ${Math.ceil(left)} 秒`, text, bad ? "time bad" : "time", left / total));
+	for (const k in P.bf) if (P.bf[k] > 0) add(k, BUFF[k], P.bf[k], DUR[k], pzBuffText(k));
+	for (const [k, n, t, l] of godLeft()) add(k, n, t, l, "还在帮你");
+	if (P.clone) add("laotian", "分身", P.clone.t, DUR.clone, "陪你一起打");
+	for (const [k, icn, name, text] of [[
+		"villager",
+		"crowd",
+		"街坊",
+		"围着你放鞭炮"
+	], [
+		"guard",
+		"huang",
+		"官兵",
+		"护驾杀敌"
+	]]) {
+		const a = AL.filter((q) => q.k === k);
+		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
+	}
+	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，刹不住脚", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
+	const om = omenLeft();
+	if (om && P.om.k !== "empty") add(om[0].icon, om[0].n, om[1], OMEN.sec, om[0].d, om[0].bad);
+	const lot = lotLeft();
+	if (lot) add(...lot);
+	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
+	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
+}
+function pzKept() {
+	const use = (P.sh ? pzChip("shield", `护盾 ${P.sh} 层`, !P.dm ? "挡一次少一层，不会过期" : endShieldOk() ? `死斗满 ${END_CFG.dm.shieldUntil / 60} 分钟后失效` : "死斗里已失效") : "") + (P.rev ? pzChip("mazu", `妈祖渡海 ${P.rev} 次`, "倒下时复活，回复一半生命") : "") + (godKeep("yanwang") ? pzChip("yanwang", `阎王宽限 ${godKeep("yanwang")} 次`, "倒下时限时打够妖怪就还阳") : "") + (P.sweet ? pzChip("tanggua", "灶王爷的好话", `下个 Boss 血少 ${pct(ACCT.sweet)}`) : ""), run = [
+		P.rage > 1 && `伤害 ×${P.rage.toFixed(2)}`,
+		P.fast > 1 && `妖怪加速 ${pct(P.fast - 1)}`,
+		P.cut && `生命上限扣了 ${Math.round(P.cut)}`
+	].filter(Boolean);
+	return (use ? pzSection("用掉才没", `<div class="pz-chips">${use}</div>`) : "") + (run.length ? pzSection("赌局", `<div class="pz-chips">${pzChip("curse", "整局有效", run.join("，"), "run")}</div>`) : "");
+}
+function pzWeapon(k, sum) {
+	const L = P.wp[k], w = WP[k], ev = P.evo[k], pair = PS[w.pair].n, lack = WP_MAX - L;
+	let text, ok = false;
+	const to = `「${w.ev}」${w.ev2 ? `或「${w.ev2}」` : ""}`;
+	if (ev) text = evoDesc(k, ev);
+	else if (P.ps[w.pair]) {
+		ok = !lack;
+		text = lack ? `「${pair}」已有，再升 ${lack} 级可进化` : `下次升级可进化成${to}`;
+	} else if (Object.keys(P.ps).length >= PS_SLOTS) text = `宝物已满，这局配不到「${pair}」`;
+	else text = `进化还缺「${pair}」` + (lack ? `和 ${lack} 级` : "");
+	return `<div class="pz-w${ev ? " evo" : ""}">${pzImg(k)}<div class="pz-hd"><b>${ev ? evoName(k, ev) : w.n}</b>${ev ? "<b>已进化</b>" : pzPips(L, WP_MAX)}</div><p${ok ? " class=\"ok\"" : ""}>${text}</p>${pzBar("本局伤害", P.dmg[k] || 0, sum)}</div>`;
+}
+function pzTreasureText(k) {
+	const L = P.ps[k], a = pzProbe(), b = pzProbe({ [k]: L });
+	return {
+		fu: () => [`伤害 ${pzSign(b.pw / a.pw - 1)}`],
+		shoes: () => [`移速 ${pzSign(b.speed / a.speed - 1)}`],
+		clock: () => [`武器冷却 ${pzSign(b.cdr / a.cdr - 1)}`],
+		gourd: () => [`范围 ${pzSign(b.area / a.area - 1)}`],
+		dump: () => [`生命 +${DUMP_HP * L}`, `回血 ${(b.regen - a.regen).toFixed(1)}/秒`],
+		bowl: () => [`拾取 ${pzSign(b.pick / a.pick - 1)}`, `经验 ${pzSign(b.xp / a.xp - 1)}`],
+		lock: () => [`受伤 ${pzSign(b.armor / a.armor - 1)}`],
+		wind: () => [`翻滚冷却 ${pzSign(b.roll / a.roll - 1)}`, `大招 ${pzSign(b.ult / a.ult - 1)}`],
+		rope: () => [`幸运 ${pzSign(b.luck - a.luck)}`, `暴击 ${pzSign(b.crit - a.crit)}`]
+	}[k]();
+}
+function pzStats() {
+	const cell = (name, v, d) => `<div class="${d > .001 ? "up" : d < -.001 ? "dn" : ""}"><b>${v}</b>${name}</div>`, base = pzProbe(), sp = speed() / 160 - 1, cut = 1 - armor();
+	return `<section class="pz-st" aria-label="当前属性">${cell("伤害", "×" + +pw().toFixed(2), pw() - 1) + cell("移速", pzSign(sp), sp) + cell("暴击率", pct(crit()), crit() - base.crit) + cell("减伤", pct(cut), cut) + cell(`翻滚 · ${rollCd().toFixed(1)} 秒`, `${maxChg()} 次`, maxChg() - 1) + cell("幸运", pzSign(luck() - 1), luck() - 1)}</section>`;
+}
+function pzCombos() {
+	return SY.map((s, i) => ({
+		s,
+		on: syn(i),
+		a: Math.min(P.wp[s[0]] || 0, 3),
+		b: Math.min(P.wp[s[1]] || 0, 3)
+	})).filter((c) => P.wp[c.s[0]] || P.wp[c.s[1]]).sort((x, y) => Number(y.on) - Number(x.on) || y.a + y.b - (x.a + x.b)).map(({ s, on, a, b }) => `<div><p><b>${s[2]}</b>${on ? "<em>已触发</em>" : ""}</p>${WP[s[0]].n} ${a}/3 + ${WP[s[1]].n} ${b}/3<small>${s[3]}</small></div>`).join("");
+}
+function pzMood() {
+	const cur = Math.max(0, Math.min(MOOD.max, Math.floor(P.mood))), full = P.moodOn || P.mood >= MOOD.max, hit = MOOD.hitRest > 0 ? `挨打后 ${MOOD.hitRest} 秒内，击退小怪不涨年味（精英和 Boss 照常）。` : "";
+	return `<section class="pz-mood">
+<h2>年味 <small>${cur} / ${MOOD.max}</small></h2>
+<div class="pz-hp pz-moodbar" role="img" aria-label="年味 ${cur} / ${MOOD.max}"><i style="width:${cur / MOOD.max * 100}%"></i><span>${full ? "已满，灯火通明" : `现在 ${cur} / ${MOOD.max}`}</span></div>
+<p><b>满了：</b>全院亮灯、放烟花，灯火一直亮着；年兽在场会害怕 ${MOOD.scareT} 秒（移速 ×${MOOD.scareSp}，受到的伤害 ×${MOOD.scareHurt}）。</p>
+<p><b>怎么涨：</b>击退小怪每只 +${MOOD.kill}，越往后越少（${MOOD.killT} 秒时只有一半）；精英 +${MOOD.elite}，Boss +${MOOD.boss}；采青 +${MOOD.cai}，猜对灯谜 +${MOOD.riddle}。Boss 登场吼一声掉 ${MOOD.roar}（满格迎来年兽不掉）。</p>
+${hit ? `<p><b>注意：</b>${hit}</p>` : ""}
+</section>`;
+}
+function pzNian() {
+	const b = nianBosses()[0];
+	if (!b) return "";
+	return `<section class="pz-mood">
+<h2>怎么赶跑年兽 <small>已撕 ${b.layer || 0} / ${FEAR.layers} 层</small></h2>
+<p><b>恐惧 ${Math.floor(b.fear || 0)}%：</b>涨满就撕掉一层纸，撕满 ${FEAR.layers} 层它就逃跑。把血打空也算赢。</p>
+<p><b>怎么涨：</b>碰一下红灯笼 +${FEAR.lamp}、铜锣 +${FEAR.gong}、鞭炮 +${FEAR.crack}，哪个都行，离年兽越近涨得越多，用完 ${FEAR.back} 秒后再冒出来。醒狮吼 +${FEAR.ult}；灯笼、爆竹、铜锣这三样武器打中它也会涨一点。</p>
+<p><b>加成：</b>年味越足涨得越快，最多多 ${Math.round(FEAR.mood * 100)}%。</p>
+${cpPair() ? `<p><b>春联也能镇它：</b>院里会多一个空门框，走过去贴上，定住年兽 ${SEAL.sec} 秒，恐惧 +${SEAL.fear}。每撕一层可以再用一次。</p>` : ""}
+</section>`;
+}
+function pzCouplet(sum) {
+	const c = P.cp;
+	if (!c.u) return pzSection("春联", pzNone("还没有。捡到飘来的红纸就能贴：上联决定什么时候触发，下联决定触发什么"));
+	const row = (icn, what, name, pips, text, more = "") => `<div>${pzImg(icn)}<div class="pz-hd"><b><em>${what}</em>${name}</b>${pips}</div><p>${text}${more ? `<small>${more}</small>` : ""}</p></div>`, five = CP_B.five.every;
+	return pzSection("春联", `<div class="pz-cp">${row("cp_u_" + c.u, "上联", CP_U[c.u].s, pzPips(c.ul, CPS.max), cpTextU(), cpPair() ? cpLeft() : "还缺一条下联") + (c.l ? row("cp_l_" + c.l, "下联", CP_L[c.l].s, pzPips(c.ll, CPS.max), cpTextL(c.l, c.ll, ...cpMul()), c.b === "five" ? `再触发 ${five - c.n % five} 次是大号：${cpTextL(c.l, c.ll, ...cpMul(true))}` : c.b === "twice" ? "每次触发放两次" : "") : "") + (c.b ? row("cp_" + c.b, "横批", CP_B[c.b].s, "", CP_B[c.b].d()) : "")}${P.dmg.couplet ? pzBar("本局伤害", P.dmg.couplet, sum) : ""}</div>${cpPair() ? `<p class="pz-none">门框：凑齐时在身边落一道，之后隔 ${DOOR.gap} 秒且又触发 ${DOOR.n} 次，或者隔 ${DOOR.late} 秒且又触发过，就再落一道。立 ${DOOR.sec} 秒，挡住小怪和子弹，精英变慢，你能自由穿过。</p>` : ""}`, cpPair() ? `已触发 ${c.n} 次` : "");
+}
+function pzZodiac() {
+	const z = P.zo;
+	if (!z.k) return "";
+	const o = ZOO[z.k];
+	return pzSection("生肖", `<div class="pz-cp"><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>${o.n}</em>${o.s}</b>${pzPips(z.lv, ZD.max)}</div><p>大招先放醒狮吼，再接这一招：${o.d(z.lv)}。<small>每次最多打掉每只 Boss ${+(ZD.cap * 100).toFixed(1)}% 的血，醒狮吼另算；招没放完时，击退妖怪攒大招只算 ${pct(ZD.busy)}</small></p></div><div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>平时</em>一直有效</b></div><p>${o.p()}</p></div>${z.lv < ZD.max ? `<div>${pzImg(zdIcon(z.k))}<div class="pz-hd"><b><em>下一级</em>升级时偶尔能抽到</b></div><p>${o.up[z.lv]()}</p></div>` : ""}</div>`, `已强化 ${z.lv}/${ZD.max}`);
+}
+function pzRole() {
+	const L = roleRows();
+	return L.length ? pzSection(CH[P.ch].n, `<div class="pz-cp">${L.map((r) => `<div>${pzImg(r.i)}<div class="pz-hd"><b><em>${r.em}</em>${r.b}</b></div><p>${r.t}</p></div>`).join("")}</div>`) : "";
+}
+function pzYuanri() {
+	const n = P.yr.lit.filter(Boolean).length;
+	if (!n) return "";
+	return pzSection("《元日》", `<div class="pz-yr">${YR.poem.map((t, i) => P.yr.lit[i] ? `<p class="on">${t}</p>` : `<p>？？？？？？？<small>${YR.hint[i]}</small></p>`).join("")}</div>`, `${n} / 4 句`);
+}
+function pauseBoard() {
+	const sum = Object.values(P.dmg).reduce((a, b) => a + b, 0) || 1, wp = Object.keys(P.wp), pk = Object.keys(P.ps), none = pzNone;
+	const sks = Object.keys(P.sk).map((k) => `<span>${pzImg(k)}${SK[k].n}${SK[k].m > 1 ? ` ${P.sk[k]}/${SK[k].m}` : ""}</span>`).join("") + Object.keys(P.up).map((k) => `<span>${pzImg(k)}${UP[k].n} ×${P.up[k]}</span>`).join("");
+	const combos = pzCombos();
+	const other = Object.keys(P.dmg).filter((k) => !P.wp[k] && k !== "couplet").sort((a, b) => P.dmg[b] - P.dmg[a]).map((k) => pzBar(WP[k] ? `${WP[k].n}（已换下）` : k === "ult" && zdSrc() || SRC[k] || k, P.dmg[k], sum)).join("");
+	return `<div class="pz">
+<p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? "每日一局" : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
+<div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${pzNian()}
+${flagBoard()}
+<p class="pz-line">整局保留</p>
+${pzSection("武器", wp.length ? `<div class="pz-ws">${wp.map((k) => pzWeapon(k, sum)).join("")}</div>` : none("还没有武器"), `${wp.length}/${WP_SLOTS}`)}
+${yhBoard() ? pzSection("年货单", yhBoard(), "只做记号") : ""}
+${pzSection("限时效果", pzTimed(), "倒计时走完就没")}
+${pzKept()}
+${pzMood()}
+${qualHtml()}${ctlHtml()}${tipHtml()}
+${rivalLine() ? pzSection("隔壁村的狮子", pzNone(rivalLine())) : ""}
+<p class="pz-line">以下整局保留</p>
+${pzRole()}
+${pzZodiac()}
+${pzCouplet(sum)}
+${pzYuanri()}
+${pzSection("宝物", pk.length ? `<div class="pz-ps">${pk.map((k) => `<div>${pzImg(k)}<b>${PS[k].n}</b>${pzPips(P.ps[k], PS_MAX)}${pzTreasureText(k).map((t) => `<small>${t}</small>`).join("")}</div>`).join("")}</div>` : none("还没有宝物"), `${pk.length}/${PS_SLOTS}`)}
+${pzStats()}
+${pzSection("身手和小属性", sks ? `<div class="pz-sks">${sks}</div>` : none("还没有学到"))}
+<div class="pz-two">${pzSection("连携进度", combos ? `<div class="pz-sy">${combos}</div>` : none("暂时没有相关武器"))}${pzSection("其他伤害", other ? `<div class="pz-oth">${other}</div>` : none("暂时没有"))}</div>
+</div>`;
+}
 
 // src/brief.ts
 var briefWho = () => CH[P.ch].n;
@@ -42574,6 +42806,7 @@ function slots() {
 }
 
 // src/panel.ts
+var tagHtml = (tip, yh) => tip || yh ? `<b class="tags">${tip ? "<i class=\"tip\">推荐</i>" : ""}${yh ? "<i class=\"yhtag\">单上有</i>" : ""}</b>` : "";
 var opened = 0, pid = 0, after = null;
 function panel(t, l, { info = [], acts = [], html = "", back = null, home = false } = {}) {
 	pid++;
@@ -42607,7 +42840,7 @@ function panel(t, l, { info = [], acts = [], html = "", back = null, home = fals
 		b.onclick = f;
 		$("acts").append(b);
 	}
-	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""} ${o.cls || ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}>${i === tip ? "<b class=\"tip\">推荐</b>" : ""}<img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
+	$("opts").innerHTML = opts.map((o, i) => `<button class="opt ${o.evo ? "evo" : ""} ${o.cls || ""}" data-i="${i}" ${o.cost > P.money ? "disabled" : ""}>${tagHtml(i === tip, yhMark(t, o))}<img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + " 铜钱" : o.tag || ""}${o.dur ? `<i class="dur">${o.dur}</i>` : ""}</em><span>${o.d || ""}</span>${o.hint ? `<u>${o.hint}</u>` : ""}${o.slot ? `<s class="slot">${o.slot}</s>` : ""}</button>`).join("");
 	$("panel").hidden = false;
 	$("panel").scrollTop = 0;
 	$("menu").scrollTop = 0;

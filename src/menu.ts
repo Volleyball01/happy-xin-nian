@@ -25,6 +25,7 @@ import { cardApply, cardCopy, cardPage, cardWhat } from './card';
 import { roleNew } from './roles';
 import { svPage } from './savecode';
 import { guidePage } from './guide';
+import { yhNow, yhOpen, yhPage } from './shoplist';
 import { tipHtml } from './advice';
 import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 
@@ -150,6 +151,7 @@ export function menu(pg = 'main') {
         ['庙会商店', () => menu('shop'), 1, { i: 'stall' }],
         ['练功房', () => labSetup(), 1, { i: 'gong' }],
         ['攻略', () => menu('guide'), 1, { i: 'acct', more: 1 }],
+        ...(yhOpen() ? [['年货单', () => menu('yh'), 1, { i: 'bowl', more: 1, s: yhNow() ? '带着' : '' }]] : []),
         ['成就', () => menu('ach'), 1, { i: 'hbBang', more: 1 }],
         ...flagEntry(() => menu('flag')).map(a => [...a, { i: 'fctag', more: 1 }]),
         ['收拜年帖', () => menu('card'), 1, { i: 'hongbao', more: 1 }],
@@ -199,6 +201,7 @@ export function menu(pg = 'main') {
       },
     );
   if (pg === 'guide') guidePage();
+  if (pg === 'yh') yhPage();
   if (pg === 'card') cardPage();
   if (pg === 'save') svPage();
   if (pg === 'dex' || pg === 'ach') {
@@ -218,7 +221,7 @@ $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.tip !== undefined) return;
+  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.yh || d.tip !== undefined) return;
   if (galClick(b) || tiClick(d)) return;
   tiMark(d);
   if (d.copy) {

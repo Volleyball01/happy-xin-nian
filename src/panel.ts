@@ -6,6 +6,12 @@ import { slots } from './hud';
 import { guard } from './stats';
 import { END_TXT } from './endless';
 import { adviceOf, TIP_REROLL } from './advice';
+import { yhMark } from './shoplist';
+
+const tagHtml = (tip: boolean, yh: boolean) =>
+  tip || yh
+    ? `<b class="tags">${tip ? '<i class="tip">推荐</i>' : ''}${yh ? '<i class="yhtag">单上有</i>' : ''}</b>`
+    : '';
 
 export let opened = 0,
   pid = 0,
@@ -48,7 +54,7 @@ export function panel(t, l, { info = [], acts = [], html = '', back = null, home
   $('opts').innerHTML = opts
     .map(
       (o, i) =>
-        `<button class="opt ${o.evo ? 'evo' : ''} ${o.cls || ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}>${i === tip ? '<b class="tip">推荐</b>' : ''}<img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
+        `<button class="opt ${o.evo ? 'evo' : ''} ${o.cls || ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}>${tagHtml(i === tip, yhMark(t, o))}<img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
     )
     .join('');
   $('panel').hidden = false;

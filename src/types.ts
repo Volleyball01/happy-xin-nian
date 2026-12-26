@@ -208,4 +208,6 @@ export interface SaveData {
   left?: { f: { k: string; d: number }[] };
   /** 最近剪的几张窗花：份数和路线，不是图片，见 papercut-gen.ts 的 cutPack。旧存档没有 */
   cuts?: string[];
+  /** 年货单：on 带着第几张（0 是不带），l 是三张单子，见 shoplist.ts。旧存档没有 */
+  yh?: { on: number; l: { w: string[]; x: string[] }[] };
 }

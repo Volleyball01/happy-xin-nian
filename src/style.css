@@ -4225,17 +4225,26 @@ body.tigo #panel {
 .opt {
   position: relative;
 }
-.opt .tip {
+.opt .tags {
   position: absolute;
   top: -9px;
   right: 10px;
+  display: flex;
+  gap: 8px;
+}
+.opt .tags i {
   padding: 2px 9px;
   border-radius: 99px;
   background: var(--red);
   color: #ffe9a8;
   font-size: 13px;
+  font-style: normal;
   line-height: 1.4;
   box-shadow: 0 0 0 2px var(--gold);
+}
+.opt .tags .yhtag {
+  background: #1f6f5c;
+  color: #fff;
 }
 .gd {
   text-align: left;
@@ -4302,8 +4311,94 @@ body.tigo #panel {
   justify-content: flex-start;
 }
 @media (max-width: 620px) {
-  .opt .tip {
+  .opt .tags {
     right: auto;
     left: 10px;
+  }
+}
+
+/* 年货单 */
+#menu .yh h2 {
+  margin: 16px 0 8px;
+  text-align: left;
+}
+.yh-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 8px;
+}
+#menu .yh-g button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 2px solid #e6c793;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+#menu .yh-g .on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+#menu .yh-g button:disabled:not(.on) {
+  opacity: 0.45;
+}
+.yh-g img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.yh-g b {
+  font-size: 15px;
+}
+.yh-g small {
+  min-height: 1.3em;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.yh .lab-presets {
+  justify-content: flex-start;
+}
+.yh-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.yh-now span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.75;
+}
+.yh-now .got {
+  opacity: 1;
+  font-weight: 700;
+  color: #1f6f5c;
+}
+.yh-now .no {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.yh-now img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+#menu .lab-presets button:hover {
+  color: #fff;
+}
+.seg:has([data-yh]) button {
+  padding: 0 20px;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .seg:has([data-yh]) button {
+    padding: 0 11px;
   }
 }

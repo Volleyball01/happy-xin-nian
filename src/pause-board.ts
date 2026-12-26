@@ -17,6 +17,7 @@ import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 import { ctlHtml } from './controls';
 import { tipHtml } from './advice';
+import { yhBoard } from './shoplist';
 import { flagBoard } from './flag';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
 import { DOOR, SEAL } from './door';
@@ -305,6 +306,7 @@ ${pzNian()}
 ${flagBoard()}
 <p class="pz-line">整局保留</p>
 ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, sum)).join('')}</div>` : none('还没有武器'), `${wp.length}/${WP_SLOTS}`)}
+${yhBoard() ? pzSection('年货单', yhBoard(), '只做记号') : ''}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${pzMood()}
