@@ -1,5 +1,5 @@
 // 子弹、地面区域、特效和援军
-import { P, E, B, setB, EB, setEB, HZ, setHZ, FX, setFX, ZN, setZN, AL, setAL, T } from './state';
+import { P, E, B, setB, EB, setEB, HZ, setHZ, FX, setFX, ZN, setZN, AL, setAL, T, BS } from './state';
 import { R, clamp, TAU } from './util';
 import { GOLD } from './gfx';
 import { GUARD } from './data-world';
@@ -11,6 +11,7 @@ import { w2Bullet } from './weapons2';
 import { poorStick } from './poor4';
 import { syn, bf, area, size, spark, near } from './stats';
 import { hurt, ouch, push, boom, zap, lvD } from './combat';
+import { dfLate } from './spawn';
 
 export function bullets(dt) {
   for (const b of B) {
@@ -185,7 +186,8 @@ export function bullets(dt) {
         FX.push({ k: h.hand ? 'suihand' : 'boom', x: h.x, y: h.y, r: h.r, t: 0, l: 0.38, c: '#e8762c' });
         sfx('boom');
         spark(h.x, h.y, 12, ['#e8762c', GOLD], 220);
-        if (Math.hypot(h.x - P.x, h.y - P.y) < h.r + 8 * size()) ouch(h.d * P.df.dmg, 0, 'ring');
+        if (Math.hypot(h.x - P.x, h.y - P.y) < h.r + 8 * size())
+          ouch(h.d * P.df.dmg * (BS.length ? dfLate('boss') : 1), 0, 'ring');
       }
     }
   }

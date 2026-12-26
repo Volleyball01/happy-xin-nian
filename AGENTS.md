@@ -50,6 +50,7 @@
 - 变身：`morph.ts`（总管：攒进度、变身那一下、面板和图鉴文字，接入走 `roles.ts`）、`morph-data.ts`（条件，`need` 调的是几分钟变身，目标普通玩家 5 分钟左右）、`morph-draw.ts`；每个角色的招数在 `morph-角色.ts`，画面在 `morph-角色-draw.ts`。舞龙的金龙在 `dragon.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 掉落：`loot.ts`（精英怪和 Boss 倒下时四散炸开，数值在 `LOOT`）；火星的画法 `sparks.ts`（铁花武器和火树枝头共用）
+- 难度：`DF`（`data-world.ts`，`late` 是困难和噩梦后半程的倍数）；噩梦的夜里变数 `omen-data.ts`（数值和文案）、`omen.ts`（只在噩梦来，改了要测“全好签”和“全坏签”的胜率差）
 - 跳过演出：`skip.ts`（跨年、天亮、元宵巡游共用的“跳过”按钮和按住空格）；演出和剪窗花时 `T` 停着，人物动作用 `state.ts` 的 `animT()`
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
 - 神明：`gods.ts`（后加 12 位的总管，别的模块只从这里接入）、`gods-data.ts`（数值和文案）、规则 `gods-1.ts` 到 `gods-3.ts`，画面在同名 `-draw.ts`；最早六位的画面在 `gods-0-draw.ts`
@@ -83,7 +84,7 @@ node tools/sim.js index.html 8 poor 0 lion 0 q
 
 加 `map=water` 或 `map=town` 测别的地图。嫌慢可以分四份同时跑：`node tools/check.js index.html part=1/4` 到 `part=4/4`，四份都要全过。新检查写进单独的 `tools/check-名字.js`，再到 `tools/check.js` 末尾的列表登记。
 
-没有永久强化时，good 的参考通关率：普通约 85% 到 92%，困难约 58% 到 68%，噩梦约 25% 到 35%。poor 在普通约 15% 到 22%（v3.1.0 加春联后重测）。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。
+没有永久强化时，good 的目标通关率（制作人 2026-12-26 定）：普通约 95% 以上，困难 60% 到 80%，噩梦 30% 到 60% 而且要看运气。poor 在普通约 55%（v4.0.0 实测）。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。
 
 改了绘制或特效，再测每帧耗时，和改之前的 `index.html` 比，不能明显变慢（要装 Python 的 playwright，会用到本机 Chrome；同时跑别的重活会不准）：
 

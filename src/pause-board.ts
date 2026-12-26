@@ -1,4 +1,6 @@
 // 暂停面板的内容：当前配置和效果，分清限时、用掉才没和整局保留
+import { omenLeft } from './omen';
+import { OMEN } from './omen-data';
 import { godLeft, godKeep } from './gods';
 import { ACCT } from './happen4-data';
 import { rivalLine } from './rival';
@@ -90,6 +92,8 @@ function pzTimed() {
     P.wx.k === 'snow'
       ? add('mist', '下雪', P.wx.t, DUR.wx, '越跑越快，刹不住脚', 1)
       : add('mist', '子时', P.wx.t, DUR.wx, '妖怪更凶，经验翻倍', 1);
+  const om = omenLeft();
+  if (om && P.om.k !== 'empty') add(om[0].icon, om[0].n, om[1], OMEN.sec, om[0].d, om[0].bad);
   if (P.nofood > T) add('curse', '断食守岁', P.nofood - T, DUR.nofood, '没有食物掉落', 1);
   return out.length ? `<div class="pz-chips">${out.join('')}</div>` : '<p class="pz-none">现在没有</p>';
 }

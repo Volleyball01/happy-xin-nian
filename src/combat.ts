@@ -185,11 +185,13 @@ export function die(e) {
       quipTrigger('win');
       return;
     }
+    if (e.bare) return; // 噩梦变数里空着手来的
     lootBurst(e, e.fin ? 'nian' : 'boss', e.fin ? 'packet' : 'scratch', paper);
     P.money += 40;
     return;
   }
   if (e.el > 2) {
+    if (e.bare) return;
     lootBurst(e, 'elite', 'packet', cpLoot(e));
     P.money += 15;
     return;

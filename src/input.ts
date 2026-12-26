@@ -62,7 +62,7 @@ addEventListener('keydown', e => {
   }
   if (e.code === 'KeyM') $('mute').click();
   if (e.code === 'KeyX' && !e.ctrlKey && !e.metaKey && !e.altKey && mode === 'play') fastNext();
-  const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+  const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
   if (n && mode === 'pick') take((n[1] as any) - 1);
 });
 addEventListener('keyup', e => {

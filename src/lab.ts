@@ -295,6 +295,7 @@ function labJump(t: number, dm?: any) {
     napT: 0,
     napAt: 0,
     bratAt: 0,
+    om: null,
   });
   P.won = false;
   P.wonAt = 0;

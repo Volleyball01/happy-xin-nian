@@ -3,6 +3,7 @@ import { foeRule, foeFrame } from './foes';
 import { W, H, mode, P, E, setE, EB, HZ, T, grid } from './state';
 import { R, TAU, clamp } from './util';
 import { MOVE, LATE } from './data-world';
+import { omenHit, omenSp } from './omen';
 import { sfx } from './audio';
 import { wpick } from './save';
 import { u, bf, size, key } from './stats';
@@ -98,7 +99,7 @@ export function enemies(dt) {
   const far = Math.hypot(W, H) / 2 + 260,
     mist = bf('mist'),
     cake = bf('cake'),
-    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp(),
+    wx = (P.wx?.k === 'mid' ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp() * omenSp(),
     pr = 13 * size(),
     ice = iceOn();
   foeFrame();
@@ -234,7 +235,7 @@ export function enemies(dt) {
       !fz &&
       !(P.ch === 'stilts' && !(e.el > 2) && (e.k === 'nian' || e.k === 'bat'))
     )
-      ouch(e.dmg * (P.wx?.k === 'mid' ? 1.2 : 1), 0, e.el > 2 ? 'elite:' + e.k : e.k);
+      ouch(e.dmg * (P.wx?.k === 'mid' ? 1.2 : 1) * omenHit(), 0, e.el > 2 ? 'elite:' + e.k : e.k);
     if (mode !== 'play') return;
   }
   if (P.map) mapEnemies(dt);

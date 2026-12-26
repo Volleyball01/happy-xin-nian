@@ -207,18 +207,32 @@ export const CH: Record<string, { n: string; d: string; hp: number; sp: number; 
 // 后半场小怪慢慢跑起来：from 秒开始，full 秒到顶，最多快 sp。不加血，逼人走位；年兽登场后不再算
 // more 是同一段时间里多出多少怪
 export const LATE = { from: 300, full: 420, sp: 0.3, more: 0.25 };
-// late：只有噩梦有。过了“夕”之后慢慢加上去的倍数（Boss 只加血，不加伤害），from 秒开始，full 秒加满，打赢年兽后不再算
+// late：困难和噩梦才有。过了“夕”之后慢慢加上去的倍数：hp 血（Boss 也加）、dmg 小怪伤害、more 怪的数量、boss Boss 伤害。from 秒开始，full 秒加满，打赢年兽后不再算
 export const DF: {
   n: string;
   hp: number;
   dmg: number;
   sp: number;
   coin: number;
-  late?: { from: number; full: number; hp: number; dmg: number };
+  late?: { from: number; full: number; hp: number; dmg: number; more: number; boss: number };
 }[] = [
   { n: '普通', hp: 1.25, dmg: 1.18, sp: 1, coin: 1 },
-  { n: '困难', hp: 1.6, dmg: 1.38, sp: 1.07, coin: 1.5 },
-  { n: '噩梦', hp: 2.5, dmg: 1.85, sp: 1.14, coin: 2.2, late: { from: 270, full: 480, hp: 1.6, dmg: 1.6 } },
+  {
+    n: '困难',
+    hp: 1.9,
+    dmg: 1.55,
+    sp: 1.1,
+    coin: 1.5,
+    late: { from: 270, full: 480, hp: 1.5, dmg: 1.6, more: 1.25, boss: 1 },
+  },
+  {
+    n: '噩梦',
+    hp: 2.5,
+    dmg: 1.85,
+    sp: 1.14,
+    coin: 2.2,
+    late: { from: 270, full: 480, hp: 1.5, dmg: 1.6, more: 1.3, boss: 1.2 },
+  },
 ];
 // 庙会商店的永久强化：[名称, 每级效果]
 export const META = {

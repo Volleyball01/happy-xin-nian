@@ -24,13 +24,14 @@ import { poorIn, poorScram } from './poor4';
 import { POOR, POOR_TXT } from './poor4-data';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 import { nextMarketAt } from './money';
+import { omenMore, omenTick } from './omen';
 
 export const grow = () => {
   const m = T / 60;
   return 1 + m * 0.24 + m * m * 0.07 + m * m * m * 0.02;
 };
-// 噩梦后半程的倍数，别的难度都是 1
-const dfLate = (w: 'hp' | 'dmg') => {
+// 困难和噩梦后半程的倍数，普通是 1
+export const dfLate = (w: 'hp' | 'dmg' | 'more' | 'boss') => {
   const l = P.df.late;
   return !l || P.won ? 1 : 1 + (l[w] - 1) * Math.min(1, Math.max(0, (T - l.from) / (l.full - l.from)));
 };
@@ -123,7 +124,7 @@ export function bossIn(k, keep?) {
       hp,
       mhp: hp,
       sp: c[2] * P.df.sp,
-      dmg: endBossDmg(c[3] * P.df.dmg) * endDmDmgMul(),
+      dmg: endBossDmg(c[3] * P.df.dmg * dfLate('boss')) * endDmDmgMul(),
       r: c[4],
       xp: 0,
       z: 1,
@@ -225,11 +226,12 @@ function spawnTick(dt) {
   P.spawn -= dt;
   const fin = BS.some(b => b.fin),
     cai = OB.some(o => o.k === 'cai' && o.on);
-  const cap = Math.min(330, 9 + T * 0.36 + Math.max(0, T - 300) * 0.5) * (fin ? 0.35 : 1) * (cai ? 1.35 : 1);
+  const cap =
+    Math.min(330, (9 + T * 0.36 + Math.max(0, T - 300) * 0.5) * dfLate('more')) * (fin ? 0.35 : 1) * (cai ? 1.35 : 1);
   if (P.spawn <= 0) {
     P.spawn = cai ? 0.2 : 0.32;
     const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))),
-      n = ((1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late)) | 0;
+      n = ((1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late) * dfLate('more') * omenMore()) | 0;
     for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
   }
   const ev = THREAT[P.th],
@@ -255,7 +257,10 @@ function spawnTick(dt) {
 export function director(dt) {
   endlessTick(dt, bossIn);
   if (mode !== 'play' || P.winT > 0) return;
-  if (!P.labNoSpawn) spawnTick(dt);
+  if (!P.labNoSpawn) {
+    spawnTick(dt);
+    omenTick();
+  }
   happenTick(dt);
   pcTick(dt);
   rivalTick(dt);

@@ -127,51 +127,89 @@ module.exports = h => {
       },
     ],
     [
-      '噩梦后半程：过了“夕”慢慢加血加伤害，Boss 只加血；普通、困难和打赢以后都不加',
+      '困难和噩梦后半程：过了“夕”妖怪慢慢变强、变多；普通和打赢以后都不加',
       () => {
         const at = (df, t, won = false) => {
           const G = quiet();
           G.x(`P.df=DF[${df}];P.won=${won};P.wonAt=600;T=${t};globalThis.__n=add('nian',P.x+300,P.y);globalThis.__s={hp:__n.mhp/grow()/P.df.hp,d:__n.dmg/P.df.dmg/(1+T/60*.16)}`);
-          return [G.x('__s.hp'), G.x('__s.d')];
+          return [G.x('__s.hp'), G.x('__s.d'), G.x("dfLate('more')"), G.x("dfLate('boss')")];
         };
         const near = (a, b, m) => ok(Math.abs(a - b) < 1e-6, `${m}：应为 ${b}，实际 ${a}`),
-          G = quiet(),
-          l = G.x('DF[2].late'),
-          [h0, d0] = at(2, 200);
-        ok(l.from > 180, '“夕”那关不能更难');
-        near(at(2, 500)[0], h0 * l.hp, '加满后的血');
-        near(at(2, 500)[1], d0 * l.dmg, '加满后的伤害');
-        for (const [df, won] of [[0, false], [1, false], [2, true]]) near(at(df, 500, won)[0], h0, '不该加');
-        G.x("P.df=DF[2];T=510;globalThis.__a=bossIn('poor4').dmg;T=200;globalThis.__q=bossIn('poor4').dmg");
-        near(G.x('__a'), G.x('__q'), 'Boss 伤害不变');
+          G = quiet();
+        for (const df of [1, 2]) {
+          const [f, hp, dmg, more, boss] = G.x(`(l=>[l.from,l.hp,l.dmg,l.more,l.boss].join())(DF[${df}].late)`).split(',').map(Number);
+          ok(f > 180, '“夕”那关不能更难');
+          const [h0, d0] = at(df, 200),
+            b = at(df, 500);
+          near(b[0], h0 * hp, '加满后的血');
+          near(b[1], d0 * dmg, '加满后的伤害');
+          near(b[2], more, '数量');
+          near(b[3], boss, 'Boss 伤害');
+        }
+        const [h0] = at(0, 200);
+        for (const [df, won] of [[0, false], [1, true], [2, true]]) {
+          near(at(df, 500, won)[0], h0, '不该加');
+          near(at(df, 500, won)[2], 1, '不该加数量');
+        }
+        ok(G.x("DF.every((d,i)=>!i||['hp','dmg','sp','coin'].every(k=>d[k]>DF[i-1][k]))"), '一档比一档难');
       },
     ],
     [
-      '剪窗花时：坏骰子和铁花火星收走，人物照常迈步，转身不会一直窄着；剪完《元日》接着亮',
+      '噩梦的夜里变数：只在噩梦来，到点来一件，不重样；每件都有效、到时间就停；空手来的不掉东西',
       () => {
-        const G = quiet();
-        G.x(base + "T=300;P.wp={ironI:6};for(let i=0;i<5;i++){const e=add('nian',P.x+150,P.y+i*9);e.hp=e.mhp=1e9;e.sp=0}");
-        for (let i = 0; i < 90; i++) {
-          G.x('step(1/60,[0,0])');
-          G.render();
+        const mk = (df = 2, seed = 4) => {
+          const G = quiet({ seed });
+          G.x(base + `P.df=DF[${df}];P.th=99;P.fo=99;P.spawn=1e9;happenTick=()=>{};E=[]`);
+          return G;
+        };
+        for (const df of [0, 1]) {
+          const G = mk(df);
+          G.x('T=OMEN.at[0]-.05');
+          steps(G, 0.3);
+          ok(!G.x('P.om&&P.om.got.length'), '别的难度不来');
         }
-        G.x("P.f1Dice=[{x:P.x,y:P.y,good:false,t0:T,pips:1},{x:P.x,y:P.y,good:true,t0:T,pips:5}];P.yr.show={i:0,t:.5,l:2.6};pcStart(false)");
-        eq(G.x('P.f1Dice.length'), 1, '只留好骰子');
-        eq(G.x('ironDropN()'), 0, '火星收走');
-        const t = G.x('T'),
-          go = (n, mv) => {
-            for (let i = 0; i < n; i++) {
-              G.x(`step(1/60,${mv})`);
-              G.render();
-            }
-          };
-        for (let i = 0; i < 300 && G.x('pcShow().st') !== 'cut'; i++) go(1, '[0,0]');
-        const c = G.x('animT()');
-        go(20, '[1,0]');
-        go(20, '[-1,0]');
-        eq(G.x('T'), t, '游戏时间停着');
-        ok(G.x('animT()') - c > 0.6, '动作的钟在走');
-        eq(G.x('P.yr.show.t'), 0.5, '《元日》剪完接着亮');
+        const A = mk();
+        A.x('for(const t of OMEN.at){T=t+.01;omenTick()}');
+        eq(A.x('P.om.got.length'), A.x('OMEN.at.length'), '到点都来');
+        eq(A.x('new Set(P.om.got).size'), A.x('P.om.got.length'), '不重样');
+        const J = mk();
+        J.x('T=599;omenTick();omenTick();omenTick();omenTick();omenTick();omenTick()');
+        eq(J.x('P.om.got.length'), 0, '跳时间错过的不补');
+        for (const k of A.x('Object.keys(OMENS).join()').split(',')) {
+          const G = mk();
+          G.x(`T=300;P.hp=1;P.sh=0;omenGo('${k}')`);
+          eq(G.x('P.note.s'), G.x(`OMENS['${k}'].say`), '提示');
+          G.render();
+          const last = G.x(`!!OMENS['${k}'].last`);
+          eq(G.x(`omenOn('${k}')`), last, k + ' 管一阵子');
+          if (last) {
+            ok(G.x('pauseBoard()').includes(k === 'empty' ? '没有食物掉落' : G.x(`OMENS['${k}'].n`)), k + ' 暂停面板要写');
+            G.x('T+=OMEN.sec+.1');
+            eq(G.x('[omenSp(),omenHit(),omenCd(),omenMore()].join()'), '1,1,1,1', k + ' 到时间就停');
+          }
+        }
+        const G = mk();
+        G.x("omenGo('wind')"); ok(G.x('omenSp()') > 1, '妖风');
+        G.x("omenGo('mad')"); ok(G.x('omenHit()') > 1, '撒疯');
+        const c = G.x('cdr()');
+        G.x("omenGo('damp')"); ok(G.x('cdr()') > c, '受潮');
+        G.x("omenGo('calm')"); ok(G.x('omenMore()') < 1, '清静');
+        G.x("omenGo('feast')"); eq(G.x('P.hp'), G.x('P.mhp'), '回满');
+        G.x("GEM=[];omenGo('gift')"); eq(G.x("GEM.filter(q=>q.k==='packet').length"), G.x('OMEN.gifts'), '红包');
+        G.x("GEM=[];E=[];omenGo('elites')"); eq(G.x('E.filter(e=>e.el>2).length'), G.x('OMEN.elites'), '精英');
+        G.x('for(const e of [...E])die(e)'); eq(G.x("GEM.filter(q=>q.k==='packet').length"), 0, '空着手来的');
+      },
+    ],
+    [
+      '选项有几样，数字键就能按到几：年货摊的第 5 样也行',
+      () => {
+        const re = /\^\(\?:Digit\|Numpad\)\(\[1-(\d)\]\)\$/.exec(require('fs').readFileSync(process.argv[2] || 'index.html', 'utf8'));
+        ok(re && +re[1] >= 8, '数字键只认到 ' + (re && re[1]));
+        const G = quiet();
+        G.x("globalThis.__k=0;ask('试','',[1,2,3,4,5].map(i=>({n:''+i,k:'packet',d:'',go(){__k=i}})));performance.now();take(8)");
+        eq(G.x('__k'), 0, '没有的按了没反应');
+        G.x('take(4)');
+        eq(G.x('__k'), 5, '第 5 样');
       },
     ],
     [
