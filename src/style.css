@@ -629,6 +629,12 @@ button:focus-visible {
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
+#menu .log-h {
+  margin: 14px 0 0;
+  text-align: left;
+  font-size: 17px;
+  color: var(--red);
+}
 #menu .log-list li {
   margin-bottom: 4px;
 }

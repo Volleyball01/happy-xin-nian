@@ -605,6 +605,7 @@ const tests=[
     md=fs.readFileSync(path.join(__dirname,'..','CHANGELOG.md'),'utf8'),
     ev=v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   ok(new RegExp('^## v'+ev+'(?:\\s|$)','m').test(md),`CHANGELOG.md 缺少 v${v} 条目`);
+  ok(new RegExp('^## v'+ev+' · \\d{4}-\\d\\d-\\d\\d','m').test(md),`v${v} 的日志还没填上线日期`);
   const file=process.argv[2]||'index.html',html=fs.readFileSync(file,'utf8'),
     sec=/<section id="log" hidden>([\s\S]*?)<\/section>/.exec(html);
   ok(sec,'index.html 缺少静态更新日志 #log');

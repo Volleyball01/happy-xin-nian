@@ -29,7 +29,13 @@ function logSection() {
       }
       continue;
     }
-    if (t.startsWith('## ')) {
+    if (t.startsWith('### ')) {
+      if (inList) {
+        html += '</ul>';
+        inList = false;
+      }
+      html += `<h3 class="log-h">${escHtml(t.slice(4))}</h3>`;
+    } else if (t.startsWith('## ')) {
       if (inList) {
         html += '</ul>';
         inList = false;
