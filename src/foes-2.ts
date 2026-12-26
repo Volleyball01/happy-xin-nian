@@ -330,7 +330,7 @@ export function foeMirror() {
         x - uy * side * (i * 46 + 30) + ux * i * 10,
         y + ux * side * (i * 46 + 30) + uy * i * 10,
       );
-  note('镜子里那个人，怎么跟你一样', 26);
+  note('镜子里那位，咋跟你长得一模一样？！', 26);
   sfx('roar');
 }
 

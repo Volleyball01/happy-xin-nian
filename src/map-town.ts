@@ -422,7 +422,7 @@ function townGuardNian(g: TownGuard, dt: number) {
     if (g.line) townSay(g, L[(g.line - 1) % L.length], 2.6);
     g.line++;
     const n = fearAdd(b, TWN.nianFear);
-    say(`怕登记 +${Math.round(n)}`, b.x, b.y - b.r - 40, '#ffe08a', 20);
+    say(`怕登记！恐惧 +${Math.round(n)}`, b.x, b.y - b.r - 40, '#ffe08a', 20);
     townSfx('whistle');
     townFx('ring', g.x, g.y - 20, 0.5);
   }

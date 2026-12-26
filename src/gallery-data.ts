@@ -79,7 +79,7 @@ const TALK: Record<string, [string, string?]> = {
   gao2: ['年糕怪散开的小块，跑得比大的快，照样粘人。', '“年糕”听着像“年高”，吃了图个一年比一年高。'],
   brat: ['亲戚家的孩子，兜里永远有鞭炮，扔的时候从来不看人。'],
   jing: ['一面成了精的老铜镜，照见谁就变成谁，学得还挺像。', '古人相信镜子能照出妖怪的原形，照妖镜就是这么来的。'],
-  xi: ['一只眼的大块头，横冲直撞，年夜里头一个上门捣乱的。', '民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。'],
+  xi: ['一只眼的大块头，横冲直撞，除夕夜头一个上门捣乱的。', '民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。'],
   king: [
     '黑乎乎胖墩墩，披着小花被，专挑除夕夜来摸小孩的头。其实它怕铜钱。',
     '压岁钱早先有个说法叫“压祟钱”：枕头边放几枚铜钱，祟就不敢来了。',
@@ -169,7 +169,7 @@ const FOE_LOOK: Record<string, () => GalLook[]> = {
   ],
   jinx: () => [
     { n: '原样', s: SP.jinx },
-    { n: '另一副长相', s: SP.jinxB },
+    { n: '换张倒霉脸', s: SP.jinxB },
   ],
   miser: () => [
     { n: '原样', s: SP.miser },
@@ -199,7 +199,7 @@ const foeLooks = (k: string): GalLook[] => {
   if (FOE_LOOK[k]) return FOE_LOOK[k]();
   const L = SKIN[k];
   if (!L) return [{ n: '原样', s: SP[k] }];
-  return [...L.map((s, i) => ({ n: SKIN_NAME[k]?.[i] || `第 ${i + 1} 款`, s })), { n: '少见的金款', s: SKIN_RARE[k] }];
+  return [...L.map((s, i) => ({ n: SKIN_NAME[k]?.[i] || `第 ${i + 1} 款`, s })), { n: '稀罕的金款', s: SKIN_RARE[k] }];
 };
 // 神明的人物贴纸；印章排在最后
 const GOD_LOOK: Record<string, () => GalLook[]> = {

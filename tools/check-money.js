@@ -177,7 +177,7 @@ module.exports = h => {
         ok(!N.els.info.innerHTML.includes('年货摊花掉'), '没花销不写');
         const Y = quiet();
         Y.x('M.money=0;M.ach={};T=0;P.money=100;P.shopSpent=50;P.paid=0;over(false)');
-        ok(Y.els.info.innerHTML.includes('八成也算压岁钱'), '有花销写一行');
+        ok(Y.els.info.innerHTML.includes('其中 80% 算进压岁钱'), '有花销写一行');
         ok(Y.x('mode') === 'over', '进结算');
         Y.x('settle(false)');
         const after = Y.x('M.money');

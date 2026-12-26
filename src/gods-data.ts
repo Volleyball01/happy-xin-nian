@@ -56,7 +56,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   erlang: {
     n: '二郎神开眼',
-    d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
+    d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，它们受伤 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.erlang.sec} 秒`,
     seal: '郎',
   },
@@ -68,7 +68,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   mengpo: {
     n: '孟婆端汤',
-    d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次；不想喝也白给 ${GD.mengpo.more} 次`,
+    d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次；不想喝也照样送 ${GD.mengpo.more} 次`,
     dur: '立即生效',
     seal: '汤',
   },

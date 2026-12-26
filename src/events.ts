@@ -132,7 +132,7 @@ export function shop() {
     cost: luxCost,
     lux: 1,
     cls: 'lux',
-    d: `付了钱摆出 ${MONEY.luxPickFrom} 样，任选 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
+    d: `掏钱摆出 ${MONEY.luxPickFrom} 样好货，任挑 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
     go() {},
   };
   let list = keep.concat([lux as any]);
@@ -186,7 +186,7 @@ function openLux(cost: number, done: () => void) {
           ? MONEY.luxWeaponAll
             ? '每件没满级的武器各 +1 级'
             : '随机一件没满级的武器 +1 级'
-          : `没武器可升了，生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
+          : `武器都满级了，改成生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
       },
     },
     { id: 'god', k: 'packet', n: '请一位神明', dur: '已付款', d: '马上请一位神明' },

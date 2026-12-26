@@ -158,7 +158,7 @@ export function over(win) {
     ['击退', P.kills],
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
-    ...(P.shopSpent > 0 && !lab ? [['年货摊花掉', `${Math.round(P.shopSpent)}，八成也算压岁钱`]] : []),
+    ...(P.shopSpent > 0 && !lab ? [['年货摊花掉', `${Math.round(P.shopSpent)}，其中 80% 算进压岁钱`]] : []),
     ...flagRow(win),
     ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),

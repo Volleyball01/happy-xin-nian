@@ -221,7 +221,7 @@ function mpAsk() {
   ask('孟婆汤', '“喝一口，忘一样，重新来过。” 忘掉哪个？', list, {
     acts: [
       [
-        `不喝了（白给 ${GD.mengpo.more} 次重选）`,
+        `不喝了（照样送 ${GD.mengpo.more} 次重选）`,
         () => {
           drink();
           close();

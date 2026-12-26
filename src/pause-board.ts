@@ -88,7 +88,7 @@ function pzTimed() {
   }
   if (P.wx)
     P.wx.k === 'snow'
-      ? add('mist', '下雪', P.wx.t, DUR.wx, '越跑越快，不好刹车', 1)
+      ? add('mist', '下雪', P.wx.t, DUR.wx, '越跑越快，刹不住脚', 1)
       : add('mist', '子时', P.wx.t, DUR.wx, '妖怪更凶，经验翻倍', 1);
   if (P.nofood > T) add('curse', '断食守岁', P.nofood - T, DUR.nofood, '没有食物掉落', 1);
   return out.length ? `<div class="pz-chips">${out.join('')}</div>` : '<p class="pz-none">现在没有</p>';

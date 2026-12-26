@@ -9953,7 +9953,7 @@ var GOD2 = {
 	},
 	erlang: {
 		n: "二郎神开眼",
-		d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，受到的伤害 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
+		d: `${GD.erlang.sec} 秒内天眼盯住最壮的 ${GD.erlang.n} 只，它们受伤 +${pc(GD.erlang.weak - 1)}，哮天犬扑上去咬，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
 		dur: `${GD.erlang.sec} 秒`,
 		seal: "郎"
 	},
@@ -9965,7 +9965,7 @@ var GOD2 = {
 	},
 	mengpo: {
 		n: "孟婆端汤",
-		d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次；不想喝也白给 ${GD.mengpo.more} 次`,
+		d: `忘掉一样宝物、身手或小属性，有几级就重选几次，再多送 ${GD.mengpo.more} 次；不想喝也照样送 ${GD.mengpo.more} 次`,
 		dur: "立即生效",
 		seal: "汤"
 	},
@@ -17730,7 +17730,7 @@ function townGuardNian(g, dt) {
 		if (g.line) townSay(g, L[(g.line - 1) % L.length], 2.6);
 		g.line++;
 		const n = fearAdd(b, TWN.nianFear);
-		say(`怕登记 +${Math.round(n)}`, b.x, b.y - b.r - 40, "#ffe08a", 20);
+		say(`怕登记！恐惧 +${Math.round(n)}`, b.x, b.y - b.r - 40, "#ffe08a", 20);
 		townSfx("whistle");
 		townFx("ring", g.x, g.y - 20, .5);
 	}
@@ -21874,7 +21874,7 @@ function shop() {
 		cost: luxCost,
 		lux: 1,
 		cls: "lux",
-		d: `付了钱摆出 ${MONEY.luxPickFrom} 样，任选 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
+		d: `掏钱摆出 ${MONEY.luxPickFrom} 样好货，任挑 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
 		go() {}
 	};
 	let list = keep.concat([lux]);
@@ -21927,7 +21927,7 @@ function openLux(cost, done) {
 			},
 			dur: "已付款",
 			get d() {
-				return canUp() ? MONEY.luxWeaponAll ? "每件没满级的武器各 +1 级" : "随机一件没满级的武器 +1 级" : `没武器可升了，生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
+				return canUp() ? MONEY.luxWeaponAll ? "每件没满级的武器各 +1 级" : "随机一件没满级的武器 +1 级" : `武器都满级了，改成生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
 			}
 		},
 		{
@@ -26625,7 +26625,7 @@ function pzTimed() {
 		const a = AL.filter((q) => q.k === k);
 		if (a.length) add(icn, `${name} ${a.length} 人`, Math.max(...a.map((q) => q.l - q.t)), DUR[k], text);
 	}
-	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，不好刹车", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
+	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，刹不住脚", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
 	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
 	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
 }
@@ -26790,7 +26790,7 @@ var TALK = {
 	gao2: ["年糕怪散开的小块，跑得比大的快，照样粘人。", "“年糕”听着像“年高”，吃了图个一年比一年高。"],
 	brat: ["亲戚家的孩子，兜里永远有鞭炮，扔的时候从来不看人。"],
 	jing: ["一面成了精的老铜镜，照见谁就变成谁，学得还挺像。", "古人相信镜子能照出妖怪的原形，照妖镜就是这么来的。"],
-	xi: ["一只眼的大块头，横冲直撞，年夜里头一个上门捣乱的。", "民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。"],
+	xi: ["一只眼的大块头，横冲直撞，除夕夜头一个上门捣乱的。", "民间有个说法：“夕”是只妖怪，把它除掉的那一晚就叫除夕。"],
 	king: ["黑乎乎胖墩墩，披着小花被，专挑除夕夜来摸小孩的头。其实它怕铜钱。", "压岁钱早先有个说法叫“压祟钱”：枕头边放几枚铜钱，祟就不敢来了。"],
 	poor4: ["走到哪儿穷到哪儿的倒霉老头，口袋是漏的，装多少漏多少。他也不想的。给他放挂鞭炮，他就高高兴兴地走了。", "正月初五叫“破五”，不少地方这天大扫除、放鞭炮，把穷神送出门，叫“送穷”。"],
 	boss: ["年画里的胖娃娃也想守岁，大人总催他睡觉。他把历年的旧年画一层层糊在身上，装成年兽出来闹腾。红灯笼、铜锣、长鞭炮一吓，就露馅了。", "传说年兽怕红、怕火、怕响，贴春联、放鞭炮都是用来吓它的。"],
@@ -26897,7 +26897,7 @@ var FOE_LOOK = {
 		n: "原样",
 		s: SP.jinx
 	}, {
-		n: "另一副长相",
+		n: "换张倒霉脸",
 		s: SP.jinxB
 	}],
 	miser: () => [{
@@ -26968,7 +26968,7 @@ var foeLooks = (k) => {
 		n: SKIN_NAME[k]?.[i] || `第 ${i + 1} 款`,
 		s
 	})), {
-		n: "少见的金款",
+		n: "稀罕的金款",
 		s: SKIN_RARE[k]
 	}];
 };
@@ -39307,7 +39307,7 @@ function over(win) {
 		["击退", P.kills],
 		["等级", P.lv],
 		...lab ? [] : [["压岁钱", `+${n}，共 ${M.money | 0}`]],
-		...P.shopSpent > 0 && !lab ? [["年货摊花掉", `${Math.round(P.shopSpent)}，八成也算压岁钱`]] : [],
+		...P.shopSpent > 0 && !lab ? [["年货摊花掉", `${Math.round(P.shopSpent)}，其中 80% 算进压岁钱`]] : [],
 		...flagRow(win),
 		...cardNote(),
 		...P.daily ? [["每日得分", score()]] : [],
@@ -40782,7 +40782,7 @@ function mpAsk() {
 		go: () => mpForget(x)
 	}));
 	ask("孟婆汤", "“喝一口，忘一样，重新来过。” 忘掉哪个？", list, { acts: [[
-		`不喝了（白给 ${GD.mengpo.more} 次重选）`,
+		`不喝了（照样送 ${GD.mengpo.more} 次重选）`,
 		() => {
 			drink();
 			close();
@@ -43352,7 +43352,7 @@ function foeMirror() {
 		z: 1.5
 	});
 	for (const side of [-1, 1]) for (let i = 1; i <= PQ.wing; i++) add(i % 3 ? "nian" : "bat", x - uy * side * (i * 46 + 30) + ux * i * 10, y + ux * side * (i * 46 + 30) + uy * i * 10);
-	note("镜子里那个人，怎么跟你一样", 26);
+	note("镜子里那位，咋跟你长得一模一样？！", 26);
 	sfx("roar");
 }
 function foe2Tick() {
