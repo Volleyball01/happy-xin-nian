@@ -354,17 +354,4 @@ export function finaleScreen() {
     sign(str, W / 2, H * (win ? (H > W ? 0.23 : 0.84) : H > W ? 0.21 : 0.17), z, '#ffe9a8');
     g.globalAlpha = 1;
   }
-  // 跳过提示，小小一行
-  if (s.t >= FIN.skipAfter) {
-    const str = touch ? '点一下跳过' : '点一下或按空格跳过';
-    g.font = `600 ${13 * k}px system-ui,"Microsoft YaHei",sans-serif`;
-    g.textAlign = 'center';
-    g.globalAlpha = 0.85;
-    g.lineWidth = 3 * k;
-    g.strokeStyle = '#3a1416';
-    g.strokeText(str, W / 2, H - 14 * k);
-    g.fillStyle = '#fff';
-    g.fillText(str, W / 2, H - 14 * k);
-    g.globalAlpha = 1;
-  }
 }

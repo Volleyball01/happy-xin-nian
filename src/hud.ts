@@ -1,4 +1,5 @@
 // 顶部状态栏和武器格子
+import { skipTick } from './skip';
 import { godLeft } from './gods';
 import { yanOn } from './gods-2';
 import { mode, P, BS, T } from './state';
@@ -92,6 +93,7 @@ export function hud() {
   $('vig').className =
     P.sun > 0.5 ? 'sun' : mode !== 'menu' && !(P.winT > 0) && !yanOn() && P.hp < P.mhp * 0.3 ? 'low' : '';
   document.body.classList.toggle('finale', P.winT > 0 || pcBusy()); // 演出时收起翻滚和大招按钮
+  skipTick();
   document.body.classList.toggle('lantern', lfOn()); // 逛灯会时只留声音和暂停
   skillHud();
   const lt = $('labtag'),

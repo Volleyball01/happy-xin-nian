@@ -340,7 +340,7 @@ export const pcGranny = () => (W > H ? [PC.R * 1.16, PC.R * 0.62] : [PC.R * 0.78
 export function pcStep(dt: number, mv: number[]) {
   const s = pcShow();
   s.tt += dt;
-  P.pc.clk = (P.pc.clk || 0) + dt; // 人物的动作接着走
+  P.clk = (P.clk || 0) + dt; // 人物的动作接着走
   P.shake = Math.max(0, P.shake - dt * 1.3);
   pcMotes(s, dt);
   for (const t of TX) t.t += dt;

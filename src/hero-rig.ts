@@ -339,7 +339,7 @@ export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
     name = show ? 'w' + (low ? step & ~1 : step) : rolling ? 'r' : rigPickName(s, o, walking, !!opt.bare),
     c = rigNow.f[name] || rigNow.f[opt.bare ? 'b' : 's0'];
   if (!c) return false;
-  const turn = calm || show ? 1 : 0.6 + 0.4 * clamp((animT() - s.turn) / RIGT.turn, 0, 1),
+  const turn = calm || show || mode !== 'play' ? 1 : 0.6 + 0.4 * clamp((animT() - s.turn) / RIGT.turn, 0, 1),
     w = c.width / rigNow.z,
     h = c.height / rigNow.z;
   rigNow.last = name;

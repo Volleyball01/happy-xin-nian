@@ -11,7 +11,6 @@ import { zdStop } from './zodiac';
 export const LANTERN = {
   sec: 23, // 巡游多少秒
   skipAfter: 0.8, // 开头这么久点了不算，免得正按着翻滚的人一下跳没
-  twice: 1.6, // 点一下之后，这么久内再点一下才跳
   walk: 230, // 逛街的速度
   scroll: 46, // 长街每秒往后退多少
   lamp: 118, // 路灯隔多远一盏
@@ -145,15 +144,10 @@ function lfEnd() {
   setTimeout(() => $('panel').classList.remove('hold'), 450);
   P.lf.after();
 }
-// 点屏幕、按空格或回车、暂停里直接结束。返回 true 表示这一下归巡游管
-export function lfSkip(force = false, tap = false) {
+// 直接结束，什么时候给跳由 skip.ts 管。返回 true 表示归巡游管
+export function lfSkip(force = false) {
   if (!lfOn() || (!force && mode !== 'play')) return false;
   if (!force && P.lf.t < LANTERN.skipAfter) return true;
-  // 点灯笼的人容易误触：点屏幕要连点两下
-  if (tap && !(P.lf.t - P.lf.ask < LANTERN.twice)) {
-    P.lf.ask = P.lf.t;
-    return true;
-  }
   lfEnd();
   return true;
 }

@@ -152,6 +152,7 @@ export function finaleStep(dt: number, mv: number[]) {
   const s = P.show;
   if (!finaleOn()) return;
   s.t += dt;
+  P.clk = (P.clk || 0) + dt; // 人物的动作接着走
   P.winT = Math.max(0.001, s.end - s.t);
   P.shake = Math.max(0, P.shake - dt);
   cues(s);
@@ -210,7 +211,7 @@ function finaleEnd(whole = false) {
   else over(true);
 }
 
-// 点屏幕、按空格、暂停里直接看结算。返回 true 表示这一下归演出管，别再当翻滚
+// 直接看结算，什么时候给跳由 skip.ts 管。返回 true 表示这一下归演出管，别再当翻滚
 export function finaleSkip(force = false) {
   if (!(P.winT > 0) || (!force && mode !== 'play')) return false;
   finaleStart();

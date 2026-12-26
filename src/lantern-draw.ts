@@ -406,16 +406,6 @@ export function lfDraw() {
     lfText(touch ? '拖动逛一逛，碰灯会亮' : '方向键逛一逛，碰灯会亮', W / 2, y0 + z * 0.95, 14 * k, '#fff', false);
     g.globalAlpha = 1;
   }
-  if (t >= LANTERN.skipAfter) rect('#2a0f18cc', W / 2 - 92 * k, H - 27 * k, 184 * k, 24 * k, 12 * k);
-  if (t >= LANTERN.skipAfter)
-    lfText(
-      P.lf.t - P.lf.ask < LANTERN.twice ? '再点一下就跳过' : touch ? '连点两下跳过' : '连点两下或按空格跳过',
-      W / 2,
-      H - 14 * k,
-      13 * k,
-      '#fff',
-      false,
-    );
   const fade = Math.max(1 - t / LANTERN.fade, (t - (LANTERN.sec - LANTERN.fade)) / LANTERN.fade);
   if (fade > 0) {
     g.globalAlpha = Math.min(1, fade);

@@ -783,12 +783,12 @@ const tests=[
   steps(G,14);eq(G.x('mode'),'over','应弹结算');ok(String(G.els.info.innerHTML||'').includes('共 '+d.money),`面板的压岁钱应和存档的 ${d.money} 一致：${G.els.info.innerHTML}`);
   G.click('接着守岁');G.x('P.hp=1;P.rev=0;P.inv=0;P.pend=0;P.q=[];ouch(1e9)');eq(G.x('mode'),'over','倒下');eq(G.x('M.best[0].w'),1,'通关次数不变');eq(G.x('P.winPay'),undefined,'用过就清掉');
 }],
-['跨年倒数：通关过的玩家从五数起，约 8 秒；点屏幕或按空格能跳过，开头防误触',()=>{
+['跨年倒数：通关过的玩家从五数起，约 8 秒；点按钮或按住空格能跳过，开头防误触',()=>{
   const win=(best)=>{const G=quiet();G.x(`M.money=0;M.best=${best};P.wp={};T=600;bossIn('boss');hurt(BS[0],1e12,'item')`);G.x('step(1/60,[0,0])');return G};
   const G=win('{1:{t:600,k:1,w:1}}');eq(G.x('P.show.marks.length'),5,'老玩家倒数个数');const end=G.x('P.show.end');ok(end>7&&end<=8.5,`短版 ${end} 秒`);
   eq(win('{}').x('P.show.marks.length'),10,'新玩家倒数个数');
   ok(G.x('finaleSkip()'),'演出中这一下应归演出管');eq(G.x('mode'),'play','开头不到 0.8 秒不跳');
-  steps(G,1);G.x('finaleSkip()');eq(G.x('mode'),'over','应跳到结算');eq(G.els.title.textContent,'过年好','结算标题');
+  steps(G,1);G.x('hud()');eq(G.els.skip.hidden,false,'按钮出来');ok(G.x('skipDown(1000)'),'空格归演出管');G.x('skipTick(1200);skipUp();skipTick(9000)');eq(G.x('mode'),'play','按一下空格不跳');G.x('skipDown(9000);skipTick(9500)');eq(G.x('mode'),'play','按半秒不跳');G.x('skipTick(10000)');eq(G.x('mode'),'over','按住一秒应跳到结算');G.x('hud()');eq(G.els.skip.hidden,true,'按钮收起');{const J=win('{}');steps(J,1);const c=J.x('animT()'),t=J.x('T');steps(J,.5);ok(J.x('animT()')-c>.4&&J.x('T')===t,'演出时动作的钟接着走');J.x('skipGo()');eq(J.x('mode'),'over','点按钮跳过')}eq(G.els.title.textContent,'过年好','结算标题');
   eq(G.x('finaleSkip()'),false,'结算后不再管空格');eq(G.x('M.best[0].w'),1,'只记一次通关');
   const H=win('{}');H.x('pause()');eq(H.x('mode'),'pause','演出中能暂停');const t=H.x('P.show.t');H.render();eq(H.x('finaleSkip()'),false,'暂停时空格不跳过');eq(H.x('P.show.t'),t,'暂停时不走');
   H.click('直接看结算');eq(H.x('mode'),'over','暂停里能直接结算');eq(H.x('M.best[0].w'),1,'按通关记');
@@ -1730,7 +1730,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   const F=quiet();F.x("P.wp={};P.pend=0;happenForce('fuzi');globalThis.__s=P.hap.cur;__s.ink=WF.strokes.map((_,i)=>i?1:.6);const q=WF.strokes[0][0];wfKill({x:__s.x+(q[0]-50)*__s.z,y:__s.y+(q[1]-50)*__s.z})");eq(F.x('P.pend'),1,'当场给');F.x('happenStop()');eq(F.x('P.pend'),1,'收场不丢');
 }],
 ['元宵巡游：点屏幕要连点两下才跳，隔久了重新算',()=>{
-  const G=quiet();G.x("P.beaten=[];lfStart(()=>{globalThis.__a=1})");steps(G,1);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'点一下不跳');G.render();steps(G,2);G.x('lfSkip(false,true)');ok(G.x('lfOn()'),'隔久了不算');steps(G,.3);G.x('lfSkip(false,true)');ok(!G.x('lfOn()'),'连点两下跳过');eq(G.x('globalThis.__a'),1,'接着往下走');
+  const G=quiet();G.x("P.beaten=[];lfStart(()=>{globalThis.__a=1})");steps(G,1);ok(G.x('skipDown(1000)'),'空格归巡游管');G.x('skipTick(1500);skipUp();skipTick(3000)');ok(G.x('lfOn()'),'按一下不跳');G.render();G.x('skipDown(4000);skipTick(4900)');ok(G.x('lfOn()'),'没按够不跳');G.x('skipTick(5000)');ok(!G.x('lfOn()'),'按住一秒跳过');eq(G.x('globalThis.__a'),1,'接着往下走');
 }],
 ['审查修复：另一个标签页存过的进度，结算和买东西时接上，不会被盖掉',()=>{
   const G=quiet();G.x("M.money=100;save()");const d=JSON.parse(G.x("localStorage.getItem('nian2')"));d.money=900;d.own={...d.own,dragon:1};d.best={0:{t:700,k:9,w:3}};
@@ -1741,7 +1741,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['审查修复：铁花匠带帖算两件武器；最终结算不说还能补；巡游开头的点击不算；练功房跳时间停掉巡游；继续守岁吃掉的剩菜不再带走',()=>{
   const G=quiet();G.x("M.ch='smith';begin(false,{w:'gong',g:''})");eq(G.x('P.maxW'),2,'两件');
   G.x("P.flag='rolls';P.flagRes='';P.won=true;P.rolls=1");ok(G.x('flagRow(true)[0][1]').includes('补上'),'还能玩时');ok(!G.x('flagRow()[0][1]').includes('补上'),'最终结算');
-  const L=quiet();L.x('lfStart(()=>{})');steps(L,.2);L.x('lfSkip(false,true)');steps(L,.7);L.x('lfSkip(false,true)');ok(L.x('lfOn()'),'开头那下不算');
+  const L=quiet();L.x('lfStart(()=>{})');steps(L,.2);L.x('skipDown(1);skipTick(5000);skipGo()');ok(L.x('lfOn()'),'开头那下不算');
   const J=create({seed:4});J.x("labSetup();labDo('preset','clear');labStart();lfStart(()=>{});labJump(100)");ok(!J.x('lfOn()'),'巡游停了');
   const F=quiet();F.x("P.won=true;P.wp={};GEM=[{k:'dumpling',x:P.x+900,y:P.y}];leftPack();save()");eq(F.x('M.left.f.length'),1,'先记下');steps(F,.1);F.x("GEM[0].x=P.x;GEM[0].y=P.y");steps(F,.2);eq(F.x('M.left.f.length'),0,'吃掉了就不带');
 }],
