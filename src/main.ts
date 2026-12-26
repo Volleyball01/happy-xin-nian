@@ -26,6 +26,7 @@ import './weapons2-draw';
 import './sprites-skins';
 import './sprites-nian';
 import './sprites-zodiac';
+import './sprites-lot';
 import './roles-data';
 import './data-gear';
 import './data-world';

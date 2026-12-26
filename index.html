@@ -4094,6 +4094,142 @@ body.tigo #panel {
 .opt.lux {
   grid-column: 1 / -1;
 }
+
+/* 求签：背面朝上的竹签，和翻开的签纸 */
+.opt.lotpick {
+  padding: 16px 12px 12px;
+}
+/* 签总是并排，手机竖屏也一样；换签时只剩两支，居中 */
+#opts:has(.lotpick) {
+  grid-template-columns: repeat(3, minmax(0, 170px));
+  justify-content: center;
+}
+#opts:has(.lotpick):not(:has(.lotpick:nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 170px));
+}
+#opts .opt.lotpick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.opt.lotpick img {
+  width: 44px;
+  height: 130px;
+  transition: transform 0.18s;
+}
+.opt.lotpick:is(:hover, :focus-visible) img {
+  transform: translateY(-8px);
+}
+#menu .lots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  perspective: 700px;
+}
+.lot {
+  box-sizing: border-box;
+  width: 86px;
+  padding: 8px 6px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: var(--ink);
+  font-family: 'Ma Shan Zheng', KaiTi, serif;
+  text-align: center;
+}
+.lot b {
+  display: block;
+  padding: 3px 0;
+  border-radius: 4px;
+  background: var(--red);
+  color: #ffe9a8;
+  font-size: 19px;
+  font-weight: 400;
+}
+.lot.bad b {
+  background: #3d4a63;
+  color: #e6ebf5;
+}
+.lot p {
+  display: none;
+  margin: 0;
+}
+.lot i {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  font-style: normal;
+}
+.lot.big {
+  width: 164px;
+  padding: 10px 10px 14px;
+  border-width: 3px;
+  animation: lotflip 0.45s ease-out;
+}
+.lot.big b {
+  font-size: 32px;
+}
+.lot.big p {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: 16px;
+  margin: 12px 0 8px;
+}
+.lot.big p span {
+  writing-mode: vertical-rl;
+  font-size: 27px;
+  line-height: 1.1;
+  letter-spacing: 3px;
+}
+.lot.big i {
+  font-size: 22px;
+  color: var(--red);
+}
+.lot.big.bad i {
+  color: #3d4a63;
+}
+.lots.calm .lot {
+  animation: none;
+}
+#menu .lots.rest small {
+  font-size: 14px;
+}
+.lots.rest .lot {
+  opacity: 0.85;
+}
+@keyframes lotflip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .opt.lotpick img {
+    height: 90px;
+  }
+  .lot.big {
+    width: 130px;
+    padding: 6px 8px 8px;
+  }
+  .lot.big b {
+    font-size: 22px;
+  }
+  .lot.big p {
+    margin: 8px 0 0;
+  }
+  .lot.big p span {
+    font-size: 20px;
+  }
+  #menu:has(.lots) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+  }
+}
 /* 剪纸年味皮肤：只改样子，不改版式。颜色和尺寸集中在下面这组变量里 */
 :root {
   --sk-red: #c9252d;
@@ -4853,7 +4989,7 @@ input:focus-visible {
 <button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash" aria-label="翻滚"><span class="sk-well"><i id="dashf"></i></span><img id="dashz" alt=""><b>翻滚</b><small id="dashn"></small><span id="dashp"></span></button><button id="ult" aria-label="大招"><span class="sk-well"><i id="ultf"></i></span><img id="ultz" alt=""><b>大招</b><small id="ultn"></small></button>
 <button id="skip" type="button" tabindex="-1" hidden><i id="skipf"></i><b>跳过</b><small id="skipk">或按住空格</small></button>
 <div id="panel"><div id="card"><button id="full" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="snd" type="button" aria-label="声音开关" title="声音（M）"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button><div id="shutbar"><button id="shut" type="button" hidden aria-label="返回" title="返回（Esc）"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h1 id="title">年兽来了</h1><p id="lead"></p><div id="menu"></div><div id="opts"></div><ul id="info"></ul><div id="acts"></div></div></div>
-<section id="log" hidden><h2>v4.0.0 · 上线日期待填</h2><p>过年啦！这是开张以来最大的一次更新：新地图、新神明、新妖怪、新 Boss，主角也全部重画了。</p><h3 class="log-h">两张新地图</h3><ul class="log-list"><li>开局前能选去哪儿守岁了：老家院子、江南水乡、现代小区。</li><li>江南水乡：妖怪过不了河，得绕桥走，你翻滚就能过去。把妖怪打进河里，再点炸漂过来的灯船。</li><li>现代小区：花坛和汽车能挡妖怪，炸响汽车还能震晕它们。可爆竹烟花放多了，物业大叔会追过来。他抓你，也不放过年兽。</li></ul><h3 class="log-h">神仙来了一大拨</h3><ul class="log-list"><li>新来 12 位：大圣、哪吒、二郎神、月老、门神、雷公电母、龙王、土地公、太上老君、福禄寿、孟婆、阎王，各有各的本事，和老几位一起排班。</li><li>钟馗上岗，老神明也都有了自己的模样，请来会当面亮个相。</li><li>大圣会变成你手里的兵器打一记大的；阎王能宽限你一会儿，打够了就还阳；孟婆那碗汤，喝不喝随你。</li></ul><h3 class="log-h">一院子新妖怪</h3><ul class="log-list"><li>天黑以后小鬼陆续上门：胆小鬼、倒霉鬼、赌鬼、酒鬼、瞌睡鬼、小气鬼、拜年僵尸。都不吓人，都挺好笑，越晚来得越多。</li><li>倒霉鬼真的很倒霉：走着走着就被花盆砸倒，要不就脚滑，铲倒一圈自己人。</li><li>年糕怪打散了会变成几块小年糕，还粘脚；熊孩子到处扔鞭炮，连妖怪一起炸。</li><li>后半夜更热闹：小鬼会手拉手结伴来，7 分钟有百鬼夜行，队伍里还藏着会学你武器的镜妖。</li><li>新 Boss 穷神，8 分半上门讨钱，看好你的钱袋。把他打跑，被他拿走的钱还你一倍半。</li><li>山臊顶替了小石狮子，祟顶替了石狮王。</li></ul><h3 class="log-h">石狮子站你这边了</h3><ul class="log-list"><li>门口那对石狮子不再是妖怪。走到跟前站一下，它就活过来帮你打一阵，每只每局帮一次。</li></ul><h3 class="log-h">主角全部重画</h3><ul class="log-list"><li>舞狮少年、舞龙姑娘、高跷艺人、打铁花匠、颠勺厨子，连变身都重新画了。走路真的会迈步，还有表情，挨打也会变脸。</li><li>踩云仙人改名叫彩云仙人。</li><li>铁花重画了：泼出去是密密一片火星，一路往下坠。</li></ul><h3 class="log-h">铜钱有地方花了</h3><ul class="log-list"><li>3、6、9 分钟附近一定有年货摊，打赢年兽以后也会定时来。</li><li>摊上新加豪华年货：掏一次钱摆出 3 样好货，任挑 2 样，越买越贵。</li><li>放心花：年货摊上花掉的钱，80% 照样算进压岁钱。</li><li>财神给的铜钱、灯谜奖金这些，会跟着时间涨。</li></ul><h3 class="log-h">模样大变</h3><ul class="log-list"><li>主界面铺满整个屏幕，按钮、顶栏和面板都换成了剪纸样子。</li><li>图鉴里的东西都能点开看大图，还写着它们的来历和年俗。</li><li>练功房的“快速体验”能单独试每一位神明、新地图和新妖怪。</li></ul><h3 class="log-h">手感和难度</h3><ul class="log-list"><li>看跨年和逛灯会不怕手快了：要点“跳过”按钮，或者按住空格一秒才会跳过。</li><li>下雪天重做了：越跑越快，刹不住脚，妖怪也会冲过头。</li><li>铜锣前期更厉害，铁花会朝着妖怪泼，菩萨和分身也加强了。</li><li>幸运更有用：赌鬼更爱掷出好点，金色妖怪也更常见。</li><li>过了 5 分钟，小妖怪会慢慢跑起来。</li><li>困难名副其实了：妖怪更壮，后半夜还会越来越多。</li><li>噩梦加了“夜里变数”：后半夜隔一阵就随机来一件事。可能起妖风、武器受潮、“夕”杀个回马枪，也可能天上掉红包、街坊送饺子。光会打还不够，还得看今晚手气。</li><li>选东西时数字键能按到 9 了，年货摊的第 5 样也能直接按。</li><li>每日一局里，新妖怪怎么来、怎么闹，大家碰到的更一致了。</li></ul><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
+<section id="log" hidden><h2>v4.0.0 · 上线日期待填</h2><p>过年啦！这是开张以来最大的一次更新：新地图、新神明、新妖怪、新 Boss，主角也全部重画了。</p><h3 class="log-h">两张新地图</h3><ul class="log-list"><li>开局前能选去哪儿守岁了：老家院子、江南水乡、现代小区。</li><li>江南水乡：妖怪过不了河，得绕桥走，你翻滚就能过去。把妖怪打进河里，再点炸漂过来的灯船。</li><li>现代小区：花坛和汽车能挡妖怪，炸响汽车还能震晕它们。可爆竹烟花放多了，物业大叔会追过来。他抓你，也不放过年兽。</li></ul><h3 class="log-h">神仙来了一大拨</h3><ul class="log-list"><li>新来 12 位：大圣、哪吒、二郎神、月老、门神、雷公电母、龙王、土地公、太上老君、福禄寿、孟婆、阎王，各有各的本事，和老几位一起排班。</li><li>钟馗上岗，老神明也都有了自己的模样，请来会当面亮个相。</li><li>大圣会变成你手里的兵器打一记大的；阎王能宽限你一会儿，打够了就还阳；孟婆那碗汤，喝不喝随你。</li></ul><h3 class="log-h">一院子新妖怪</h3><ul class="log-list"><li>天黑以后小鬼陆续上门：胆小鬼、倒霉鬼、赌鬼、酒鬼、瞌睡鬼、小气鬼、拜年僵尸。都不吓人，都挺好笑，越晚来得越多。</li><li>倒霉鬼真的很倒霉：走着走着就被花盆砸倒，要不就脚滑，铲倒一圈自己人。</li><li>年糕怪打散了会变成几块小年糕，还粘脚；熊孩子到处扔鞭炮，连妖怪一起炸。</li><li>后半夜更热闹：小鬼会手拉手结伴来，7 分钟有百鬼夜行，队伍里还藏着会学你武器的镜妖。</li><li>新 Boss 穷神，8 分半上门讨钱，看好你的钱袋。把他打跑，被他拿走的钱还你一倍半。</li><li>山臊顶替了小石狮子，祟顶替了石狮王。</li></ul><h3 class="log-h">石狮子站你这边了</h3><ul class="log-list"><li>门口那对石狮子不再是妖怪。走到跟前站一下，它就活过来帮你打一阵，每只每局帮一次。</li></ul><h3 class="log-h">主角全部重画</h3><ul class="log-list"><li>舞狮少年、舞龙姑娘、高跷艺人、打铁花匠、颠勺厨子，连变身都重新画了。走路真的会迈步，还有表情，挨打也会变脸。</li><li>踩云仙人改名叫彩云仙人。</li><li>铁花重画了：泼出去是密密一片火星，一路往下坠。</li></ul><h3 class="log-h">铜钱有地方花了</h3><ul class="log-list"><li>3、6、9 分钟附近一定有年货摊，打赢年兽以后也会定时来。</li><li>摊上新加豪华年货：掏一次钱摆出 3 样好货，任挑 2 样，越买越贵。</li><li>放心花：年货摊上花掉的钱，80% 照样算进压岁钱。</li><li>财神给的铜钱、灯谜奖金这些，会跟着时间涨。</li></ul><h3 class="log-h">模样大变</h3><ul class="log-list"><li>主界面铺满整个屏幕，按钮、顶栏和面板都换成了剪纸样子。</li><li>图鉴里的东西都能点开看大图，还写着它们的来历和年俗。</li><li>练功房的“快速体验”能单独试每一位神明、新地图和新妖怪。</li></ul><h3 class="log-h">手感和难度</h3><ul class="log-list"><li>看跨年和逛灯会不怕手快了：要点“跳过”按钮，或者按住空格一秒才会跳过。</li><li>下雪天重做了：越跑越快，刹不住脚，妖怪也会冲过头。</li><li>铜锣前期更厉害，铁花会朝着妖怪泼，菩萨和分身也加强了。</li><li>幸运更有用：赌鬼更爱掷出好点，金色妖怪也更常见。</li><li>过了 5 分钟，小妖怪会慢慢跑起来。</li><li>困难名副其实了：妖怪更壮，后半夜还会越来越多。</li><li>新玩法“求签”：一局里到点求几次，三支签有好有坏，自己抽一支，抽到什么今晚就来什么。不满意能花铜钱换一次。每个难度、每日一局和天亮以后都有。</li><li>噩梦加了“夜里变数”：后半夜隔一阵就随机来一件事。可能起妖风、武器受潮、“夕”杀个回马枪，也可能天上掉红包、街坊送饺子。光会打还不够，还得看今晚手气。</li><li>选东西时数字键能按到 9 了，年货摊的第 5 样也能直接按。</li><li>每日一局里，新妖怪怎么来、怎么闹，大家碰到的更一致了。</li></ul><h2>v3.9.2 · 2026-12-26</h2><ul class="log-list"><li>院墙外头那个偷看灯笼的小家伙，招呼同伴更灵了：离得更远就能招呼到，答应跟来的同伴路上不会再被误伤。</li><li>它攒变身的快慢也跟着调了，还是 5 分钟左右变。</li></ul><h2>v3.9.1 · 2026-12-26</h2><ul class="log-list"><li>打倒精英怪和 Boss，宝贝会四散炸开：红包、红纸各飞一边，铜钱和小道具满地都是，越厉害的炸得越多。</li><li>金狮王的狮扑重做了：不再打滚，张着大口、伸着前爪腾空扑出去，身后拖一条狮王披风。</li><li>金狮王甩鬃毛也重做了：先仰头，再猛地一甩，长鬃毛扫到谁，谁就被掀开。</li><li>铁花更像铁花了：武器打出的是拖着尾巴的火星，火树银花的枝头也一直往外迸火星。</li></ul><h2>v3.9.0 · 2026-12-26</h2><ul class="log-list"><li>角色会变身了！不只舞龙姑娘能化金龙，其他角色也都有自己的大场面，一般玩到 5 分钟左右就能变，变了就一直威风到这局结束。</li><li>舞狮少年变金狮王：翻滚变成狮扑，落地震开一圈妖怪，还会甩出金鬃扫开一片。</li><li>高跷艺人变踩云仙人：走过的地方开满桃花和祥云，妖怪踩上去又疼又慢。</li><li>打铁花匠变火树银花：每 5 秒扬一勺铁水，在头顶炸成漫天铁花。</li><li>颠勺厨子变灶神附体：每炒好一道菜，天上就扣下一口大金锅。</li><li>怎么攒、攒了多少，暂停面板和图鉴里都写着；练功房的“快速体验”点一下角色就能直接看。</li></ul><h2>v3.8.4 · 2026-12-25</h2><ul class="log-list"><li>雷符和烟花会护着你了：每轮第一发先打离你最近的妖怪，其余照旧随机落下。伤害不变。</li><li>高刷新率屏幕后期更稳：画面跟不上时会自动降帧数，让动作保持均匀；轻松下来再自己升回去，画质不变。</li><li>消掉了开局不久会突然顿一下的问题。</li><li>修好了红包雨里的空红包偶尔显示“undefined”。</li></ul><h2>v3.8.3 · 2026-12-25</h2><ul class="log-list"><li>龙凤剪不挡视野了：剪刀画小了一圈，飞到身边会变淡。伤害和攻击范围不变。</li></ul><h2>v3.8.2 · 2026-12-25</h2><ul class="log-list"><li>更新日志、图鉴、商店这些页面，右上角多了一个关闭按钮，往下翻也一直在，不用拉到底才能返回。电脑上按 Esc 也行。</li></ul><h2>v3.8.1 · 2026-12-25</h2><ul class="log-list"><li>练功房里，爆竹和烟花的两条进化路线直接摆出来勾选，不用再点开下拉框。</li></ul><h2>v3.8.0 · 2026-12-25</h2><ul class="log-list"><li>存档能带走了：主菜单新加“存档备份”，复制一段文字，到另一台手机、电脑或另一个浏览器里导入，就能接着玩。</li><li>导入前会先告诉你两边各有多少压岁钱、角色和成就。导入会换掉现在的进度，换错了可以一键换回来。</li></ul><h2>v3.7.0 · 2026-12-25</h2><ul class="log-list"><li>手机能横着玩了：转过来，按钮、血条、菜单都会重新排好。</li><li>左右手随你换：翻滚和大招可以放左边，也可以放右边，在主菜单的“操作设置”或暂停里改。拖动画面任何地方都能走，哪只手都行。</li><li>练功房新加“快速体验”：打年兽、跨年、剪窗花、新角色、新武器、年俗见闻，点一个直接看，看完点“下一段”。</li></ul><h2>v3.6.0 · 2026-12-25</h2><ul class="log-list"><li>年俗见闻第二批来了，每局会遇到三四样，图鉴里能看见过哪些。</li><li>灶王爷来记账：好事坏事他都记着，喂他一块糖瓜，嘴一甜就替你说好话。</li><li>围炉火锅和灶台：站过去暖和暖和，看准火候，别炒糊了。小心闻着香味来的馋鬼。</li><li>抢花炮：抢到手，送进终点圈才算数。</li><li>有一只饺子里包着硬币，眼睛可要跟紧。</li><li>滚雪球：越滚越大，一路撞过去。</li><li>亲戚来串门：几句老话，看你怎么接。</li><li>一局里吃过五种不同的东西，后半夜会开一桌年夜饭。</li></ul><h2>v3.5.0 · 2026-12-25</h2><ul class="log-list"><li>舞龙姑娘大改：每吃一样东西，龙就接上一节，武器会挂到龙身上。翻滚时龙尾甩一圈，还会留下一条纸龙。长满了再进化一件武器，会有大事发生。</li><li>新角色颠勺厨子：打跑妖怪掉食材，捡够 5 样就地支锅，哪样最多就炒哪道菜。</li><li>新武器糖葫芦串：一竿子串起一排小怪，再一把甩出去。</li><li>爆竹和烟花各多了一条进化路线：一挂鞭和窜天猴，进化时二选一。</li><li>雷符劈中的妖怪之间会拉起电网；院里挂着的鞭炮，碰着火就一串接一串地响。</li><li>新加 6 组武器连携。</li><li>听说院墙外头有个小家伙，总在偷看灯笼……</li></ul><h2>v3.4.0 · 2026-12-25</h2><ul class="log-list"><li>请一位生肖来守岁！打过一局后，开局前可以选虎、猴、龙、猪、羊。放大招时先来一声醒狮吼，紧接着生肖登场：猛虎下山、大闹天宫、神龙绕院、金猪拱门、三羊开泰。</li><li>每个生肖还有一个平时就有用的小本事，升级时偶尔能抽到大招强化。</li><li>灯笼鬼、石狮子、爆竹精也换新衣服了，各有六款，还有很少见的金色款。</li></ul><h2>v3.3.0 · 2026-12-24</h2><ul class="log-list"><li>打赢年兽，天亮以后还有元宵大巡游：带着一身装备逛灯会，打过的 Boss 都来给你拉花车。不想看可以跳过。</li><li>结算时能看合影，生成一张过年贺卡，印着你的装备、窗花和春联，可以存下来发给朋友。</li><li>拜年帖：每局结束有一个 6 位口令，朋友填进去，就能带着你的武器和神明开局，不过年兽也会强一点。</li><li>立个 flag：打过一局以后，开局前可以给自己定个小目标，做到了多拿压岁钱。</li><li>上一局没吃的东西会变成剩菜，留到下一局。别放太久。</li><li>结算换成守岁简报，写写你这一夜干了些什么。</li><li>新的年俗见闻：庙会巡游队、来拍全家福。</li><li>捡到红纸换春联时，能看到门上旧春联的效果。门框和隔壁村的狮子头一回出现时，会说清楚是干什么的。</li><li>修复：同时开两个网页时，后结算的那个会盖掉另一个的进度。</li></ul><h2>v3.2.0 · 2026-12-24</h2><ul class="log-list"><li>剪窗花！剪纸奶奶会在院里铺开一张大红纸，你踩着纸走，走过的路就是剪刀的路。剪完抖开，看看剪出了什么。</li><li>剪好的窗花会变成一座大阵，把满院妖怪扫一遍，结算时还能看到自己的作品。</li><li>采青时，隔壁村的狮子也会来凑热闹。可以跟它抢，也可以帮它一把，年兽来的那天它都记着。</li><li>院里会碰上各种年俗见闻：红包雨、绿皮火车、没打完的电话、麻将三刻、会跑的红包、满院写福。每局遇到的不一样，图鉴里能看见过哪些。</li><li>小毛贼会来偷铜钱，追上它，加倍还你。</li><li>精英可能掉刮刮乐，三种玩法自己挑。</li><li>灯谜连着猜对，奖励越来越多。</li></ul><h2>v3.1.0 · 2026-12-24</h2><ul class="log-list"><li>可以贴春联了！院里会飘来红纸，捡起来三选一。上联管什么时候触发，下联管触发什么，横批给整副加规则，怎么搭都通顺。</li><li>贴好的春联就挂在屏幕两边，触发时会亮起来。</li><li>一副春联凑齐，身边会落下一道朱红大门，替你挡住小怪和子弹。</li><li>年兽来了，也能用春联镇住它：找到空门框，走过去贴上。</li><li>偶尔捡到福字，贴在脚下就是一块福地。要是捡到倒着的福……福到了！</li><li>院子里藏着一首诗，看你能不能凑齐。</li><li>结算时能看到每样东西打了几成伤害。</li></ul><h2>v3.0.0 · 2026-12-24</h2><ul class="log-list"><li>除夕夜来了：天色从黄昏一点点变成月夜，打妖怪能攒年味，年味越足，院子里的灯亮得越多。攒满就满院灯火，烟花上天。</li><li>年兽怕红、怕响、怕火。它一登场，院里会冒出大红灯笼、铜锣和长鞭炮，跑过去碰一下就能吓它。吓够三次，它就哭着跑了。</li><li>赶跑年兽后一起跨年倒数，新年好！天亮了，街坊端着饺子来拜年。</li><li>院子重新布置：朱漆大门、月洞门、翘角亭子、太湖石，地上铺了海棠和古钱花纹。</li><li>新加倍速：点右上角的按钮或按 X，1、2、3 倍随便换。</li><li>“村民放鞭炮”改名“街坊闹春”，街坊们也换上了新衣裳。</li><li>画面卡的时候会自动省电，也可以在暂停里自己选。</li><li>“皇上保佑”的官兵加强了：一名将军带队，一共 8 人，待 40 秒，各打各的，将军还会震地。</li><li>练功房能直接跳到想看的时间，打赢年兽也能看到通关剧情，毕业配置也更新了。</li><li>修好武器宝物都配满以后，明明还能升级，却只出热饺子和红包。</li></ul><h2>v2.3.1 · 2026-12-24</h2><ul class="log-list"><li>修好越玩到后面越卡：满屏的伤害数字太多了，现在同屏最多 60 个，暴击优先显示。</li></ul><h2>v2.3.0 · 2026-12-24</h2><ul class="log-list"><li>小年兽和纸蝙蝠换上新装：虎头帽、红围巾、剪纸花纹，还有稀有的金色款。</li><li>精英怪不会再被一直推着跑，会站稳了朝你走。把“推力”点满，照样能追着它打。</li><li>四个角色会说话了，打起来更热闹。</li><li>加了几个隐藏成就，等你自己去发现。</li><li>点主菜单右上角的版本号，就能看更新日志。</li></ul><h2>v2.2.0 · 2026-12-24</h2><ul class="log-list"><li>按 F 或点面板左上角的按钮就能全屏。</li><li>退出全屏时会自动暂停。</li></ul><h2>v2.1.0 · 2026-12-24</h2><ul class="log-list"><li>暂停面板重新整理，当前状态一目了然。</li><li>练功房开放，可以随便配着玩，不记成绩。</li><li>通关后能接着守岁：年兽返场、30 分钟天亮和死斗。</li><li>不想继续时，可以主动结算本局。</li><li>修了一批小问题。</li></ul><h2>v2.0.0 · 2026-12-24</h2><ul class="log-list"><li>四个角色可选：舞狮少年、舞龙姑娘、高跷艺人、打铁花匠。</li><li>普通、困难、噩梦三种难度。</li><li>每天都有固定开局的每日一局。</li><li>庙会商店开张，压岁钱能换永久强化。</li><li>修了一批小问题。</li></ul><h2>v1</h2><ul class="log-list"><li>最早的版本，先有了舞狮少年和年兽。</li></ul></section>
 <script>
 (() => {
 // src/state.ts
@@ -17666,6 +17802,31 @@ var omenHit = () => omenOn("mad") ? OMEN.mad : 1;
 var omenCd = () => omenOn("damp") ? OMEN.damp : 1;
 var omenMore = () => omenOn("calm") ? OMEN.calm : 1;
 var omenLeft = () => P.om && omenOn(P.om.k) ? [OMENS[P.om.k], P.om.end - T] : null;
+function omenElites(n) {
+	for (let i = 0; i < n; i++) {
+		let e = eliteKind();
+		if (e === "jing") e = "stone";
+		add(e, ...edge(), {
+			el: T > 440 ? 15 : 11,
+			z: 2
+		}).bare = 1;
+	}
+}
+function omenXi(times) {
+	const b = bossIn("xi", true);
+	b.hp = b.mhp = b.hp * times;
+	b.bare = 1;
+}
+function omenGift(n) {
+	for (let i = 0; i < n; i++) {
+		const gx = P.x + (i % 2 ? -90 : 90), [x, y] = P.map ? mapPut(gx, P.y) : [gx, P.y];
+		GEM.push({
+			k: "packet",
+			x,
+			y
+		});
+	}
+}
 function omenPick() {
 	const s = st(), bad = rn.ev() < OMEN.bad ? 1 : 0, fresh = Object.keys(OMENS).filter((k) => !s.got.includes(k)), side = fresh.filter((k) => OMENS[k].bad === bad), pool = side.length ? side : fresh;
 	return pool[rn.ev() * pool.length | 0];
@@ -17676,29 +17837,9 @@ function omenGo(k = omenPick()) {
 	s.k = k;
 	s.end = o.last ? T + OMEN.sec : 0;
 	if (k === "empty") P.nofood = Math.max(P.nofood, s.end);
-	if (k === "elites") for (let i = 0; i < OMEN.elites; i++) {
-		let e = eliteKind();
-		if (e === "jing") e = "stone";
-		add(e, ...edge(), {
-			el: T > 440 ? 15 : 11,
-			z: 2
-		}).bare = 1;
-	}
-	if (k === "back") {
-		const b = bossIn("xi", true);
-		b.hp = b.mhp = b.hp * OMEN.back;
-		b.bare = 1;
-	}
-	if (k === "gift") {
-		for (let i = 0; i < OMEN.gifts; i++) {
-			const gx = P.x + (i % 2 ? -90 : 90), [x, y] = P.map ? mapPut(gx, P.y) : [gx, P.y];
-			GEM.push({
-				k: "packet",
-				x,
-				y
-			});
-		}
-	}
+	if (k === "elites") omenElites(OMEN.elites);
+	if (k === "back") omenXi(OMEN.back);
+	if (k === "gift") omenGift(OMEN.gifts);
 	if (k === "feast") {
 		P.hp = P.mhp;
 		P.sh = Math.min(6, P.sh + 3);
@@ -17714,6 +17855,270 @@ function omenTick() {
 	if (at === undefined || T < at) return;
 	s.i++;
 	if (T < at + OMEN.late) omenGo();
+}
+
+// src/lot-data.ts
+var LOT = {
+	at: [
+		270,
+		380,
+		550,
+		640
+	],
+	after: [120, 180],
+	late: 6,
+	bad: [
+		0,
+		.5,
+		1
+	],
+	cost: 40,
+	sec: 45,
+	wind: [
+		1.25,
+		1.4,
+		1.5
+	],
+	mad: [
+		1.3,
+		1.5,
+		1.6
+	],
+	damp: [
+		1.3,
+		1.5,
+		1.7
+	],
+	elites: [
+		2,
+		3,
+		4
+	],
+	back: [
+		4,
+		7,
+		10
+	],
+	gifts: 2,
+	pend: 2,
+	shield: 3,
+	calm: .25
+};
+var LOT_RANK = [
+	"下下签",
+	"下签",
+	"上签",
+	"上上签"
+];
+var LOTS = {
+	wind: {
+		r: 0,
+		n: "妖风大作",
+		p: ["妖风满院跑", "腿慢可不好"],
+		d: (i) => `妖怪快 ${Math.round((LOT.wind[i] - 1) * 100)}%`,
+		icon: "mist"
+	},
+	damp: {
+		r: 0,
+		n: "家伙受潮",
+		p: ["潮气沾一身", "出手慢三分"],
+		d: (i) => `武器出手间隔变成 ${LOT.damp[i]} 倍`,
+		icon: "curse"
+	},
+	back: {
+		r: 0,
+		n: "夕回头了",
+		p: ["刚走又回头", "见面分外仇"],
+		d: () => "“夕”又回来了，比头一回耐打"
+	},
+	elites: {
+		r: 0,
+		n: "恶客临门",
+		p: ["空手来做客", "个个不好惹"],
+		d: (i) => `${LOT.elites[i]} 只精英怪一起上门，不掉宝贝`
+	},
+	mad: {
+		r: 1,
+		n: "妖怪撒疯",
+		p: ["三碗酒下肚", "碰着就喊苦"],
+		d: (i) => `碰到妖怪疼 ${LOT.mad[i]} 倍`,
+		icon: "wine"
+	},
+	empty: {
+		r: 1,
+		n: "年货被偷",
+		p: ["年货一扫空", "灶台刮西风"],
+		d: () => "不掉吃的",
+		icon: "curse"
+	},
+	calm: {
+		r: 2,
+		n: "难得清静",
+		p: ["今夜风不吵", "妖怪来得少"],
+		d: () => "出来的妖怪少一大半",
+		icon: "mist"
+	},
+	feast: {
+		r: 2,
+		n: "热饺下肚",
+		p: ["一碗热饺香", "浑身有力量"],
+		d: () => `回满血，护盾 +${LOT.shield}`
+	},
+	crowd: {
+		r: 2,
+		n: "街坊帮忙",
+		p: ["远亲不如邻", "鞭炮响成林"],
+		d: () => "街坊围着你放鞭炮"
+	},
+	pend: {
+		r: 3,
+		n: "灵光一闪",
+		p: ["一朝开了窍", "拳脚都变巧"],
+		d: () => `多选 ${LOT.pend} 次强化`
+	},
+	gift: {
+		r: 3,
+		n: "红包临门",
+		p: ["天官开了口", "红包接到手"],
+		d: () => `掉下 ${LOT.gifts} 个红包，能请神明`
+	}
+};
+
+// src/lot.ts
+var lotSt = () => P.lot ||= {
+	i: 0,
+	k: "",
+	end: 0,
+	got: [],
+	all: [],
+	at: 0
+};
+var lotLv = () => Math.max(0, DF.indexOf(P.df));
+var lotOn = (k) => !!k && P.lot?.k === k && T < P.lot.end;
+var lotSp = () => lotOn("wind") ? LOT.wind[lotLv()] : 1;
+var lotHit = () => lotOn("mad") ? LOT.mad[lotLv()] : 1;
+var lotCd = () => lotOn("damp") ? LOT.damp[lotLv()] : 1;
+var lotMore = () => lotOn("calm") ? LOT.calm : 1;
+function lotLeft() {
+	const k = P.lot?.k;
+	if (!lotOn(k) || k === "empty") return null;
+	const o = LOTS[k];
+	return [
+		o.icon,
+		o.n,
+		P.lot.end - T,
+		LOT.sec,
+		o.d(lotLv()),
+		+lotBad(k)
+	];
+}
+var lotBad = (k) => LOTS[k].r < 2;
+var lotCost = () => LOT.cost * Math.max(1, lotSt().i);
+var lotSay = (k) => (LOTS[k].icon ? `${LOT.sec} 秒内，` : "") + LOTS[k].d(lotLv());
+function lotDraw() {
+	const s = lotSt(), r = P.fr?.lot || rn.ev, bad = r() < LOT.bad[lotLv()] ? 2 : 1, pull = (isBad, n) => {
+		const side = Object.keys(LOTS).filter((k) => lotBad(k) === isBad && !omenOn(k));
+		let pool = side.filter((k) => !s.got.includes(k));
+		if (pool.length < n) {
+			s.got = s.got.filter((k) => lotBad(k) !== isBad);
+			pool = side;
+		}
+		return Array.from({ length: n }, () => pool.splice(r() * pool.length | 0, 1)[0]);
+	}, set = [...pull(true, bad), ...pull(false, 3 - bad)];
+	s.got.push(...set);
+	for (let i = 2; i > 0; i--) {
+		const j = r() * (i + 1) | 0;
+		[set[i], set[j]] = [set[j], set[i]];
+	}
+	return set;
+}
+function lotGo(k) {
+	const s = lotSt(), lv = lotLv();
+	s.all.push(k);
+	if (LOTS[k].icon) {
+		s.k = k;
+		s.end = T + LOT.sec;
+	}
+	if (k === "empty") P.nofood = Math.max(P.nofood, s.end);
+	if (k === "elites") omenElites(LOT.elites[lv]);
+	if (k === "back") omenXi(LOT.back[lv]);
+	if (k === "gift") omenGift(LOT.gifts);
+	if (k === "feast") {
+		P.hp = P.mhp;
+		P.sh = Math.min(6, P.sh + LOT.shield);
+	}
+	if (k === "pend") P.pend += LOT.pend;
+	if (k === "crowd") use("crowd");
+	note(`${LOT_RANK[LOTS[k].r]}：${LOTS[k].n}`, 34);
+	sfx(lotBad(k) ? "gong" : "evo");
+}
+function lotTick() {
+	if (P.tour) return;
+	const s = lotSt(), at = P.won ? s.at ||= P.wonAt + LOT.after[0] : LOT.at[s.i];
+	if (at === undefined || T < at) return;
+	s.i++;
+	if (P.won) s.at = T + LOT.after[1];
+	if (T >= at + LOT.late) return;
+	const set = lotDraw();
+	P.q.push(() => lotAsk(set));
+}
+var WHICH = [
+	"左边",
+	"中间",
+	"右边"
+];
+var slip = (k, cls = "") => {
+	const o = LOTS[k];
+	return `<div class="lot ${lotBad(k) ? "bad" : "good"} ${cls}"><b>${LOT_RANK[o.r]}</b><p><span>${o.p[0]}</span><span>${o.p[1]}</span></p>${cls ? "" : `<i>${o.n}</i>`}</div>`;
+};
+function lotAsk(set) {
+	if (!P.lab) M.seen.hap_lot = 1;
+	sfx("paper");
+	ask("求签", "三支里有好有坏，抽一支，今晚就听它的", set.map((_, i) => ({
+		k: "lotStick",
+		n: WHICH[i],
+		cls: "lotpick",
+		go: () => lotShow(set, i, false)
+	})));
+}
+function lotShow(set, i, again) {
+	const k = set[i], o = LOTS[k], cost = lotCost(), can = !again && P.money >= cost, rest = set.filter((_, j) => j !== i), done = () => {
+		close();
+		lotGo(k);
+		if (can) say(`另外两支是${rest.map((q) => LOT_RANK[LOTS[q].r]).join("、")}`, P.x, P.y - 78, "#ffe9a8", 17);
+	};
+	ask(o.n, lotSay(k), [], {
+		html: `<div class="lots ${calm ? "calm" : ""}">${slip(k, "big")}</div>${can ? "" : `<div class="lots rest"><small>另外两支</small>${rest.map((q) => slip(q)).join("")}</div>`}`,
+		acts: [[lotBad(k) ? "认了" : "收下", done], ...can ? [[
+			`换一支（${cost} 铜钱）`,
+			() => {
+				P.money -= cost;
+				hud();
+				lotSwap(set, i);
+			},
+			1
+		]] : []],
+		info: !again && !can ? [["换一支", `要 ${cost} 铜钱，手里不够`]] : []
+	});
+	lotHold();
+	sfx(lotBad(k) ? "gong" : "evo");
+}
+function lotSwap(set, old) {
+	ask("换一支", "这回抽到什么就是什么", [
+		0,
+		1,
+		2
+	].filter((i) => i !== old).map((i) => ({
+		k: "lotStick",
+		n: WHICH[i],
+		cls: "lotpick",
+		go: () => lotShow(set, i, true)
+	})));
+	sfx("paper");
+}
+function lotHold() {
+	$("panel").classList.add("hold");
+	setTimeout(() => $("panel").classList.remove("hold"), 450);
 }
 
 // src/gods-data.ts
@@ -28804,6 +29209,8 @@ function pzTimed() {
 	if (P.wx) P.wx.k === "snow" ? add("mist", "下雪", P.wx.t, DUR.wx, "越跑越快，刹不住脚", 1) : add("mist", "子时", P.wx.t, DUR.wx, "妖怪更凶，经验翻倍", 1);
 	const om = omenLeft();
 	if (om && P.om.k !== "empty") add(om[0].icon, om[0].n, om[1], OMEN.sec, om[0].d, om[0].bad);
+	const lot = lotLeft();
+	if (lot) add(...lot);
 	if (P.nofood > T) add("curse", "断食守岁", P.nofood - T, DUR.nofood, "没有食物掉落", 1);
 	return out.length ? `<div class="pz-chips">${out.join("")}</div>` : "<p class=\"pz-none\">现在没有</p>";
 }
@@ -29348,6 +29755,10 @@ function galItems(all) {
 		n: "",
 		s: SP[zdIcon(k)]
 	}], false);
+	add("etc", "年俗见闻", "hap_lot", "求签", `一局里到点求几次：三支签有好有坏，自己抽一支。不满意能花铜钱换一次`, M.seen.hap_lot, "还没求过", [{
+		n: "",
+		s: SP.lot
+	}]);
 	const met = M.hap?.met || {};
 	for (const [k, v] of Object.entries(HAPS)) add("etc", "年俗见闻", "hap_" + k, v.n, v.d, met[k], "还没碰上", [{
 		n: "",
@@ -32306,7 +32717,7 @@ function bossAI(b, dt, dx, dy, m) {
 }
 var lateSp = () => P.won || T < LATE.from ? 1 : 1 + LATE.sp * clamp((T - LATE.from) / (LATE.full - LATE.from), 0, 1);
 function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp() * omenSp(), pr = 13 * size(), ice = iceOn();
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp() * Math.max(omenSp(), lotSp()), pr = 13 * size(), ice = iceOn();
 	foeFrame();
 	for (const e of [...E]) {
 		if (e.hp <= 0) continue;
@@ -32433,7 +32844,7 @@ function enemies(dt) {
 				if (e.vx == null) [e.x, e.y] = edge();
 			}
 		}
-		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !e.jx && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1) * omenHit(), 0, e.el > 2 ? "elite:" + e.k : e.k);
+		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !e.jx && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1) * Math.max(omenHit(), lotHit()), 0, e.el > 2 ? "elite:" + e.k : e.k);
 		if (mode !== "play") return;
 	}
 	if (P.map) mapEnemies(dt);
@@ -35719,6 +36130,14 @@ var TOUR = [
 			self: 1
 		},
 		{
+			k: "lot",
+			n: () => "求签",
+			tip: "三支签有好有坏，自己抽一支",
+			icon: "lot",
+			cfg: { startMin: 5 },
+			go: () => P.q.push(() => lotAsk(lotDraw()))
+		},
+		{
 			k: "papercut",
 			n: () => "剪窗花",
 			tip: "踩着红纸走，走过的路就是剪刀的路",
@@ -36158,7 +36577,8 @@ function labJump(t, dm) {
 		napT: 0,
 		napAt: 0,
 		bratAt: 0,
-		om: null
+		om: null,
+		lot: null
 	});
 	P.won = false;
 	P.wonAt = 0;
@@ -37635,6 +38055,9 @@ function briefFacts() {
 	if (P.mjHu) add("mjHu", 9, "院里有人胡了！三缺一的都来看", "守岁不忘摸两圈，当场胡牌", "胡了胡了！妖怪被掀了一地");
 	else if (P.mjPeng) add("mjPeng", 6, `麻将碰了 ${P.mjPeng} 次，愣是没胡`, `连碰 ${P.mjPeng} 回，就差那么一口气`, `牌局战报：碰 ${P.mjPeng}，胡 0`);
 	else if (had.mj) add("mjNone", 5, "满地麻将牌，一次都没碰上", "牌撒了一地，今晚手气在别处");
+	const lots = P.lot?.all || [];
+	if (lots.some((k) => LOTS[k].r === 3)) add("lotTop", 7, "求签求到上上签，今晚手气真好", "签筒一晃，上上签自己蹦了出来");
+	else if (lots.length > 1 && lots.every((k) => LOTS[k].r < 2)) add("lotBad", 8, `连抽 ${lots.length} 支坏签，签筒都不好意思了`, `求签 ${lots.length} 回，没一回顺心`);
 	if (c.u && c.l) {
 		const u = CP_U[c.u].s, l = CP_L[c.l].s;
 		if (c.b) add("cpFull", 8, `横批「${CP_B[c.b].s}」高高挂起`, `${briefWho()}贴出一整副春联，横批「${CP_B[c.b].s}」`);
@@ -38659,7 +39082,7 @@ function pcInfo() {
 }
 
 // src/sprites-zodiac.ts
-var DEEP = "#8f1d1a", LIT = "#ffd873", ORANGE = "#ee8a24";
+var DEEP$1 = "#8f1d1a", LIT = "#ffd873", ORANGE = "#ee8a24";
 var zsPath = (c, d) => {
 	g.fillStyle = c;
 	g.fill(new Path2D(d));
@@ -38688,20 +39111,20 @@ var zsEye = (x, y, r, look = 0) => {
 var headTiger = () => {
 	for (const d of [-1, 1]) {
 		circ(d * 19, -19, 9.5, ORANGE);
-		circ(d * 19, -19, 5, DEEP);
+		circ(d * 19, -19, 5, DEEP$1);
 	}
 	for (let i = 0; i < 14; i++) {
 		const a = .2 + i / 13 * (Math.PI - .4);
 		poly("#fff", Math.cos(a - .13) * 23, Math.sin(a - .13) * 21, Math.cos(a) * 31, Math.sin(a) * 28, Math.cos(a + .13) * 23, Math.sin(a + .13) * 21);
 	}
 	ell(0, 0, 27, 24, ORANGE);
-	line(DEEP, 3, -7, -19, 7, -19);
-	line(DEEP, 3, -5.5, -14, 5.5, -14);
-	line(DEEP, 3, -8, -8.5, 8, -8.5);
-	line(DEEP, 3, 0, -19, 0, -9);
+	line(DEEP$1, 3, -7, -19, 7, -19);
+	line(DEEP$1, 3, -5.5, -14, 5.5, -14);
+	line(DEEP$1, 3, -8, -8.5, 8, -8.5);
+	line(DEEP$1, 3, 0, -19, 0, -9);
 	for (const d of [-1, 1]) {
-		zsMoon(d * 20, -7, 12, 3, d * .5, DEEP);
-		zsMoon(d * 22, 1, 11, 3, d * .15, DEEP);
+		zsMoon(d * 20, -7, 12, 3, d * .5, DEEP$1);
+		zsMoon(d * 22, 1, 11, 3, d * .15, DEEP$1);
 		line("#fff", 4, d * 6, -5, d * 16, -7);
 		zsEye(d * 11, 0, 6.2, -d * .8);
 		ell(d * 6.5, 11.5, 8, 6.4, "#fff");
@@ -38726,9 +39149,9 @@ var headMonkey = () => {
 	zsPath("#ffd2a6", "M0 -9C-6 -19 -22 -15 -20 0C-19 13 -9 21 0 21C9 21 19 13 20 0C22 -15 6 -19 0 -9Z");
 	zsPath(RED, "M0 -9C-5 -15 -14 -14 -15 -6C-15 2 -7 4 -5 6L0 13L5 6C7 4 15 2 15 -6C14 -14 5 -15 0 -9Z");
 	for (const d of [-1, 1]) zsEye(d * 8, -4, 5.4, -d * .6);
-	ell(0, 5, 3, 2, DEEP);
+	ell(0, 5, 3, 2, DEEP$1);
 	arc(INK, 2, 0, 9, 7, .35, 2.8);
-	g.strokeStyle = DEEP;
+	g.strokeStyle = DEEP$1;
 	g.lineWidth = 7;
 	g.beginPath();
 	g.arc(0, 8, 29, -2.42, -.72);
@@ -38741,7 +39164,7 @@ var headMonkey = () => {
 };
 var headDragon = () => {
 	for (const d of [-1, 1]) {
-		line(DEEP, 6.5, d * 9, -16, d * 15, -29, d * 24, -33);
+		line(DEEP$1, 6.5, d * 9, -16, d * 15, -29, d * 24, -33);
 		line(LIT, 4, d * 9, -16, d * 15, -29, d * 24, -33);
 		line(LIT, 3.6, d * 14, -27, d * 11, -35);
 		for (let i = 0; i < 4; i++) {
@@ -38754,12 +39177,12 @@ var headDragon = () => {
 	for (const d of [-1, 1]) {
 		zsPath("#2f9e8f", `M${d * 3} -11Q${d * 12} -20 ${d * 21} -13Q${d * 13} -13 ${d * 4} -7Z`);
 		zsEye(d * 9.5, -4, 6, -d * .7);
-		swirl(DEEP, 1.8, d * 7, 8, 4.4, d);
+		swirl(DEEP$1, 1.8, d * 7, 8, 4.4, d);
 		line(LIT, 2.4, d * 15, 11, d * 25, 14, d * 31, 8);
 		circ(d * 16, 4, 3, "#f08a5c");
 	}
 	circ(0, -15, 4.2, RED);
-	rect(DEEP, -11, 14, 22, 6, 3);
+	rect(DEEP$1, -11, 14, 22, 6, 3);
 	for (let i = -2; i <= 2; i++) poly("#fff", i * 4 - 2, 14, i * 4 + 2, 14, i * 4, 18);
 };
 var headPig = () => {
@@ -38771,19 +39194,19 @@ var headPig = () => {
 	for (const d of [-1, 1]) {
 		zsEye(d * 12, -5, 5, -d * .6);
 		circ(d * 19, 7, 4.4, "#f0705a");
-		zsMoon(d * 12, -12, 11, 2.6, d * .2, DEEP);
+		zsMoon(d * 12, -12, 11, 2.6, d * .2, DEEP$1);
 	}
 	ell(0, 6, 11.5, 8.5, "#f7a35c");
-	ell(-4, 6, 2.3, 3.4, DEEP);
-	ell(4, 6, 2.3, 3.4, DEEP);
+	ell(-4, 6, 2.3, 3.4, DEEP$1);
+	ell(4, 6, 2.3, 3.4, DEEP$1);
 	arc(INK, 2, 0, 13, 6, .4, 2.74);
 	zsFlower(0, -17, 6, RED, LIT, 5);
 };
 var headSheep = () => {
 	for (const d of [-1, 1]) {
-		circ(d * 21, -5, 13.5, DEEP);
+		circ(d * 21, -5, 13.5, DEEP$1);
 		circ(d * 21, -5, 11.8, GOLD);
-		swirl(DEEP, 3, d * 21, -5, 8.6, d);
+		swirl(DEEP$1, 3, d * 21, -5, 8.6, d);
 	}
 	for (let i = 0; i < 9; i++) {
 		const a = Math.PI + i / 8 * Math.PI;
@@ -38795,7 +39218,7 @@ var headSheep = () => {
 		circ(d * 9.5, 7, 3.2, "#f59a86");
 	}
 	poly(RED, -3.4, 7, 3.4, 7, 0, 10.5);
-	arc(DEEP, 1.9, 0, 8, 6, .5, 2.64);
+	arc(DEEP$1, 1.9, 0, 8, 6, .5, 2.64);
 	zsPath("#fff", "M-5 19Q0 34 5 19Z");
 	zsFlower(0, -17, 6.4, RED, LIT, 5);
 };
@@ -38826,7 +39249,7 @@ var artTiger = () => {
 			-50,
 			1.9
 		]
-	]) zsMoon(x, y, 22, 6, r + 1.2, DEEP);
+	]) zsMoon(x, y, 22, 6, r + 1.2, DEEP$1);
 	zsPath("#d9701a", "M-60 8Q-92 40 -132 58Q-148 62 -146 76Q-140 86 -118 80Q-82 72 -36 40Z");
 	zsPath("#d9701a", "M20 24Q58 58 92 64Q112 66 112 78Q106 90 82 86Q36 78 0 46Z");
 	zsPath(ORANGE, "M-112 -8Q-110 -46 -66 -54Q-20 -62 24 -58Q70 -56 88 -30Q96 10 58 34Q10 48 -38 38Q-104 40 -112 -8Z");
@@ -38889,7 +39312,7 @@ var artTiger = () => {
 			24,
 			1.8
 		]
-	]) zsMoon(x, y, l, 9, r, DEEP);
+	]) zsMoon(x, y, l, 9, r, DEEP$1);
 	zsFlower(-74, 6, 20, RED, LIT, 8);
 	zsFlower(-26, 6, 13, RED, LIT, 6);
 	swirl(LIT, 4, 26, 6, 15);
@@ -38939,7 +39362,7 @@ var artSlash = () => {
 			.8
 		][i];
 		zsAt(x, i % 2 ? 6 : -4, k, () => {
-			zsPath(DEEP, "M30 -128Q-20 -20 -28 126Q14 20 44 -112Z");
+			zsPath(DEEP$1, "M30 -128Q-20 -20 -28 126Q14 20 44 -112Z");
 			zsPath(GOLD, "M30 -114Q-12 -18 -20 104Q12 16 37 -100Z");
 			zsPath("#fff8dc", "M28 -92Q-2 -16 -11 74Q10 12 32 -82Z");
 		});
@@ -38950,14 +39373,14 @@ var artMonkey = (f) => {
 	line("#b5611f", 5, -10, 20, -26, 22, -30, 6, -22, 0);
 	line("#b5611f", 8, -6, 22, -8 - k, 34);
 	line("#b5611f", 8, 6, 22, 8 + k, 34);
-	ell(-9 - k, 36, 7, 4, DEEP);
-	ell(9 + k, 36, 7, 4, DEEP);
+	ell(-9 - k, 36, 7, 4, DEEP$1);
+	ell(9 + k, 36, 7, 4, DEEP$1);
 	poly(GOLD, -12, 14, 12, 14, 16, 28, 8, 25, 2, 30, -4, 25, -10, 30, -15, 26);
 	for (const x of [
 		-8,
 		0,
 		8
-	]) line(DEEP, 2, x, 17, x - 1, 22);
+	]) line(DEEP$1, 2, x, 17, x - 1, 22);
 	rect(RED, -12, 2, 24, 14, 6);
 	line(LIT, 2.4, 0, 3, 0, 14);
 	line("#b5611f", 6.5, -11, 6, -18, 12 + k * .6);
@@ -38974,10 +39397,10 @@ var artStaff = () => {
 	for (const d of [-1, 1]) {
 		const y = d * 232;
 		rect(GOLD, -41, y - 68, 82, 136, 16);
-		rect(DEEP, -41, y - d * 62 - 5, 82, 10, 4);
+		rect(DEEP$1, -41, y - d * 62 - 5, 82, 10, 4);
 		for (const s of [-1, 1]) {
-			swirl(DEEP, 5, s * 19, y + 22, 15, s);
-			swirl(DEEP, 5, s * 19, y - 26, 13, -s);
+			swirl(DEEP$1, 5, s * 19, y + 22, 15, s);
+			swirl(DEEP$1, 5, s * 19, y - 26, 13, -s);
 		}
 	}
 	for (let i = -2; i <= 2; i++) {
@@ -39052,19 +39475,19 @@ var artDragonHead = () => {
 	for (const [dx, dy, c] of [[
 		0,
 		0,
-		DEEP
+		DEEP$1
 	], [
 		0,
 		-1,
 		LIT
 	]]) {
-		const w = c === DEEP ? 15 : 9;
+		const w = c === DEEP$1 ? 15 : 9;
 		line(c, w, -4 + dx, -42 + dy, -26, -74 + dy, -56, -86 + dy);
 		line(c, w * .85, -25, -72 + dy, -22, -92 + dy);
 		line(c, w, 20, -46 + dy, 6, -78 + dy, -18, -96 + dy);
 	}
 	zsPath(GOLD, "M-34 26Q10 66 62 58Q86 54 88 42Q56 40 30 22Z");
-	zsPath(DEEP, "M4 14Q46 34 84 42Q92 26 96 12Z");
+	zsPath(DEEP$1, "M4 14Q46 34 84 42Q92 26 96 12Z");
 	zsPath("#ff6a4d", "M20 26Q58 30 78 46Q96 40 104 50Q88 58 70 50Q44 44 20 26Z");
 	zsPath(GOLD, "M-52 -8Q-50 -52 0 -56Q30 -56 46 -34Q74 -34 100 -28Q118 -20 112 2Q104 16 82 14Q40 16 18 24Q-10 44 -36 32Q-54 18 -52 -8Z");
 	for (const [x, y, s] of [
@@ -39099,11 +39522,11 @@ var artDragonHead = () => {
 		1.1
 	]]) poly("#fff", x - 5 * s, y, x + 5 * s, y, x, y - 12 * s);
 	circ(98, -22, 14, GOLD);
-	swirl(DEEP, 4, 98, -20, 10, -1);
-	line(DEEP, 8, 96, -2, 124, 8, 132, 30, 118, 44);
+	swirl(DEEP$1, 4, 98, -20, 10, -1);
+	line(DEEP$1, 8, 96, -2, 124, 8, 132, 30, 118, 44);
 	line(LIT, 4.6, 96, -2, 124, 8, 132, 30, 118, 44);
 	zsPath(RED, "M4 -34Q22 -62 52 -48Q38 -44 34 -30Z");
-	circ(24, -22, 17, DEEP);
+	circ(24, -22, 17, DEEP$1);
 	zsEye(24, -22, 14, 3);
 	swirl(RED, 5, -18, 6, 18);
 	zsMoon(-22, -34, 34, 9, -.3, RED);
@@ -39163,7 +39586,7 @@ var artDragonTail = (red = false) => {
 	ell(8, 0, 22, 17, c);
 };
 var artDragonLeg = () => {
-	line(DEEP, 17, 0, -24, -10, -2, 6, 14);
+	line(DEEP$1, 17, 0, -24, -10, -2, 6, 14);
 	line(GOLD, 12, 0, -24, -10, -2, 6, 14);
 	for (const [x, y] of [
 		[-10, 32],
@@ -39209,7 +39632,7 @@ var artPig = (f, gold = false) => {
 		]
 	]) {
 		line(c, 14, x, 24, x + k * d, 44);
-		ell(x + k * d + 2, 49, 9, 5, DEEP);
+		ell(x + k * d + 2, 49, 9, 5, DEEP$1);
 	}
 	line(RED, 5, -54, -4, -66, -10, -66, -20, -58, -20, -58, -12);
 	if (gold) {
@@ -39250,7 +39673,7 @@ var artRam = (f) => {
 		[18, 1],
 		[34, -1]
 	]) {
-		line(DEEP, 13, x, 24, x + k * d, 52);
+		line(DEEP$1, 13, x, 24, x + k * d, 52);
 		rect(GOLD, x + k * d - 8, 50, 17, 8, 3);
 	}
 	for (let i = 0; i < 12; i++) {
@@ -43879,7 +44302,7 @@ function spawnTick(dt) {
 	const cap = Math.min(330, (9 + T * .36 + Math.max(0, T - 300) * .5) * dfLate("more")) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
 	if (P.spawn <= 0) {
 		P.spawn = cai ? .2 : .32;
-		const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))), n = (1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late) * dfLate("more") * omenMore() | 0;
+		const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))), n = (1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late) * dfLate("more") * Math.min(omenMore(), lotMore()) | 0;
 		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
 	}
 	const ev = THREAT[P.th], at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
@@ -43903,6 +44326,7 @@ function director(dt) {
 	if (!P.labNoSpawn) {
 		spawnTick(dt);
 		omenTick();
+		lotTick();
 	}
 	happenTick(dt);
 	pcTick(dt);
@@ -43964,6 +44388,7 @@ function foesNew() {
 		dig: mul(a ^ 0x5bd1e995),
 		bolt: mul(a ^ 625341585),
 		nap: a,
+		lot: mul(a ^ 461845907),
 		c: {}
 	};
 	P.bratAt = 0;
@@ -45217,7 +45642,7 @@ var guard = () => {
 var need = (l) => Math.round(3 + l * 1.9 + l * l * .13);
 var u = (k) => P.up[k] || 0, ps = (k) => P.ps[k] || 0, sk = (k) => P.sk[k] || 0, bf = (k) => P.bf[k] > 0;
 var pw = () => (1 + .1 * ps("fu") + .05 * u("atk") + .04 * (P.mu.atk || 0)) * (bf("shengshang") ? 2 : 1) * (bf("wine") ? 1.5 : 1) * (P.warm ? POT.atk : 1) * P.rage * rolePw();
-var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd() * omenCd();
+var area = () => (1 + .09 * ps("gourd")) * (P.ch === "smith" ? 1.25 : 1), cdr = () => (1 - .07 * ps("clock")) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd() * Math.max(omenCd(), lotCd());
 var luck = () => 1 + .12 * ps("rope") + .1 * u("luck") + .05 * (P.mu.luck || 0) + (bf("zuzong") ? .6 : 0) + godLuck() + foeLuck();
 var crit = () => .03 + .03 * ps("rope") + .04 * u("crit");
 var speed = () => 160 * CH[P.ch].sp * (1 + .1 * ps("shoes") + .03 * u("spd") + .02 * (P.mu.spd || 0)) * (bf("candy") ? 1.4 : 1) * roleSpeed() * godSpeed() * foeSpeed();
@@ -52097,6 +52522,60 @@ function w2Top() {
 		g.globalAlpha = 1;
 	}
 }
+
+// src/sprites-lot.ts
+var BAM = "#e9c987", BAM_D = "#b98a45", DEEP = "#8f1d1a";
+var stick = (h) => {
+	rect(BAM, -7, -h / 2, 14, h, 6);
+	rect(RED, -7, -h / 2, 14, h * .3, 6);
+	rect(RED, -7, -h / 2 + 8, 14, h * .3 - 8, 0);
+	line(GOLD, 2, -7, -h / 2 + h * .3, 7, -h / 2 + h * .3);
+	line(BAM_D, 1.4, -2.5, -h / 2 + h * .38, -2.5, h / 2 - 7);
+	ell(0, -h / 2 + h * .15, 3, 3, GOLD);
+};
+Object.assign(SP, {
+	lotStick: sprite(26, 88, () => stick(80), 2),
+	lot: sprite(60, 74, () => {
+		for (const [x, a, h] of [
+			[
+				-13,
+				-.24,
+				40
+			],
+			[
+				13,
+				.24,
+				40
+			],
+			[
+				-4,
+				-.06,
+				48
+			],
+			[
+				6,
+				.1,
+				44
+			]
+		]) {
+			g.save();
+			g.translate(x, -14);
+			g.rotate(a);
+			stick(h);
+			g.restore();
+		}
+		rect(DEEP, -20, -8, 40, 40, 7);
+		rect(RED, -20, -8, 40, 36, 7);
+		rect(GOLD, -20, -3, 40, 4, 0);
+		rect(GOLD, -20, 21, 40, 4, 0);
+		rect(PAPER, -9, 3, 18, 16, 3);
+		g.fillStyle = RED;
+		g.font = "700 14px \"Ma Shan Zheng\",KaiTi,serif";
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillText("签", 0, 11.5);
+	}, 2)
+});
 
 // src/rival-draw.ts
 var rivArt = (young) => [3, -3].map((k) => sprite(64, 72, () => {

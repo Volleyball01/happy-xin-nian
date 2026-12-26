@@ -4084,3 +4084,139 @@ body.tigo #panel {
 .opt.lux {
   grid-column: 1 / -1;
 }
+
+/* 求签：背面朝上的竹签，和翻开的签纸 */
+.opt.lotpick {
+  padding: 16px 12px 12px;
+}
+/* 签总是并排，手机竖屏也一样；换签时只剩两支，居中 */
+#opts:has(.lotpick) {
+  grid-template-columns: repeat(3, minmax(0, 170px));
+  justify-content: center;
+}
+#opts:has(.lotpick):not(:has(.lotpick:nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 170px));
+}
+#opts .opt.lotpick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.opt.lotpick img {
+  width: 44px;
+  height: 130px;
+  transition: transform 0.18s;
+}
+.opt.lotpick:is(:hover, :focus-visible) img {
+  transform: translateY(-8px);
+}
+#menu .lots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  perspective: 700px;
+}
+.lot {
+  box-sizing: border-box;
+  width: 86px;
+  padding: 8px 6px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: var(--ink);
+  font-family: 'Ma Shan Zheng', KaiTi, serif;
+  text-align: center;
+}
+.lot b {
+  display: block;
+  padding: 3px 0;
+  border-radius: 4px;
+  background: var(--red);
+  color: #ffe9a8;
+  font-size: 19px;
+  font-weight: 400;
+}
+.lot.bad b {
+  background: #3d4a63;
+  color: #e6ebf5;
+}
+.lot p {
+  display: none;
+  margin: 0;
+}
+.lot i {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  font-style: normal;
+}
+.lot.big {
+  width: 164px;
+  padding: 10px 10px 14px;
+  border-width: 3px;
+  animation: lotflip 0.45s ease-out;
+}
+.lot.big b {
+  font-size: 32px;
+}
+.lot.big p {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: 16px;
+  margin: 12px 0 8px;
+}
+.lot.big p span {
+  writing-mode: vertical-rl;
+  font-size: 27px;
+  line-height: 1.1;
+  letter-spacing: 3px;
+}
+.lot.big i {
+  font-size: 22px;
+  color: var(--red);
+}
+.lot.big.bad i {
+  color: #3d4a63;
+}
+.lots.calm .lot {
+  animation: none;
+}
+#menu .lots.rest small {
+  font-size: 14px;
+}
+.lots.rest .lot {
+  opacity: 0.85;
+}
+@keyframes lotflip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .opt.lotpick img {
+    height: 90px;
+  }
+  .lot.big {
+    width: 130px;
+    padding: 6px 8px 8px;
+  }
+  .lot.big b {
+    font-size: 22px;
+  }
+  .lot.big p {
+    margin: 8px 0 0;
+  }
+  .lot.big p span {
+    font-size: 20px;
+  }
+  #menu:has(.lots) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+  }
+}

@@ -201,6 +201,104 @@ module.exports = h => {
       },
     ],
     [
+      '求签：各难度、每日一局和无尽都有，三支有好有坏，每日一局人人一样；噩梦的夜里变数照旧',
+      () => {
+        const mk = (df = 0, o = {}) => {
+          const G = quiet({ seed: 4, ...o });
+          G.x(base + `P.df=DF[${df}];happenTick=()=>{};omenTick=()=>{};lotTick=__lotTick;P.lot=null;E=[]`);
+          return G;
+        };
+        for (const df of [0, 1, 2]) {
+          const G = mk(df);
+          for (const t of G.x('LOT.at.join()').split(',')) {
+            G.x(`T=${t}-.05;P.q=[]`);
+            steps(G, 0.3);
+            eq(G.els.title.textContent, '求签', `难度 ${df} 第 ${t} 秒弹出来`);
+            eq(G.x('opts.length'), 3, '三支');
+            G.x('close()');
+          }
+          for (let i = 0; i < 40; i++) {
+            const bad = G.x('globalThis.__d=lotDraw();__d.filter(lotBad).length');
+            ok(bad >= 1 && bad <= 2, '有好有坏');
+            if (df !== 1) eq(bad, df ? 2 : 1, '普通两好一坏，噩梦一好两坏');
+            eq(G.x('new Set(__d).size'), 3, '三支不一样');
+          }
+        }
+        const W = mk();
+        W.x('P.won=true;P.wonAt=600;T=600+LOT.after[0]+.01;lotTick()');
+        eq(W.x('P.q.length'), 1, '无尽也有');
+        W.x('lotTick()');
+        eq(W.x('P.q.length'), 1, '不连着来');
+        W.x('T+=LOT.after[1]+.01;lotTick()');
+        eq(W.x('P.q.length'), 2, '隔一阵再来');
+        const J = mk();
+        J.x('T=599;for(let i=0;i<9;i++)lotTick()');
+        eq(J.x('P.q.length'), 0, '跳时间错过的不补');
+        // 每日一局：抽哪支、换不换，都不影响后面摆出来的签
+        const day = pick => {
+          const G = create({ seed: pick ? 3 : 8 });
+          G.x('begin(true)');
+          const out = [];
+          for (let i = 0; i < 4; i++) {
+            out.push(G.x('(__d=lotDraw()).join()'));
+            G.x(`lotGo(__d[${pick}])`);
+          }
+          return out.join('|');
+        };
+        eq(day(0), day(2), '每日一局人人一样');
+      },
+    ],
+    [
+      '求签：每支都有效、到时间就停；换一支只能换一次，钱不够不能换；面板能显示',
+      () => {
+        const keys = quiet().x('Object.keys(LOTS).join()').split(',');
+        for (const k of keys)
+          for (const df of [0, 2]) {
+            const G = quiet();
+            G.x(base + `P.df=DF[${df}];T=300;P.hp=1;P.sh=0;lotGo('${k}')`);
+            ok(G.x('P.note.s').includes(G.x(`LOTS['${k}'].n`)), '提示');
+            G.render();
+            const last = G.x(`!!LOTS['${k}'].icon`);
+            eq(G.x(`lotOn('${k}')`), last, k + ' 管一阵子');
+            if (last) {
+              ok(G.x('pauseBoard()').includes(k === 'empty' ? '没有食物掉落' : G.x(`LOTS['${k}'].n`)), k + ' 暂停面板要写');
+              if (k !== 'empty') ok(G.x('lotSp()*lotHit()*lotCd()') > 1 || G.x('lotMore()') < 1, k + ' 有效');
+              G.x('T+=LOT.sec+.1');
+              eq(G.x('[lotSp(),lotHit(),lotCd(),lotMore()].join()'), '1,1,1,1', k + ' 到时间就停');
+            }
+            if (k === 'elites') eq(G.x('E.filter(e=>e.el>2).length'), G.x(`LOT.elites[${df}]`), '精英');
+            if (k === 'gift') eq(G.x("GEM.filter(q=>q.k==='packet').length"), G.x('LOT.gifts'), '红包');
+            if (k === 'feast') eq(G.x('P.hp'), G.x('P.mhp'), '回满');
+            if (k === 'pend') eq(G.x('P.pend'), G.x('LOT.pend'), '强化');
+          }
+        const open = money => {
+          const G = quiet();
+          G.x(base + `T=300;P.money=${money};lotSt().i=1;lotAsk(['damp','gift','feast'])`);
+          G.x('performance.now();take(0)');
+          return G;
+        };
+        const A = open(39);
+        eq(A.els.acts.children.length, 1, '钱不够不能换');
+        const B = open(100);
+        eq(B.els.acts.children.length, 2, '能换');
+        B.els.acts.children[1].onclick();
+        eq(B.x('P.money'), 60, '扣钱');
+        eq(B.x('opts.length'), 2, '从剩下两支里挑');
+        B.x('performance.now();take(0)');
+        eq(B.els.title.textContent, '红包临门', '换到中间那支');
+        eq(B.els.acts.children.length, 1, '只能换一次');
+        B.els.acts.children[0].onclick();
+        eq(B.x('P.lot.all.join()'), 'gift', '只算最后那支');
+        eq(B.x('mode'), 'play', '接着玩');
+        // 噩梦里两套撞上，取重的，不相乘
+        const N = quiet();
+        N.x(base + "P.df=DF[2];T=300;omenGo('damp')");
+        const c = N.x('cdr()');
+        N.x("lotGo('damp')");
+        eq(N.x('cdr()'), c, '不叠');
+      },
+    ],
+    [
       '选项有几样，数字键就能按到几：年货摊的第 5 样也行',
       () => {
         const re = /\^\(\?:Digit\|Numpad\)\(\[1-(\d)\]\)\$/.exec(require('fs').readFileSync(process.argv[2] || 'index.html', 'utf8'));

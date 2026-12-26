@@ -65,6 +65,8 @@ function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;con
 function choose(G,Z,skill){
   const o=Z.opts,t=G.els.title.textContent;
   // 只放动画、没有选项的面板（饺子硬币）：点它下面的按钮
+  // 求签翻到坏签、钱够两倍：花钱换一支
+  if(G.els.acts.children[0]?.textContent==='认了'){const b=G.els.acts.children[1],c=b&&+/\d+/.exec(b.textContent)[0];if(skill==='good'&&c&&Z.P.money>=c*2){b.onclick();return}}
   if(!o.length){G.els.acts.children[0].onclick();return}let i=o.findIndex(a=>a.evo);
   if(t==='年货摊'){
     if(skill==='good'){

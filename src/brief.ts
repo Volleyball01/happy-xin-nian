@@ -1,5 +1,6 @@
 // 守岁简报：结算页的大字报。每条标题都由这一局真实发生的事触发，没有发生就不写。
 // 只读状态，不用随机数（句式按本局数字轮换），不影响玩法。
+import { LOTS } from './lot-data';
 import { P, T, BS, M } from './state';
 import { clock, hash } from './util';
 import { WP, evoName } from './data-gear';
@@ -90,6 +91,11 @@ function briefFacts(): [string, number, string[]][] {
       `牌局战报：碰 ${P.mjPeng}，胡 0`,
     );
   else if (had.mj) add('mjNone', 5, '满地麻将牌，一次都没碰上', '牌撒了一地，今晚手气在别处');
+  // 求签
+  const lots: string[] = P.lot?.all || [];
+  if (lots.some(k => LOTS[k].r === 3)) add('lotTop', 7, '求签求到上上签，今晚手气真好', '签筒一晃，上上签自己蹦了出来');
+  else if (lots.length > 1 && lots.every(k => LOTS[k].r < 2))
+    add('lotBad', 8, `连抽 ${lots.length} 支坏签，签筒都不好意思了`, `求签 ${lots.length} 回，没一回顺心`);
   // 春联
   if (c.u && c.l) {
     const u = CP_U[c.u].s,

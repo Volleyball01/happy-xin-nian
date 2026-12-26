@@ -35,7 +35,7 @@ export function foesNew() {
   P.napAt = 0;
   // 骰子、土地公的坑、瞌睡鬼睡哪儿各有各的随机，不受别的事打乱，每日一局人人一样
   const a = (rn.en() * 4294967296) | 0;
-  P.fr = { dice: mul(a), dig: mul(a ^ 0x5bd1e995), bolt: mul(a ^ 0x2545f491), nap: a, c: {} };
+  P.fr = { dice: mul(a), dig: mul(a ^ 0x5bd1e995), bolt: mul(a ^ 0x2545f491), nap: a, lot: mul(a ^ 0x1b873593), c: {} };
   P.bratAt = 0;
   P.foeFx = { cd: 0, luck: 0 };
 }

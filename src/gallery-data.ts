@@ -336,6 +336,16 @@ export function galItems(all?: any): GalItem[] {
       [{ n: '', s: SP[zdIcon(k)] }],
       false,
     );
+  add(
+    'etc',
+    '年俗见闻',
+    'hap_lot',
+    '求签',
+    `一局里到点求几次：三支签有好有坏，自己抽一支。不满意能花铜钱换一次`,
+    M.seen.hap_lot,
+    '还没求过',
+    [{ n: '', s: SP.lot }],
+  );
   const met = M.hap?.met || {};
   for (const [k, v] of Object.entries(HAPS))
     add('etc', '年俗见闻', 'hap_' + k, v.n, v.d, met[k], '还没碰上', [{ n: '', s: SP[v.icon] }]);

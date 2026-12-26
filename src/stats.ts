@@ -50,6 +50,7 @@ import { fortuneBag } from './money';
 // 这两行要放在最后：神明和新怪会引用很多模块，放前面会打乱初始化顺序
 import { foesNew, foeLuck, foeCd, foeSpeed } from './foes';
 import { omenCd } from './omen';
+import { lotCd } from './lot';
 import { godLuck, godSpeed } from './gods';
 
 export const syn = i => P.wp[SY[i][0]] >= 3 && P.wp[SY[i][1]] >= 3;
@@ -181,7 +182,7 @@ export const pw = () =>
   P.rage *
   rolePw();
 export const area = () => (1 + 0.09 * ps('gourd')) * (P.ch === 'smith' ? 1.25 : 1),
-  cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd() * omenCd(); // 跟着庙会巡游队更快
+  cdr = () => (1 - 0.07 * ps('clock')) * (P.inParade ? 1 - PARADE.cd : 1) * foeCd() * Math.max(omenCd(), lotCd()); // 跟着庙会巡游队更快
 export const luck = () =>
   1 + 0.12 * ps('rope') + 0.1 * u('luck') + 0.05 * (P.mu.luck || 0) + (bf('zuzong') ? 0.6 : 0) + godLuck() + foeLuck();
 export const crit = () => 0.03 + 0.03 * ps('rope') + 0.04 * u('crit');

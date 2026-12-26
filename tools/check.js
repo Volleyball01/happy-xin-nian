@@ -18,7 +18,7 @@ function start({ch='lion',df=0,seed=1,storage}={}){
   return G;
 }
 // 开一局，并关掉自然出怪、事件和升级，方便摆场景
-function quiet(o){const G=start(o);G.x('E=[];P.spawn=1e9;P.th=99;P.fo=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[]');return G}
+function quiet(o){const G=start(o);G.x('E=[];P.spawn=1e9;P.th=99;P.fo=99;P.nf=P.ni=P.nm=1e9;P.pend=0;P.q=[];globalThis.__lotTick=lotTick;lotTick=()=>{}');return G}
 // 面板刚弹出的 250 毫秒内点不动，harness 的时钟每次读都走 1 秒，直接选第一个
 const takeOpt2=G=>G.x('take(0)');
 const steps=(G,sec,dt=1/60)=>{for(let i=0;i<Math.ceil(sec/dt);i++)G.x(`step(${dt},[0,0])`)};

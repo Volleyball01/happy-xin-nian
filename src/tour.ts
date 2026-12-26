@@ -14,6 +14,7 @@ import { M } from './state';
 import { wtTour } from './map-water';
 import { townTour } from './map-town';
 import { add } from './spawn';
+import { lotAsk, lotDraw } from './lot';
 
 // 自己召了 Boss，就把排期里同一只划掉，免得过几秒又来一只
 const came = (k: string) => (P.th = Math.max(P.th, THREAT.findIndex(q => q[1] === k) + 1));
@@ -69,6 +70,14 @@ const TOUR: [string, Stop[]][] = [
       },
       { k: 'win', n: () => '跨年和天亮', tip: '倒数、烟花、街坊拜年', icon: 'firework', go: () => {}, self: 1 },
       { k: 'lantern', n: () => '元宵大巡游', tip: '走过去碰灯，灯会亮', icon: 'lantern', go: () => {}, self: 1 },
+      {
+        k: 'lot',
+        n: () => '求签',
+        tip: '三支签有好有坏，自己抽一支',
+        icon: 'lot',
+        cfg: { startMin: 5 },
+        go: () => P.q.push(() => lotAsk(lotDraw())),
+      },
       {
         k: 'papercut',
         n: () => '剪窗花',

@@ -25,6 +25,7 @@ import { POOR, POOR_TXT } from './poor4-data';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
 import { nextMarketAt } from './money';
 import { omenMore, omenTick } from './omen';
+import { lotMore, lotTick } from './lot';
 
 export const grow = () => {
   const m = T / 60;
@@ -231,7 +232,12 @@ function spawnTick(dt) {
   if (P.spawn <= 0) {
     P.spawn = cai ? 0.2 : 0.32;
     const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))),
-      n = ((1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late) * dfLate('more') * omenMore()) | 0;
+      n =
+        ((1 + T / 95 + Math.max(0, T - 300) / 55) *
+          (1 + LATE.more * late) *
+          dfLate('more') *
+          Math.min(omenMore(), lotMore())) |
+        0;
     for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
   }
   const ev = THREAT[P.th],
@@ -260,6 +266,7 @@ export function director(dt) {
   if (!P.labNoSpawn) {
     spawnTick(dt);
     omenTick();
+    lotTick();
   }
   happenTick(dt);
   pcTick(dt);

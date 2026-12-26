@@ -47,7 +47,7 @@ module.exports = h => {
         eq(G.x('P.fo'), 1, '第 1 次奇遇触发');
         ok(!G.x("OB.some(o=>o.k==='market')"), '第 1 次不应是年货摊');
         // 通关后每 3 分钟整点出摊，别的奇遇照旧每 55 秒一次
-        G.x('P.won=true;P.wonAt=600;P.mkAt=0;P.fo=99;T=719.9;OB=[];P.inv=1e9;happenTick=()=>{}');
+        G.x('P.won=true;P.wonAt=600;P.mkAt=0;P.fo=99;T=719.9;OB=[];P.inv=1e9;happenTick=lotTick=()=>{}');
         steps(G, 0.05);
         ok(!G.x("OB.some(o=>o.k==='market')"), '未到 12 分钟不出摊');
         G.x('T=720');

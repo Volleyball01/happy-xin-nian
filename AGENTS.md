@@ -50,6 +50,7 @@
 - 变身：`morph.ts`（总管：攒进度、变身那一下、面板和图鉴文字，接入走 `roles.ts`）、`morph-data.ts`（条件，`need` 调的是几分钟变身，目标普通玩家 5 分钟左右）、`morph-draw.ts`；每个角色的招数在 `morph-角色.ts`，画面在 `morph-角色-draw.ts`。舞龙的金龙在 `dragon.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 掉落：`loot.ts`（精英怪和 Boss 倒下时四散炸开，数值在 `LOOT`）；火星的画法 `sparks.ts`（铁花武器和火树枝头共用）
+- 求签：`lot-data.ts`（数值按普通、困难、噩梦三档，签文）、`lot.ts`（规则和面板），所有模式都有；和噩梦的夜里变数是两套，撞上同一种时取重的
 - 难度：`DF`（`data-world.ts`，`late` 是困难和噩梦后半程的倍数）；噩梦的夜里变数 `omen-data.ts`（数值和文案）、`omen.ts`（只在噩梦来，改了要测“全好签”和“全坏签”的胜率差）
 - 跳过演出：`skip.ts`（跨年、天亮、元宵巡游共用的“跳过”按钮和按住空格）；演出和剪窗花时 `T` 停着，人物动作用 `state.ts` 的 `animT()`
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
