@@ -30,6 +30,8 @@ import { parList, parDraw } from './parade';
 import { lfOn } from './lantern';
 import { lfDraw } from './lantern-draw';
 import { heroKey, roleHop, rollSec } from './roles';
+import { rigDraw, rigWarm } from './hero-rig';
+import { qualNow } from './quality-ui';
 import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
@@ -205,16 +207,21 @@ export function draw() {
       g.globalAlpha = 1;
       return;
     }
-    put(
-      SP[heroKey()][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
-      o.x,
-      o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0) + roleHop(),
-      sz,
-      P.face,
-      P.dash > 0 ? P.face * (1 - P.dash / rollSec()) * TAU : 0,
-    );
+    const k = heroKey(),
+      rot = P.dash > 0 ? P.face * (1 - P.dash / rollSec()) * TAU : 0;
+    // 换了动作系统的角色走帧贴图；帧还没备好就照旧用两张站立图
+    if (!rigDraw(k, o, sz, { rot, dy: roleHop() }))
+      put(
+        SP[k][P.walk ? ((P.walk * 9) | 0) % 2 : 0],
+        o.x,
+        o.y + (P.walk ? -Math.abs(Math.sin(P.walk * 14)) * 4 : 0) + roleHop(),
+        sz,
+        P.face,
+        rot,
+      );
     g.globalAlpha = 1;
   };
+  if (mode === 'play') rigWarm(heroKey(), qualNow() >= 2);
   for (const e of L) {
     if (e.lp) {
       lpDraw(e.lp);

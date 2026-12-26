@@ -1,6 +1,8 @@
 // 贴纸：四个角色和大 Boss
 import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, sprite } from './gfx';
 import { SP } from './sprites';
+import { RIG, heroPose } from './hero-rig';
+import './hero-lion';
 
 export const face = (skin = '#f7cfa8') => {
   circ(0, -4, 13, skin);
@@ -45,13 +47,11 @@ export const lionHat = () => {
   circ(-16, -25, 4, GOLD);
   circ(16, -25, 4, GOLD);
 };
+const rigPair = k => (['stand', 'walk'] as const).map(p => sprite(RIG[k].w, RIG[k].h, () => RIG[k].draw(heroPose(p))));
 export const two = fn => [0, 1].map(f => sprite(52, 78, () => fn(f ? 3 : -3)));
 Object.assign(SP, {
-  lion: two(k => {
-    body(k, '#fff', RED);
-    face();
-    lionHat();
-  }),
+  // 换了动作系统的角色：[0] 站姿、[1] 走姿，主界面、图鉴、合影这些地方在用
+  lion: rigPair('lion'),
   dragon: two(k => {
     body(k, '#2f9e8f', '#f0b429');
     face();

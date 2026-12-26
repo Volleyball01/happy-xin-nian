@@ -4,6 +4,7 @@ import { main, calm } from './dom';
 import { TAU, clamp, hash } from './util';
 import { g, setG, RED, circ, ell, line, fontIn } from './gfx';
 import { SP } from './sprites';
+import { RIGT, rigBlinkSp } from './hero-rig';
 import { fwDraw } from './lights';
 import { bigArt, bigCv, bigFree, bigOn } from './bigart';
 import { TI_WORDS, tiBackArt, tiFrontArt, tiRoomArt, tiSet, tiTitleArt } from './title-art';
@@ -53,6 +54,7 @@ type Tex = {
   front: any;
   title: any;
   hero: any;
+  shut: any; // 闭眼的那张，换了动作系统的角色才有
   zo: any;
   nian: any;
   lamp: any;
@@ -69,7 +71,8 @@ export const tiHeld = () => !!tiTex;
 export function tiFree() {
   if (tiTex) {
     const x = tiTex;
-    for (const c of [x.back, x.front, x.title?.c, x.hero, x.zo, x.nian, x.lamp, x.glow, x.room, ...x.leaf]) bigFree(c);
+    for (const c of [x.back, x.front, x.title?.c, x.hero, x.shut, x.zo, x.nian, x.lamp, x.glow, x.room, ...x.leaf])
+      bigFree(c);
     tiTex = null;
   }
   bigFree(tiOld);
@@ -108,6 +111,7 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
       front: bigOn(w, h, dpr, () => tiFrontArt(L, s.map)),
       title: tiTitleArt(L.m === 'wide' ? ['年兽', '来了'] : ['年兽来了'], z, dpr),
       hero: null,
+      shut: null,
       zo: null,
       nian: bigArt(SP.boss, L.ns * L.k * dpr),
       lamp: bigArt(SP.lantern, 58 * L.k * dpr),
@@ -127,8 +131,12 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
     hk = s.ch + s.shade;
   if (x.heroKey !== hk) {
     bigFree(x.hero);
-    const a = SP[s.ch];
-    x.hero = bigArt(Array.isArray(a) ? a[0] : a, x.L.hh * dpr, s.shade ? '#2a1f49' : '');
+    bigFree(x.shut);
+    const a = SP[s.ch],
+      stand = Array.isArray(a) ? a[0] : a,
+      shut = !s.shade && rigBlinkSp(s.ch, stand);
+    x.hero = bigArt(stand, x.L.hh * dpr, s.shade ? '#2a1f49' : '');
+    x.shut = shut ? bigArt(shut, x.L.hh * dpr) : null;
     x.heroKey = hk;
   }
   if (x.zoKey !== s.zo) {
@@ -300,7 +308,16 @@ function tiHero(s: TiSt, go: number) {
     land = q > 0.75 && q < 1 ? Math.sin(((q - 0.75) / 0.25) * Math.PI) * 0.05 : 0;
   ell(x, y - h * 0.045, h * 0.27, h * 0.05, '#1d1a4a66');
   g.globalAlpha = e;
-  blit(tiTex.hero, x, y - hop, h, 1, s.from * (1 - e) * 0.2, 1 - br + land, 1 + br - land);
+  blit(
+    tiTex.shut && !calm && s.t % RIGT.blink < RIGT.shut ? tiTex.shut : tiTex.hero,
+    x,
+    y - hop,
+    h,
+    1,
+    s.from * (1 - e) * 0.2,
+    1 - br + land,
+    1 + br - land,
+  );
   if (tiTex.zo && !go) {
     const zx = x + L.hh * 0.45,
       zh = L.hh * 0.3,
