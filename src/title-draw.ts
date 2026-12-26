@@ -4,7 +4,7 @@ import { main, calm } from './dom';
 import { TAU, clamp, hash } from './util';
 import { g, setG, RED, circ, ell, line, fontIn } from './gfx';
 import { SP } from './sprites';
-import { RIGT, rigBlinkSp } from './hero-rig';
+import { RIGT, rigMoodSp } from './hero-rig';
 import { fwDraw } from './lights';
 import { bigArt, bigCv, bigFree, bigOn } from './bigart';
 import { TI_WORDS, tiBackArt, tiFrontArt, tiRoomArt, tiSet, tiTitleArt } from './title-art';
@@ -19,6 +19,7 @@ export type TiSt = {
   from: number; // 换角色时新的从哪边进来
   at: number; // 什么时候换的
   boo: number; // 年兽被吓到的时刻
+  joy: number; // 点了一下角色、他笑起来的时刻
   px: number; // 指针在哪，年兽的眼珠跟着看
   py: number;
   go: number; // 开门走了几秒，没开就是 -1
@@ -55,6 +56,7 @@ type Tex = {
   title: any;
   hero: any;
   shut: any; // 闭眼的那张，换了动作系统的角色才有
+  faces: Record<string, any>; // 换表情用的几张，同上
   zo: any;
   nian: any;
   lamp: any;
@@ -71,7 +73,20 @@ export const tiHeld = () => !!tiTex;
 export function tiFree() {
   if (tiTex) {
     const x = tiTex;
-    for (const c of [x.back, x.front, x.title?.c, x.hero, x.shut, x.zo, x.nian, x.lamp, x.glow, x.room, ...x.leaf])
+    for (const c of [
+      x.back,
+      x.front,
+      x.title?.c,
+      x.hero,
+      x.shut,
+      ...Object.values(x.faces),
+      x.zo,
+      x.nian,
+      x.lamp,
+      x.glow,
+      x.room,
+      ...x.leaf,
+    ])
       bigFree(c);
     tiTex = null;
   }
@@ -112,6 +127,7 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
       title: tiTitleArt(L.m === 'wide' ? ['年兽', '来了'] : ['年兽来了'], z, dpr),
       hero: null,
       shut: null,
+      faces: {},
       zo: null,
       nian: bigArt(SP.boss, L.ns * L.k * dpr),
       lamp: bigArt(SP.lantern, 58 * L.k * dpr),
@@ -132,11 +148,16 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
   if (x.heroKey !== hk) {
     bigFree(x.hero);
     bigFree(x.shut);
+    Object.values(x.faces).forEach(bigFree);
+    x.faces = {};
     const a = SP[s.ch],
       stand = Array.isArray(a) ? a[0] : a,
-      shut = !s.shade && rigBlinkSp(s.ch, stand);
+      shut = !s.shade && rigMoodSp(s.ch, stand, 'base', true);
     x.hero = bigArt(stand, x.L.hh * dpr, s.shade ? '#2a1f49' : '');
     x.shut = shut ? bigArt(shut, x.L.hh * dpr) : null;
+    if (shut)
+      for (const m of ['happy', 'smirk', 'quiet'] as const)
+        x.faces[m] = bigArt(rigMoodSp(s.ch, stand, m), x.L.hh * dpr);
     x.heroKey = hk;
   }
   if (x.zoKey !== s.zo) {
@@ -295,6 +316,21 @@ function tiLamps(s: TiSt) {
     g.restore();
   }
 }
+// 主界面上角色换哪张脸：刚换到他、点了他、进门时笑；平时隔一阵换个小表情
+function tiFace(s: TiSt, go: number) {
+  const x = tiTex;
+  if (!x.shut || calm) return x.hero;
+  if (go > 0 || s.t - s.at < 1.3 || s.t - s.joy < 1.4) return x.faces.happy;
+  const u = s.t % 17;
+  if (u > 7 && u < 8.8) return x.faces.smirk;
+  if (u > 13 && u < 15.4) return x.faces.quiet;
+  return s.t % RIGT.blink < RIGT.shut ? x.shut : x.hero;
+}
+// 点的是不是角色
+export const tiHeroHit = (px: number, py: number) => {
+  const L = tiTex?.L;
+  return !!L && Math.abs(px - L.gx) < L.hh * 0.34 && py > L.hy - L.hh && py < L.hy;
+};
 function tiHero(s: TiSt, go: number) {
   const L = tiTex.L,
     q = calm ? 1 : clamp((s.t - s.at) / 0.32, 0, 1),
@@ -308,16 +344,7 @@ function tiHero(s: TiSt, go: number) {
     land = q > 0.75 && q < 1 ? Math.sin(((q - 0.75) / 0.25) * Math.PI) * 0.05 : 0;
   ell(x, y - h * 0.045, h * 0.27, h * 0.05, '#1d1a4a66');
   g.globalAlpha = e;
-  blit(
-    tiTex.shut && !calm && s.t % RIGT.blink < RIGT.shut ? tiTex.shut : tiTex.hero,
-    x,
-    y - hop,
-    h,
-    1,
-    s.from * (1 - e) * 0.2,
-    1 - br + land,
-    1 + br - land,
-  );
+  blit(tiFace(s, go), x, y - hop, h, 1, s.from * (1 - e) * 0.2, 1 - br + land, 1 + br - land);
   if (tiTex.zo && !go) {
     const zx = x + L.hh * 0.45,
       zh = L.hh * 0.3,

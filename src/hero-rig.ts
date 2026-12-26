@@ -1,15 +1,28 @@
 // 主角的动作系统：角色只写一个“按动作参数画出来”的函数，这里负责取样成帧、缓存、挑帧。
 // 只改画面：不碰规则、碰撞、速度，不用随机数。帧贴图只为场上正在玩的那一个角色生成，换角色、换变身就释放。
 import { g, setG, PAPER } from './gfx';
+import {
+  MOODS,
+  RIG_FEW,
+  rigCanBlink,
+  rigFacePaint,
+  rigMoodNew,
+  rigMoodStep,
+  rigRec,
+  type RigFace,
+  type RigMood,
+  type RigMoodState,
+} from './hero-face';
 import { TAU, clamp } from './util';
 import { calm } from './dom';
-import { P, S, T } from './state';
+import { P, S, T, mode } from './state';
 
 export type HeroPose = {
   k: 'stand' | 'walk' | 'roll' | 'hurt';
   ph: number; // 步态走到哪，0 到 1
   br: number; // 呼吸，-1 到 1
   blink: boolean;
+  mood?: RigMood; // 只有就地画的大图用；做帧时五官另外贴
   bare: boolean; // 只画身子，头和手另外画（金狮王甩鬃）
   lean: number; // 上身前倾（弧度）
   bob: number; // 上身起伏，负的是往上
@@ -25,12 +38,13 @@ export type RigArt = {
   h: number;
   stride: number; // 走完一整步（左右脚各一下）挪多远
   bare?: boolean; // 还要不带头的走路帧
+  face?: RigFace; // 眉眼嘴；画法里走到脸的地方调 rigFaceAt
   draw: (p: HeroPose) => void;
 };
 export const RIG: Record<string, RigArt> = {};
 
 const RIG_STANCE = 0.42; // 一只脚踩在地上占一步的多少
-const rigBobAt = (ph: number) => 1 - 1.3 * (1 - Math.cos((ph - 0.08) * TAU * 2));
+const rigBobAt = (ph: number) => 0.65 * (1 - 1.3 * (1 - Math.cos((ph - 0.08) * TAU * 2)));
 function rigLegAt(ph: number) {
   const q = ((ph % 1) + 1) % 1;
   if (q < RIG_STANCE) {
@@ -39,7 +53,7 @@ function rigLegAt(ph: number) {
     return { x: 1 - 2 * u, y: 0, toe: u < 0.25 ? -0.3 * (1 - u * 4) : u > 0.7 ? (u - 0.7) * 1.2 : 0 };
   }
   const u = (q - RIG_STANCE) / (1 - RIG_STANCE);
-  return { x: -1 + 2 * u * u * (3 - 2 * u), y: Math.sin(u * Math.PI), toe: 0.5 * (1 - u) ** 2 - 0.34 * u };
+  return { x: -1 + 2 * u * u * (3 - 2 * u), y: 0.8 * Math.sin(u * Math.PI), toe: 0.34 * (1 - u) ** 2 - 0.22 * u };
 }
 export function heroPose(k: HeroPose['k'], ph = 0, br = 0, blink = false, quiet = false): HeroPose {
   const rest = { x: 0, y: 0, toe: 0 },
@@ -59,11 +73,11 @@ export function heroPose(k: HeroPose['k'], ph = 0, br = 0, blink = false, quiet 
       arm: [0, 0],
     };
   if (k !== 'walk') return p;
-  const a = quiet ? 0.6 : 1,
+  const a = quiet ? 0.4 : 0.65,
     swing = -Math.cos(ph * TAU);
-  p.lean = quiet ? 0.04 : 0.09;
+  p.lean = quiet ? 0.03 : 0.06;
   p.bob = rigBobAt(ph) * (quiet ? 0.3 : 1);
-  p.sq = quiet ? 0 : Math.max(0, Math.cos((ph - 0.08) * TAU * 2)) ** 3;
+  p.sq = quiet ? 0 : 0.65 * Math.max(0, Math.cos((ph - 0.08) * TAU * 2)) ** 3;
   p.cape = quiet ? 0.55 : 1;
   p.wave = ph * TAU;
   p.lag = quiet ? 0 : rigBobAt(ph - 0.13) - rigBobAt(ph);
@@ -111,8 +125,11 @@ function rigBake(art: RigArt, pose: HeroPose, z: number) {
   setG(base.getContext('2d'));
   try {
     g.setTransform(z, 0, 0, z, w / 2, h / 2);
+    rigRec.on = !!art.face;
+    rigRec.m = null;
     art.draw(pose);
   } finally {
+    rigRec.on = false;
     setG(old);
   }
   const x = tint.getContext('2d'),
@@ -124,12 +141,13 @@ function rigBake(art: RigArt, pose: HeroPose, z: number) {
   for (let i = 0; i < 12; i++)
     o.drawImage(tint, Math.cos((i / 12) * TAU) * RIG_EDGE * z, Math.sin((i / 12) * TAU) * RIG_EDGE * z);
   o.drawImage(base, 0, 0);
+  (out as any).face = rigRec.m; // 脸在这一帧里的位置
   return out;
 }
-// 帧名：s0-s3 站着呼吸，k 眨眼，w0-w7 走路，r 翻滚，h 受伤；b 开头的是不带头的
+// 帧名：s0-s3 站着呼吸，w0-w7 走路，r 翻滚，h 受伤；b 开头的是不带头的。眨眼和表情在脸上换，不占身体帧
 const rigFrameList = (art: RigArt, low: boolean) => {
   const walk = low ? [0, 2, 4, 6] : [0, 1, 2, 3, 4, 5, 6, 7],
-    list = [...(low ? ['s0', 's2'] : ['s0', 's1', 's2', 's3']), ...walk.map(i => 'w' + i), 'r', 'h', 'k'];
+    list = [...(low ? ['s0', 's2'] : ['s0', 's1', 's2', 's3']), ...walk.map(i => 'w' + i), 'r', 'h'];
   if (art.bare) list.push('b', ...walk.map(i => 'b' + i));
   return list;
 };
@@ -137,7 +155,6 @@ const RIG_BREATH = [-1, -0.35, 0.35, 1];
 function rigFramePose(n: string, quiet: boolean): HeroPose {
   const i = +n.slice(1);
   if (n[0] === 's') return heroPose('stand', 0, quiet ? RIG_BREATH[i] * 0.5 : RIG_BREATH[i]);
-  if (n === 'k') return heroPose('stand', 0, -0.35, true);
   if (n === 'r') return heroPose('roll');
   if (n === 'h') return heroPose('hurt');
   const p = n.length > 1 ? heroPose('walk', i / 8, 0, false, quiet) : heroPose('stand');
@@ -152,12 +169,33 @@ type RigSet = {
   quiet: boolean;
   todo: string[];
   last?: string; // 最近画的是哪一帧，检查时看
+  lastFace?: string; // 最近贴的是哪张脸
   f: Record<string, any>;
+  faces: Record<string, any>; // 一种表情一张小贴图
+  mood: RigMoodState;
 };
 let rigNow: RigSet | null = null;
+// 要备哪几张脸：睁眼的表情多一张闭眼的
+const rigFaceList = (few: boolean) =>
+  (few ? RIG_FEW : (Object.keys(MOODS) as RigMood[])).flatMap(m => (rigCanBlink(m) ? [m, m + ':k'] : [m]));
+function rigFaceBake(face: RigFace, name: string, z: number) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(face.w * z);
+  c.height = Math.ceil(face.h * z);
+  const [mood, k] = name.split(':'),
+    old = g;
+  setG(c.getContext('2d'));
+  try {
+    g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2);
+    rigFacePaint(face, mood as RigMood, !!k);
+  } finally {
+    setG(old);
+  }
+  return c;
+}
 export function rigFree() {
   if (!rigNow) return;
-  for (const c of Object.values(rigNow.f)) c.width = c.height = 0;
+  for (const c of [...Object.values(rigNow.f), ...Object.values(rigNow.faces)]) c.width = c.height = 0;
   for (const c of rigScratch) c.width = c.height = 0;
   rigNow = null;
 }
@@ -170,12 +208,20 @@ export function rigWarm(k: string, low: boolean) {
     key = k + '|' + z + '|' + (quiet ? 1 : 0);
   if (rigNow?.key !== key) {
     rigFree();
-    rigNow = { key, k, art, z, quiet, todo: rigFrameList(art, quiet), f: {} };
+    const todo = rigFrameList(art, quiet);
+    // 脸很小，排在头两张身子后面一起做掉
+    if (art.face) todo.splice(2, 0, ...rigFaceList(quiet).map(n => '@' + n));
+    rigNow = { key, k, art, z, quiet, todo, f: {}, faces: {}, mood: rigMoodNew() };
   }
-  // 头两张（站姿）一起做，之后一帧一张
-  for (let n = Object.keys(rigNow.f).length ? 1 : 2; n > 0 && rigNow.todo.length; n--) {
+  // 头两张（站姿）和脸一起做，之后一帧一张
+  const first = !Object.keys(rigNow.f).length;
+  for (let n = first ? 2 : 1; n > 0 && rigNow.todo.length; n--) {
     const name = rigNow.todo.shift();
     rigNow.f[name] = rigBake(rigNow.art, rigFramePose(name, rigNow.quiet), rigNow.z);
+    while (rigNow.todo[0]?.[0] === '@') {
+      const face = rigNow.todo.shift().slice(1);
+      rigNow.faces[face] = rigFaceBake(rigNow.art.face, face, rigNow.z);
+    }
     // 全做完了，打底用的两张画布也还回去
     if (!rigNow.todo.length) for (const c of rigScratch) c.width = c.height = 0;
   }
@@ -188,6 +234,9 @@ export const rigState = () =>
     done: Object.keys(rigNow.f),
     todo: rigNow.todo.length,
     frames: rigNow.f,
+    faces: rigNow.faces,
+    mood: rigNow.mood.mood,
+    face: rigNow.lastFace,
   };
 
 // ---------- 挑帧 ----------
@@ -201,9 +250,9 @@ function rigTrack(o: any, sz: number, walking: boolean, stride: number) {
   const m = Math.hypot(o.x - s.x, o.y - s.y);
   s.x = o.x;
   s.y = o.y;
-  // 步子跟着走过的路走，但有上限：腿短跑得快，严丝合缝地跟会快得像抽搐
   const dt = clamp(T - s.at, 0, 0.1);
   s.at = T;
+  // 步子跟着走过的路走，不跟时间走
   if (!walking) s.d = 0;
   else if (m < 60) s.d = (s.d + Math.min(m / (stride * sz), dt * RIGT.pace)) % 1;
   const face = P.face || 1;
@@ -225,32 +274,61 @@ function rigPickName(s: RigTrack, o: any, walking: boolean, bare: boolean) {
   }
   if (bare) return 'b';
   if (o === P && T >= s.hurt && T - s.hurt < RIGT.hurt) return 'h';
-  if (T % RIGT.blink < RIGT.shut) return 'k';
   const q = [0, 1, 2, 3, 2, 1][Math.floor(T / RIGT.breath) % 6];
   return 's' + (low ? q & 2 : q);
 }
-export type RigOpt = { rot?: number; dy?: number; sx?: number; sy?: number; dx?: number; bare?: boolean };
+export type RigOpt = {
+  rot?: number;
+  dy?: number;
+  sx?: number;
+  sy?: number;
+  dx?: number;
+  bare?: boolean;
+  // 不在对局里走路时（元宵巡游）：步子、朝向和表情由调用的地方给
+  show?: { ph: number; face: number; mood: RigMood };
+};
 // 画一个换了系统的角色。帧还没做好就返回假，让调用的地方照旧画站立图
 export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
   if (!rigNow || rigNow.k !== k) return false;
-  const walking = P.walk > 0,
-    s = rigTrack(o, sz, walking, rigNow.art.stride),
-    rolling = P.dash > 0 && !opt.bare,
-    name = rolling ? 'r' : rigPickName(s, o, walking, !!opt.bare),
+  const show = opt.show,
+    walking = !show && P.walk > 0,
+    s = show ? null : rigTrack(o, sz, walking, rigNow.art.stride),
+    rolling = !show && P.dash > 0 && !opt.bare,
+    low = rigNow.quiet,
+    step = show && Math.floor(show.ph * 8) % 8,
+    name = show ? 'w' + (low ? step & ~1 : step) : rolling ? 'r' : rigPickName(s, o, walking, !!opt.bare),
     c = rigNow.f[name] || rigNow.f[opt.bare ? 'b' : 's0'];
   if (!c) return false;
-  const turn = calm ? 1 : 0.6 + 0.4 * clamp((T - s.turn) / RIGT.turn, 0, 1),
+  const turn = calm || show ? 1 : 0.6 + 0.4 * clamp((T - s.turn) / RIGT.turn, 0, 1),
     w = c.width / rigNow.z,
     h = c.height / rigNow.z;
   rigNow.last = name;
   g.save();
   g.translate(o.x + (opt.dx || 0), o.y + (opt.dy || 0));
   if (opt.rot) g.rotate(opt.rot);
-  g.scale(sz * s.face * turn * (opt.sx || 1), sz * (opt.sy || 1));
+  g.scale(sz * (show ? show.face : s.face) * turn * (opt.sx || 1), sz * (opt.sy || 1));
   g.drawImage(c, -w / 2, -h / 2, w, h);
+  const m = c.face;
+  if (m && rigNow.art.face) {
+    // 只有场上的主角换表情；暂停时不动。分身跟着主角的脸
+    if (o === P && mode === 'play') rigMoodStep(rigNow.mood, low);
+    const mood = show ? (low && !RIG_FEW.includes(show.mood) ? 'base' : show.mood) : rigNow.mood.mood,
+      blink = rigCanBlink(mood) && (name === 'r' || (show ? o.t : T) % RIGT.blink < RIGT.shut),
+      key = blink ? mood + ':k' : mood,
+      face = rigNow.faces[key] || rigNow.faces.base;
+    if (face) {
+      const fw = rigNow.art.face.w,
+        fh = rigNow.art.face.h;
+      rigNow.lastFace = key;
+      g.translate(-w / 2, -h / 2);
+      g.scale(1 / rigNow.z, 1 / rigNow.z);
+      g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+      g.drawImage(face, -fw / 2, -fh / 2, fw, fh);
+    }
+  }
   g.restore();
   return true;
 }
-// 主界面大图要的另一张：闭着眼的
-export const rigBlinkSp = (k: string, base: any) =>
-  RIG[k] && { ...base, fn: () => RIG[k].draw(heroPose('stand', 0, 0, true)) };
+// 主界面、图鉴、合影要的带表情的大图：在原来那张贴纸上换画法
+export const rigMoodSp = (k: string, base: any, mood: RigMood, blink = false) =>
+  RIG[k]?.face && { ...base, fn: () => RIG[k].draw({ ...heroPose('stand', 0, 0, blink), mood }) };

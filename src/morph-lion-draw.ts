@@ -4,7 +4,8 @@ import { TAU, clamp, hash } from './util';
 import { g, RED, GOLD, INK, circ, ell, rect, poly, line, arc, put, sprite, swirl } from './gfx';
 import { SP } from './sprites';
 import { RIG, heroPose, rigDraw, rigJoint, rigUpper, type HeroPose } from './hero-rig';
-import { lkBangs, lkBraid, lkFace, lkLimb, type LkMood } from './hero-lion';
+import { LK_FACE, lkHeadBase, lkLimb } from './hero-lion';
+import { rigFaceAt } from './hero-face';
 import { zdPaper, zdPut, type ZdTex } from './zodiac-draw';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
@@ -83,29 +84,26 @@ const lionBrow = () => {
   ell(0, -16, 7, 4.4, RED);
   ell(-1.6, -17.4, 2.6, 1.4, '#ff9a7a');
 };
-// 狮头里露出少年的脸，和平时是同一个人。open 是嘴张多大，swing 是小辫往后扬多少
-const lionHead = (open: number, swing = 0.1, mood: LkMood = 'grin', up = 0) => {
+// 狮头里露出少年的脸，和平时是同一颗头、同一套表情。open 是嘴张多大
+const lionHead = (open: number, p: HeroPose) => {
   lionRuff();
   ell(0, -4 + open / 2, 22, 15 + open / 2, '#7a0f18');
   g.save();
   g.translate(-1.4, 0.6 + open * 0.3);
   g.scale(0.92, 0.92);
-  lkFace(mood);
-  lkBangs(up);
+  g.translate(1.6, -4);
+  g.scale(0.84, 0.84);
+  lkHeadBase(p.lag);
+  rigFaceAt(LK_FACE, p);
   g.restore();
   lionJaw(10.5 + open);
   lionBrow();
-  // 小辫从嘴角甩出来
-  g.save();
-  g.translate(-4.6, -0.5 + open * 0.4);
-  lkBraid(0.7 + swing * 0.5, up);
-  g.restore();
 };
 // 身后的大红披风：站着两边展开，走起来整片往后扬，下摆是一排火苗
 function lionCloak(p: HeroPose) {
   const b = p.cape,
     walk = p.k === 'walk',
-    wv = (i: number) => (walk ? Math.sin(p.wave * 2 - i * 1.25) * (1.2 + i * 0.5) : p.br * 0.8 * Math.sin(i * 1.7)),
+    wv = (i: number) => (walk ? Math.sin(p.wave - i * 1.25) * (0.8 + i * 0.3) : p.br * 0.8 * Math.sin(i * 1.7)),
     // 下摆从右到左的几个点：站着和走着两套，按 b 过渡
     hem = [
       [38, 26, 18, 28],
@@ -193,14 +191,16 @@ function lionArms(p: HeroPose, open: number, lift: number) {
   for (const f of [-1, 1]) {
     const hx = 29 * f,
       hy = 4 + open * 0.6 + lift;
-    lkLimb('#fffaf0', '#7a3428', 5, 10 * f, 13, 22 * f, 17 + lift * 0.4, hx - f, hy + 3);
+    lkLimb('#fffaf0', '#ddc9b4', 5, 10 * f, 13, 22 * f, 17 + lift * 0.4, hx - f, hy + 3);
     line(RED, 5, hx - 2.4 * f, hy + 7.6, hx - 1.7 * f, hy + 5.6);
-    circ(hx, hy, 4.6, '#7a3428');
-    circ(hx, hy, 3.7, '#fcd4ac');
+    circ(hx, hy, 4.6, '#eeae84');
+    circ(hx, hy, 3.7, '#ffd9b3');
   }
 }
-function lionRig(p: HeroPose) {
-  const open = 2 + p.sq * 2.4 + (p.k === 'hurt' ? 1.6 : 0),
+function lionRig(q: HeroPose) {
+  // 狮头很大，走路的起伏再收一半，看着才稳
+  const p = { ...q, bob: q.bob * 0.5, lean: q.lean * 0.6, sq: q.sq * 0.5, lag: q.lag * 0.5 },
+    open = 2 + p.sq * 2.4 + (p.k === 'hurt' ? 1.6 : 0),
     lift = -p.br * 0.7 + p.lag * 0.9;
   rigUpper(p, 20, () => lionCloak(p));
   lionLeg(p, 1);
@@ -210,23 +210,18 @@ function lionRig(p: HeroPose) {
     if (p.bare) return;
     g.save();
     g.translate(p.k === 'walk' ? 1 : 0, lift);
-    lionHead(
-      open,
-      p.k === 'walk' ? 0.4 + 0.15 * Math.sin(p.wave * 2 + 1) : 0.1,
-      p.k === 'hurt' ? 'hurt' : p.blink ? 'blink' : 'roar',
-      p.lag,
-    );
+    lionHead(open, p);
     g.restore();
     lionArms(p, open, lift);
   });
 }
-RIG.lion2 = { w: 112, h: 122, stride: 84, bare: true, draw: lionRig };
+RIG.lion2 = { w: 112, h: 122, stride: 84, bare: true, face: LK_FACE, draw: lionRig };
 SP.lion2 = (['stand', 'walk'] as const).map(k => sprite(112, 122, () => lionRig(heroPose(k))));
 // 甩头时身子和头分开画，头的正中在原点
 SP.lionBody = sprite(112, 122, () => lionRig({ ...heroPose('stand'), bare: true }));
 SP.lionHead = sprite(104, 104, () => {
   g.translate(0, 16);
-  lionHead(7, 0.5, 'roar');
+  lionHead(7, heroPose('stand'));
 });
 // 扑出去的样子，朝右：只有狮头和两只前爪，后半身是 lionCape 画的披风
 const leapCurve = (c: string, w: number, ...p: number[]) => {
@@ -587,28 +582,39 @@ function capeArt(mid: number[][], k: number) {
       g.closePath();
     };
   g.lineJoin = g.lineCap = 'round';
-  // 两条飘带从披风角上甩出去，比披风还长一截
+  // 两条软飘带从披风角上甩出去，比披风还长一截：一路起浪、往外卷，根宽梢细
   for (const side of [-1, 1]) {
-    const a = at(n - 3, side * wide(n - 3) * 0.9),
-      b = at(n - 1, side * (wide(n) + 9)),
-      c = at(n, side * wide(n) * 0.9),
+    const a = at(n - 2, side * wide(n - 2) * 0.86),
       [ex, ey] = mid[n],
       [px, py] = mid[n - 1],
       l = Math.hypot(ex - px, ey - py) || 1,
-      flap = calm ? 0 : Math.sin(T * 17 + side) * 9 * k,
-      tx = c[0] + ((ex - px) / l) * 62 * k + ((ey - py) / l) * flap,
-      ty = c[1] + ((ey - py) / l) * 62 * k - ((ex - px) / l) * flap;
-    for (const [col, w] of [
-      ['#fff8ea', 10],
-      [LIONC.pale, 6],
-      [LIONC.fire, 2.6],
+      ux = (ex - px) / l,
+      uy = (ey - py) / l,
+      nx = -uy * side,
+      ny = ux * side,
+      pts = Array.from({ length: 13 }, (_, i) => {
+        const u = i / 12,
+          wave = Math.sin(u * 6 - (calm ? 0 : T * 9) + side) * 9 * u,
+          out = 20 * u * u + wave;
+        return [a[0] + ux * 92 * k * u + nx * out * k, a[1] + uy * 92 * k * u + ny * out * k];
+      });
+    for (const [col, fat] of [
+      ['#fff8ea', 3],
+      [LIONC.pale, 0],
+      [LIONC.fire, -3.4],
     ] as [string, number][]) {
-      g.strokeStyle = col;
-      g.lineWidth = w * k;
+      const edge = (s: number) =>
+        pts.map(([x, y], i) => {
+          const [ax, ay] = pts[Math.max(0, i - 1)],
+            [bx, by] = pts[Math.min(12, i + 1)],
+            d = Math.hypot(bx - ax, by - ay) || 1,
+            r = Math.max(0.4, 7.4 * (1 - (i / 12) * 0.8) + fat) * k * s;
+          return [x - ((by - ay) / d) * r, y + ((bx - ax) / d) * r];
+        });
+      g.fillStyle = col;
       g.beginPath();
-      g.moveTo(a[0], a[1]);
-      g.quadraticCurveTo(b[0], b[1], tx, ty);
-      g.stroke();
+      for (const [x, y] of [...edge(1), ...edge(-1).reverse()]) g.lineTo(x, y);
+      g.fill();
     }
   }
   g.lineJoin = 'round';

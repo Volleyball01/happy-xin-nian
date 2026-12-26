@@ -2,6 +2,9 @@
 // 民俗只写有把握的，没把握就空着。
 import { M } from './state';
 import { SP } from './sprites';
+import { sprite } from './gfx';
+import { RIG, heroPose } from './hero-rig';
+import { MOODS, type RigMood } from './hero-face';
 import { SKIN, SKIN_RARE } from './sprites-skins';
 import { NIAN_SP } from './sprites-nian';
 import { FOES, FOE_EXTRA } from './foes-data';
@@ -19,7 +22,15 @@ export const galUse = (o: typeof galGod1) => {
   galGod1 = o;
 };
 
-export type GalLook = { n: string; s: any }; // s 是贴纸，给一组就轮着放
+// s 是贴纸，给一组就轮着放；roll 是“一张一张慢慢翻”，里面是每张的名字
+export type GalLook = { n: string; s: any; roll?: string[] };
+// 换了动作系统的角色多一项“表情”，用到才画
+const galMoodSps: Record<string, any[]> = {};
+const galMoodLook = (k: string): GalLook => {
+  const moods = Object.keys(MOODS) as RigMood[];
+  galMoodSps[k] ||= moods.map(mood => sprite(RIG[k].w, RIG[k].h, () => RIG[k].draw({ ...heroPose('stand'), mood })));
+  return { n: '表情', s: galMoodSps[k], roll: moods.map(m => MOODS[m].n) };
+};
 export type GalItem = {
   id: string;
   g: string; // 哪个页签
@@ -239,6 +250,7 @@ const GOD_LOOK: Record<string, () => GalLook[]> = {
 };
 const roleLooks = (k: string): GalLook[] => [
   { n: '平时', s: SP[k] },
+  ...(RIG[k]?.face ? [galMoodLook(k)] : []),
   ...(k === 'cub' ? [{ n: '吓一跳', s: SP.cubJ }] : []),
   ...(k === 'lion'
     ? [

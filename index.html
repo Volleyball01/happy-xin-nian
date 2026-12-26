@@ -5557,10 +5557,225 @@ Object.assign(SP, {
 	}, 3.5)
 });
 
+// src/hero-face.ts
+var MOODS = {
+	base: {
+		n: "平时",
+		eye: "bean",
+		brow: "flat",
+		mouth: "open"
+	},
+	quiet: {
+		n: "安静",
+		eye: "bean",
+		brow: "flat",
+		mouth: "small"
+	},
+	smirk: {
+		n: "坏笑",
+		eye: "big",
+		brow: "raise",
+		mouth: "smirk"
+	},
+	happy: {
+		n: "开心",
+		eye: "arc",
+		brow: "up",
+		mouth: "laugh"
+	},
+	serious: {
+		n: "认真",
+		eye: "bean",
+		brow: "down",
+		mouth: "tight"
+	},
+	hurt: {
+		n: "受伤",
+		eye: "squeeze",
+		brow: "flat",
+		mouth: "oh"
+	},
+	low: {
+		n: "没血了",
+		eye: "bean",
+		brow: "sad",
+		mouth: "wave",
+		sweat: true
+	}
+};
+var RIG_FEW = [
+	"base",
+	"hurt",
+	"low"
+];
+var rigCanBlink = (m) => MOODS[m].eye === "bean" || MOODS[m].eye === "big";
+function rigFaceKit(o) {
+	const [x0, x1] = o.x, y = o.y, mx = (x0 + x1) / 2 + .3, my = o.my ?? y + 6, bw = o.browW ?? 2.9;
+	const fill = (...p) => {
+		g.fillStyle = o.mouth;
+		g.beginPath();
+		g.moveTo(p[0], p[1]);
+		for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]);
+		g.fill();
+	};
+	const curve = (w, ...p) => {
+		g.strokeStyle = o.ink;
+		g.lineWidth = w;
+		g.lineCap = "round";
+		g.beginPath();
+		g.moveTo(p[0], p[1]);
+		for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]);
+		g.stroke();
+	};
+	const brows = (w, out, inn) => {
+		line(o.brow, w, x0 - 2.4, y + out, x0 + 2, y + inn);
+		line(o.brow, w, x1 - 2, y + inn, x1 + 2.4, y + out);
+	};
+	return {
+		w: 48,
+		h: 40,
+		eye(k, blink) {
+			for (const [x, f] of [[x0, 1], [x1, -1]]) {
+				if (k === "squeeze") line(o.ink, 2, x - 3 * f, y - 2.8, x + 1.6 * f, y - .2, x - 3 * f, y + 2.4);
+				else if (k === "arc") arc(o.ink, 2.3, x, y + 1.8, 3.7, Math.PI * 1.1, Math.PI * 1.9);
+				else if (blink) arc(o.ink, 2, x, y - 2, 3.6, .55, 2.6);
+				else {
+					const big = k === "big";
+					ell(x, y, big ? 3.6 : 2.8, big ? 4.2 : 4.3, o.ink);
+					circ(x - (big ? 1.1 : .8), y - 1.6, big ? 1.5 : 1.2, "#fff");
+				}
+			}
+		},
+		brow(k) {
+			if (k === "flat") brows(bw, -7.2, -8.2);
+			else if (k === "down") brows(bw, -8.6, -5.8);
+			else if (k === "sad") brows(bw - .5, -5.8, -8.8);
+			else if (k === "raise") {
+				line(o.brow, bw - .3, x0 - 2.6, y - 6, x0 + 2, y - 6.8);
+				g.strokeStyle = o.brow;
+				g.lineWidth = bw - .3;
+				g.lineCap = "round";
+				g.beginPath();
+				g.moveTo(x1 - 2, y - 7.8);
+				g.quadraticCurveTo(x1 + .6, y - 10.4, x1 + 2.8, y - 8.4);
+				g.stroke();
+			} else for (const x of o.x) {
+				g.strokeStyle = o.brow;
+				g.lineWidth = bw - .5;
+				g.lineCap = "round";
+				g.beginPath();
+				g.moveTo(x - 2.4, y - 6.4);
+				g.quadraticCurveTo(x, y - 9, x + 2.4, y - 6.4);
+				g.stroke();
+			}
+		},
+		mouth(k) {
+			if (k === "open") fill(mx - 4.6, my, mx, my + 1, mx + 4.6, my, mx + 3.6, my + 6, mx, my + 6, mx - 3.6, my + 6, mx - 4.6, my);
+			else if (k === "laugh") fill(mx - 5.8, my - .8, mx, my + .6, mx + 5.8, my - .8, mx + 4.8, my + 7.4, mx, my + 7.4, mx - 4.8, my + 7.4, mx - 5.8, my - .8);
+			else if (k === "small") curve(1.7, mx - 3, my + 1.2, mx, my + 4.2, mx + 3, my + 1.2);
+			else if (k === "smirk") curve(1.8, mx - 3.8, my + 1.8, mx + 1.2, my + 4.8, mx + 5.2, my - .2);
+			else if (k === "tight") curve(1.9, mx - 2.8, my + 2.4, mx, my + 1.8, mx + 2.8, my + 2.4);
+			else if (k === "oh") ell(mx, my + 3, 2.4, 2.6, o.mouth);
+			else curve(1.6, mx - 4.4, my + 3, mx - 2.8, my + 1, mx - 1.4, my + 2.6, mx, my + 4.2, mx + 1.4, my + 2.6, mx + 2.8, my + 1, mx + 4.4, my + 3);
+		},
+		sweat() {
+			const x = x1 + 7.6, sy = y - 7;
+			g.fillStyle = "#8fd6fa";
+			g.beginPath();
+			g.moveTo(x, sy - 5);
+			g.quadraticCurveTo(x + 3.6, sy, x + 2.6, sy + 1.8);
+			g.quadraticCurveTo(x, sy + 4.4, x - 2.6, sy + 1.8);
+			g.quadraticCurveTo(x - 3.6, sy, x, sy - 5);
+			g.fill();
+			circ(x - 1, sy + .6, .9, "#fff");
+		}
+	};
+}
+function rigFacePaint(face, mood, blink) {
+	const m = MOODS[mood];
+	face.eye(m.eye, blink);
+	face.brow(m.brow);
+	face.mouth(m.mouth);
+	if (m.sweat) face.sweat();
+}
+var rigRec = {
+	on: false,
+	m: null
+};
+function rigFaceAt(face, p) {
+	if (rigRec.on) rigRec.m = g.getTransform();
+	else rigFacePaint(face, p.mood || (p.k === "hurt" ? "hurt" : "base"), p.blink);
+}
+var RIGM = {
+	hold: .8,
+	quiet: 3,
+	hurt: .8,
+	hurtGap: 2.4,
+	happy: 1.6,
+	joy: 2.6,
+	smirk: 1,
+	smirkGap: 8,
+	many: 12,
+	low: .3,
+	lowOff: .36
+};
+var rigMoodNew = () => ({
+	p: null,
+	t: 0,
+	mood: "base"
+});
+var rigEvos = () => Object.values(P.evo || {}).filter(Boolean).length;
+function rigMoodStep(m, few) {
+	if (m.p !== P || T < m.t) Object.assign(m, {
+		p: P,
+		mood: "base",
+		since: -9,
+		hurt: -9,
+		happy: -9,
+		smirk: -9,
+		lv: P.lv,
+		evo: rigEvos(),
+		boss: P.bossK,
+		kills: P.kills,
+		k0: T,
+		dash: 0,
+		still: T,
+		hp: P.hp,
+		low: false
+	});
+	m.t = T;
+	const evo = rigEvos();
+	if (P.hp < m.hp - .5 && T - m.hurt >= RIGM.hurtGap) m.hurt = T;
+	if (P.lv > m.lv || evo > m.evo) m.happy = Math.max(m.happy, T + RIGM.happy);
+	if (P.bossK > m.boss) m.happy = T + RIGM.joy;
+	let smirk = m.dash > 0 && !(P.dash > 0);
+	if (T - m.k0 >= 1) {
+		if (P.kills - m.kills >= RIGM.many) smirk = true;
+		m.kills = P.kills;
+		m.k0 = T;
+	}
+	if (smirk && T - m.smirk >= RIGM.smirkGap) m.smirk = T;
+	m.hp = P.hp;
+	m.lv = P.lv;
+	m.evo = evo;
+	m.boss = P.bossK;
+	m.dash = P.dash;
+	if (P.walk > 0) m.still = T;
+	m.low = P.hp < P.mhp * (m.low ? RIGM.lowOff : RIGM.low);
+	const won = P.winT > 0 || P.won && T - P.wonAt < 4;
+	let want = T - m.hurt < RIGM.hurt ? "hurt" : won || T < m.happy ? "happy" : m.low ? "low" : T - m.smirk < RIGM.smirk ? "smirk" : BS.length ? "serious" : T - m.still >= RIGM.quiet ? "quiet" : "base";
+	if (few && !RIG_FEW.includes(want)) want = "base";
+	if (want !== m.mood && (want === "hurt" || want === "happy" || T - m.since >= RIGM.hold)) {
+		m.mood = want;
+		m.since = T;
+	}
+	return m.mood;
+}
+
 // src/hero-rig.ts
 var RIG = {};
 var RIG_STANCE = .42;
-var rigBobAt = (ph) => 1 - 1.3 * (1 - Math.cos((ph - .08) * TAU * 2));
+var rigBobAt = (ph) => .65 * (1 - 1.3 * (1 - Math.cos((ph - .08) * TAU * 2)));
 function rigLegAt(ph) {
 	const q = (ph % 1 + 1) % 1;
 	if (q < RIG_STANCE) {
@@ -5574,8 +5789,8 @@ function rigLegAt(ph) {
 	const u = (q - RIG_STANCE) / (1 - RIG_STANCE);
 	return {
 		x: -1 + 2 * u * u * (3 - 2 * u),
-		y: Math.sin(u * Math.PI),
-		toe: .5 * (1 - u) ** 2 - .34 * u
+		y: .8 * Math.sin(u * Math.PI),
+		toe: .34 * (1 - u) ** 2 - .22 * u
 	};
 }
 function heroPose(k, ph = 0, br = 0, blink = false, quiet = false) {
@@ -5599,10 +5814,10 @@ function heroPose(k, ph = 0, br = 0, blink = false, quiet = false) {
 		arm: [0, 0]
 	};
 	if (k !== "walk") return p;
-	const a = quiet ? .6 : 1, swing = -Math.cos(ph * TAU);
-	p.lean = quiet ? .04 : .09;
+	const a = quiet ? .4 : .65, swing = -Math.cos(ph * TAU);
+	p.lean = quiet ? .03 : .06;
 	p.bob = rigBobAt(ph) * (quiet ? .3 : 1);
-	p.sq = quiet ? 0 : Math.max(0, Math.cos((ph - .08) * TAU * 2)) ** 3;
+	p.sq = quiet ? 0 : .65 * Math.max(0, Math.cos((ph - .08) * TAU * 2)) ** 3;
 	p.cape = quiet ? .55 : 1;
 	p.wave = ph * TAU;
 	p.lag = quiet ? 0 : rigBobAt(ph - .13) - rigBobAt(ph);
@@ -5638,8 +5853,11 @@ function rigBake(art, pose, z) {
 	setG(base.getContext("2d"));
 	try {
 		g.setTransform(z, 0, 0, z, w / 2, h / 2);
+		rigRec.on = !!art.face;
+		rigRec.m = null;
 		art.draw(pose);
 	} finally {
+		rigRec.on = false;
 		setG(old);
 	}
 	const x = tint.getContext("2d"), o = out.getContext("2d");
@@ -5649,6 +5867,7 @@ function rigBake(art, pose, z) {
 	x.fillRect(0, 0, w, h);
 	for (let i = 0; i < 12; i++) o.drawImage(tint, Math.cos(i / 12 * TAU) * RIG_EDGE * z, Math.sin(i / 12 * TAU) * RIG_EDGE * z);
 	o.drawImage(base, 0, 0);
+	out.face = rigRec.m;
 	return out;
 }
 var rigFrameList = (art, low) => {
@@ -5675,8 +5894,7 @@ var rigFrameList = (art, low) => {
 		],
 		...walk.map((i) => "w" + i),
 		"r",
-		"h",
-		"k"
+		"h"
 	];
 	if (art.bare) list.push("b", ...walk.map((i) => "b" + i));
 	return list;
@@ -5690,7 +5908,6 @@ var RIG_BREATH = [
 function rigFramePose(n, quiet) {
 	const i = +n.slice(1);
 	if (n[0] === "s") return heroPose("stand", 0, quiet ? RIG_BREATH[i] * .5 : RIG_BREATH[i]);
-	if (n === "k") return heroPose("stand", 0, -.35, true);
 	if (n === "r") return heroPose("roll");
 	if (n === "h") return heroPose("hurt");
 	const p = n.length > 1 ? heroPose("walk", i / 8, 0, false, quiet) : heroPose("stand");
@@ -5698,9 +5915,24 @@ function rigFramePose(n, quiet) {
 	return p;
 }
 var rigNow = null;
+var rigFaceList = (few) => (few ? RIG_FEW : Object.keys(MOODS)).flatMap((m) => rigCanBlink(m) ? [m, m + ":k"] : [m]);
+function rigFaceBake(face, name, z) {
+	const c = document.createElement("canvas");
+	c.width = Math.ceil(face.w * z);
+	c.height = Math.ceil(face.h * z);
+	const [mood, k] = name.split(":"), old = g;
+	setG(c.getContext("2d"));
+	try {
+		g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2);
+		rigFacePaint(face, mood, !!k);
+	} finally {
+		setG(old);
+	}
+	return c;
+}
 function rigFree() {
 	if (!rigNow) return;
-	for (const c of Object.values(rigNow.f)) c.width = c.height = 0;
+	for (const c of [...Object.values(rigNow.f), ...Object.values(rigNow.faces)]) c.width = c.height = 0;
 	for (const c of rigScratch) c.width = c.height = 0;
 	rigNow = null;
 }
@@ -5710,19 +5942,28 @@ function rigWarm(k, low) {
 	const z = clamp(Math.ceil(S * 2) / 2, 1.5, 2.5), quiet = calm || low, key = k + "|" + z + "|" + (quiet ? 1 : 0);
 	if (rigNow?.key !== key) {
 		rigFree();
+		const todo = rigFrameList(art, quiet);
+		if (art.face) todo.splice(2, 0, ...rigFaceList(quiet).map((n) => "@" + n));
 		rigNow = {
 			key,
 			k,
 			art,
 			z,
 			quiet,
-			todo: rigFrameList(art, quiet),
-			f: {}
+			todo,
+			f: {},
+			faces: {},
+			mood: rigMoodNew()
 		};
 	}
-	for (let n = Object.keys(rigNow.f).length ? 1 : 2; n > 0 && rigNow.todo.length; n--) {
+	const first = !Object.keys(rigNow.f).length;
+	for (let n = first ? 2 : 1; n > 0 && rigNow.todo.length; n--) {
 		const name = rigNow.todo.shift();
 		rigNow.f[name] = rigBake(rigNow.art, rigFramePose(name, rigNow.quiet), rigNow.z);
+		while (rigNow.todo[0]?.[0] === "@") {
+			const face = rigNow.todo.shift().slice(1);
+			rigNow.faces[face] = rigFaceBake(rigNow.art.face, face, rigNow.z);
+		}
 		if (!rigNow.todo.length) for (const c of rigScratch) c.width = c.height = 0;
 	}
 }
@@ -5732,7 +5973,10 @@ var rigState = () => rigNow && {
 	last: rigNow.last,
 	done: Object.keys(rigNow.f),
 	todo: rigNow.todo.length,
-	frames: rigNow.f
+	frames: rigNow.f,
+	faces: rigNow.faces,
+	mood: rigNow.mood.mood,
+	face: rigNow.lastFace
 };
 var rigTracks = new WeakMap();
 var RIGT = {
@@ -5781,7 +6025,6 @@ function rigPickName(s, o, walking, bare) {
 	}
 	if (bare) return "b";
 	if (o === P && T >= s.hurt && T - s.hurt < RIGT.hurt) return "h";
-	if (T % RIGT.blink < RIGT.shut) return "k";
 	const q = [
 		0,
 		1,
@@ -5794,392 +6037,286 @@ function rigPickName(s, o, walking, bare) {
 }
 function rigDraw(k, o, sz, opt = {}) {
 	if (!rigNow || rigNow.k !== k) return false;
-	const walking = P.walk > 0, s = rigTrack(o, sz, walking, rigNow.art.stride), rolling = P.dash > 0 && !opt.bare, name = rolling ? "r" : rigPickName(s, o, walking, !!opt.bare), c = rigNow.f[name] || rigNow.f[opt.bare ? "b" : "s0"];
+	const show = opt.show, walking = !show && P.walk > 0, s = show ? null : rigTrack(o, sz, walking, rigNow.art.stride), rolling = !show && P.dash > 0 && !opt.bare, low = rigNow.quiet, step = show && Math.floor(show.ph * 8) % 8, name = show ? "w" + (low ? step & ~1 : step) : rolling ? "r" : rigPickName(s, o, walking, !!opt.bare), c = rigNow.f[name] || rigNow.f[opt.bare ? "b" : "s0"];
 	if (!c) return false;
-	const turn = calm ? 1 : .6 + .4 * clamp((T - s.turn) / RIGT.turn, 0, 1), w = c.width / rigNow.z, h = c.height / rigNow.z;
+	const turn = calm || show ? 1 : .6 + .4 * clamp((T - s.turn) / RIGT.turn, 0, 1), w = c.width / rigNow.z, h = c.height / rigNow.z;
 	rigNow.last = name;
 	g.save();
 	g.translate(o.x + (opt.dx || 0), o.y + (opt.dy || 0));
 	if (opt.rot) g.rotate(opt.rot);
-	g.scale(sz * s.face * turn * (opt.sx || 1), sz * (opt.sy || 1));
+	g.scale(sz * (show ? show.face : s.face) * turn * (opt.sx || 1), sz * (opt.sy || 1));
 	g.drawImage(c, -w / 2, -h / 2, w, h);
+	const m = c.face;
+	if (m && rigNow.art.face) {
+		if (o === P && mode === "play") rigMoodStep(rigNow.mood, low);
+		const mood = show ? low && !RIG_FEW.includes(show.mood) ? "base" : show.mood : rigNow.mood.mood, blink = rigCanBlink(mood) && (name === "r" || (show ? o.t : T) % RIGT.blink < RIGT.shut), key = blink ? mood + ":k" : mood, face = rigNow.faces[key] || rigNow.faces.base;
+		if (face) {
+			const fw = rigNow.art.face.w, fh = rigNow.art.face.h;
+			rigNow.lastFace = key;
+			g.translate(-w / 2, -h / 2);
+			g.scale(1 / rigNow.z, 1 / rigNow.z);
+			g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+			g.drawImage(face, -fw / 2, -fh / 2, fw, fh);
+		}
+	}
 	g.restore();
 	return true;
 }
-var rigBlinkSp = (k, base) => RIG[k] && {
+var rigMoodSp = (k, base, mood, blink = false) => RIG[k]?.face && {
 	...base,
-	fn: () => RIG[k].draw(heroPose("stand", 0, 0, true))
+	fn: () => RIG[k].draw({
+		...heroPose("stand", 0, 0, blink),
+		mood
+	})
 };
 
 // src/hero-lion.ts
 var LKC = {
-	skin: "#fcd4ac",
-	skinDk: "#e89c76",
-	rim: "#7a3428",
-	hair: "#2c1a20",
-	hairHi: "#5a3a46",
-	coat: "#fffaf0",
-	coatDk: "#dcd5e6",
-	red: "#d92f33",
-	redDk: "#951a22",
-	pale: "#ffe27a",
-	goldDk: "#b97712",
-	wrap: "#fff6e6",
-	pants: "#33396a",
-	pantsDk: "#252a50"
+	skin: "#ffd9b3",
+	skinLn: "#eeae84",
+	hair: "#3d242c",
+	ink: "#2a1418",
+	blush: "#ff8f8288",
+	mouth: "#b9404a",
+	white: "#fffaf0",
+	whiteLn: "#ddc9b4",
+	red: "#d9303a",
+	redLn: "#a81c2a",
+	gold: GOLD,
+	goldLn: "#c98a1c",
+	navy: "#38406e"
 };
-var HIPY = 20;
-var lkShape = (c, rim, w, x, y, ...p) => {
+var LK_FACE = rigFaceKit({
+	x: [-6, 9.4],
+	y: 1.2,
+	my: 6.4,
+	ink: LKC.ink,
+	brow: LKC.hair,
+	mouth: LKC.mouth
+});
+var lkShape = (c, rim, x, y, ...p) => {
 	g.beginPath();
 	g.moveTo(x, y);
 	for (let i = 0; i < p.length; i += 6) g.bezierCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5]);
 	g.closePath();
-	if (w) {
+	if (rim) {
 		g.strokeStyle = rim;
-		g.lineWidth = w * 2;
+		g.lineWidth = 1.5;
 		g.lineJoin = "round";
 		g.stroke();
 	}
 	g.fillStyle = c;
 	g.fill();
 };
-var lkLimb = (c, rim, w, ...p) => {
-	line(rim, w + 2.2, ...p);
-	line(c, w, ...p);
-};
-var lkDot = (x, y, r, c, rim, w = 1) => {
-	circ(x, y, r + w, rim);
+var lkDot = (x, y, r, c, rim) => {
+	circ(x, y, r + .7, rim);
 	circ(x, y, r, c);
 };
-var lkEye = (x, y, w) => {
-	ell(x, y, w + .7, 5, LKC.rim);
-	ell(x, y + .2, w, 4.5, "#fff");
-	ell(x + .6, y + .5, w - .7, 3.8, "#4a2416");
-	ell(x + .7, y + .6, w - 1.7, 2.6, "#170a0c");
-	circ(x - .6, y - 1.3, 1.5, "#fff");
-	circ(x + 1.7, y + 2, .7, "#fff");
-	g.strokeStyle = INK;
-	g.lineWidth = 1.7;
-	g.lineCap = "round";
-	g.beginPath();
-	g.moveTo(x - w - .7, y - 1.6);
-	g.quadraticCurveTo(x, y - 6.6, x + w + .8, y - 2);
-	g.stroke();
+var lkLimb = (c, rim, w, ...p) => {
+	line(rim, w + 1.4, ...p);
+	line(c, w, ...p);
 };
-var lkBrow = (x0, y0, cx, cy, x1, y1) => {
+function lkHeadBase(up = 0) {
+	lkDot(-16.6, 2, 3.4, LKC.skin, LKC.skinLn);
+	lkShape(LKC.skin, LKC.skinLn, -17, -4, -18, 9, -10, 16, 2, 16, 14, 16, 21, 9, 20, -4, 19, -16, 11, -19, 1, -19, -9, -19, -16, -15, -17, -4);
+	ell(-10.6, 6.4, 3.6, 2.3, LKC.blush);
+	ell(13.6, 6.2, 2.8, 2.1, LKC.blush);
 	g.fillStyle = LKC.hair;
 	g.beginPath();
-	g.moveTo(x0, y0);
-	g.quadraticCurveTo(cx, cy - 1.6, x1, y1);
-	g.quadraticCurveTo(cx, cy + 1.6, x0 + .4, y0 + 1.6);
-	g.closePath();
+	g.moveTo(-18.4, 3 + up * .3);
+	g.bezierCurveTo(-22, -20, -8, -24, 2, -23);
+	g.bezierCurveTo(14, -23, 22, -15, 20.4, -3);
+	g.quadraticCurveTo(17, -5, 16, -9);
+	g.quadraticCurveTo(13, -5, 8.6, -6.6 + up * .4);
+	g.quadraticCurveTo(8.4, -10, 7, -11.6);
+	g.quadraticCurveTo(3.4, -4.8, -3.4, -6 + up * .5);
+	g.quadraticCurveTo(-3, -10, -4.6, -12);
+	g.quadraticCurveTo(-7.6, -6, -13.4, -6.8 + up * .3);
+	g.quadraticCurveTo(-13.6, -3, -14.6, -1);
+	g.quadraticCurveTo(-15.6, 2.6, -18.4, 3 + up * .3);
 	g.fill();
-	g.strokeStyle = LKC.hair;
-	g.lineWidth = .9;
-	g.lineJoin = "round";
-	g.stroke();
-};
-function lkBraid(swing, up) {
-	const x = -13.5, y = -1, ex = -20 - swing * 4, ey = 9 - swing * 5 + up * 1.4;
-	const at = (t) => [(1 - t) ** 2 * x + 2 * t * (1 - t) * (x - 8 - swing * 2) + t * t * ex, (1 - t) ** 2 * y + 2 * t * (1 - t) * (y + 3 - swing * 3) + t * t * ey];
-	for (let i = 0; i < 4; i++) {
-		const [a, b] = at(i / 3.6), [c, d] = at((i + 1) / 3.6), r = Math.atan2(d - b, c - a);
-		ell((a + c) / 2, (b + d) / 2, 3.7 - i * .4, 3.4 - i * .35, LKC.hair, r + .4);
-		line(LKC.hairHi, .9, a + .6, b - 1.2, (a + c) / 2 + .8, (b + d) / 2);
-	}
-	const [tx, ty] = at(1), [px, py] = at(.85), r = Math.atan2(ty - py, tx - px);
-	g.save();
-	g.translate(tx, ty);
-	g.rotate(r);
-	lkShape(LKC.hair, LKC.hair, 0, 1, -2, 4, -5, 9, -3, 8, -1, 6, 0, 9, 1, 8, 4, 3, 3, 1, 2, 0, 1, 0, -1, 1, -2);
-	rect(LKC.red, -1.6, -3, 3.6, 6, 1.4);
-	rect(LKC.pale, -.4, -3, 1, 6, .5);
-	g.restore();
-}
-function lkBackHair(swing, up) {
-	lkBraid(swing, up);
-	ell(0, -10, 16.6, 15.6, LKC.hair);
-}
-function lkFace(mood) {
-	lkDot(-13.2, -3, 3.4, LKC.skin, LKC.rim, .9);
-	arc(LKC.skinDk, 1.1, -13.4, -3, 1.6, 1.2, 4.6);
-	lkShape(LKC.skin, LKC.rim, 1, -12.6, -12, -13.4, -2, -9.6, 5.6, -2, 8.2, 1, 9.3, 4.6, 9.4, 8, 8, 14, 5, 16, -3, 15, -12, 12, -22, -9, -22, -12.6, -12);
-	ell(1.4, -13.6, 12.6, 3, "#f0b08466");
-	ell(-8.6, 1.2, 3.4, 2.1, "#ff7d7077");
-	ell(12.8, .8, 2.5, 1.9, "#ff7d7077");
-	if (mood === "hurt") {
-		line(INK, 1.8, -6.4, -7, -2, -4.6, -6.4, -2.4);
-		line(INK, 1.8, 11.4, -7, 7.4, -4.6, 11.4, -2.4);
-	} else if (mood === "blink") {
-		arc(INK, 1.9, -3.8, -7.4, 4, .55, 2.6);
-		arc(INK, 1.9, 9, -7.4, 3.6, .55, 2.6);
-	} else {
-		lkEye(-3.8, -4.4, 3.7);
-		lkEye(9.2, -4.4, 3.2);
-	}
-	if (mood === "hurt") {
-		lkBrow(-8.6, -9, -4, -10.8, 0, -11.8);
-		lkBrow(13.6, -9, 10, -10.8, 6, -11.8);
-	} else {
-		lkBrow(-9, -9.6, -4.4, -13.4, .8, -10.4);
-		lkBrow(5.6, -11, 9.4, -14.4, 14, -10.8);
-	}
-	arc(LKC.skinDk, 1.3, 4.2, -1.1, 1.5, .2, 2.2);
-	if (mood === "hurt") {
-		ell(3.6, 4.6, 2.8, 2.6, "#7a1a22");
-		ell(3.6, 5.8, 1.8, 1, "#ff8a86");
-		return;
-	}
-	const low = mood === "roar" ? 1.2 : 0;
-	lkShape("#7c1c26", LKC.rim, .7, -1.6, 1.8, 2, 3.2, 6, 3, 10.6, 1, 10.4, 5, 8, 8 + low, 4.4, 8 + low, 1, 8 + low, -1.4, 5, -1.6, 1.8);
-	ell(4, 6.7 + low, 3, 1.3, "#ff7f7a");
-	lkShape("#fff", "#fff", 0, -1, 2.3, 2, 3.5, 6, 3.4, 10, 1.7, 9.8, 2.6, 9.5, 3, 9, 3.4, 6, 5, 2, 5, -.4, 3.8, -.8, 3.2, -1, 2.8, -1, 2.3);
-	g.fillStyle = "#fff";
-	g.beginPath();
-	g.moveTo(6.1, 4.4);
-	g.lineTo(8.8, 4);
-	g.lineTo(7.7, 6.9);
-	g.closePath();
-	g.fill();
-}
-function lkBangs(up) {
-	lkShape(LKC.hair, LKC.hair, 0, -15, -12, -16, -24, 4, -28, 14, -19, 16, -16, 16.6, -12, 16, -7, 15, -9, 14, -11, 13, -13, 12.6, -12, 11.6, -11, 10, -10 + up * .4, 9.6, -13, 8, -15, 6.4, -16.6, 5, -14, 3, -12, 0, -10.6 + up * .5, .6, -13, 0, -15, -1, -17, -3, -14, -5, -12.4, -8, -12 + up * .4, -7.4, -13.4, -7.4, -15, -8, -16, -9, -13, -10, -9, -11.6, -4 + up * .5, -12.6, -7, -14, -9, -15, -12);
-	line(LKC.hairHi, 1.1, -8, -18.6, -10.4, -13.6);
-	line(LKC.hairHi, 1.1, 2, -19, .4, -14.6);
-	line(LKC.hairHi, 1.1, 10, -17.6, 11, -13.4);
 }
 function lkHat(up) {
-	for (let i = 0; i < 9; i++) {
-		const a = Math.PI * (.96 + i / 8 * 1.08), x = Math.cos(a) * 15.4, y = -5 + Math.sin(a) * 12.4;
-		lkDot(x, y, 4.6, i % 2 ? "#ff8a2e" : GOLD, LKC.redDk, .9);
-	}
 	for (const f of [-1, 1]) {
 		g.save();
-		g.translate(15.4 * f, -10);
-		g.rotate(f * (.55 + up * .14));
-		ell(2 * f, -2, 5.6, 7.6, LKC.redDk);
-		ell(2 * f, -2, 4.6, 6.6, LKC.red);
-		ell(2 * f, -1.4, 2.4, 4, "#fff3da");
+		g.translate(15 * f, -12);
+		g.rotate(f * (.6 + up * .14));
+		ell(1.6 * f, -2, 5.6, 7, LKC.redLn);
+		ell(1.6 * f, -2, 4.8, 6.2, LKC.red);
+		ell(1.6 * f, -1.4, 2.4, 3.6, LKC.white);
 		g.restore();
-		lkDot(17.6 * f, -5, 2.3, "#fff", "#c9a37a", .7);
 	}
-	lkShape(LKC.red, LKC.redDk, 1.2, -16, -1, -18, -15, -9, -19, 0, -19, 9, -19, 18, -15, 16, -1, 8, -4, -8, -4, -16, -1);
-	arc("#ff7a62", 1.6, 0, -4, 13, 3.6, 4.35);
-	lkShape("#1f8a74", LKC.redDk, .9, -3.4, -17.6, -3, -20.6, -1, -22, 1.6, -23.4, 1.4, -21, 3, -19.6, 3.4, -17.6, 1, -18.4, -1, -18.4, -3.4, -17.6);
-	line("#72d8b4", 1.1, -1.6, -19, .6, -21.8);
-	lkDot(0, -15, 2.6, "#cfeef5", GOLD, 1.3);
-	circ(-.8, -15.8, .9, "#fff");
+	lkShape("#2f9e8f", "#1d6e62", -3.6, -18, -3, -22, 0, -23, 2, -23.6, 1.6, -21, 3.4, -20, 3.6, -18, 0, -19, 0, -19, -3.6, -18);
+	lkShape(LKC.red, LKC.redLn, -17, -1, -19, -15, -10, -20, 0, -20, 10, -20, 19, -15, 17, -1, 8, -4, -8, -4, -17, -1);
+	circ(0, -15.6, 2.8, LKC.gold);
 	for (const f of [-1, 1]) {
-		circ(7.4 * f, -8, 5.8, GOLD);
-		circ(7.4 * f, -8, 4.6, "#fff");
-		circ(7.4 * f, -9.2, 2.9, INK);
-		circ(7.4 * f - 1, -10.3, 1.1, "#fff");
-		circ(7.4 * f + 1.1, -8, .5, "#fff");
-		for (let i = 0; i < 3; i++) circ((4 + i * 3.8) * f, -14.8 + i * i * .8, 2, i % 2 ? GOLD : "#ff8a2e");
-		arc(LKC.pale, 1.3, 13 * f, -4, 2.4, f > 0 ? 3.4 : -.3, f > 0 ? 7 : 3.4);
+		circ(7.6 * f, -8.4, 5.4, LKC.white);
+		circ(7.6 * f, -8.8, 3, LKC.ink);
+		circ(7.6 * f - 1, -10, 1.1, "#fff");
+		arc(LKC.gold, 2.6, 7.6 * f, -8, 7.2, 3.9, 5.5);
 	}
-	ell(0, -3.2, 5.2, 3.4, LKC.goldDk);
-	ell(0, -3.6, 4.4, 2.8, GOLD);
-	ell(-1.4, -4.6, 1.8, .9, "#fff0b0");
-	for (let i = -3; i <= 3; i++) {
-		const y = .6 + Math.abs(i) * .25 + (i % 2 ? .7 : 0);
-		circ(i * 4.9, y + .6, 3.5, "#d9c3a8");
-		circ(i * 4.9, y - .3, 3.2, "#fffdf6");
-	}
+	ell(0, -3.4, 4.6, 3, LKC.gold);
+	for (const [c, r] of [[LKC.whiteLn, 4.6], [LKC.white, 3.8]]) for (let i = -2; i <= 2; i++) circ(i * 7.2, .6 + Math.abs(i) * .5, r, c);
 }
+var LK_HIP = 22.6;
 function lkCape(p) {
-	const b = p.cape, s = (i) => p.k === "walk" ? Math.sin(p.wave * 2 + i) * 2.4 * b : p.br * .6 * Math.sin(i), lx = -20 - 14 * b, ly = 27 - 12 * b + s(0), m1x = -11 - 9 * b, m1y = 29.5 - 7.5 * b + s(1.6), m2y = 30 - 6.5 * b + s(3.2), rx = 17 - 9 * b, ry = 27 - 4 * b + s(4.4);
+	const b = p.cape, s = (i) => p.k === "walk" ? Math.sin(p.wave + i) * 1.3 * b : p.br * .5 * Math.sin(i), lx = -19 - 14 * b, ly = 30 - 11 * b + s(0), mx = -5 - 8 * b, my = 31 - 4.5 * b + s(2), rx = 17 - 9 * b, ry = 30 - 4 * b + s(4);
 	g.beginPath();
-	g.moveTo(-6, 5);
-	g.bezierCurveTo(-14 - 3 * b, 8, -16 - 9 * b, 16 - 3 * b + s(1), lx, ly);
-	g.quadraticCurveTo(lx + 5, ly - 1, m1x, m1y);
-	g.quadraticCurveTo(m1x + 5, m1y - 4, -2 - 3 * b, m2y);
-	g.quadraticCurveTo(5, m2y - 4, rx, ry);
-	g.quadraticCurveTo(13, 15, 7, 5);
+	g.moveTo(-7, 13);
+	g.quadraticCurveTo(-15 - 6 * b, 17 - 2 * b, lx, ly);
+	g.quadraticCurveTo((lx + mx) / 2, (ly + my) / 2 + 4, mx, my);
+	g.quadraticCurveTo((mx + rx) / 2, my + 3, rx, ry);
+	g.quadraticCurveTo(14, 19, 7, 13);
 	g.closePath();
 	g.lineJoin = "round";
-	g.strokeStyle = LKC.redDk;
-	g.lineWidth = 2.4;
+	g.strokeStyle = LKC.redLn;
+	g.lineWidth = 1.6;
 	g.stroke();
 	g.fillStyle = LKC.red;
 	g.fill();
-	line(LKC.redDk, 2, -8, 10, -13 - 7 * b, 20 - 3 * b, m1x, m1y - 3);
-	line("#f25a4a", 1.4, -10, 10, -17 - 9 * b, 19 - 5 * b, lx + 4, ly - 3);
-	g.strokeStyle = GOLD;
+	g.strokeStyle = LKC.gold;
 	g.lineWidth = 1.8;
+	g.lineCap = "round";
 	g.beginPath();
-	g.moveTo(lx + 1, ly - 1.6);
-	g.quadraticCurveTo(lx + 6, ly - 2.6, m1x, m1y - 2);
-	g.quadraticCurveTo(m1x + 5, m1y - 6, -2 - 3 * b, m2y - 2);
-	g.quadraticCurveTo(5, m2y - 6, rx - .6, ry - 2);
+	g.moveTo(lx + 1.6, ly - 1.6);
+	g.quadraticCurveTo((lx + mx) / 2, (ly + my) / 2 + 1.6, mx, my - 2.2);
+	g.quadraticCurveTo((mx + rx) / 2, my + .6, rx - 1.4, ry - 1.8);
 	g.stroke();
 }
-function lkLeg(p, i, pants, rim) {
-	const near = i === 0, st = p.step[i], walk = p.k === "walk", hx = near ? -4.6 : 5, hy = HIPY + p.bob * .7, fx = walk ? (near ? -2.4 : 2.6) + st.x * 9 : near ? -6.6 : 6.8, fy = 29.6 - st.y * 6.5, [kx, ky] = rigJoint(hx, hy, fx, fy, walk ? 5.6 : 4.9, 1);
-	lkLimb(pants, rim, 8.2, hx, hy, kx, ky);
-	lkLimb(near ? LKC.wrap : "#e2d6cc", "#161935", 6, kx, ky, fx, fy);
-	const dx = fx - kx, dy = fy - ky, d = Math.hypot(dx, dy) || 1;
-	for (const t of [.25, .62]) {
-		const x = kx + dx * t, y = ky + dy * t;
-		line(LKC.red, 1.5, x - dy / d * 3, y + dx / d * 3 - 1, x + dy / d * 3, y - dx / d * 3 + 1);
-	}
+function lkLeg(p, i) {
+	const near = i === 0, st = p.step[i], walk = p.k === "walk", hx = near ? -4.6 : 5, hy = LK_HIP + p.bob * .7, fx = walk ? (near ? -2.4 : 2.6) + st.x * 9 : near ? -6 : 6.4, fy = 30 - st.y * 5.5, [kx, ky] = rigJoint(hx, hy, fx, fy, walk ? 4 : 3, 1);
+	lkLimb(near ? LKC.navy : "#2b3158", "#252a4c", 7.6, hx, hy, kx, ky);
+	lkLimb(near ? LKC.white : "#e4d8ca", near ? LKC.whiteLn : "#c9b8a6", 6, kx, ky, fx, fy);
+	line(LKC.red, 1.8, (kx + fx) / 2 - 2.8, (ky + fy) / 2 - .6, (kx + fx) / 2 + 2.8, (ky + fy) / 2 + .6);
 	g.save();
 	g.translate(fx, fy);
 	g.rotate(st.toe);
-	g.scale(.86, .9);
-	g.translate(0, .4);
-	lkShape(GOLD, "#8a520a", 1, -4.6, -2, -2, -3, 2, -3, 3.4, -1.4, 5, -.6, 7, -.6, 8.4, -1.6, 9, .6, 8.4, 4.4, 4, 4.4, 0, 4.4, -3, 4.4, -5, 4, -5.2, 2, -5, -.6, -4.6, -2);
-	rect(LKC.red, -4.8, 2.2, 12.6, 1.6, .8);
-	line(LKC.pale, 1.2, -2.6, -.6, 1.4, -1);
-	lkDot(-.6, -2.4, .9, "#fff3da", LKC.redDk, .6);
+	g.scale(.84, .86);
+	g.translate(0, .6);
+	lkShape(LKC.gold, LKC.goldLn, -5, 1, -5, -3, 2, -3.6, 5, -1.6, 9, -.6, 9, 4, 4, 4, 1, 4, -3, 4, -3, 4, -5.6, 4, -5, 1, -5, 1);
+	rect(LKC.red, -4.4, 2, 11.6, 1.7, .8);
 	g.restore();
 }
 function lkArm(p, i) {
-	const near = i === 0, sx = near ? -8.4 : 8.4, sy = 9.4 - p.br * .3;
-	let hx = near ? -14.2 : 14.6, hy = 18.2 - p.br * .6, bend = near ? -1 : 1;
+	const near = i === 0, sx = near ? -8 : 8, sy = 15.6 - p.br * .3;
+	let hx = near ? -13.4 : 13.8, hy = 21 - p.br * .6, bend = near ? -1 : 1;
 	if (p.k === "walk") {
 		const a = p.arm[i];
-		hx = sx + (near ? -2.6 : 2.6) + a * 8;
-		hy = 17 - Math.max(0, a) * 4.6;
+		hx = sx + (near ? -2.4 : 2.4) + a * 7.4;
+		hy = 22 - Math.max(0, a) * 4;
 		bend = -1;
 	} else if (p.k === "hurt") {
 		hx = near ? -18 : 18;
-		hy = 2;
+		hy = 11;
 	}
-	const [ex, ey] = rigJoint(sx, sy, hx, hy, 6, bend);
-	lkLimb(near ? LKC.coat : LKC.coatDk, LKC.rim, 6.4, sx, sy, ex, ey, ex + (hx - ex) * .75, ey + (hy - ey) * .75);
-	line(LKC.red, 6.4, ex + (hx - ex) * .52, ey + (hy - ey) * .52, ex + (hx - ex) * .68, ey + (hy - ey) * .68);
-	lkDot(hx, hy, 3.3, near ? LKC.skin : "#f3c094", LKC.rim, 1);
-	arc(LKC.skinDk, 1, hx + .6, hy, 1.7, -1, 1.2);
-}
-function lkSashTail(p) {
-	const b = p.cape, w = p.k === "walk" ? Math.sin(p.wave * 2 + 2) * 1.8 : p.br * .4;
-	for (const [dx, len] of [[-2.6, 8.4], [1.6, 9.6]]) {
-		const ex = -6 + dx - b * 6, ey = 15.5 + len - b * 3 + w;
-		lkLimb(LKC.red, LKC.redDk, 2.6, -5.4, 15, -6.4 + dx - b * 2, 19.4, ex, ey);
-		circ(ex, ey + .6, 1.7, GOLD);
-	}
+	const [ex, ey] = rigJoint(sx, sy, hx, hy, 4.6, bend);
+	lkLimb(near ? LKC.white : "#eee4d8", LKC.whiteLn, 6.6, sx, sy, ex, ey, ex + (hx - ex) * .7, ey + (hy - ey) * .7);
+	line(LKC.red, 6.6, ex + (hx - ex) * .55, ey + (hy - ey) * .55, ex + (hx - ex) * .7, ey + (hy - ey) * .7);
+	lkDot(hx, hy, 3.3, LKC.skin, LKC.skinLn);
 }
 function lkTorso(p) {
-	lkShape(LKC.coat, LKC.rim, 1.1, -7, 5, -11, 6, -11, 12, -12.4, 22.4, -5, 24.6, 5, 24.6, 12, 22.4, 11, 12, 11, 6, 7, 5, 3, 3.6, -3, 3.6, -7, 5);
-	lkShape(LKC.coatDk, LKC.coatDk, 0, -9, 8, -10.6, 12, -10.4, 17, -11.4, 21.6, -10, 22.4, -8, 23, -6.4, 23, -7, 18, -6.6, 12, -9, 8);
+	const w = p.k === "walk" ? Math.sin(p.wave + 2) * .9 : p.br * .3, b = p.cape;
+	lkShape(LKC.white, LKC.whiteLn, -8, 12, -11, 14, -11, 20, -12, 26.6, -5, 28.6, 5, 28.6, 12, 26.6, 11, 20, 11, 14, 8, 12, 3, 10, -3, 10, -8, 12);
 	g.strokeStyle = LKC.red;
+	g.lineCap = "round";
 	g.lineWidth = 2;
 	g.beginPath();
-	g.moveTo(-11.6, 21.4);
-	g.quadraticCurveTo(0, 25, 11.4, 21.4);
+	g.moveTo(-10.8, 25.6);
+	g.quadraticCurveTo(0, 28.8, 10.8, 25.6);
 	g.stroke();
-	g.lineWidth = 1.8;
+	g.lineWidth = 1.7;
 	g.beginPath();
-	g.moveTo(.4, 5.4);
-	g.quadraticCurveTo(1.6, 11, 9.6, 10.6);
+	g.moveTo(1, 13);
+	g.quadraticCurveTo(2.6, 18, 9.6, 17.4);
 	g.stroke();
-	line(LKC.red, 1.8, 7, 10.8, 6.4, 16);
-	for (const [x, y] of [
-		[1.6, 9.2],
-		[6.4, 11],
-		[6.4, 14]
-	]) {
-		line(LKC.redDk, 1.1, x - 2.4, y, x + 2.4, y);
-		circ(x - 2.4, y, 1, LKC.redDk);
-		circ(x + 2.4, y, 1, LKC.redDk);
-		circ(x, y, .8, GOLD);
+	for (const [x, y] of [[2.6, 16.4], [6.6, 20]]) {
+		line(LKC.redLn, 1.6, x - 2.4, y, x + 2.4, y);
+		circ(x, y, 1.1, LKC.gold);
 	}
-	lkLimb(LKC.red, LKC.redDk, 2.2, -5.6, 5, .8, 6.4, 7, 5);
-	lkShape(LKC.red, LKC.redDk, .8, -11, 16.2, -4, 17.4, 4, 17.4, 11.2, 16, 11.4, 17, 11.6, 19, 11.6, 20, 4, 21.4, -4, 21.4, -11.4, 20.2, -11.4, 19, -11.2, 17, -11, 16.2);
-	line(GOLD, .9, -10, 17.4, 0, 18.6, 10.4, 17.2);
-	lkDot(-5.6, 18.8, 2.5, LKC.red, LKC.redDk, .9);
-	circ(-6.2, 18.2, .9, "#ff8a7a");
+	lkLimb(LKC.red, LKC.redLn, 2.4, -6, 23.4, -8 - b * 4, 27.6 - b * 2 + w);
+	lkLimb(LKC.red, LKC.redLn, 2.8, -9.8, 22.6, 0, 23.8, 10, 22.6);
+	lkDot(-5.6, 23.2, 1.9, LKC.red, LKC.redLn);
 }
-function lkHead(p, mood) {
+function lkHead(p) {
 	const up = p.lag;
 	g.save();
-	g.translate(.6, -p.br * .6 + up * .5);
+	g.translate(.4, -5 - p.br * .6 + up * .5);
 	if (p.k === "hurt") g.rotate(-.13);
-	lkBackHair(p.k === "walk" ? .42 + .14 * Math.sin(p.wave * 2 + 1) : .05 + p.br * .05, up);
-	lkFace(mood);
-	lkBangs(up);
-	g.save();
-	g.translate(.4, -18.4 + up * .7);
-	g.rotate(-.07 - (p.k === "hurt" ? .14 : 0));
-	g.scale(.94, .94);
+	lkHeadBase(up);
+	rigFaceAt(LK_FACE, p);
+	g.translate(.6, -17.6 + up * .7);
+	g.rotate(-.06 - (p.k === "hurt" ? .14 : 0));
 	lkHat(up);
-	g.restore();
 	g.restore();
 }
 function lkRoll(p) {
 	g.save();
-	g.translate(0, 4);
-	lkShape(LKC.red, LKC.redDk, 1.4, -4, -22, -18, -20, -25, -4, -22, 8, -19, 21, -6, 25, 6, 23, 0, 16, -4, 10, -4, -22);
-	arc(GOLD, 2, 0, 1, 20, 1.7, 3.9);
+	g.translate(0, 5);
+	circ(-2, 0, 20, LKC.redLn);
+	circ(-2, 0, 19, LKC.red);
+	arc(LKC.gold, 2, -2, 0, 16, 1.6, 4);
 	g.save();
-	g.translate(4, -1);
+	g.translate(3, -1);
 	g.rotate(.55);
-	g.scale(.86, .86);
-	g.translate(-1, 9);
-	lkBackHair(1, 0);
-	lkFace("blink");
-	lkBangs(0);
-	g.translate(.4, -18.4);
+	g.scale(.8, .8);
+	lkHeadBase();
+	rigFaceAt(LK_FACE, {
+		...p,
+		blink: true
+	});
+	g.translate(.6, -17.6);
 	lkHat(0);
 	g.restore();
-	lkLimb(LKC.pants, "#161935", 8, -8, 12, 5, 17);
-	lkLimb(LKC.wrap, "#161935", 6, 5, 17, -7, 20);
 	for (const [x, y, r] of [[
-		-10,
-		19.6,
+		-8,
+		17,
 		.5
 	], [
-		4,
-		20.4,
+		6,
+		18,
 		-.2
 	]]) {
 		g.save();
 		g.translate(x, y);
 		g.rotate(r);
-		lkShape(GOLD, "#8a520a", 1, -6, -3, -2, -4.6, 6, -4, 7, 0, 7, 4, 2, 4, -2, 4, -6, 4, -7, 1, -6, -3);
-		rect(LKC.red, -6, 1.4, 12.6, 1.6, .8);
+		ell(0, 0, 7, 4.6, LKC.goldLn);
+		ell(0, -.4, 6.2, 3.8, LKC.gold);
 		g.restore();
 	}
-	lkLimb(LKC.coat, LKC.rim, 6, -10, 4, -3, 13, 7, 12);
-	lkDot(8.4, 11.6, 3.4, LKC.skin, LKC.rim, 1);
+	g.restore();
+}
+function lkDraw(p) {
+	g.save();
+	g.translate(0, 34);
+	g.scale(.9, .9);
+	g.translate(0, -34);
+	lkWhole(p);
 	g.restore();
 }
 function lkWhole(p) {
 	if (p.k === "roll") return lkRoll(p);
-	rigUpper(p, HIPY, () => {
+	rigUpper(p, LK_HIP, () => {
 		lkCape(p);
 		lkArm(p, 1);
 	});
-	lkLeg(p, 1, LKC.pantsDk, "#161935");
-	lkLeg(p, 0, LKC.pants, "#161935");
-	rigUpper(p, HIPY, () => {
-		lkSashTail(p);
+	lkLeg(p, 1);
+	lkLeg(p, 0);
+	rigUpper(p, LK_HIP, () => {
 		g.save();
-		g.translate(0, HIPY);
-		g.scale(1, .83);
-		g.translate(0, -24.6);
+		g.translate(0, 10);
+		g.scale(1, .74);
+		g.translate(0, -10);
 		lkTorso(p);
 		g.restore();
-		g.translate(0, -2.4);
-		lkHead(p, p.k === "hurt" ? "hurt" : p.blink ? "blink" : "grin");
-		g.translate(0, 2.4);
+		lkHead(p);
 		lkArm(p, 0);
 	});
-}
-var LK_SIZE = .93;
-function lkDraw(p) {
-	g.save();
-	g.translate(0, 34);
-	g.scale(LK_SIZE, LK_SIZE);
-	g.translate(0, -34);
-	lkWhole(p);
-	g.restore();
 }
 RIG.lion = {
 	w: 82,
 	h: 82,
 	stride: 84,
+	face: LK_FACE,
 	draw: lkDraw
 };
 
@@ -24515,6 +24652,19 @@ var galGod1;
 var galUse = (o) => {
 	galGod1 = o;
 };
+var galMoodSps = {};
+var galMoodLook = (k) => {
+	const moods = Object.keys(MOODS);
+	galMoodSps[k] ||= moods.map((mood) => sprite(RIG[k].w, RIG[k].h, () => RIG[k].draw({
+		...heroPose("stand"),
+		mood
+	})));
+	return {
+		n: "表情",
+		s: galMoodSps[k],
+		roll: moods.map((m) => MOODS[m].n)
+	};
+};
 var GAL_TABS = [
 	["foe", "妖怪"],
 	["boss", "Boss"],
@@ -24852,6 +25002,7 @@ var roleLooks = (k) => [
 		n: "平时",
 		s: SP[k]
 	},
+	...RIG[k]?.face ? [galMoodLook(k)] : [],
 	...k === "cub" ? [{
 		n: "吓一跳",
 		s: SP.cubJ
@@ -26160,6 +26311,7 @@ function tiFree() {
 			x.title?.c,
 			x.hero,
 			x.shut,
+			...Object.values(x.faces),
 			x.zo,
 			x.nian,
 			x.lamp,
@@ -26206,6 +26358,7 @@ function tiBake(s, w, h, dpr, foot) {
 			title: tiTitleArt(L.m === "wide" ? ["年兽", "来了"] : ["年兽来了"], z, dpr),
 			hero: null,
 			shut: null,
+			faces: {},
 			zo: null,
 			nian: bigArt(SP.boss, L.ns * L.k * dpr),
 			lamp: bigArt(SP.lantern, 58 * L.k * dpr),
@@ -26225,9 +26378,16 @@ function tiBake(s, w, h, dpr, foot) {
 	if (x.heroKey !== hk) {
 		bigFree(x.hero);
 		bigFree(x.shut);
-		const a = SP[s.ch], stand = Array.isArray(a) ? a[0] : a, shut = !s.shade && rigBlinkSp(s.ch, stand);
+		Object.values(x.faces).forEach(bigFree);
+		x.faces = {};
+		const a = SP[s.ch], stand = Array.isArray(a) ? a[0] : a, shut = !s.shade && rigMoodSp(s.ch, stand, "base", true);
 		x.hero = bigArt(stand, x.L.hh * dpr, s.shade ? "#2a1f49" : "");
 		x.shut = shut ? bigArt(shut, x.L.hh * dpr) : null;
+		if (shut) for (const m of [
+			"happy",
+			"smirk",
+			"quiet"
+		]) x.faces[m] = bigArt(rigMoodSp(s.ch, stand, m), x.L.hh * dpr);
 		x.heroKey = hk;
 	}
 	if (x.zoKey !== s.zo) {
@@ -26358,11 +26518,24 @@ function tiLamps(s) {
 		g.restore();
 	}
 }
+function tiFace(s, go) {
+	const x = tiTex;
+	if (!x.shut || calm) return x.hero;
+	if (go > 0 || s.t - s.at < 1.3 || s.t - s.joy < 1.4) return x.faces.happy;
+	const u = s.t % 17;
+	if (u > 7 && u < 8.8) return x.faces.smirk;
+	if (u > 13 && u < 15.4) return x.faces.quiet;
+	return s.t % RIGT.blink < RIGT.shut ? x.shut : x.hero;
+}
+var tiHeroHit = (px, py) => {
+	const L = tiTex?.L;
+	return !!L && Math.abs(px - L.gx) < L.hh * .34 && py > L.hy - L.hh && py < L.hy;
+};
 function tiHero(s, go) {
 	const L = tiTex.L, q = calm ? 1 : clamp((s.t - s.at) / .32, 0, 1), e = 1 - (1 - q) ** 3, x = L.gx + s.from * (1 - e) * L.hh * .7, y = L.hy + (L.gy + 4 - L.hy) * go, h = L.hh * (1 - .42 * go), hop = calm ? 0 : Math.sin(q * Math.PI) * L.hh * .09 + (go > 0 ? Math.abs(Math.sin(go * 9)) * L.hh * .05 : 0), br = calm || go ? 0 : Math.sin(s.t * 2.1) * .012, land = q > .75 && q < 1 ? Math.sin((q - .75) / .25 * Math.PI) * .05 : 0;
 	ell(x, y - h * .045, h * .27, h * .05, "#1d1a4a66");
 	g.globalAlpha = e;
-	blit(tiTex.shut && !calm && s.t % RIGT.blink < RIGT.shut ? tiTex.shut : tiTex.hero, x, y - hop, h, 1, s.from * (1 - e) * .2, 1 - br + land, 1 + br - land);
+	blit(tiFace(s, go), x, y - hop, h, 1, s.from * (1 - e) * .2, 1 - br + land, 1 + br - land);
 	if (tiTex.zo && !go) {
 		const zx = x + L.hh * .45, zh = L.hh * .3, up = calm ? 0 : Math.abs(Math.sin(s.t * 1.6)) * zh * .07;
 		ell(zx, y - zh * .02, zh * .36, zh * .08, "#1d1a4a55");
@@ -26470,6 +26643,7 @@ var TI = {
 	from: 0,
 	at: -9,
 	boo: -9,
+	joy: -9,
 	px: -1,
 	py: 0,
 	go: -1,
@@ -26651,6 +26825,12 @@ $("panel").addEventListener("pointerdown", (e) => {
 	const el = e.target;
 	if (tiDrop && !el.closest(".tidrop, .timore, [data-drop], #acts > button")) tiOpen(tiDrop);
 	if (el.closest("button, .tidrop, .timore") || !tiHeld()) return;
+	if (tiHeroHit(e.clientX, e.clientY) && TI.t - TI.joy > 1.4) {
+		TI.joy = TI.t;
+		sfx("pop");
+		tiDirty = true;
+		return;
+	}
 	const [x, y, h] = tiNianAt(TI);
 	if (Math.abs(e.clientX - x) < h * .5 && e.clientY > y - h && e.clientY < y - h * .3 && TI.t - TI.boo > 2.4) {
 		TI.boo = TI.t;
@@ -26829,11 +27009,12 @@ function gvBake(w, h, z) {
 		z,
 		q.aw | 0,
 		q.ah | 0
-	].join(), key = [
+	].join(), look = o.look[gv.f], page = look.roll ? (calm ? gv.page : (gv.t - gv.at) / 1.3 | 0) % look.roll.length : 0, key = [
 		size,
 		o.id,
 		gv.f,
-		o.ok
+		o.ok,
+		page
 	].join();
 	const tone = size + o.g;
 	if (gv.tone !== tone) {
@@ -26910,8 +27091,12 @@ function gvBake(w, h, z) {
 	if (gv.key !== key) {
 		gvArtFree();
 		gv.key = key;
-		const s = o.look[gv.f].s, L = (Array.isArray(s) ? s : [s]).slice(0, o.ok ? 2 : 1), ph = Math.min(q.r * 1.72, q.r * 1.95 * L[0].h / L[0].w);
+		const s = look.s, L = look.roll ? [s[page]] : (Array.isArray(s) ? s : [s]).slice(0, o.ok ? 2 : 1), ph = Math.min(q.r * 1.72, q.r * 1.95 * L[0].h / L[0].w);
 		gv.art = L.map((a) => bigArt(a, Math.min(1500, ph * z), o.ok ? "" : "#1c1736"));
+		if (look.roll && o.ok) {
+			const p = gv.el.querySelector(".gv-look");
+			if (p) p.textContent = `${look.n}：${look.roll[page]}`;
+		}
 	}
 	return q;
 }
@@ -26987,6 +27172,7 @@ function gvTurn(d) {
 function gvLook(i) {
 	const L = gv?.L[gv.i].look;
 	if (!L?.[i] || !gv.L[gv.i].ok) return;
+	gv.page = i === gv.f ? gv.page + 1 : 0;
 	gv.f = i;
 	gv.dir = 0;
 	gv.at = gv.t;
@@ -27066,6 +27252,7 @@ function gvOpen(L, o) {
 		at: 0,
 		dir: 0,
 		hop: -9,
+		page: 0,
 		art: [],
 		halo: null,
 		back: null,
@@ -28693,6 +28880,7 @@ function lfStart(after) {
 		y: lfArea().mid + 86,
 		face: 1,
 		walk: 0,
+		gait: 0,
 		lit: {},
 		n: 0,
 		beat: 0,
@@ -28736,6 +28924,7 @@ function lfStep(dt, mv) {
 	s.y = clamp(s.y + mv[1] * LANTERN.walk * dt, a.top, a.bot);
 	if (Math.abs(mv[0]) > .1) s.face = Math.sign(mv[0]);
 	s.walk = mv[0] || mv[1] ? s.walk + dt : 0;
+	s.gait += dt * (s.walk ? 1.9 : 1.4);
 	const cam = s.t * LANTERN.scroll, first = Math.max(0, Math.floor((cam - 100 - LANTERN.lamp0) / LANTERN.lamp));
 	for (let i = first; i < first + W / LANTERN.lamp + 4; i++) {
 		const q = lfLampAt(i);
@@ -36175,7 +36364,10 @@ function ksRole(put2, front) {
 		put2(SP.dish_fish, 700, 862, 84);
 	}
 }
-var ksHeroSp = () => SP[heroKey()]?.[0];
+var ksHeroSp = () => {
+	const k = heroKey(), base = SP[k]?.[0];
+	return base && rigMoodSp(k, base, P.won || P.winT > 0 ? "happy" : "low") || base;
+};
 
 // src/lantern-draw.ts
 SP.tuanhua = sprite(120, 120, () => {
@@ -36399,7 +36591,14 @@ function lfHero(s) {
 		ring(ps.filter((k) => k in PS), 46, .5, -.7, false, behind);
 		ring(wp.filter((k) => k in WP), 74, .8, .9, true, behind);
 		if (behind) lfRoleTail(s);
-		if (behind) put(SP[heroKey()][s.walk ? (s.walk * 9 | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
+		if (!behind) continue;
+		const k = heroKey(), show = {
+			ph: s.gait % 1,
+			face: s.face,
+			mood: "happy"
+		};
+		rigWarm(k, qualNow() >= 2);
+		if (!rigDraw(k, s, 1.3, { show })) put(SP[k][s.walk ? (s.walk * 9 | 0) % 2 : 0], s.x, s.y + bob, 1.3, s.face);
 	}
 }
 function lfMember(k, x, y, t, i) {
@@ -43952,24 +44151,22 @@ var lionBrow = () => {
 	ell(0, -16, 7, 4.4, RED);
 	ell(-1.6, -17.4, 2.6, 1.4, "#ff9a7a");
 };
-var lionHead = (open, swing = .1, mood = "grin", up = 0) => {
+var lionHead = (open, p) => {
 	lionRuff();
 	ell(0, -4 + open / 2, 22, 15 + open / 2, "#7a0f18");
 	g.save();
 	g.translate(-1.4, .6 + open * .3);
 	g.scale(.92, .92);
-	lkFace(mood);
-	lkBangs(up);
+	g.translate(1.6, -4);
+	g.scale(.84, .84);
+	lkHeadBase(p.lag);
+	rigFaceAt(LK_FACE, p);
 	g.restore();
 	lionJaw(10.5 + open);
 	lionBrow();
-	g.save();
-	g.translate(-4.6, -.5 + open * .4);
-	lkBraid(.7 + swing * .5, up);
-	g.restore();
 };
 function lionCloak(p) {
-	const b = p.cape, walk = p.k === "walk", wv = (i) => walk ? Math.sin(p.wave * 2 - i * 1.25) * (1.2 + i * .5) : p.br * .8 * Math.sin(i * 1.7), hem = [
+	const b = p.cape, walk = p.k === "walk", wv = (i) => walk ? Math.sin(p.wave - i * 1.25) * (.8 + i * .3) : p.br * .8 * Math.sin(i * 1.7), hem = [
 		[
 			38,
 			26,
@@ -44073,14 +44270,20 @@ function lionTorso() {
 function lionArms(p, open, lift) {
 	for (const f of [-1, 1]) {
 		const hx = 29 * f, hy = 4 + open * .6 + lift;
-		lkLimb("#fffaf0", "#7a3428", 5, 10 * f, 13, 22 * f, 17 + lift * .4, hx - f, hy + 3);
+		lkLimb("#fffaf0", "#ddc9b4", 5, 10 * f, 13, 22 * f, 17 + lift * .4, hx - f, hy + 3);
 		line(RED, 5, hx - 2.4 * f, hy + 7.6, hx - 1.7 * f, hy + 5.6);
-		circ(hx, hy, 4.6, "#7a3428");
-		circ(hx, hy, 3.7, "#fcd4ac");
+		circ(hx, hy, 4.6, "#eeae84");
+		circ(hx, hy, 3.7, "#ffd9b3");
 	}
 }
-function lionRig(p) {
-	const open = 2 + p.sq * 2.4 + (p.k === "hurt" ? 1.6 : 0), lift = -p.br * .7 + p.lag * .9;
+function lionRig(q) {
+	const p = {
+		...q,
+		bob: q.bob * .5,
+		lean: q.lean * .6,
+		sq: q.sq * .5,
+		lag: q.lag * .5
+	}, open = 2 + p.sq * 2.4 + (p.k === "hurt" ? 1.6 : 0), lift = -p.br * .7 + p.lag * .9;
 	rigUpper(p, 20, () => lionCloak(p));
 	lionLeg(p, 1);
 	lionLeg(p, 0);
@@ -44089,7 +44292,7 @@ function lionRig(p) {
 		if (p.bare) return;
 		g.save();
 		g.translate(p.k === "walk" ? 1 : 0, lift);
-		lionHead(open, p.k === "walk" ? .4 + .15 * Math.sin(p.wave * 2 + 1) : .1, p.k === "hurt" ? "hurt" : p.blink ? "blink" : "roar", p.lag);
+		lionHead(open, p);
 		g.restore();
 		lionArms(p, open, lift);
 	});
@@ -44099,6 +44302,7 @@ RIG.lion2 = {
 	h: 122,
 	stride: 84,
 	bare: true,
+	face: LK_FACE,
 	draw: lionRig
 };
 SP.lion2 = ["stand", "walk"].map((k) => sprite(112, 122, () => lionRig(heroPose(k))));
@@ -44108,7 +44312,7 @@ SP.lionBody = sprite(112, 122, () => lionRig({
 }));
 SP.lionHead = sprite(104, 104, () => {
 	g.translate(0, 16);
-	lionHead(7, .5, "roar");
+	lionHead(7, heroPose("stand"));
 });
 var leapCurve = (c, w, ...p) => {
 	g.strokeStyle = c;
@@ -44383,18 +44587,23 @@ function capeArt(mid, k) {
 	};
 	g.lineJoin = g.lineCap = "round";
 	for (const side of [-1, 1]) {
-		const a = at(n - 3, side * wide(n - 3) * .9), b = at(n - 1, side * (wide(n) + 9)), c = at(n, side * wide(n) * .9), [ex, ey] = mid[n], [px, py] = mid[n - 1], l = Math.hypot(ex - px, ey - py) || 1, flap = calm ? 0 : Math.sin(T * 17 + side) * 9 * k, tx = c[0] + (ex - px) / l * 62 * k + (ey - py) / l * flap, ty = c[1] + (ey - py) / l * 62 * k - (ex - px) / l * flap;
-		for (const [col, w] of [
-			["#fff8ea", 10],
-			[LIONC.pale, 6],
-			[LIONC.fire, 2.6]
+		const a = at(n - 2, side * wide(n - 2) * .86), [ex, ey] = mid[n], [px, py] = mid[n - 1], l = Math.hypot(ex - px, ey - py) || 1, ux = (ex - px) / l, uy = (ey - py) / l, nx = -uy * side, ny = ux * side, pts = Array.from({ length: 13 }, (_, i) => {
+			const u = i / 12, wave = Math.sin(u * 6 - (calm ? 0 : T * 9) + side) * 9 * u, out = 20 * u * u + wave;
+			return [a[0] + ux * 92 * k * u + nx * out * k, a[1] + uy * 92 * k * u + ny * out * k];
+		});
+		for (const [col, fat] of [
+			["#fff8ea", 3],
+			[LIONC.pale, 0],
+			[LIONC.fire, -3.4]
 		]) {
-			g.strokeStyle = col;
-			g.lineWidth = w * k;
+			const edge = (s) => pts.map(([x, y], i) => {
+				const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(12, i + 1)], d = Math.hypot(bx - ax, by - ay) || 1, r = Math.max(.4, 7.4 * (1 - i / 12 * .8) + fat) * k * s;
+				return [x - (by - ay) / d * r, y + (bx - ax) / d * r];
+			});
+			g.fillStyle = col;
 			g.beginPath();
-			g.moveTo(a[0], a[1]);
-			g.quadraticCurveTo(b[0], b[1], tx, ty);
-			g.stroke();
+			for (const [x, y] of [...edge(1), ...edge(-1).reverse()]) g.lineTo(x, y);
+			g.fill();
 		}
 	}
 	g.lineJoin = "round";

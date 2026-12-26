@@ -26,6 +26,7 @@ type Gv = {
   at: number; // 这一张什么时候换上的
   dir: number;
   hop: number;
+  page: number; // “表情”翻到第几张
   art: any[];
   halo: any;
   back: any;
@@ -119,7 +120,10 @@ function gvBake(w: number, h: number, z: number) {
   const o = gv.L[gv.i],
     q = gvLay(w, h),
     size = [w, h, z, q.aw | 0, q.ah | 0].join(),
-    key = [size, o.id, gv.f, o.ok].join();
+    // 平时自己一张张翻；减少动态时再点一下“表情”翻一张
+    look = o.look[gv.f],
+    page = look.roll ? (calm ? gv.page : ((gv.t - gv.at) / 1.3) | 0) % look.roll.length : 0,
+    key = [size, o.id, gv.f, o.ok, page].join();
   const tone = size + o.g;
   if (gv.tone !== tone) {
     gv.tone = tone;
@@ -198,10 +202,14 @@ function gvBake(w: number, h: number, z: number) {
   if (gv.key !== key) {
     gvArtFree();
     gv.key = key;
-    const s = o.look[gv.f].s,
-      L = (Array.isArray(s) ? s : [s]).slice(0, o.ok ? 2 : 1),
+    const s = look.s,
+      L = look.roll ? [s[page]] : (Array.isArray(s) ? s : [s]).slice(0, o.ok ? 2 : 1),
       ph = Math.min(q.r * 1.72, (q.r * 1.95 * L[0].h) / L[0].w);
     gv.art = L.map(a => bigArt(a, Math.min(1500, ph * z), o.ok ? '' : '#1c1736'));
+    if (look.roll && o.ok) {
+      const p = gv.el.querySelector('.gv-look');
+      if (p) p.textContent = `${look.n}：${look.roll[page]}`;
+    }
   }
   return q;
 }
@@ -306,6 +314,7 @@ export function gvTurn(d: number) {
 export function gvLook(i: number) {
   const L = gv?.L[gv.i].look;
   if (!L?.[i] || !gv.L[gv.i].ok) return;
+  gv.page = i === gv.f ? gv.page + 1 : 0;
   gv.f = i;
   gv.dir = 0;
   gv.at = gv.t;
@@ -392,6 +401,7 @@ export function gvOpen(L: GalItem[], o: GalItem) {
     at: 0,
     dir: 0,
     hop: -9,
+    page: 0,
     art: [],
     halo: null,
     back: null,

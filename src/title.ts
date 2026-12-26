@@ -8,7 +8,7 @@ import { ZOO, zdIcon, zdNorm, zdOpen } from './zodiac';
 import { icon } from './sprites';
 import { qualNow } from './quality-ui';
 import { TI_WORDS } from './title-art';
-import { TI_GO, TI_OUT, tiDraw, tiFlash, tiFree, tiHeld, tiLayFor, tiNianAt, tiThumb } from './title-draw';
+import { TI_GO, TI_OUT, tiDraw, tiFlash, tiFree, tiHeld, tiHeroHit, tiLayFor, tiNianAt, tiThumb } from './title-draw';
 import type { TiSt } from './title-draw';
 import { sfx } from './audio';
 
@@ -21,6 +21,7 @@ const TI: TiSt = {
   from: 0,
   at: -9,
   boo: -9,
+  joy: -9,
   px: -1,
   py: 0,
   go: -1,
@@ -255,6 +256,12 @@ $('panel').addEventListener('pointerdown', (e: PointerEvent) => {
   const el: any = e.target;
   if (tiDrop && !el.closest('.tidrop, .timore, [data-drop], #acts > button')) tiOpen(tiDrop);
   if (el.closest('button, .tidrop, .timore') || !tiHeld()) return;
+  if (tiHeroHit(e.clientX, e.clientY) && TI.t - TI.joy > 1.4) {
+    TI.joy = TI.t;
+    sfx('pop');
+    tiDirty = true;
+    return;
+  }
   const [x, y, h] = tiNianAt(TI);
   if (Math.abs(e.clientX - x) < h * 0.5 && e.clientY > y - h && e.clientY < y - h * 0.3 && TI.t - TI.boo > 2.4) {
     TI.boo = TI.t;

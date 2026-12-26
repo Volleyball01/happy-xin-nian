@@ -70,6 +70,7 @@ export function lfStart(after: () => void) {
     y: lfArea().mid + 86,
     face: 1,
     walk: 0,
+    gait: 0, // 步子走到第几个来回
     lit: {} as Record<number, number>, // 第几盏灯、什么时候点亮的
     n: 0,
     beat: 0,
@@ -116,6 +117,7 @@ export function lfStep(dt: number, mv: number[]) {
   s.y = clamp(s.y + mv[1] * LANTERN.walk * dt, a.top, a.bot);
   if (Math.abs(mv[0]) > 0.1) s.face = Math.sign(mv[0]);
   s.walk = mv[0] || mv[1] ? s.walk + dt : 0;
+  s.gait += dt * (s.walk ? 1.9 : 1.4);
   const cam = s.t * LANTERN.scroll,
     first = Math.max(0, Math.floor((cam - 100 - LANTERN.lamp0) / LANTERN.lamp));
   for (let i = first; i < first + W / LANTERN.lamp + 4; i++) {

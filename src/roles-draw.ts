@@ -10,6 +10,7 @@ import { DRG, CHEF, CUB } from './roles-data';
 import { dragonHung } from './dragon';
 import { ladleR } from './chef';
 import { heroKey } from './roles';
+import { rigMoodSp } from './hero-rig';
 import { morphGround, morphTop } from './morph-draw';
 import { calm } from './dom';
 import { qualNow } from './quality-ui';
@@ -365,4 +366,9 @@ export function ksRole(put2: KsPut, front: boolean) {
     put2(SP.dish_fish, 700, 862, 84);
   }
 }
-export const ksHeroSp = () => SP[heroKey()]?.[0];
+export const ksHeroSp = () => {
+  // 赢了笑着照相，输了是没血的脸
+  const k = heroKey(),
+    base = SP[k]?.[0];
+  return (base && rigMoodSp(k, base, P.won || P.winT > 0 ? 'happy' : 'low')) || base;
+};
