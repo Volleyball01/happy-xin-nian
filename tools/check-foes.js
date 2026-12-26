@@ -22,6 +22,13 @@ module.exports=h=>{const{ok,eq,create,quiet,steps}=h;return[
   N.x('__e.x=P.x+300');steps(N,1.2);ok(N.x('__e.x-P.x')<290,'醒了追人');
   N.x("GEM=[];hurt(__e,1e9,'cracker')");eq(N.x("GEM.filter(q=>q.k==='coin').length>=FOES.sleepy.nap.coin"),true,'掉铜钱');
 }],
+['幸运：高了赌鬼好点数和金色妖怪都更多，倒霉鬼在旁边就变少，登场后不再变；平时和原来一样',()=>{
+  const G=quiet();const at=l=>{G.x(`P.up={};P.ps={};P.mu={};P.bf={};P.foeFx.luck=${1-l}`);return G.x('f1Good()')};
+  ok(Math.abs(at(1)-G.x('FOES.dice.good'))<1e-9,'平时不变');ok(at(.6)<at(1)&&at(1)<at(1.6)&&at(9)<=G.x('FOES.dice.goodMax'),'随幸运变');
+  G.x('P.foeFx.luck=0');eq(G.x("add('nian',0,0).lk"),1,'记下登场时的幸运');
+  const rare=l=>G.x(`(()=>{let n=0;for(let id=1;id<=12000;id++)if(skinOf({k:'nian',id,el:0,lk:${l}})===SKIN_RARE.nian)n++;return n})()`);
+  const a=rare(1),b=rare(2),c=rare(.6);ok(Math.abs(a-200)<60&&b>a*1.5&&c<a*.85,'金款 '+[c,a,b]);
+}],
 ['后半场小怪慢慢变快：5 分钟前不变，7 分钟到顶，打赢年兽后恢复',()=>{
   const go=(t,won)=>{const G=quiet();G.x(`P.wp={};P.labGod=true;T=${t};P.won=${!!won};P.wonAt=600;P.end=P.end||null;globalThis.__e=add('nian',P.x+400,P.y);__e.sp=60`);const x=G.x('__e.x');G.x('enemies(1/60)');return x-G.x('__e.x')};
   const a=go(200),r=(t,w)=>go(t,w)/a;const m=quiet().x('LATE.sp');

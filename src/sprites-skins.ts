@@ -250,5 +250,8 @@ export function skinOf(e): any {
   const list = SKIN[e.k];
   if (!list || e.el > 2) return SP[e.k];
   const h = skinHash(e.id);
-  return h % SKIN_RARE_ONE_IN === 0 ? SKIN_RARE[e.k] : list[Math.floor(h / SKIN_RARE_ONE_IN) % list.length];
+  // 金款多久出一只看登场那一刻的幸运（e.lk），登场后不再变
+  return h % Math.round(SKIN_RARE_ONE_IN / Math.min(3, Math.max(0.5, e.lk || 1))) === 0
+    ? SKIN_RARE[e.k]
+    : list[Math.floor(h / SKIN_RARE_ONE_IN) % list.length];
 }

@@ -7375,7 +7375,7 @@ var UP = {
 	luck: {
 		n: "好运",
 		m: 5,
-		d: "补给和道具出现得更勤"
+		d: "补给和道具出现得更勤，赌鬼更常掷出好点数，金色妖怪也更常见"
 	},
 	arm: {
 		n: "铁布衫",
@@ -7501,7 +7501,7 @@ var FOES = {
 	},
 	jinx: {
 		n: "倒霉鬼",
-		d: "走着走着就出事：被天上掉的东西砸倒，自己绊倒，或者脚滑铲出去，放倒一圈妖怪。铲到你会愣一下。它在旁边时，你的好运往下掉",
+		d: "走着走着就出事：被天上掉的东西砸倒，自己绊倒，或者脚滑铲出去，放倒一圈妖怪。铲到你，你会愣一下。它在旁边时，你的好运往下掉",
 		type: [
 			30,
 			52,
@@ -7524,6 +7524,7 @@ var FOES = {
 			2
 		],
 		good: .62,
+		goodMax: .9,
 		boom: {
 			roll: .7,
 			warn: .9,
@@ -18807,7 +18808,7 @@ function skinOf(e) {
 	const list = SKIN[e.k];
 	if (!list || e.el > 2) return SP[e.k];
 	const h = skinHash(e.id);
-	return h % SKIN_RARE_ONE_IN === 0 ? SKIN_RARE[e.k] : list[Math.floor(h / SKIN_RARE_ONE_IN) % list.length];
+	return h % Math.round(SKIN_RARE_ONE_IN / Math.min(3, Math.max(.5, e.lk || 1))) === 0 ? SKIN_RARE[e.k] : list[Math.floor(h / SKIN_RARE_ONE_IN) % list.length];
 }
 
 // src/happen2-data.ts
@@ -40746,10 +40747,11 @@ function f1Wake(e) {
 	e.f1up = T;
 	say("谁吵我！", e.x, e.y - 40, "#e6d4ff", 17);
 }
+var f1Good = () => Math.min(FOES.dice.goodMax, Math.max(.1, 1 - (1 - FOES.dice.good) / Math.max(.2, luck())));
 function f1DiceDie(e) {
 	const b = FOES.dice.boom, list = P.f1Dice ||= [];
 	if (list.length >= b.cap) return;
-	const good = Math.random() < FOES.dice.good, pips = good ? 4 + (Math.random() * 3 | 0) : 1 + (Math.random() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
+	const good = Math.random() < f1Good(), pips = good ? 4 + (Math.random() * 3 | 0) : 1 + (Math.random() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
 	list.push({
 		x: e.x,
 		y: e.y,
@@ -41789,6 +41791,7 @@ function add(k, x, y, o = {}) {
 		root: 0,
 		slow: 0,
 		id: nextId(),
+		lk: luck(),
 		vx: o.vx,
 		vy: o.vy
 	};

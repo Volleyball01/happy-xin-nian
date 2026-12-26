@@ -6,7 +6,7 @@ import { FOE, FOES } from './foes-data';
 import { shuf, wpick } from './save';
 import { add } from './spawn';
 import { hurt, ouch, drop } from './combat';
-import { note, say, spark, size, near } from './stats';
+import { note, say, spark, size, near, luck } from './stats';
 import { endDmDmg } from './endless';
 import { mapSd, mapPut } from './map';
 import { sfx } from './audio';
@@ -130,11 +130,14 @@ function f1Wake(e) {
   say('谁吵我！', e.x, e.y - 40, '#e6d4ff', 17);
 }
 
+// 幸运越高，越容易掷出好点数
+export const f1Good = () =>
+  Math.min(FOES.dice.goodMax, Math.max(0.1, 1 - (1 - FOES.dice.good) / Math.max(0.2, luck())));
 function f1DiceDie(e) {
   const b = FOES.dice.boom,
     list = (P.f1Dice ||= []);
   if (list.length >= b.cap) return;
-  const good = Math.random() < FOES.dice.good,
+  const good = Math.random() < f1Good(),
     pips = good ? 4 + ((Math.random() * 3) | 0) : 1 + ((Math.random() * 3) | 0),
     a = Math.atan2(e.y - P.y, e.x - P.x) + R(-0.7, 0.7);
   list.push({

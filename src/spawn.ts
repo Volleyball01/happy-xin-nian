@@ -10,7 +10,7 @@ import { RED, GOLD } from './gfx';
 import { TYPE, THREAT, LATE, FORT, DUR } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
-import { spark, note, heal, ach } from './stats';
+import { spark, note, heal, ach, luck } from './stats';
 import { quipTrigger } from './quips';
 import { moodAdd, moodBossIn, MOOD } from './night';
 import { shop, gamble, riddle } from './events';
@@ -63,6 +63,7 @@ export function add(k, x, y, o: any = {}) {
     root: 0,
     slow: 0,
     id: nextId(),
+    lk: luck(),
     vx: o.vx,
     vy: o.vy,
   };
