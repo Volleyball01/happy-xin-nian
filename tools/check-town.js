@@ -56,7 +56,7 @@ return[
   const A=town();A.x("P.labGod=true;P.x=0;P.y=60;GEM.push({k:'dumpling',x:-200,y:140})");guard(A,-330,0);go(A,1.6);ok(['smell','eat'].includes(A.x('P.tw.g.st')),'闻到了');A.render();go(A,3.5);eq(A.x('P.tw.out.food'),1,'吃完走人');eq(A.x("GEM.some(q=>q.k==='dumpling')"),false,'吃掉了');
   const D=town();D.x("P.labGod=true;P.x=1200;P.y=330;townGuardIn();P.tw.g.x=960;P.tw.g.y=72;P.tw.g.st='chase'");go(D,1);eq(D.x('P.tw.g.st'),'talk','拉住了');for(let i=0;i<8;i++){go(D,1);D.render()}go(D,1.5);eq(D.x('P.tw.out.dance'),1,'理论完下班');eq(D.x('P.tw.fined'),0,'没罚');
 }],
-['小区：被追上罚一点铜钱、有上限、没钱写检讨，火药停 8 秒再恢复，不掉血；翻滚时抓不着',()=>{
+['小区：被追上罚一点铜钱、有上限、没钱写检讨，禁放 8 秒再恢复，不掉血；翻滚时抓不着',()=>{
   for(const[m,pay]of[[100,15],[1000,30],[0,0]]){const G=town();G.x(`P.x=0;P.y=60;P.hp=50;P.money=${m};P.wp={cracker:3,gong:3}`);guard(G,-20);go(G,.05);eq(G.x('P.tw.fined'),1,'追上');eq(G.x('P.money'),m-pay,'罚款');ok(G.x('P.hp')>=50,'不掉血');ok(G.x('P.note.s').includes(pay?`罚款 ${pay} 铜钱`:'写检讨')&&G.x('P.note.s').includes(`${G.x('TWN.hush')} 秒`),'提示');eq(G.x('P.tw.g.st'),'leave','他走了');
     G.x("globalThis.e=add('stone',P.x+110,P.y);e.hp=e.mhp=1e12;e.sp=0;e.dmg=0");go(G,7.5);ok(G.x('!P.dmg.cracker&&P.dmg.gong>0'),'只停火药');G.render();go(G,2.5);ok(G.x('P.dmg.cracker>0'),'恢复')}
   const G=town();G.x('P.x=0;P.y=60;P.dash=.2;P.dx=1;P.dy=0');guard(G,10);go(G,.05);eq(G.x('P.tw.fined'),0,'翻滚躲过');

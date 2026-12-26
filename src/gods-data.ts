@@ -86,7 +86,7 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   leigong: {
     n: '雷公电母',
-    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时更疼，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
+    d: `${GD.leigong.sec} 秒内每隔 ${GD.leigong.every} 秒劈一轮雷，一轮 ${GD.leigong.n} 道；龙王也在时，雷劈得更狠，你受伤少 ${pc(1 - GOD_GUARD.mul)}`,
     dur: `${GD.leigong.sec} 秒`,
     seal: '雷',
   },

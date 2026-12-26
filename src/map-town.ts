@@ -590,7 +590,7 @@ export function townStop() {
 // 顶栏的小牌子：警戒值，或者火药还要停几秒
 const townChip = (icon: (k: string) => string) => {
   const w = P.tw;
-  if (w.hush > 0) return `<span class="twban"><img alt="" src="${icon('townBan')}">火药停 ${Math.ceil(w.hush)}</span>`;
+  if (w.hush > 0) return `<span class="twban"><img alt="" src="${icon('townBan')}">禁放 ${Math.ceil(w.hush)}</span>`;
   if (w.g) return `<span class="twhot"><img alt="" src="${icon('townGuard')}">物业来了</span>`;
   const n = Math.floor(w.al);
   return `<span class="${n >= TWN.soon ? 'twhot' : ''}"><img alt="" src="${icon('townGuard')}">警戒 <i class="twbar"><u style="width:${n - (n % 4)}%"></u></i></span>`;
