@@ -34,8 +34,8 @@ function g3Throw(q: any, x: number, y: number, ang: number, dist: number, late =
 function g3Dig(s: any, o: any) {
   const h = g3Hook,
     rnd = P.fr?.dig || Math.random,
-    a = R(0, TAU),
-    d = R(90, 200),
+    a = rnd() * TAU,
+    d = 90 + rnd() * 110,
     p = h.mapAt({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d }, 24);
   const pit = { x: p.x, y: p.y, t: 0, l: G3_VIS.tuPit, kind: 0 };
   o.pits.push(pit);
@@ -111,7 +111,7 @@ export const gods3 = (): Record<string, GodRule> => ({
         if (i) {
           const live = vis.filter(e => e.hp > 0);
           const pool = live.length ? live : vis;
-          tgt = pool[(Math.random() * pool.length) | 0];
+          tgt = pool[((P.fr?.bolt || Math.random)() * pool.length) | 0];
         } else if (tgt.hp <= 0) {
           const live = vis.filter(e => e.hp > 0);
           if (live.length) tgt = live[0];

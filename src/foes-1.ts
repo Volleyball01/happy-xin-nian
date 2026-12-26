@@ -1,5 +1,6 @@
 // 胆小鬼、倒霉鬼、赌鬼、酒鬼、瞌睡鬼、小气鬼，还有 5:30 的小鬼结伴：规则。画面在 foes-1-draw.ts，数值和文案在 foes-data.ts，接入在 foes.ts。
 import type { FoeRule } from './foes';
+import { foeR, foeRnd } from './foes';
 import { P, T, W, H, BS, FX, GEM, rn, mode } from './state';
 import { R, TAU } from './util';
 import { FOE, FOES } from './foes-data';
@@ -140,7 +141,7 @@ function f1DiceDie(e) {
   const rnd = P.fr?.dice || Math.random,
     good = rnd() < f1Good(),
     pips = good ? 4 + ((rnd() * 3) | 0) : 1 + ((rnd() * 3) | 0),
-    a = Math.atan2(e.y - P.y, e.x - P.x) + R(-0.7, 0.7);
+    a = Math.atan2(e.y - P.y, e.x - P.x) + foeR(e, -0.7, 0.7);
   list.push({
     x: e.x,
     y: e.y,
@@ -148,7 +149,7 @@ function f1DiceDie(e) {
     y0: e.y,
     dx: Math.cos(a),
     dy: Math.sin(a),
-    dist: R(18, 34),
+    dist: foeR(e, 18, 34),
     pips,
     good,
     t0: T,
@@ -165,7 +166,7 @@ function f1DiceGood(d) {
   const p = d.pips;
   say(p === 6 ? '6 点！道具' : `${p} 点！铜钱`, d.x, d.y - 24, '#9df0b0', 18);
   sfx('coin');
-  if (p === 6) drop(wpick(ITEM), d.x, d.y);
+  if (p === 6) drop(wpick(ITEM, P.fr?.dice), d.x, d.y);
   else for (let i = 0; i < p - 3; i++) f1Coin(d.x, d.y, 1);
 }
 
@@ -216,8 +217,8 @@ export const foes1 = (): Record<string, FoeRule> => ({
     born(e) {
       e.f1st = 'follow';
       e.f1t = 0;
-      e.f1side = Math.random() < 0.5 ? -1 : 1;
-      e.cd = R(2.5, 4.5);
+      e.f1side = foeRnd(e) < 0.5 ? -1 : 1;
+      e.cd = foeR(e, 2.5, 4.5);
     },
     act(e, dt, m) {
       if (e.f1g) return;
@@ -336,7 +337,12 @@ export const foes1 = (): Record<string, FoeRule> => ({
     die(e) {
       e.jx = null;
       spark(e.x, e.y - e.r, 8, ['#7b8496', '#aab2bf', '#dfe4ec'], 130);
-      if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
+      if (foeRnd(e) < FOES.jinx.gift)
+        drop(
+          wpick(ITEM, () => foeRnd(e)),
+          e.x,
+          e.y,
+        );
     },
     draw: f1DrawHooks.jinx,
     ground: f1DrawHooks.jinxGround,
@@ -351,7 +357,8 @@ export const foes1 = (): Record<string, FoeRule> => ({
   },
   drunk: {
     born(e) {
-      e.f1ph = R(0, TAU);
+      e.f1ph = foeR(e, 0, TAU);
+      e.cd = foeR(e, 1, 3);
       e.f1dash = 0;
       e.f1da = 0;
     },
@@ -367,9 +374,9 @@ export const foes1 = (): Record<string, FoeRule> => ({
       }
       e.cd -= dt;
       if (e.cd <= 0 && m > 50) {
-        e.cd = R(w.cd * 0.75, w.cd * 1.3);
+        e.cd = foeR(e, w.cd * 0.75, w.cd * 1.3);
         e.f1dash = w.time;
-        e.f1da = Math.atan2(uy, ux) + (Math.random() < 0.5 ? -1 : 1) * (Math.PI / 2 - 0.35);
+        e.f1da = Math.atan2(uy, ux) + (foeRnd(e) < 0.5 ? -1 : 1) * (Math.PI / 2 - 0.35);
         return [0, 0];
       }
       // S 形：朝玩家的方向左右摆，绕开了障碍也只在安全的方向上晃
@@ -380,7 +387,7 @@ export const foes1 = (): Record<string, FoeRule> => ({
       return [rx * s, ry * s];
     },
     die(e) {
-      if (Math.random() < FOES.drunk.wine) drop('wine', e.x, e.y);
+      if (foeRnd(e) < FOES.drunk.wine) drop('wine', e.x, e.y);
     },
     draw: f1DrawHooks.drunk,
   },
@@ -409,7 +416,12 @@ export const foes1 = (): Record<string, FoeRule> => ({
       if (!e.f1up && !e.nap) return; // 只有睡在路边的那种带东西
       const n = FOES.sleepy.nap;
       for (let i = 0; i < n.coin; i++) f1Coin(e.x, e.y, 1);
-      if (Math.random() < n.gift) drop(wpick(ITEM), e.x, e.y);
+      if (foeRnd(e) < n.gift)
+        drop(
+          wpick(ITEM, () => foeRnd(e)),
+          e.x,
+          e.y,
+        );
     },
     draw: f1DrawHooks.sleepy,
     over: f1DrawHooks.sleepyOver,

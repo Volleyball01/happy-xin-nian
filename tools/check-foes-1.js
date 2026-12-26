@@ -58,7 +58,7 @@ module.exports = h => {
         steps(G, 2 / 60);
         eq(G.x('P.foeFx.luck'), 0, '圈外好运恢复');
         G.x(
-          "P.foeFx.luck=0;__e.x=100;PT.length=0;GEM.length=0;const o=Math.random;Math.random=()=>0;hurt(__e,1e6,'cracker');Math.random=o",
+          "P.foeFx.luck=0;__e.x=100;PT.length=0;GEM.length=0;__e.rg=()=>0;hurt(__e,1e6,'cracker')",
         );
         ok(G.x('PT.length>0'), '乌云应散开');
         ok(G.x("GEM.some(q=>q.k!=='coin')"), '应有机会额外掉好东西');
@@ -134,7 +134,7 @@ module.exports = h => {
         for (let i = 0; i < 12; i++) G.x('step(1/60,[0,0])');
         ok(Math.abs(G.x('__e.y') - y0) > 10, '踉跄时应往旁边冲一段');
         G.x(
-          "E=[];GEM.length=0;const e=add('drunk',300,0);e.hp=1;const o=Math.random;Math.random=()=>0;hurt(e,1e6,'cracker');Math.random=o",
+          "E=[];GEM.length=0;const e=add('drunk',300,0);e.hp=1;e.rg=()=>0;hurt(e,1e6,'cracker')",
         );
         ok(G.x("GEM.some(q=>q.k==='wine')"), '应掉屠苏酒');
         G.render();

@@ -35,7 +35,7 @@ export function foesNew() {
   P.napAt = 0;
   // 骰子、土地公的坑、瞌睡鬼睡哪儿各有各的随机，不受别的事打乱，每日一局人人一样
   const a = (rn.en() * 4294967296) | 0;
-  P.fr = { dice: mul(a), dig: mul(a ^ 0x5bd1e995), nap: a };
+  P.fr = { dice: mul(a), dig: mul(a ^ 0x5bd1e995), bolt: mul(a ^ 0x2545f491), nap: a, c: {} };
   P.bratAt = 0;
   P.foeFx = { cd: 0, luck: 0 };
 }
@@ -100,7 +100,19 @@ function napTick() {
       e.nap = 1;
     }
 }
-export const foeBorn = e => book()[e.k]?.born?.(e);
+// 每只新怪有自己的一串随机，按“这一局第几只这种怪”定，每日一局人人一样
+export const foeRnd = (e): number =>
+  (e.rg ||= mul(
+    (P.fr?.nap ?? 1) ^ Math.imul((e.no2 ||= 1) + e.k.charCodeAt(0) * 4099 + e.k.length * 131, 0x9e3779b1),
+  ))();
+export const foeR = (e, a: number, b: number) => a + foeRnd(e) * (b - a);
+export const foeBorn = e => {
+  const r = book()[e.k];
+  if (!r) return;
+  const c = (P.fr ||= { c: {}, nap: 1 }).c;
+  e.no2 = c[e.k] = (c[e.k] || 0) + 1;
+  r.born?.(e);
+};
 export const foeDie = e => book()[e.k]?.die?.(e);
 export const foeHurt = (e, src: string) => book()[e.k]?.hurt?.(e, src) ?? 1;
 export const foeHit = (e, d: number, src: string) => book()[e.k]?.hit?.(e, d, src);

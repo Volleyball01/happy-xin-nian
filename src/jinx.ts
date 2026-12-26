@@ -1,6 +1,7 @@
 // 倒霉鬼的倒霉事：被天上掉的东西砸倒、自己绊倒、脚滑铲出去放倒一圈小怪。数值在 foes-data.ts 的 JINX，画面在 jinx-draw.ts。
 import { P, E, T } from './state';
-import { R, TAU } from './util';
+import { TAU } from './util';
+import { foeR, foeRnd } from './foes';
 import { JINX } from './foes-data';
 import { near, onScreen, say, size, spark } from './stats';
 import { hurt, ouch, die } from './combat';
@@ -11,10 +12,10 @@ import { sfx } from './audio';
 type JxFall = { x: number; y: number; i: number; t0: number; id: number; z: number; face: number; trip: number };
 export const jxSt = () => (P.jx ||= { busy: [], fall: [] }) as { busy: any[]; fall: JxFall[] };
 
-export const jxBorn = e => (e.jxAt = T + R(...JINX.first));
+export const jxBorn = e => (e.jxAt = T + foeR(e, ...JINX.first));
 const end = e => {
   e.jx = null;
-  e.jxAt = T + R(...JINX.gap);
+  e.jxAt = T + foeR(e, ...JINX.gap);
 };
 // 栽倒：普通的当场倒下，精英只掉一截血、愣一会儿
 function jxDown(e, i: number, trip: number) {
@@ -34,16 +35,17 @@ export function jxAct(e) {
   if (!q) {
     if (T < e.jxAt || e.f1g || !onScreen(e)) return;
     if (s.busy.length >= JINX.most) {
-      e.jxAt = T + R(1, 3);
+      e.jxAt = T + foeR(e, 1, 3);
       return;
     }
-    const r = Math.random(),
+    const r = foeRnd(e),
       k = r < JINX.odds.drop ? 'drop' : r < JINX.odds.drop + JINX.odds.trip ? 'trip' : 'slide';
-    e.jx = { k, t0: T, i: Math.floor(Math.random() * JINX.things.length), hit: [], a: 0 };
+    e.jx = { k, t0: T, i: Math.floor(foeRnd(e) * JINX.things.length), hit: [], a: 0 };
     s.busy.push(e);
     say(k === 'drop' ? '欸？' : '欸——', e.x, e.y - e.r - 26, '#dfe4ec', 18);
     // 脚滑多半朝着你那边去
-    if (k === 'slide') e.jx.a = Math.random() < 0.6 ? Math.atan2(P.y - e.y, P.x - e.x) + R(-0.5, 0.5) : R(0, TAU);
+    if (k === 'slide')
+      e.jx.a = foeRnd(e) < 0.6 ? Math.atan2(P.y - e.y, P.x - e.x) + foeR(e, -0.5, 0.5) : foeR(e, 0, TAU);
     return;
   }
   const t = T - q.t0;

@@ -1,5 +1,6 @@
 // 拜年僵尸、年糕怪、熊孩子、镜妖，还有 7:00 的百鬼夜行：规则。画面在 foes-2-draw.ts，数值和文案在 foes-data.ts，接入在 foes.ts。
 import type { FoeRule } from './foes';
+import { foeR, foeRnd } from './foes';
 import { W, H, P, E, EB, HZ, FX, T, rn } from './state';
 import { R, pick, TAU } from './util';
 import { FOES, FOE_EXTRA, PARADE_Q } from './foes-data';
@@ -43,7 +44,7 @@ const dist = e => Math.hypot(e.x - P.x, e.y - P.y);
 
 // ---------- 拜年僵尸 ----------
 function jiangAct(e, dt: number, m: number) {
-  e.bowCd = (e.bowCd ?? R(0.6, 2)) - dt;
+  e.bowCd = (e.bowCd ?? foeR(e, 0.6, 2)) - dt;
   if (e.rest > 0) e.rest -= dt;
   if (e.hz) {
     if ((e.bowT += dt) >= e.hz.l) {
@@ -76,7 +77,7 @@ function jiangMove(e, dt: number, ux: number, uy: number, m: number, s: number):
     e.ph = jc.hop;
     return [0, 0];
   }
-  e.ph = ((e.ph ?? Math.random()) + dt) % jc.gap;
+  e.ph = ((e.ph ?? foeRnd(e)) + dt) % jc.gap;
   e.air = e.ph < jc.hop ? 1 : 0;
   // 只在腾空时走，均速和数值表一致
   const v = e.air ? (s * jc.gap) / jc.hop : 0;
@@ -98,7 +99,7 @@ function gaoDie(e) {
   // 出怪上限和 spawnTick 一样算，场上挤的时候少裂
   const cap = Math.min(330, 9 + T * 0.36 + Math.max(0, T - 300) * 0.5),
     n = (E.length >= cap ? 0 : E.length > cap * 0.8 ? 1 : gm.split) * (e.el > 2 ? 2 : 1), // 精英散得多
-    a0 = R(0, TAU);
+    a0 = foeR(e, 0, TAU);
   for (let i = 0; i < n; i++) {
     const a = a0 + (i / n) * TAU,
       q = add('gao2', e.x + Math.cos(a) * 8, e.y + Math.sin(a) * 8);
@@ -120,15 +121,15 @@ function bratMove(e, dt: number, ux: number, uy: number, m: number, s: number): 
   return [(x / l) * s, (y / l) * s];
 }
 function bratAct(e, dt: number, m: number) {
-  e.tc = (e.tc ?? R(1, 2.4)) - dt;
+  e.tc = (e.tc ?? foeR(e, 1, 2.4)) - dt;
   if (e.tc > 0 || m > bt.near || bf('mist')) return;
   const st = f2St();
   if (st.toss.filter(q => q.foe).length >= TOSS_MAX) return;
   e.tc = bt.cd;
   e.throwAt = T;
   const h = {
-    x: P.x + (P.vx || 0) * 0.3 + R(-55, 55),
-    y: P.y + (P.vy || 0) * 0.3 + R(-55, 55),
+    x: P.x + (P.vx || 0) * 0.3 + foeR(e, -55, 55),
+    y: P.y + (P.vy || 0) * 0.3 + foeR(e, -55, 55),
     r: bt.r,
     t: 0,
     l: bt.warn,
@@ -184,16 +185,17 @@ function mirrorFire(e) {
   if (k === 'gong') eRing(e.x, e.y, 170);
   if (k === 'thunder')
     for (let i = 0; i < 3; i++) {
-      const h = eRing(P.x + (i ? R(-120, 120) : 0), P.y + (i ? R(-120, 120) : 0), 55, i * 0.15);
+      const h = eRing(P.x + (i ? foeR(e, -120, 120) : 0), P.y + (i ? foeR(e, -120, 120) : 0), 55, i * 0.15);
       st.toss.push({ h, zap: 1 });
     }
   if (k === 'scissors') for (const i of [-0.12, 0.12]) eShot(e, a + i, 300, 10, k);
   if (k === 'firework')
     for (let i = 0; i < 3; i++) {
-      const h = eRing(P.x + (i ? R(-140, 140) : 0), P.y + (i ? R(-140, 140) : 0), 68, i * 0.12);
+      const h = eRing(P.x + (i ? foeR(e, -140, 140) : 0), P.y + (i ? foeR(e, -140, 140) : 0), 68, i * 0.12);
       st.toss.push({ h, sx: e.x, sy: e.y - 20, sp: 'firework' });
     }
-  if (k === 'ironI') for (let i = 0; i < 7; i++) eShot(e, a + (i - 3) * 0.14 + R(-0.05, 0.05), R(160, 260), 5, k);
+  if (k === 'ironI')
+    for (let i = 0; i < 7; i++) eShot(e, a + (i - 3) * 0.14 + foeR(e, -0.05, 0.05), foeR(e, 160, 260), 5, k);
   if (k === 'censer')
     for (let i = 0; i < 4; i++) {
       const d = 80 + i * 85,

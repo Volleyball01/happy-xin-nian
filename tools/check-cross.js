@@ -102,6 +102,15 @@ module.exports = h => {
           return G.x(`(()=>{for(let i=0;i<${extra};i++)Math.random();const r=[];for(let i=0;i<6;i++)r.push(P.fr.dice(),P.fr.dig());return r.join()+P.fr.nap})()`);
         };
         eq(run(0), run(57), '不受别的随机影响');
+        const act = extra => {
+          const G = create({ seed: 9 });
+          G.x('begin(true)');
+          return G.x(
+            `(()=>{E=[];const r=[];for(const k of ['jinx','drunk','brat','jiang','coward','dice'])for(let i=0;i<3;i++){for(let j=0;j<${extra};j++)Math.random();const e=add(k,P.x+300,P.y);r.push(k,foeRnd(e),e.jxAt,e.f1ph)}r.push(P.fr.bolt(),P.fr.bolt());return r.join()})()`,
+          );
+        };
+        eq(act(0), act(31), '倒霉鬼、酒鬼、熊孩子、僵尸和雷公劈谁也一样');
+        ok(new Set(act(0).split(',').filter(q => q.startsWith('0.'))).size > 15, '每只的随机要各不相同');
       },
     ],
     [
@@ -115,6 +124,26 @@ module.exports = h => {
         const s = G.x("riddleBar('a','b')"),
           [m] = G.x('streakPrize(1).join()').split(',');
         ok(s.includes(`1 连胜：${m} 铜钱`), '奖励表应写 ' + m);
+      },
+    ],
+    [
+      '噩梦后半程：过了“夕”慢慢加血加伤害，Boss 只加血；普通、困难和打赢以后都不加',
+      () => {
+        const at = (df, t, won = false) => {
+          const G = quiet();
+          G.x(`P.df=DF[${df}];P.won=${won};P.wonAt=600;T=${t};globalThis.__n=add('nian',P.x+300,P.y);globalThis.__s={hp:__n.mhp/grow()/P.df.hp,d:__n.dmg/P.df.dmg/(1+T/60*.16)}`);
+          return [G.x('__s.hp'), G.x('__s.d')];
+        };
+        const near = (a, b, m) => ok(Math.abs(a - b) < 1e-6, `${m}：应为 ${b}，实际 ${a}`),
+          G = quiet(),
+          l = G.x('DF[2].late'),
+          [h0, d0] = at(2, 200);
+        ok(l.from > 180, '“夕”那关不能更难');
+        near(at(2, 500)[0], h0 * l.hp, '加满后的血');
+        near(at(2, 500)[1], d0 * l.dmg, '加满后的伤害');
+        for (const [df, won] of [[0, false], [1, false], [2, true]]) near(at(df, 500, won)[0], h0, '不该加');
+        G.x("P.df=DF[2];T=510;globalThis.__a=bossIn('poor4').dmg;T=200;globalThis.__q=bossIn('poor4').dmg");
+        near(G.x('__a'), G.x('__q'), 'Boss 伤害不变');
       },
     ],
     [

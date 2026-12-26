@@ -29,10 +29,15 @@ export const grow = () => {
   const m = T / 60;
   return 1 + m * 0.24 + m * m * 0.07 + m * m * m * 0.02;
 };
+// 噩梦后半程的倍数，别的难度都是 1
+const dfLate = (w: 'hp' | 'dmg') => {
+  const l = P.df.late;
+  return !l || P.won ? 1 : 1 + (l[w] - 1) * Math.min(1, Math.max(0, (T - l.from) / (l.full - l.from)));
+};
 export function add(k, x, y, o: any = {}) {
   const [h, s, d, r, xp] = TYPE[k],
     m = T / 60,
-    q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
+    q = grow() * (o.el || 1) * P.df.hp * dfLate('hp') * endDmHpMul();
   if (mode === 'play') M.seen[k] = 1;
   if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
   const e = {
@@ -42,7 +47,7 @@ export function add(k, x, y, o: any = {}) {
     hp: h * q,
     mhp: h * q,
     sp: s * R(0.88, 1.12) * (1 + m * 0.03) * P.df.sp,
-    dmg: d * (1 + m * 0.16) * P.df.dmg * endDmDmgMul(),
+    dmg: d * (1 + m * 0.16) * P.df.dmg * dfLate('dmg') * endDmDmgMul(),
     r: r * (o.z || 1),
     xp,
     z: o.z || 1,
@@ -107,7 +112,7 @@ export function bossIn(k, keep?) {
     setE([]);
     setBS([]);
   }
-  const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k),
+  const hp = endBossHp(c[1] * P.df.hp * dfLate('hp'), grow()) * endDmHpMul() * cardHp(k),
     b = {
       k,
       n: c[0],

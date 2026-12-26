@@ -41014,7 +41014,7 @@ function g3Throw(q, x, y, ang, dist, late = 0) {
 	GEM.push(q);
 }
 function g3Dig(s, o) {
-	const h = g3Hook, rnd = P.fr?.dig || Math.random, a = R(0, TAU), d = R(90, 200), p = h.mapAt({
+	const h = g3Hook, rnd = P.fr?.dig || Math.random, a = rnd() * TAU, d = 90 + rnd() * 110, p = h.mapAt({
 		x: P.x + Math.cos(a) * d,
 		y: P.y + Math.sin(a) * d
 	}, 24);
@@ -41115,7 +41115,7 @@ var gods3 = () => ({
 				if (i) {
 					const live = vis.filter((e) => e.hp > 0);
 					const pool = live.length ? live : vis;
-					tgt = pool[Math.random() * pool.length | 0];
+					tgt = pool[(P.fr?.bolt || Math.random)() * pool.length | 0];
 				} else if (tgt.hp <= 0) {
 					const live = vis.filter((e) => e.hp > 0);
 					if (live.length) tgt = live[0];
@@ -42160,10 +42160,10 @@ var jxSt = () => P.jx ||= {
 	busy: [],
 	fall: []
 };
-var jxBorn = (e) => e.jxAt = T + R(...JINX.first);
+var jxBorn = (e) => e.jxAt = T + foeR(e, ...JINX.first);
 var end = (e) => {
 	e.jx = null;
-	e.jxAt = T + R(...JINX.gap);
+	e.jxAt = T + foeR(e, ...JINX.gap);
 };
 function jxDown(e, i, trip) {
 	if (e.el > 2) {
@@ -42190,20 +42190,20 @@ function jxAct(e) {
 	if (!q) {
 		if (T < e.jxAt || e.f1g || !onScreen(e)) return;
 		if (s.busy.length >= JINX.most) {
-			e.jxAt = T + R(1, 3);
+			e.jxAt = T + foeR(e, 1, 3);
 			return;
 		}
-		const r = Math.random(), k = r < JINX.odds.drop ? "drop" : r < JINX.odds.drop + JINX.odds.trip ? "trip" : "slide";
+		const r = foeRnd(e), k = r < JINX.odds.drop ? "drop" : r < JINX.odds.drop + JINX.odds.trip ? "trip" : "slide";
 		e.jx = {
 			k,
 			t0: T,
-			i: Math.floor(Math.random() * JINX.things.length),
+			i: Math.floor(foeRnd(e) * JINX.things.length),
 			hit: [],
 			a: 0
 		};
 		s.busy.push(e);
 		say(k === "drop" ? "欸？" : "欸——", e.x, e.y - e.r - 26, "#dfe4ec", 18);
-		if (k === "slide") e.jx.a = Math.random() < .6 ? Math.atan2(P.y - e.y, P.x - e.x) + R(-.5, .5) : R(0, TAU);
+		if (k === "slide") e.jx.a = foeRnd(e) < .6 ? Math.atan2(P.y - e.y, P.x - e.x) + foeR(e, -.5, .5) : foeR(e, 0, TAU);
 		return;
 	}
 	const t = T - q.t0;
@@ -42369,7 +42369,7 @@ var f1Good = () => Math.min(FOES.dice.goodMax, Math.max(.1, 1 - (1 - FOES.dice.g
 function f1DiceDie(e) {
 	const b = FOES.dice.boom, list = P.f1Dice ||= [];
 	if (list.length >= b.cap) return;
-	const rnd = P.fr?.dice || Math.random, good = rnd() < f1Good(), pips = good ? 4 + (rnd() * 3 | 0) : 1 + (rnd() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
+	const rnd = P.fr?.dice || Math.random, good = rnd() < f1Good(), pips = good ? 4 + (rnd() * 3 | 0) : 1 + (rnd() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + foeR(e, -.7, .7);
 	list.push({
 		x: e.x,
 		y: e.y,
@@ -42377,7 +42377,7 @@ function f1DiceDie(e) {
 		y0: e.y,
 		dx: Math.cos(a),
 		dy: Math.sin(a),
-		dist: R(18, 34),
+		dist: foeR(e, 18, 34),
 		pips,
 		good,
 		t0: T,
@@ -42393,7 +42393,7 @@ function f1DiceGood(d) {
 	const p = d.pips;
 	say(p === 6 ? "6 点！道具" : `${p} 点！铜钱`, d.x, d.y - 24, "#9df0b0", 18);
 	sfx("coin");
-	if (p === 6) drop(wpick(ITEM), d.x, d.y);
+	if (p === 6) drop(wpick(ITEM, P.fr?.dice), d.x, d.y);
 	else for (let i = 0; i < p - 3; i++) f1Coin(d.x, d.y, 1);
 }
 function f1DiceBoom(d) {
@@ -42449,8 +42449,8 @@ var foes1 = () => ({
 		born(e) {
 			e.f1st = "follow";
 			e.f1t = 0;
-			e.f1side = Math.random() < .5 ? -1 : 1;
-			e.cd = R(2.5, 4.5);
+			e.f1side = foeRnd(e) < .5 ? -1 : 1;
+			e.cd = foeR(e, 2.5, 4.5);
 		},
 		act(e, dt, m) {
 			if (e.f1g) return;
@@ -42566,7 +42566,7 @@ var foes1 = () => ({
 				"#aab2bf",
 				"#dfe4ec"
 			], 130);
-			if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
+			if (foeRnd(e) < FOES.jinx.gift) drop(wpick(ITEM, () => foeRnd(e)), e.x, e.y);
 		},
 		draw: f1DrawHooks.jinx,
 		ground: f1DrawHooks.jinxGround
@@ -42581,7 +42581,8 @@ var foes1 = () => ({
 	},
 	drunk: {
 		born(e) {
-			e.f1ph = R(0, TAU);
+			e.f1ph = foeR(e, 0, TAU);
+			e.cd = foeR(e, 1, 3);
 			e.f1dash = 0;
 			e.f1da = 0;
 		},
@@ -42597,16 +42598,16 @@ var foes1 = () => ({
 			}
 			e.cd -= dt;
 			if (e.cd <= 0 && m > 50) {
-				e.cd = R(w.cd * .75, w.cd * 1.3);
+				e.cd = foeR(e, w.cd * .75, w.cd * 1.3);
 				e.f1dash = w.time;
-				e.f1da = Math.atan2(uy, ux) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - .35);
+				e.f1da = Math.atan2(uy, ux) + (foeRnd(e) < .5 ? -1 : 1) * (Math.PI / 2 - .35);
 				return [0, 0];
 			}
 			const a = Math.sin(e.t * 2.3 + e.f1ph) * w.sway, c = Math.cos(a), sn = Math.sin(a), [rx, ry] = f1Safe(e, ux * c - uy * sn, ux * sn + uy * c);
 			return [rx * s, ry * s];
 		},
 		die(e) {
-			if (Math.random() < FOES.drunk.wine) drop("wine", e.x, e.y);
+			if (foeRnd(e) < FOES.drunk.wine) drop("wine", e.x, e.y);
 		},
 		draw: f1DrawHooks.drunk
 	},
@@ -42634,7 +42635,7 @@ var foes1 = () => ({
 			if (!e.f1up && !e.nap) return;
 			const n = FOES.sleepy.nap;
 			for (let i = 0; i < n.coin; i++) f1Coin(e.x, e.y, 1);
-			if (Math.random() < n.gift) drop(wpick(ITEM), e.x, e.y);
+			if (foeRnd(e) < n.gift) drop(wpick(ITEM, () => foeRnd(e)), e.x, e.y);
 		},
 		draw: f1DrawHooks.sleepy,
 		over: f1DrawHooks.sleepyOver,
@@ -43015,7 +43016,7 @@ var jc = FOES.jiang.bow, bt = FOES.brat.toss, gm = FOES.gao, mr = FOE_EXTRA.jing
 var JIANG_MAX = 3, TOSS_MAX = 5;
 var dist = (e) => Math.hypot(e.x - P.x, e.y - P.y);
 function jiangAct(e, dt, m) {
-	e.bowCd = (e.bowCd ?? R(.6, 2)) - dt;
+	e.bowCd = (e.bowCd ?? foeR(e, .6, 2)) - dt;
 	if (e.rest > 0) e.rest -= dt;
 	if (e.hz) {
 		if ((e.bowT += dt) >= e.hz.l) {
@@ -43062,7 +43063,7 @@ function jiangMove(e, dt, ux, uy, m, s) {
 		e.ph = jc.hop;
 		return [0, 0];
 	}
-	e.ph = ((e.ph ?? Math.random()) + dt) % jc.gap;
+	e.ph = ((e.ph ?? foeRnd(e)) + dt) % jc.gap;
 	e.air = e.ph < jc.hop ? 1 : 0;
 	const v = e.air ? s * jc.gap / jc.hop : 0;
 	return [ux * v, uy * v];
@@ -43077,7 +43078,7 @@ function gaoAct(e, dt, m) {
 	}
 }
 function gaoDie(e) {
-	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5), n = (E.length >= cap ? 0 : E.length > cap * .8 ? 1 : gm.split) * (e.el > 2 ? 2 : 1), a0 = R(0, TAU);
+	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5), n = (E.length >= cap ? 0 : E.length > cap * .8 ? 1 : gm.split) * (e.el > 2 ? 2 : 1), a0 = foeR(e, 0, TAU);
 	for (let i = 0; i < n; i++) {
 		const a = a0 + i / n * TAU, q = add("gao2", e.x + Math.cos(a) * 8, e.y + Math.sin(a) * 8);
 		q.kx = Math.cos(a) * 260;
@@ -43091,15 +43092,15 @@ function bratMove(e, dt, ux, uy, m, s) {
 	return [x / l * s, y / l * s];
 }
 function bratAct(e, dt, m) {
-	e.tc = (e.tc ?? R(1, 2.4)) - dt;
+	e.tc = (e.tc ?? foeR(e, 1, 2.4)) - dt;
 	if (e.tc > 0 || m > bt.near || bf("mist")) return;
 	const st = f2St();
 	if (st.toss.filter((q) => q.foe).length >= TOSS_MAX) return;
 	e.tc = bt.cd;
 	e.throwAt = T;
 	const h = {
-		x: P.x + (P.vx || 0) * .3 + R(-55, 55),
-		y: P.y + (P.vy || 0) * .3 + R(-55, 55),
+		x: P.x + (P.vx || 0) * .3 + foeR(e, -55, 55),
+		y: P.y + (P.vy || 0) * .3 + foeR(e, -55, 55),
 		r: bt.r,
 		t: 0,
 		l: bt.warn,
@@ -43182,7 +43183,7 @@ function mirrorFire(e) {
 	if (k === "lantern") for (let i = 0; i < 10; i++) eShot(e, a + i / 10 * TAU, 130, 8, k);
 	if (k === "gong") eRing(e.x, e.y, 170);
 	if (k === "thunder") for (let i = 0; i < 3; i++) {
-		const h = eRing(P.x + (i ? R(-120, 120) : 0), P.y + (i ? R(-120, 120) : 0), 55, i * .15);
+		const h = eRing(P.x + (i ? foeR(e, -120, 120) : 0), P.y + (i ? foeR(e, -120, 120) : 0), 55, i * .15);
 		st.toss.push({
 			h,
 			zap: 1
@@ -43190,7 +43191,7 @@ function mirrorFire(e) {
 	}
 	if (k === "scissors") for (const i of [-.12, .12]) eShot(e, a + i, 300, 10, k);
 	if (k === "firework") for (let i = 0; i < 3; i++) {
-		const h = eRing(P.x + (i ? R(-140, 140) : 0), P.y + (i ? R(-140, 140) : 0), 68, i * .12);
+		const h = eRing(P.x + (i ? foeR(e, -140, 140) : 0), P.y + (i ? foeR(e, -140, 140) : 0), 68, i * .12);
 		st.toss.push({
 			h,
 			sx: e.x,
@@ -43198,7 +43199,7 @@ function mirrorFire(e) {
 			sp: "firework"
 		});
 	}
-	if (k === "ironI") for (let i = 0; i < 7; i++) eShot(e, a + (i - 3) * .14 + R(-.05, .05), R(160, 260), 5, k);
+	if (k === "ironI") for (let i = 0; i < 7; i++) eShot(e, a + (i - 3) * .14 + foeR(e, -.05, .05), foeR(e, 160, 260), 5, k);
 	if (k === "censer") for (let i = 0; i < 4; i++) {
 		const d = 80 + i * 85, h = eRing(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 46, i * .2);
 		st.toss.push({
@@ -43377,8 +43378,12 @@ var grow = () => {
 	const m = T / 60;
 	return 1 + m * .24 + m * m * .07 + m * m * m * .02;
 };
+var dfLate = (w) => {
+	const l = P.df.late;
+	return !l || P.won ? 1 : 1 + (l[w] - 1) * Math.min(1, Math.max(0, (T - l.from) / (l.full - l.from)));
+};
 function add(k, x, y, o = {}) {
-	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * endDmHpMul();
+	const [h, s, d, r, xp] = TYPE[k], m = T / 60, q = grow() * (o.el || 1) * P.df.hp * dfLate("hp") * endDmHpMul();
 	if (mode === "play") M.seen[k] = 1;
 	if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
 	const e = {
@@ -43388,7 +43393,7 @@ function add(k, x, y, o = {}) {
 		hp: h * q,
 		mhp: h * q,
 		sp: s * R(.88, 1.12) * (1 + m * .03) * P.df.sp,
-		dmg: d * (1 + m * .16) * P.df.dmg * endDmDmgMul(),
+		dmg: d * (1 + m * .16) * P.df.dmg * dfLate("dmg") * endDmDmgMul(),
 		r: r * (o.z || 1),
 		xp,
 		z: o.z || 1,
@@ -43478,7 +43483,7 @@ function bossIn(k, keep) {
 		setE([]);
 		setBS([]);
 	}
-	const hp = endBossHp(c[1] * P.df.hp, grow()) * endDmHpMul() * cardHp(k), b = {
+	const hp = endBossHp(c[1] * P.df.hp * dfLate("hp"), grow()) * endDmHpMul() * cardHp(k), b = {
 		k,
 		n: c[0],
 		boss: 1,
@@ -43704,7 +43709,9 @@ function foesNew() {
 	P.fr = {
 		dice: mul(a),
 		dig: mul(a ^ 0x5bd1e995),
-		nap: a
+		bolt: mul(a ^ 625341585),
+		nap: a,
+		c: {}
 	};
 	P.bratAt = 0;
 	P.foeFx = {
@@ -43757,7 +43764,18 @@ function napTick() {
 		e.nap = 1;
 	}
 }
-var foeBorn = (e) => book()[e.k]?.born?.(e);
+var foeRnd = (e) => (e.rg ||= mul((P.fr?.nap ?? 1) ^ Math.imul((e.no2 ||= 1) + e.k.charCodeAt(0) * 4099 + e.k.length * 131, 0x9e3779b1)))();
+var foeR = (e, a, b) => a + foeRnd(e) * (b - a);
+var foeBorn = (e) => {
+	const r = book()[e.k];
+	if (!r) return;
+	const c = (P.fr ||= {
+		c: {},
+		nap: 1
+	}).c;
+	e.no2 = c[e.k] = (c[e.k] || 0) + 1;
+	r.born?.(e);
+};
 var foeDie = (e) => book()[e.k]?.die?.(e);
 var foeHurt = (e, src) => book()[e.k]?.hurt?.(e, src) ?? 1;
 var foeHit = (e, d, src) => book()[e.k]?.hit?.(e, d, src);
@@ -44605,7 +44623,13 @@ var DF = [
 		hp: 2.5,
 		dmg: 1.85,
 		sp: 1.14,
-		coin: 2.2
+		coin: 2.2,
+		late: {
+			from: 270,
+			full: 480,
+			hp: 1.6,
+			dmg: 1.6
+		}
 	}
 ];
 var META = {
