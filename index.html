@@ -27731,7 +27731,10 @@ var LP = {
 		r: 26,
 		d: 30,
 		push: 420
-	}
+	},
+	tipSec: 5,
+	tipHp: .35,
+	tipGap: 60
 };
 var lpNew = () => [-1, 1].map((side) => {
 	const { x, y } = mapAt({
@@ -46448,6 +46451,47 @@ function lpDraw(l) {
 		18
 	]) line("#e9f2eecc", 2.5, l.x - l.face * 34, l.y + d, l.x - l.face * 58, l.y + d);
 }
+var lpFar = () => {
+	if (P.nian) return null;
+	let o = null, d = 1e9;
+	for (const l of lpList()) {
+		const m = Math.hypot(l.x - P.x, l.y - P.y);
+		if (l.st === "sit" && m < d) [o, d] = [l, m];
+	}
+	return o && (Math.abs(o.x - P.x) > W / 2 + 20 || Math.abs(o.y - P.y) > H / 2 + 30) ? o : null;
+};
+function lpTip() {
+	const l = lpFar(), s = P.lpTip ||= {
+		until: 0,
+		far: false,
+		low: false,
+		next: 0
+	}, low = P.hp < P.mhp * LP.tipHp;
+	if (l && !s.far) s.until = T + LP.tipSec;
+	if (l && low && !s.low && T >= s.next) {
+		s.until = T + LP.tipSec;
+		s.next = T + LP.tipGap;
+	}
+	s.far = !!l;
+	s.low = low;
+	return l && T < s.until ? l : null;
+}
+function lpEdge(sign) {
+	const l = lpTip();
+	if (!l) return;
+	const dx = (l.x - P.x) * sign, dy = (l.y - P.y) * sign, k = Math.min((W / 2 - 46 - cpPad()) / Math.abs(dx || 1), (H / 2 - (dy < 0 && W < H ? 205 : 90)) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k, left = P.lpTip.until - T;
+	g.save();
+	g.globalAlpha = Math.min(1, left * 2, (LP.tipSec - left) * 4 + .2);
+	g.save();
+	g.translate(x, y);
+	circ(0, 0, 25, "#4c5f66");
+	circ(0, 0, 22, "#ffe9a8");
+	g.rotate(Math.atan2(dy, dx));
+	poly("#ffe9a8", 27, -9, 39, 0, 27, 9);
+	g.restore();
+	put(SP.lionpet, x, y + 1, .55);
+	g.restore();
+}
 function lpFlat(e) {
 	if (!(T - e.flat < .45)) return false;
 	g.save();
@@ -46848,6 +46892,7 @@ function drawOverlay(cx, cy) {
 	}
 	if (!(P.winT > 0)) {
 		cpEdge(sign);
+		lpEdge(sign);
 		fuEdge(sign);
 		nianOverlay(sign);
 		sealHint(cx, cy);

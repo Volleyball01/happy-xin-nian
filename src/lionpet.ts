@@ -19,6 +19,9 @@ export const LP = {
   walk: 210,
   jump: { t: 0.5, max: 230, r: 68, d: 40, push: 200, stun: 0.5 },
   ram: { t: 0.34, v: 560, r: 26, d: 30, push: 420 },
+  tipSec: 5, // 走远后屏幕边上指路，亮几秒
+  tipHp: 0.35, // 血低于几成再提醒一次
+  tipGap: 60, // 血少的提醒至少隔多久
 };
 export type Lion = {
   x: number;

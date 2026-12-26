@@ -13,6 +13,7 @@ import { finaleScreen } from './finale-draw';
 import { cpEdge, cpPad } from './couplet-draw';
 import { happenScreen } from './happen-draw';
 import { pcScreen } from './papercut-draw';
+import { lpEdge } from './lionpet-draw';
 import { fuEdge, fuSign, yrBanner } from './fu-draw';
 import { nfArrow } from './nianfight-draw';
 import { zdScreen } from './zodiac-draw';
@@ -73,6 +74,7 @@ export function drawOverlay(cx: number, cy: number) {
   }
   if (!(P.winT > 0)) {
     cpEdge(sign);
+    lpEdge(sign);
     fuEdge(sign);
     nianOverlay(sign);
     sealHint(cx, cy);

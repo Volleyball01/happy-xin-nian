@@ -11,6 +11,12 @@ return[
   G.x('P.x=P.lions[0].x;P.y=P.lions[0].y+40');steps(G,2);eq(G.x('P.lions[0].st'),'done','一局一次');G.render();
   G.x('begin(false)');eq(G.x('P.lions'),undefined,'新一局重新蹲好');
 }],
+['石狮子指路：看得见不指，走远了指没摸过的那只，都摸过或打年兽时不指',()=>{
+  const G=set();G.x('step(1/60,[0,0])');eq(G.x('lpFar()'),null,'就在眼前');G.x('P.x+=3000');ok(G.x('lpFar()===P.lions[1]'),'指近的');G.render();
+  G.x("P.lions[1].st='done'");ok(G.x('lpFar()===P.lions[0]'),'换没摸过的');G.x('P.nian={g:[]}');eq(G.x('lpFar()'),null,'打年兽');G.x("P.nian=null;P.lions[0].st='done'");eq(G.x('lpFar()'),null,'都摸过');
+  const H=set();H.x('P.mhp=100;P.hp=100;lpTip();P.x+=3000');ok(H.x('!!lpTip()'),'刚走远亮一次');H.x('T+=LP.tipSec+.1');ok(!H.x('lpTip()'),'过几秒收起来');
+  H.x('P.hp=20');ok(H.x('!!lpTip()'),'血少再提醒');H.x('T+=LP.tipSec+.1;P.hp=90;lpTip();P.hp=20');ok(!H.x('lpTip()'),'隔得太近不重复');H.x('T+=LP.tipGap;P.hp=90;lpTip();P.hp=20');ok(H.x('!!lpTip()'),'过一阵可以再提醒');
+}],
 ['江南水乡：石狮子蹲在岸上',()=>{
   const G=h.water();steps(G,.1);ok(G.x('P.lions.every(l=>mapSd(l.x,l.y)>=0)'),'在岸上');G.render();
 }],

@@ -1,7 +1,8 @@
 // 石狮子帮手的画法。是石头雕的看门狮子，和舞狮的彩狮头分开：灰石头、卷毛疙瘩、石座
 import { g, RED, GOLD, INK, circ, ell, rect, line, arc, poly, sprite, swirl, put } from './gfx';
 import { SP } from './sprites';
-import { P, T } from './state';
+import { P, T, W, H } from './state';
+import { cpPad } from './couplet-draw';
 import { TAU } from './util';
 import { calm } from './dom';
 import { LP, lpList, type Lion } from './lionpet';
@@ -127,6 +128,56 @@ export function lpDraw(l: Lion) {
   }
   if (l.act === 'ram')
     for (const d of [-10, 4, 18]) line('#e9f2eecc', 2.5, l.x - l.face * 34, l.y + d, l.x - l.face * 58, l.y + d);
+}
+// 走远了找不到家：屏幕边上一个小狮子头指着门口，两只都摸过就不指了；打年兽时让位给机关
+export const lpFar = (): Lion | null => {
+  if (P.nian) return null;
+  let o: Lion | null = null,
+    d = 1e9;
+  for (const l of lpList()) {
+    const m = Math.hypot(l.x - P.x, l.y - P.y);
+    if (l.st === 'sit' && m < d) [o, d] = [l, m];
+  }
+  return o && (Math.abs(o.x - P.x) > W / 2 + 20 || Math.abs(o.y - P.y) > H / 2 + 30) ? o : null;
+};
+// 不一直挂着：刚走出门口亮一次，血少了该叫帮手时再亮一次，每次几秒
+export function lpTip() {
+  const l = lpFar(),
+    s = (P.lpTip ||= { until: 0, far: false, low: false, next: 0 }),
+    low = P.hp < P.mhp * LP.tipHp;
+  if (l && !s.far) s.until = T + LP.tipSec;
+  if (l && low && !s.low && T >= s.next) {
+    s.until = T + LP.tipSec;
+    s.next = T + LP.tipGap;
+  }
+  s.far = !!l;
+  s.low = low;
+  return l && T < s.until ? l : null;
+}
+export function lpEdge(sign: number) {
+  const l = lpTip();
+  if (!l) return;
+  const dx = (l.x - P.x) * sign,
+    dy = (l.y - P.y) * sign,
+    // 竖屏手机顶上有两排按钮，往下让一让
+    k = Math.min(
+      (W / 2 - 46 - cpPad()) / Math.abs(dx || 1),
+      (H / 2 - (dy < 0 && W < H ? 205 : 90)) / Math.abs(dy || 1),
+    ),
+    x = W / 2 + dx * k,
+    y = H / 2 + dy * k,
+    left = P.lpTip.until - T;
+  g.save();
+  g.globalAlpha = Math.min(1, left * 2, (LP.tipSec - left) * 4 + 0.2);
+  g.save();
+  g.translate(x, y);
+  circ(0, 0, 25, '#4c5f66');
+  circ(0, 0, 22, '#ffe9a8');
+  g.rotate(Math.atan2(dy, dx));
+  poly('#ffe9a8', 27, -9, 39, 0, 27, 9);
+  g.restore();
+  put(SP.lionpet, x, y + 1, 0.55);
+  g.restore();
 }
 // 被压扁的小怪：脚下为轴压扁。返回真表示画完贴纸要 restore
 export function lpFlat(e) {
