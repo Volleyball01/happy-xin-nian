@@ -51,6 +51,7 @@
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 掉落：`loot.ts`（精英怪和 Boss 倒下时四散炸开，数值在 `LOOT`）；火星的画法 `sparks.ts`（铁花武器和火树枝头共用）
 - 求签：`lot-data.ts`（数值按普通、困难、噩梦三档，签文）、`lot.ts`（规则和面板），所有模式都有；和噩梦的夜里变数是两套，撞上同一种时取重的
+- 推荐标记：`advice.ts`（各选项的打分和开关，和 `tools/bot.js` 是同一套分数，改一边要改另一边，检查会盯着）；攻略和出装：`guide-data.ts`（文字和 `BUILDS`，练功房毕业预设也用它）、`guide.ts`（页面）
 - 难度：`DF`（`data-world.ts`，`late` 是困难和噩梦后半程的倍数）；噩梦的夜里变数 `omen-data.ts`（数值和文案）、`omen.ts`（只在噩梦来，改了要测“全好签”和“全坏签”的胜率差）
 - 跳过演出：`skip.ts`（跨年、天亮、元宵巡游共用的“跳过”按钮和按住空格）；演出和剪窗花时 `T` 停着，人物动作用 `state.ts` 的 `animT()`
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
@@ -77,15 +78,15 @@ node tools/check.js index.html
 再运行 `npm run typecheck` 和 `npm run check`，再运行自动玩家，确认不报错，难度没有跑偏：
 
 ```
-node tools/sim.js index.html 8 good 0 lion 0 q
-node tools/sim.js index.html 8 good 1 lion 0 q
-node tools/sim.js index.html 8 good 2 lion 0 q
+node tools/sim.js index.html 8 real 0 lion 0 q
+node tools/sim.js index.html 8 real 1 lion 0 q
+node tools/sim.js index.html 8 real 2 lion 0 q
 node tools/sim.js index.html 8 poor 0 lion 0 q
 ```
 
 加 `map=water` 或 `map=town` 测别的地图。嫌慢可以分四份同时跑：`node tools/check.js index.html part=1/4` 到 `part=4/4`，四份都要全过。新检查写进单独的 `tools/check-名字.js`，再到 `tools/check.js` 末尾的列表登记。
 
-没有永久强化时，good 的目标通关率（制作人 2026-12-26 定）：普通约 95% 以上，困难 60% 到 80%，噩梦 30% 到 60% 而且要看运气。poor 在普通约 55%（v4.0.0 实测）。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。
+四种水平：`pro` 是零失误的上限（噩梦也几乎全胜，只当表演看），`real` 是同一套打法加反应慢 0.2 秒、偶尔走错，最接近真人高手，难度看它；`good` 是老版只会躲的；`poor` 是手生。没有永久强化时 48 局实测（v4.0.0）：`real` 普通 48、困难 46、噩梦 31；`poor` 普通 32。制作人的目标（2026-12-26 定）：普通不难，困难六到八成，噩梦三到六成而且要看运气。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。想看它打：`python tools/watch.py 难度 倍速`，会开一个窗口，存档是临时的。
 
 改了绘制或特效，再测每帧耗时，和改之前的 `index.html` 比，不能明显变慢（要装 Python 的 playwright，会用到本机 Chrome；同时跑别的重活会不准）：
 

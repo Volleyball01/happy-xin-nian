@@ -427,7 +427,7 @@ const tests=[
 }],
 ['练功房预设和配置记忆：一键满配跑 60 秒无 NaN，配置存 nian2lab',()=>{
   let H=create({seed:9,storage:{}});
-  H.x("labSetup();labDo('ch','smith');labDo('df','2');labDo('time','3');labDo('wp','thunder',1);labDo('preset','grad')");
+  H.x("labSetup();labDo('ch','smith');labDo('df','2');labDo('time','3');labDo('wp','thunder',1);labDo('preset','drum')");
   eq(H.x('labCfg.wp.thunder'),6,'毕业配置雷符');
   eq(H.x('labCfg.wp.gong'),6,'毕业配置铜锣');
   eq(H.x('labCfg.wp.cracker'),6,'毕业配置爆竹');
@@ -436,8 +436,8 @@ const tests=[
   eq(H.x('labCfg.evo.gong'),1,'铜锣应进化');
   eq(H.x('labCfg.evo.cracker'),1,'爆竹应进化');
   eq(H.x('labCfg.evo.scissors'),1,'剪刀也进化');
-  eq(H.x('labCfg.ps.fu'),4,'毕业配置福字');
-  eq(H.x('labCfg.ps.shoes'),4,'毕业配置剪刀的搭档');
+  eq(H.x('labCfg.ps.fu'),5,'毕业配置福字');
+  eq(H.x('labCfg.ps.shoes'),5,'毕业配置剪刀的搭档');
   eq(H.store.nian2,undefined,'配置页不应写 nian2');
   const saved=H.store.nian2lab;
   ok(saved,'应写入单独的 nian2lab');
@@ -977,9 +977,9 @@ const tests=[
   const N=create({seed:8});N.x("begin(false)");N.take&&N.take(0);N.x("P.lv=3");for(let i=0;i<60;i++)ok(!N.x('roll().some(o=>o.k in SK||o.k in UP)'),'正常开局 3 级不该提前出身手和小属性');
 }],
 ['毕业配置：四件武器全进化，宝物不超过格子，等级按配置推算',()=>{
-  const G=create({seed:8});G.x("labSetup();labDo('preset','grad');labStart()");
+  for(const b of create({seed:1}).x('Object.keys(BUILDS).join()').split(',')){const G=create({seed:8});G.x(`labSetup();labDo('preset','${b}');labStart()`);
   eq(G.x('Object.keys(P.wp).length'),4,'武器数');eq(G.x('Object.keys(P.evo).length'),4,'进化数');eq(G.x('Object.keys(P.ps).length'),6,'宝物数');ok(G.x('Object.keys(P.evo).every(k=>P.ps[WP[k].pair]>0)'),'进化搭档都在');
-  ok(G.x('P.lv')>=55&&G.x('P.lv')<=75,'等级应接近真实通关：'+G.x('P.lv'));eq(G.x('P.need'),G.x('need(P.lv)'),'升级所需经验');
+  ok(G.x('P.lv')>=80&&G.x('P.lv')<=95,'等级应接近真实通关：'+G.x('P.lv'));eq(G.x('P.need'),G.x('need(P.lv)'),'升级所需经验');}
 }],
 ['倍速：1、2、3 倍循环，一帧走几步，弹面板就停，跨年演出按原速',()=>{
   const G=create({seed:8});G.x('setFast(1)');eq(G.els.spd.textContent,'1×','初始');for(const n of[2,3,1]){G.x('fastNext()');eq(G.x('fast'),n,'倍速');eq(G.els.spd.textContent,n+'×','按钮')}
@@ -2100,10 +2100,10 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 ['地图：默认老家院子，不带任何地图状态；练功房选的不影响正式局；旧配置能读，坏值能修',()=>{
   const G=start();eq(G.x('P.map'),'','默认老地图');ok(G.x('P.mp===undefined&&P.wt===undefined'),'没有多余状态');G.x('begin(true)');eq(G.x('P.map'),'','每日一局');
   const H=create({seed:2,storage:{nian2lab:JSON.stringify({ch:'smith',wp:{gong:3}})}});H.x('labSetup()');eq(H.x('labCfg.map'),'','旧配置');eq(H.x('labCfg.ch'),'smith','旧配置其余保留');eq(H.x("labNormCfg({map:'moon'}).map+labNormCfg({map:'constructor'}).map"),'','坏值');
-  H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','grad')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
+  H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','drum')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross','guide'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 // 加 part=1/4 只跑四份里的第一份，几份可以同时开

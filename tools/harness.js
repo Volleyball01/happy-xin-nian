@@ -1,6 +1,7 @@
 // sim.js 和 check.js 的公共部分：在桩环境里加载单文件游戏（构建产物 index.html，或旧版单文件）。
 // 每次 create() 都是一份全新的游戏实例（全局状态、计数器、存档互不影响）。
 const fs=require('fs');
+const BOT=require('./bot.js');
 
 const mulberry=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -50,8 +51,14 @@ function loader(file){
 // 自动玩家用到的内部对象
 const view=G=>G.x(`({get P(){return P},get E(){return E},get EB(){return EB},get HZ(){return HZ},get GEM(){return GEM},get OB(){return OB},get BS(){return BS},get mode(){return mode},get T(){return T},get opts(){return opts},M,begin,step,take,dash,ult,close,menu})`);
 
+// 四种水平。pro：会打会捡会选的高手，零失误，打法在 bot.js；real：同一套打法，但反应慢 0.2 秒、二十次里走错一次，最接近真人高手；
+// good：老版高手，只会躲，留着和以前的数比；poor：手生。EVERY 是每走几步（一步 1/40 秒）想一次
+const EVERY={pro:5,real:8,good:5,poor:14};
+function realMover(Z){let acts=[],wait=null;const z=Object.create(Z,{dash:{value:()=>acts.push('dash')},ult:{value:()=>acts.push('ult')}}),go=BOT.mover(z),rnd=mulberry(Z.P?.kills|0||7);
+  return function(){acts=[];let d=go();if(rnd()<.05){const a=rnd()*Math.PI*2;d=[Math.cos(a),Math.sin(a)]}const now=wait||[[0,0],[]];wait=[d,acts];for(const k of now[1])Z[k]();return now[0]}}
+
 // 自动玩家：走位。fear 为真时会去踩年兽战的机关
-function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;const rad=skill==='good'?150:95;
+function mover(Z,skill,fear=false){if(skill==='pro')return BOT.mover(Z);if(skill==='real')return realMover(Z);return function(){const P=Z.P;let x=0,y=0;const rad=skill==='good'?150:95;
   for(const e of Z.E){const dx=P.x-e.x,dy=P.y-e.y,m=Math.hypot(dx,dy)-e.r;if(m<rad+(e.r>40?120:0)){const w=(1/Math.max(6,m))**1.5*400;x+=dx/(m+e.r)*w;y+=dy/(m+e.r)*w}}
   for(const b of Z.EB){const dx=P.x-b.x,dy=P.y-b.y,m=Math.hypot(dx,dy);if(m<90){x+=dx/m*12;y+=dy/m*12}}
   for(const h of Z.HZ){const dx=P.x-h.x,dy=P.y-h.y,m=Math.hypot(dx,dy)||1;if(m<h.r+25){x+=dx/m*25;y+=dy/m*25}}
@@ -63,6 +70,7 @@ function mover(Z,skill,fear=false){return function(){const P=Z.P;let x=0,y=0;con
 
 // 自动玩家：处理一次弹出的选择面板
 function choose(G,Z,skill){
+  if(skill==='pro'||skill==='real')return BOT.choose(G,Z);
   const o=Z.opts,t=G.els.title.textContent;
   // 只放动画、没有选项的面板（饺子硬币）：点它下面的按钮
   // 求签翻到坏签、钱够两倍：花钱换一支
@@ -83,4 +91,4 @@ function choose(G,Z,skill){
   Z.take(i);
 }
 
-module.exports={loader,view,mover,choose};
+module.exports={loader,view,mover,choose,EVERY};

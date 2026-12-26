@@ -5,6 +5,7 @@ import { icon } from './sprites';
 import { slots } from './hud';
 import { guard } from './stats';
 import { END_TXT } from './endless';
+import { adviceOf, TIP_REROLL } from './advice';
 
 export let opened = 0,
   pid = 0,
@@ -23,9 +24,10 @@ export function panel(t, l, { info = [], acts = [], html = '', back = null, home
   $('menu').innerHTML = html;
   $('info').innerHTML = info.map(([a, b]) => `<li><span>${a}</span><strong>${b}</strong></li>`).join('');
   $('acts').innerHTML = '';
+  const tip = adviceOf(t, opts);
   for (const [n, f, sub, x] of acts) {
     const b = document.createElement('button');
-    b.textContent = n;
+    b.textContent = tip === TIP_REROLL && n.startsWith('换一批') ? n + ' · 推荐' : n;
     if (sub) b.className = 'sub';
     if (x) {
       // 主界面的入口：带图标，不常用的收进“更多”
@@ -46,7 +48,7 @@ export function panel(t, l, { info = [], acts = [], html = '', back = null, home
   $('opts').innerHTML = opts
     .map(
       (o, i) =>
-        `<button class="opt ${o.evo ? 'evo' : ''} ${o.cls || ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}><img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
+        `<button class="opt ${o.evo ? 'evo' : ''} ${o.cls || ''}" data-i="${i}" ${o.cost > P.money ? 'disabled' : ''}>${i === tip ? '<b class="tip">推荐</b>' : ''}<img alt="" src="${icon(o.k)}"><strong>${o.n}</strong><em>${o.cost ? o.cost + ' 铜钱' : o.tag || ''}${o.dur ? `<i class="dur">${o.dur}</i>` : ''}</em><span>${o.d || ''}</span>${o.hint ? `<u>${o.hint}</u>` : ''}${o.slot ? `<s class="slot">${o.slot}</s>` : ''}</button>`,
     )
     .join('');
   $('panel').hidden = false;

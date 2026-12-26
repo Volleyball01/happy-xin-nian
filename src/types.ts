@@ -191,6 +191,8 @@ export interface SaveData {
   qual: string;
   /** 触屏按钮在哪边：'l' 是左边，空着是右边。旧存档没有 */
   hand: string;
+  /** 推荐标记：'off' 是关掉。旧存档没有，就是显示 */
+  tip?: string;
   logVer: string;
   winStreak: number;
   bossStreak: number;

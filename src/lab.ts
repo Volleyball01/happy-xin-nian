@@ -58,6 +58,7 @@ import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 import { roleNew, roleLabBtns, roleLabDo } from './roles';
 import { tourAll, tourGear, tourList } from './tour';
 import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
+import { BUILDS } from './guide-data';
 
 export const labBosses: [string, string][] = [
   ['xi', '夕'],
@@ -571,7 +572,11 @@ $('tourbtn').onclick = e => {
 };
 function labSetupHtml() {
   const c = labCfg;
-  return `<div class="lab-cfg">${tourHtml()}<h2>自己配 <small>往下选好，再点“开始练功”</small></h2><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button><button type="button" data-lab="preset" data-key="grad">常见毕业配置</button></div>
+  return `<div class="lab-cfg">${tourHtml()}<h2>自己配 <small>往下选好，再点“开始练功”</small></h2><h2>预设</h2><div class="lab-presets"><button type="button" data-lab="preset" data-key="clear">清空</button><button type="button" data-lab="preset" data-key="max">一键满配</button></div><p class="cd">常见毕业配置，照高手打到年兽登场时的平均水平：</p><div class="lab-presets">${Object.entries(
+    BUILDS,
+  )
+    .map(([k, b]) => `<button type="button" data-lab="preset" data-key="${k}">${b.n}</button>`)
+    .join('')}</div>
 <h2>角色</h2><div class="chs">${Object.keys(CH)
     .map(
       k =>
@@ -774,14 +779,17 @@ function labPreset(name: string) {
       o.up[k] = labUpMax(k);
     }
     o.cp = { u: 'run', ul: CPS.max, l: 'fire', ll: CPS.max, b: 'twice' };
-  } else if (name === 'grad') {
-    for (const k of ['thunder', 'gong', 'cracker', 'scissors']) o.wp[k] = 6;
-    // 照 30 局自动玩家通关前的平均配置：四件全进化、六件宝物、身手约 12 级、小属性约 8 层，总共约 65 级
-    for (const k in o.wp) if (o.wp[k] === 6) o.evo[k] = 1;
-    for (const k in o.evo) if (o.evo[k]) o.ps[WP[k].pair] = 4;
-    o.ps.dump = o.ps.bowl = 4;
-    Object.assign(o.sk, { roll2: 2, rollcd: 2, ram: 2, chain: 2, root: 2, daze: 2 });
-    Object.assign(o.up, { multi: 1, atk: 2, crit: 2, hp: 2, luck: 1 });
+  } else if (BUILDS[name]) {
+    // 照自动高手 24 局 10 分钟时的平均配置：武器全进化、宝物满级、身手 13 级、小属性 18 层，总共 89 级（实测平均 87 级）
+    const b = BUILDS[name];
+    for (const k of b.wp) {
+      o.wp[k] = 6;
+      o.evo[k] = b.evo?.[k] || 1;
+    }
+    for (const k of b.ps) o.ps[k] = 5;
+    Object.assign(o.sk, { chain: 3, root: 2, daze: 3, ram: 2, ramst: 1, roll2: 1, rollcd: 1 });
+    Object.assign(o.up, { multi: 2, leech: 4, crit: 3, atk: 3, luck: 2, hp: 2, arm: 2 });
+    o.cp = { u: 'kill', ul: 2, l: 'coin', ll: 2, b: 'twice' };
   }
   labCfg = labNormCfg(o);
   labSaveCfg();

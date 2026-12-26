@@ -16,6 +16,7 @@ import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
 import { ctlHtml } from './controls';
+import { tipHtml } from './advice';
 import { flagBoard } from './flag';
 import { CPS, CP_B, CP_L, CP_U, cpLeft, cpMul, cpPair, cpTextL, cpTextU } from './couplet';
 import { DOOR, SEAL } from './door';
@@ -307,7 +308,7 @@ ${pzSection('武器', wp.length ? `<div class="pz-ws">${wp.map(k => pzWeapon(k, 
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${pzMood()}
-${qualHtml()}${ctlHtml()}
+${qualHtml()}${ctlHtml()}${tipHtml()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
 ${pzRole()}

@@ -4220,3 +4220,90 @@ body.tigo #panel {
     gap: 18px;
   }
 }
+
+/* 推荐标记和攻略区 */
+.opt {
+  position: relative;
+}
+.opt .tip {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #ffe9a8;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.gd {
+  text-align: left;
+  margin-top: 12px;
+}
+.gd-tips {
+  margin: 14px 0 0;
+  padding: 0 0 0 1.4em;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.gd-tips li {
+  margin-bottom: 10px;
+}
+.gd-tips b {
+  display: block;
+  color: var(--red);
+  font-size: 17px;
+}
+.gd-note {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.gd-build {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #3a141633;
+}
+#menu .gd-build h2 {
+  margin: 0 0 8px;
+  text-align: left;
+}
+.gd-wp {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.gd-wp div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.gd-wp img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.gd-wp small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.gd-build p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.gd-build p b {
+  margin-right: 8px;
+  color: var(--red);
+}
+.gd-build .lab-presets {
+  margin-top: 10px;
+  justify-content: flex-start;
+}
+@media (max-width: 620px) {
+  .opt .tip {
+    right: auto;
+    left: 10px;
+  }
+}

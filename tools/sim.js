@@ -1,4 +1,4 @@
-// 平衡测试：node tools/sim.js index.html 局数 good|poor 难度(0-2) 角色 永久强化等级(0-5) [标记...]
+// 平衡测试：node tools/sim.js index.html 局数 pro|real|good|poor 难度(0-2) 角色 永久强化等级(0-5) [标记...]
 // 角色可写多个，用逗号分隔，轮流使用。下面的标记可任意组合，不分先后：
 //   q        只看汇总
 //   daily    全部跑每日一局（默认全部是普通局；每日局固定舞狮少年、普通难度、无永久强化）
@@ -9,7 +9,7 @@
 //   map=地图 water（江南水乡）或 town（现代小区），默认老家院子；小区另报物业来了几次、怎么走的
 //   zo=生肖  tiger monkey dragon pig sheep 之一，每局都带它（默认不带）
 //   fear     自动玩家会去踩年兽战的机关（默认只会躲），行尾另报每场年兽战多少秒、怎么赢的
-const {loader,view,mover,choose}=require('./harness.js');
+const {loader,view,mover,choose,EVERY}=require('./harness.js');
 const flags=new Set(),pos=[];let seed,zo='',map='';
 for(const a of process.argv.slice(2)){
   const m=/^seed=(.*)$/.exec(a);
@@ -48,7 +48,7 @@ for(let r=0;r<runs;r++){
     }
     n++;
     if(Z.mode==='pick'){const t=G.els.title.textContent;titles[t]=(titles[t]||0)+1;choose(G,Z,skill);continue}
-    if(n%(skill==='good'?5:14)===0){const u=Z.P.ult;mv=bot();if(u>=100&&Z.P.ult<100)ults++}
+    if(n%(EVERY[skill]||14)===0){const u=Z.P.ult;mv=bot();if(u>=100&&Z.P.ult<100)ults++}
     Z.step(1/40,mv);maxE=Math.max(maxE,Z.E.length);if(n%1500===0)G.render();
     if(!Number.isFinite(Z.P.x+Z.P.hp+Z.P.xp))throw Error('NaN');
     if(Z.T>hx){hx+=10;snap()}

@@ -127,6 +127,15 @@ module.exports = h => {
       },
     ],
     [
+      '开剪那一帧后半段打出来的特效、倒下的妖怪不会定在纸上',
+      () => {
+        const G = quiet();
+        G.x(base + "pcStart(false);const n=add('nian',P.x+200,P.y);n.hp=0;n.fl=.09;add('nian',P.x+400,P.y);FX.push({k:'boom',x:P.x,y:P.y,r:200,t:.1,l:.38,c:'#e8762c'});TX.push({t:0,s:'9',x:P.x,y:P.y})");
+        steps(G, 0.1);
+        eq(G.x('[pcBusy(),FX.length,TX.length,E.length].join()'), 'true,0,0,1', '收干净，活着的还在');
+      },
+    ],
+    [
       '困难和噩梦后半程：过了“夕”妖怪慢慢变强、变多；普通和打赢以后都不加',
       () => {
         const at = (df, t, won = false) => {

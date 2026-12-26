@@ -2,7 +2,28 @@
 // 这里是规则、节奏和声音；怎么剪在 papercut-gen.ts，怎么画在 papercut-draw.ts。
 // 剪和展开的时候整场定住（T 不走、不出怪、不掉血），由 step() 整个交给 pcStep()；法阵阶段照常打，由 pcTick() 推进。
 // 出摊时间用 rn.ev 派生的本局序列，每日一局人人相同；纸屑、金粉用自己的装饰序列。
-import { W, H, P, E, BS, OB, GEM, T, rn, M, setEB, setHZ, setB, setZN, setFX, setOB, setPT, setTX, TX } from './state';
+import {
+  W,
+  H,
+  P,
+  E,
+  BS,
+  OB,
+  GEM,
+  T,
+  rn,
+  M,
+  setEB,
+  setHZ,
+  setB,
+  setZN,
+  setFX,
+  setOB,
+  setPT,
+  setTX,
+  TX,
+  setE,
+} from './state';
 import { TAU, clamp, BOSS_AT } from './util';
 import { ac, master, tone, hz } from './audio';
 import { mul, savePart, freshPart } from './save';
@@ -230,13 +251,8 @@ export function pcAsk(long?: boolean) {
     ),
   );
 }
-export function pcStart(long = !M.seen.cutShow) {
-  const q = pcState(),
-    tm = long ? PC_TIME.long : PC_TIME.short,
-    N = pcFolds();
-  M.seen.cutShow = 1;
-  setOB(OB.filter(o => o.k !== 'papercut'));
-  // 飞着的子弹、烟和特效收走，地上的东西吸过来，纸面才干净
+// 飞着的子弹、烟和特效收走，纸面才干净
+function pcTidy() {
   setEB([]);
   setHZ([]);
   setB([]);
@@ -246,6 +262,14 @@ export function pcStart(long = !M.seen.cutShow) {
   setTX([]);
   P.lan = [];
   ironClear();
+}
+export function pcStart(long = !M.seen.cutShow) {
+  const q = pcState(),
+    tm = long ? PC_TIME.long : PC_TIME.short,
+    N = pcFolds();
+  M.seen.cutShow = 1;
+  setOB(OB.filter(o => o.k !== 'papercut'));
+  pcTidy();
   if (P.f1Dice) P.f1Dice = P.f1Dice.filter(d => d.good); // 坏骰子的炸弹跟着预警圈一起收走
   P.vx = P.vy = P.inv = P.dash = P.dbuf = P.shake = 0;
   P.note = P.quip = null;
@@ -339,6 +363,11 @@ export const pcGranny = () => (W > H ? [PC.R * 1.16, PC.R * 0.62] : [PC.R * 0.78
 // 剪和展开：整个主循环交给它
 export function pcStep(dt: number, mv: number[]) {
   const s = pcShow();
+  // 开剪那一帧后半段武器还会再打一轮：新冒出来的特效和刚倒下的妖怪再收一次，不然会跟着时间定在纸上
+  if (s.st === 'lay' && !s.tt) {
+    pcTidy();
+    setE(E.filter(e => e.hp > 0));
+  }
   s.tt += dt;
   P.clk = (P.clk || 0) + dt; // 人物的动作接着走
   P.shake = Math.max(0, P.shake - dt * 1.3);

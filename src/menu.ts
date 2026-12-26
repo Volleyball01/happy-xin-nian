@@ -24,6 +24,8 @@ import { leftSpawn } from './leftover';
 import { cardApply, cardCopy, cardPage, cardWhat } from './card';
 import { roleNew } from './roles';
 import { svPage } from './savecode';
+import { guidePage } from './guide';
+import { tipHtml } from './advice';
 import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 
 export const dayKey = () => {
@@ -147,12 +149,13 @@ export function menu(pg = 'main') {
         ['图鉴', () => menu('dex'), 1, { i: 'papercut' }],
         ['庙会商店', () => menu('shop'), 1, { i: 'stall' }],
         ['练功房', () => labSetup(), 1, { i: 'gong' }],
+        ['攻略', () => menu('guide'), 1, { i: 'acct', more: 1 }],
         ['成就', () => menu('ach'), 1, { i: 'hbBang', more: 1 }],
         ...flagEntry(() => menu('flag')).map(a => [...a, { i: 'fctag', more: 1 }]),
         ['收拜年帖', () => menu('card'), 1, { i: 'hongbao', more: 1 }],
         ['存档备份', () => menu('save'), 1, { i: 'lock', more: 1 }],
         ['操作设置', () => menu('ctl'), 1, { i: 'wind', more: 1 }],
-        ['更新日志', () => menu('log'), 1, { i: 'acct', more: 1, s: nw ? '有新的' : '' }],
+        ['更新日志', () => menu('log'), 1, { i: 'couplet', more: 1, s: nw ? '有新的' : '' }],
         ...fullEntry(),
       ],
     });
@@ -190,11 +193,12 @@ export function menu(pg = 'main') {
       '操作设置',
       touch ? '按住画面任何地方拖动都能走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
       {
-        html: ctlHtml() + turnHtml() + qualHtml(),
+        html: ctlHtml() + turnHtml() + qualHtml() + tipHtml(),
         back: () => menu(),
         acts: [['返回', () => menu()]],
       },
     );
+  if (pg === 'guide') guidePage();
   if (pg === 'card') cardPage();
   if (pg === 'save') svPage();
   if (pg === 'dex' || pg === 'ach') {
@@ -214,7 +218,7 @@ $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn) return;
+  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.tip !== undefined) return;
   if (galClick(b) || tiClick(d)) return;
   tiMark(d);
   if (d.copy) {
