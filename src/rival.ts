@@ -107,13 +107,13 @@ type Rival = {
 function rivState(): Rival {
   if (P.rv) return P.rv;
   const r = mul((rn.ev() * 4294967296) | 0);
-  // 后两次采青排到前面，年兽来之前三次都碰得上
+  // 后两次采青排到前面，年兽来之前三次都碰得上；年货摊固定的位置不能动
   if (T < FORT[0] && Array.isArray(P.bag) && P.bag.length >= 12) {
-    const a = 6 + ((r() * 2) | 0),
-      want = [a, 8];
+    const slots = [0, 1, 3, 4, 6, 7],
+      want = [6, 7];
     for (const w of want) {
       if (P.bag[w] === 'cai') continue;
-      const k = P.bag.findIndex((q, i) => i >= 6 && q === 'cai' && !want.includes(i));
+      const k = P.bag.findIndex((q, i) => slots.includes(i) && q === 'cai' && !want.includes(i));
       if (k >= 0) [P.bag[w], P.bag[k]] = [P.bag[k], P.bag[w]];
     }
   }

@@ -73,6 +73,7 @@ import {
 import { feastGround, feastTop, feastScreen } from './feast-draw';
 import { DUR } from './data-world';
 import { mapAt, mapRow } from './map';
+import { eventMoney } from './money';
 
 // 数值都在这里
 export const HAP = {
@@ -788,7 +789,10 @@ export function happenTick(dt: number) {
 }
 
 // ---------- 灯谜连胜 ----------
-export const streakPrize = (n: number) => STREAK[Math.min(n, STREAK.length) - 1];
+export const streakPrize = (n: number): [number, number] => {
+  const [money, pend] = STREAK[Math.min(n, STREAK.length) - 1];
+  return [eventMoney(money), pend];
+};
 const streakTxt = ([money, pend]: [number, number]) => `${money} 铜钱、多选 ${pend} 次强化`;
 export function riddleWin() {
   const h = hapState(),

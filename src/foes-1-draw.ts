@@ -5,6 +5,7 @@ import { g, GOLD, circ, ell, rect, poly, line, arc, sprite, put } from './gfx';
 import { SP } from './sprites';
 import { FOES } from './foes-data';
 import { clamp } from './util';
+import { jxDraw, jxTop, jxGround } from './jinx-draw';
 
 // 骰子点数贴纸：1 到 3 是红点（坏点数），4 到 6 是绿点（好点数）
 const f1PipPos = {
@@ -110,15 +111,17 @@ export const f1DrawHooks = {
       g.globalAlpha = 1;
     }
   },
-  // 倒霉鬼有两个长相，按编号挑，三只里有一只是垂耳朵的
+  // 倒霉鬼有两个长相，按编号挑，两种各一半
   jinx(e, face) {
-    const s = e.id % 3 ? SP.jinx : SP.jinxB,
+    if (jxDraw(e, face)) return true;
+    const s = e.id % 2 ? SP.jinx : SP.jinxB,
       by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3,
       rot = e.stun > 0 ? 0.18 : calm ? 0 : Math.sin(e.t * 7) * 0.06;
     put((face < 0 && s.l) || s, e.x, e.y + by, e.z * (e.scare > 0 ? 0.92 : 1), face, rot, e.fl > 0);
     return true;
   },
   jinxGround(e) {
+    jxGround(e);
     g.globalAlpha = 0.06;
     circ(e.x, e.y, FOES.jinx.r, '#5c6470');
     g.globalAlpha = 0.24;
@@ -132,7 +135,31 @@ export const f1DrawHooks = {
     put(SP.drunk, e.x, e.y + by, e.z * (e.scare > 0 ? 0.92 : 1), face, rot, e.fl > 0);
     return true;
   },
+  sleepy(e, face) {
+    if (!e.nap) return false;
+    // 歪着睡，一呼一吸
+    const q = calm ? 0 : Math.sin(e.t * 1.7) * 0.035;
+    g.save();
+    g.translate(e.x, e.y + e.r);
+    g.scale(1 + q, 1 - q);
+    put(SP.sleepy, 0, -e.r * 0.8, e.z, face, 0.42 * face, e.fl > 0);
+    g.restore();
+    return true;
+  },
+  sleepyOver(e) {
+    if (e.hp <= 0) return;
+    if (e.nap)
+      for (let i = 0; i < (calm ? 1 : 3); i++) {
+        const q = calm ? 0.4 : (e.t * 0.35 + i / 3) % 1;
+        g.globalAlpha = Math.min(1, q * 5, (1 - q) * 2.5);
+        put(SP.f1z, e.x + 16 + Math.sin(q * 5) * 5 + q * 8, e.y - e.r - 8 - q * 30, 0.55 + q * 0.6, 1, 0);
+      }
+    else if (e.f1up && T - e.f1up < FOES.sleepy.nap.up + FOES.sleepy.nap.mad)
+      put(SP.f1bang, e.x, e.y - e.r - 20 + (calm ? 0 : Math.sin(e.t * 16) * 1.5), 0.85, 1, 0);
+    g.globalAlpha = 1;
+  },
   sleepyGround(e) {
+    if (e.nap) return;
     g.globalAlpha = calm ? 0.065 : 0.055 + 0.015 * Math.sin(T * 2);
     circ(e.x, e.y, FOES.sleepy.r, '#b48cf0');
     g.globalAlpha = 0.2;
@@ -237,6 +264,7 @@ function f1DrawDie(d) {
 export function f1DrawWorld() {
   const list = P.f1Dice;
   if (list) for (const d of list) f1DrawDie(d);
+  jxTop();
   if (P.foeFx && P.foeFx.cd > 0 && P.hp > 0) {
     const q = calm ? 0.4 : (T * 0.55) % 1;
     g.globalAlpha = calm ? 0.65 : 0.9 * (1 - q * 0.6);

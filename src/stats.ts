@@ -35,7 +35,7 @@ import { R, pick, TAU } from './util';
 import { SY } from './data-gear';
 import { CH, DF, ACH } from './data-world';
 import { sfx } from './audio';
-import { save, syncSave, shuf } from './save';
+import { save, syncSave } from './save';
 import { qualStartRun } from './quality';
 import { Q, qualNow } from './quality-ui';
 import { cpNew } from './couplet';
@@ -46,6 +46,7 @@ import { zdNew, zdOpen, zdCharge, zdRoll, zdTough } from './zodiac';
 import { PARADE } from './parade-data';
 import { POT } from './happen4-data';
 import { roleNew, rolePw, roleSpeed } from './roles';
+import { fortuneBag } from './money';
 // 这两行要放在最后：神明和新怪会引用很多模块，放前面会打乱初始化顺序
 import { foesNew, foeLuck, foeCd, foeSpeed } from './foes';
 import { godLuck, godSpeed } from './gods';
@@ -135,6 +136,9 @@ export function reset(daily?) {
     cai: 0,
     bossK: 0,
     paid: 0,
+    shopSpent: 0,
+    luxN: 0,
+    mkAt: 0,
     maxW: 1,
     lan: [],
     dbuf: 0,
@@ -148,9 +152,7 @@ export function reset(daily?) {
     gk: {},
     map: '', // 当前地图，空串是老家院子，见 map.ts
   });
-  P.bag = shuf(['cai', 'snow', 'mid', 'market', 'gamble', 'riddle'], rn.ev).concat(
-    shuf(['cai', 'market', 'riddle', 'snow', 'mid', 'cai'], rn.ev),
-  );
+  P.bag = fortuneBag(rn.ev);
   foesNew(); // 这局会来哪几种小鬼，见 foes.ts
   P.cp = cpNew(daily); // 春联，见 couplet.ts
   P.door = doorNew();
@@ -240,14 +242,15 @@ export const nearest = (x, y, m = 520) => {
     d = m * m;
   for (const e of E) {
     const k = (e.x - x) ** 2 + (e.y - y) ** 2;
-    if (k < d && e.hp > 0) {
+    if (k < d && e.hp > 0 && !e.nap) {
       d = k;
       q = e;
     }
   }
   return q;
 };
-export const onScreen = e => Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
+// 睡着的瞌睡鬼不算，免得还没走近就被武器盯上
+export const onScreen = e => !e.nap && Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
 // 提示停几秒：长句子多留一会儿
 export const noteSec = (s: string) => (s.length > 20 ? 4.5 : 2.6);
 export const note = (s, z = 26) => {

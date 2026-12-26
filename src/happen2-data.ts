@@ -1,4 +1,5 @@
-// 麻将三刻、红包怪、小毛贼、刮刮乐的数值。单独放一个不引用别人的模块，事件表在开头就能用。
+// 麻将三刻、红包怪、小毛贼、刮刮乐的数值。事件表在开头就能用。
+import { eventMoney } from './money';
 export const MJ = {
   sec: 30,
   kinds: ['zhong', 'fa', 'bai', 'tong', 'wan'],
@@ -63,8 +64,8 @@ export const SCRATCH: { n: string; tag: string; out: ScratchOut[] }[] = [
     ],
   },
 ];
-export const scratchPrize = (o: ScratchOut) =>
-  o.miss ? `谢谢惠顾，安慰奖 ${o.money} 铜钱` : (o.pend ? `多选 ${o.pend} 次强化 + ` : '') + `${o.money} 铜钱`;
+export const scratchPrize = (o: ScratchOut, money = eventMoney(o.money)) =>
+  o.miss ? `谢谢惠顾，安慰奖 ${money} 铜钱` : (o.pend ? `多选 ${o.pend} 次强化 + ` : '') + `${money} 铜钱`;
 export const scratchTxt = (i: number) =>
   SCRATCH[i].out.map(o => `${Math.round(o.p * 100)}%：${scratchPrize(o)}`).join('；');
 export const SCRATCH_MISS = [

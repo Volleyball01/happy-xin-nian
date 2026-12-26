@@ -26,6 +26,7 @@ import { zdSrc } from './zodiac';
 import { lfOn, lfSkip, lfStart } from './lantern';
 import { ksOpen } from './keepsake';
 import { cubCount, cubCard } from './cub';
+import { payTotal } from './money';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -98,8 +99,8 @@ export function pause() {
 }
 export function pay() {
   syncSave();
-  // 把本局铜钱换成压岁钱，只发新增部分
-  const all = Math.round((P.money + P.bossK * 20 + T / 12) * P.df.coin),
+  // 把本局铜钱换成压岁钱，只发新增部分；年货摊花掉的按八成也算
+  const all = payTotal(P.money, P.shopSpent || 0, P.bossK * 20 + T / 12, P.df.coin),
     n = Math.max(0, all - P.paid);
   P.paid = Math.max(P.paid, all);
   M.money += n;
@@ -155,6 +156,7 @@ export function over(win) {
     ['击退', P.kills],
     ['等级', P.lv],
     ...(lab ? [] : [['压岁钱', `+${n}，共 ${M.money | 0}`]]),
+    ...(P.shopSpent > 0 && !lab ? [['年货摊花掉', `${Math.round(P.shopSpent)}，八成也算压岁钱`]] : []),
     ...flagRow(win),
     ...cardNote(),
     ...(P.daily ? [['每日得分', score()]] : []),

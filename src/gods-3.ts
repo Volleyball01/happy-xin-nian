@@ -2,6 +2,7 @@
 import { P, E, GEM, FX, BS, W, H } from './state';
 import { R, TAU } from './util';
 import { GD } from './gods-data';
+import { eventMoney } from './money';
 import type { GodRule } from './gods';
 
 // 亮相、雨停过渡、坑的寿命等画面节奏
@@ -247,15 +248,16 @@ export const gods3 = (): Record<string, GodRule> => ({
     sec: G3_VIS.fuShow,
     start(s) {
       const h = g3Hook,
-        md = GD.fulushou;
-      P.money += md.money;
+        md = GD.fulushou,
+        gain = eventMoney(md.money);
+      P.money += gain;
       P.mhp += md.hp;
       P.hp = Math.min(P.mhp, P.hp + md.hp);
       P.gk ||= {};
       P.gk.fulushou = (P.gk.fulushou || 0) + 1;
       s.o = s.o || {};
       s.o.t = 0;
-      h.note(`福禄寿到！铜钱 +${md.money}、生命上限 +${md.hp}、好运 +${Math.round(md.luck * 100)}%`, 30);
+      h.note(`福禄寿到！铜钱 +${gain}、生命上限 +${md.hp}、好运 +${Math.round(md.luck * 100)}%`, 30);
       h.spark(P.x, P.y, 24, ['#f0b429', '#fff3da', '#c9252d'], 250);
     },
     step(s, dt) {

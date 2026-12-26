@@ -105,9 +105,10 @@ export const flagChosen = () => (flagUnlocked() && flagValid(M.flag) ? M.flag : 
 export function flagBegin(daily: boolean) {
   P.flag = daily ? '' : flagChosen();
   if (P.flag !== 'cai') return;
-  const at = [7, 4, 1, 8, 2];
+  // 年货摊的位置不能动，采青只补在其余时间点
+  const at = [7, 4, 1, 6, 3, 0];
   let n = P.bag.slice(0, FLAG_CAI_LAST).filter(k => k === 'cai').length;
-  for (const i of at) if (n < FLAG.cai && P.bag[i] !== 'cai') ((P.bag[i] = 'cai'), n++);
+  for (const i of at) if (n < FLAG.cai && P.bag[i] !== 'market' && P.bag[i] !== 'cai') ((P.bag[i] = 'cai'), n++);
 }
 
 // 结算时调用（通关、倒下、中途结算都会走到）。压岁钱每局只给一次

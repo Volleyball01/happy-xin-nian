@@ -12,6 +12,7 @@ import { mapSd, mapPut } from './map';
 import { sfx } from './audio';
 import { ITEM } from './data-world';
 import { f1DrawHooks } from './foes-1-draw';
+import { jxBorn, jxAct, jxMove, jxTick } from './jinx';
 
 const f1Six = ['coward', 'jinx', 'dice', 'drunk', 'sleepy', 'miser'];
 
@@ -123,6 +124,12 @@ function f1MiserDrop(e) {
   spark(e.x, e.y, 4, ['#f0b429', '#ffe08a'], 110);
 }
 
+function f1Wake(e) {
+  e.nap = 0;
+  e.f1up = T;
+  say('谁吵我！', e.x, e.y - 40, '#e6d4ff', 17);
+}
+
 function f1DiceDie(e) {
   const b = FOES.dice.boom,
     list = (P.f1Dice ||= []);
@@ -197,6 +204,7 @@ function f1DiceTick() {
 export function foe1Tick() {
   f1GangTick();
   f1DiceTick();
+  jxTick();
 }
 
 export const foes1 = (): Record<string, FoeRule> => ({
@@ -308,15 +316,21 @@ export const foes1 = (): Record<string, FoeRule> => ({
     over: f1DrawHooks.cowardOver,
   },
   jinx: {
+    born: jxBorn,
     act(e, dt, m) {
+      jxAct(e);
+      if (e.hp <= 0) return;
       if (P.foeFx && m <= FOES.jinx.r) P.foeFx.luck = Math.max(P.foeFx.luck || 0, FOES.jinx.luck);
     },
     move(e, dt, ux, uy, m, s): [number, number] {
+      const jm = jxMove(e);
+      if (jm) return s ? jm : [0, 0];
       const gm = f1GangMarch(e, ux, uy, m, s);
       if (gm) return gm;
       return s ? [ux * s, uy * s] : [0, 0];
     },
     die(e) {
+      e.jx = null;
       spark(e.x, e.y - e.r, 8, ['#7b8496', '#aab2bf', '#dfe4ec'], 130);
       if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
     },
@@ -368,13 +382,33 @@ export const foes1 = (): Record<string, FoeRule> => ({
   },
   sleepy: {
     act(e, dt, m) {
+      if (e.nap) {
+        if (m < FOES.sleepy.nap.wake) f1Wake(e);
+        return;
+      }
       if (P.foeFx && m <= FOES.sleepy.r) P.foeFx.cd = Math.max(P.foeFx.cd || 0, FOES.sleepy.cd);
     },
     move(e, dt, ux, uy, m, s): [number, number] {
+      if (e.nap) return [0, 0];
       const gm = f1GangMarch(e, ux, uy, m, s);
       if (gm) return gm;
-      return s ? [ux * s, uy * s] : [0, 0];
+      const n = FOES.sleepy.nap,
+        t = e.f1up ? T - e.f1up : 1e9;
+      if (!s || t < n.up) return [0, 0];
+      const v = t < n.up + n.mad ? s * n.sp : s;
+      return [ux * v, uy * v];
     },
+    hit(e) {
+      if (e.nap && e.hp > 0) f1Wake(e);
+    },
+    die(e) {
+      if (!e.f1up && !e.nap) return; // 只有睡在路边的那种带东西
+      const n = FOES.sleepy.nap;
+      for (let i = 0; i < n.coin; i++) f1Coin(e.x, e.y, 1);
+      if (Math.random() < n.gift) drop(wpick(ITEM), e.x, e.y);
+    },
+    draw: f1DrawHooks.sleepy,
+    over: f1DrawHooks.sleepyOver,
     ground: f1DrawHooks.sleepyGround,
   },
   miser: {

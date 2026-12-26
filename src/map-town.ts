@@ -7,6 +7,7 @@ import { note, say, near, spark, speed } from './stats';
 import { ac, tone, sfx } from './audio';
 import { nianBosses, nianSfx, fearAdd } from './nianfight';
 import { TWN, TOWN_GUN, TOWN_TXT } from './map-town-data';
+import { townFineMax } from './money';
 import { mapSeen, mapPut, mapGo } from './map';
 import type { MapDef } from './map';
 import { townGround, townGlow, townTop, townLights, townNoLamp, townList, townPut, townScreen } from './map-town-draw';
@@ -362,7 +363,7 @@ function townGuardLeave(g: TownGuard, why: string, s: string) {
 // 追上了：罚一点钱，火药停一会儿
 function townGuardCatch(g: TownGuard) {
   const w = P.tw,
-    pay = Math.floor(Math.min(TWN.fineMax, P.money * TWN.fine + g.notes * TWN.note, P.money));
+    pay = Math.floor(Math.min(townFineMax(), P.money * TWN.fine + g.notes * TWN.note, P.money));
   w.hush = TWN.hush;
   w.fined++;
   townFx('ticket', P.x, P.y - 40, 1.6);

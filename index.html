@@ -4083,6 +4083,11 @@ body.tigo #panel {
 .home #info li * {
   word-break: keep-all;
 }
+
+/* 豪华年货占一整行 */
+.opt.lux {
+  grid-column: 1 / -1;
+}
 /* 剪纸年味皮肤：只改样子，不改版式。颜色和尺寸集中在下面这组变量里 */
 :root {
   --sk-red: #c9252d;
@@ -6329,7 +6334,7 @@ var face = (skin = "#f7cfa8") => {
 	circ(9, 1, 2.6, "#f09a86");
 	arc(INK, 1.8, 0, 0, 3.6, .3, 2.8);
 };
-var body = (k, coat, cape, pants = "#27323a") => {
+var body$1 = (k, coat, cape, pants = "#27323a") => {
 	poly(cape, -9, 8, 9, 8, 19 + k, 29, 7, 26, 0, 30, -7, 26, -19 + k, 29);
 	line(pants, 7, -5, 22, -6 + k, 31);
 	line(pants, 7, 5, 22, 6 + k, 31);
@@ -6369,7 +6374,7 @@ var two = (fn) => [0, 1].map((f) => sprite(52, 78, () => fn(f ? 3 : -3)));
 Object.assign(SP, {
 	lion: rigPair("lion"),
 	dragon: two((k) => {
-		body(k, "#2f9e8f", "#f0b429");
+		body$1(k, "#2f9e8f", "#f0b429");
 		face();
 		g.fillStyle = "#1d7568";
 		g.beginPath();
@@ -6388,7 +6393,7 @@ Object.assign(SP, {
 		rect("#8a4b2a", 3 + k, 34, 9, 4, 1);
 		g.save();
 		g.translate(0, -8);
-		body(0, "#7d4ea3", "#e58a96", "#fff");
+		body$1(0, "#7d4ea3", "#e58a96", "#fff");
 		face();
 		rect(INK, -14, -17, 28, 5, 2);
 		poly(INK, -10, -17, -7, -28, 7, -28, 10, -17);
@@ -6397,7 +6402,7 @@ Object.assign(SP, {
 		g.restore();
 	}),
 	smith: two((k) => {
-		body(k, "#6b4a34", "#3f5560");
+		body$1(k, "#6b4a34", "#3f5560");
 		rect("#3a2a22", -8, 10, 16, 16, 3);
 		face("#e0a57a");
 		poly("#e0b45c", -22, -10, 0, -27, 22, -10);
@@ -6459,7 +6464,7 @@ var cubArt = (k, scared = false) => {
 	circ(0, 14, 1.1, INK);
 };
 var chefArt = (k) => {
-	body(k, "#fff", RED, "#3f5560");
+	body$1(k, "#fff", RED, "#3f5560");
 	rect(RED, -8, 12, 16, 15, 3);
 	circ(-4, 10, 1.4, GOLD);
 	circ(4, 10, 1.4, GOLD);
@@ -6493,7 +6498,7 @@ var chefArt = (k) => {
 };
 Object.assign(SP, {
 	dragon2: two((k) => {
-		body(k, RED, GOLD, "#7a0f18");
+		body$1(k, RED, GOLD, "#7a0f18");
 		line("#ffe08a", 2, -9, 12, 9, 12);
 		face();
 		g.fillStyle = GOLD;
@@ -7479,7 +7484,6 @@ var FOES = {
 			13,
 			2
 		],
-		w: 6,
 		back: 230,
 		flee: 142,
 		rush: {
@@ -7497,7 +7501,7 @@ var FOES = {
 	},
 	jinx: {
 		n: "倒霉鬼",
-		d: "一靠近你，好运就往下掉",
+		d: "走着走着就出事：被天上掉的东西砸倒，自己绊倒，或者脚滑铲出去，放倒一圈妖怪。铲到你会愣一下。它在旁边时，你的好运往下掉",
 		type: [
 			30,
 			52,
@@ -7505,7 +7509,6 @@ var FOES = {
 			14,
 			2
 		],
-		w: 4,
 		r: 170,
 		luck: .4,
 		gift: .28
@@ -7520,7 +7523,6 @@ var FOES = {
 			14,
 			2
 		],
-		w: 4,
 		good: .62,
 		boom: {
 			roll: .7,
@@ -7541,7 +7543,6 @@ var FOES = {
 			15,
 			2
 		],
-		w: 4.8,
 		wine: .12,
 		weave: {
 			cd: 3.4,
@@ -7552,7 +7553,7 @@ var FOES = {
 	},
 	sleepy: {
 		n: "瞌睡鬼",
-		d: "身边一圈让人犯困，武器出手变慢",
+		d: "天黑后睡在路边，走近了才醒，带着起床气追你；醒着时身边一圈让人犯困，武器出手变慢",
 		type: [
 			42,
 			40,
@@ -7560,9 +7561,16 @@ var FOES = {
 			16,
 			3
 		],
-		w: 3.6,
 		r: 190,
-		cd: .4
+		cd: .4,
+		nap: {
+			wake: 120,
+			up: .6,
+			mad: 6,
+			sp: 2.4,
+			coin: 4,
+			gift: .35
+		}
 	},
 	miser: {
 		n: "小气鬼",
@@ -7574,7 +7582,6 @@ var FOES = {
 			17,
 			3
 		],
-		w: 2.4,
 		coins: 6,
 		leak: {
 			n: 2,
@@ -7592,7 +7599,6 @@ var FOES = {
 			17,
 			3
 		],
-		w: 4,
 		bow: {
 			cd: 3.4,
 			near: 150,
@@ -7614,7 +7620,6 @@ var FOES = {
 			20,
 			2
 		],
-		w: 4,
 		split: 3,
 		stick: {
 			sec: .8,
@@ -7631,7 +7636,6 @@ var FOES = {
 			14,
 			3
 		],
-		w: 3.2,
 		toss: {
 			cd: 2.8,
 			near: 330,
@@ -7672,14 +7676,64 @@ var FOE_EXTRA = {
 		}
 	}
 };
-var FOE = {
-	pick: 4,
-	from: [
-		270,
-		270,
-		345,
-		345
+var JINX = {
+	things: [
+		"瓦片",
+		"花盆",
+		"垃圾袋",
+		"招牌",
+		"被褥"
 	],
+	first: [3, 14],
+	gap: [7, 14],
+	most: 4,
+	odds: {
+		drop: .45,
+		trip: .2
+	},
+	warn: .75,
+	trip: .35,
+	splash: 42,
+	foe: 16,
+	elite: .2,
+	slide: {
+		sec: .55,
+		v: 460,
+		r: 34,
+		stun: .6,
+		lie: .9
+	},
+	me: 2,
+	daze: .1,
+	lie: .9
+};
+var FOE = {
+	share: [
+		[180, 0],
+		[900, .5],
+		[2700, .6]
+	],
+	ghost: {
+		coward: 30,
+		jinx: 22,
+		drunk: 18,
+		jiang: 14,
+		dice: 8,
+		miser: 8
+	},
+	gao: 1.2,
+	gaoAt: 270,
+	brat: {
+		from: 60,
+		gap: [40, 60],
+		max: 2
+	},
+	nap: {
+		from: 200,
+		cell: 430,
+		odds: .5,
+		again: 90
+	},
 	flee: 95
 };
 var PARADE_Q = {
@@ -7795,6 +7849,84 @@ var wpick = (o, r = Math.random) => {
 	let s = r() * k.reduce((a, b) => a + o[b][0], 0);
 	for (const n of k) if ((s -= o[n][0]) <= 0) return n;
 	return k[0];
+};
+
+// src/money-data.ts
+var MONEY = {
+	fortMarket: [
+		2,
+		5,
+		8
+	],
+	afterWinSec: 180,
+	shopGrowSec: 240,
+	shopPrice: {
+		dumpling: 12,
+		shield: 12,
+		sharpen: 30,
+		packet: 45,
+		bowl: 9,
+		swap: 10
+	},
+	luxOptions: [
+		"weapon",
+		"pend",
+		"god",
+		"shield"
+	],
+	luxBase: 120,
+	luxStep: 180,
+	luxPickFrom: 3,
+	luxPick: 2,
+	luxShield: 3,
+	luxFullHeal: true,
+	luxPend: 1,
+	luxWeaponAll: false,
+	luxHp: .15,
+	eventTurns: 6,
+	caishen: 60,
+	fulushou: 80,
+	nofood: 30,
+	thiefCapBase: 15,
+	thiefCapMin: 12,
+	fineBase: 30,
+	fineMin: 12,
+	shopPayback: .8
+};
+
+// src/money.ts
+var moneyMinute = () => Math.floor(T / 60);
+var eventMoney = (base) => Math.max(base, Math.round(base * moneyMinute() / MONEY.eventTurns));
+var shopGrow = () => 1 + T / MONEY.shopGrowSec;
+var shopPrice = (base) => Math.round(base * shopGrow());
+var luxPrice = (n) => MONEY.luxBase + MONEY.luxStep * Math.max(0, n);
+var thiefCap = () => Math.max(MONEY.thiefCapBase, moneyMinute() * MONEY.thiefCapMin);
+var townFineMax = () => Math.max(MONEY.fineBase, moneyMinute() * MONEY.fineMin);
+var nextMarketAt = (t) => (Math.floor(t / MONEY.afterWinSec) + 1) * MONEY.afterWinSec;
+var payTotal = (money, spent, extra, coin) => Math.round((money + spent * MONEY.shopPayback + extra) * coin);
+var fortuneBag = (r) => {
+	const others = shuf([
+		"snow",
+		"mid",
+		"gamble",
+		"riddle",
+		"snow",
+		"mid",
+		"gamble",
+		"riddle"
+	], r).slice(0, 3), rest = shuf([
+		"cai",
+		"cai",
+		"cai",
+		...others
+	], r), pre = Array.from({ length: 9 }, (_, i) => MONEY.fortMarket.includes(i) ? "market" : rest.shift());
+	return pre.concat(shuf([
+		"snow",
+		"mid",
+		"gamble",
+		"riddle",
+		"cai"
+	], r).slice(0, 3));
 };
 
 // src/gods-data.ts
@@ -8021,7 +8153,9 @@ var GOD2 = {
 	},
 	fulushou: {
 		n: "福禄寿到",
-		d: `得 ${GD.fulushou.money} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}；再请还能叠加`,
+		get d() {
+			return `得 ${eventMoney(MONEY.fulushou)} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}；再请还能叠加`;
+		},
 		dur: "整局",
 		seal: "福"
 	}
@@ -8672,10 +8806,17 @@ function rivState() {
 	if (P.rv) return P.rv;
 	const r = mul(rn.ev() * 4294967296 | 0);
 	if (T < FORT[0] && Array.isArray(P.bag) && P.bag.length >= 12) {
-		const a = 6 + (r() * 2 | 0), want = [a, 8];
+		const slots = [
+			0,
+			1,
+			3,
+			4,
+			6,
+			7
+		], want = [6, 7];
 		for (const w of want) {
 			if (P.bag[w] === "cai") continue;
-			const k = P.bag.findIndex((q, i) => i >= 6 && q === "cai" && !want.includes(i));
+			const k = P.bag.findIndex((q, i) => slots.includes(i) && q === "cai" && !want.includes(i));
 			if (k >= 0) [P.bag[w], P.bag[k]] = [P.bag[k], P.bag[w]];
 		}
 	}
@@ -15256,7 +15397,7 @@ function townScreen(_cx, _cy) {
 	townEdgeMark(d.x, d.y, SP.aunt0[0], "#ff7a8a", .5);
 }
 var townGuardMan = (k, pose) => {
-	body(k, "#3f69b0", "#2c4a86", "#26375e");
+	body$1(k, "#3f69b0", "#2c4a86", "#26375e");
 	rect("#fff", -3.5, 7, 7, 6);
 	poly("#d8262b", -2.4, 7, 2.4, 7, 1.6, 17, 0, 19, -1.6, 17);
 	rect("#ffdf8a", 5, 10, 5, 3.4, 1);
@@ -15309,7 +15450,7 @@ var TOWN_HAIR = [
 	["#2fa59a", "#1f7d78"]
 ];
 var townAunt = (i, k) => {
-	body(k, COAT[i][0], COAT[i][1], "#2d3550");
+	body$1(k, COAT[i][0], COAT[i][1], "#2d3550");
 	for (const [x, y] of [
 		[-6, 11],
 		[5, 13],
@@ -15694,7 +15835,7 @@ function townGuardLeave(g, why, s) {
 	townSay(g, s, 3);
 }
 function townGuardCatch(g) {
-	const w = P.tw, pay = Math.floor(Math.min(TWN.fineMax, P.money * TWN.fine + g.notes * TWN.note, P.money));
+	const w = P.tw, pay = Math.floor(Math.min(townFineMax(), P.money * TWN.fine + g.notes * TWN.note, P.money));
 	w.hush = TWN.hush;
 	w.fined++;
 	townFx("ticket", P.x, P.y - 40, 1.6);
@@ -17014,11 +17155,12 @@ function flagBegin(daily) {
 		7,
 		4,
 		1,
-		8,
-		2
+		6,
+		3,
+		0
 	];
 	let n = P.bag.slice(0, FLAG_CAI_LAST).filter((k) => k === "cai").length;
-	for (const i of at) if (n < FLAG.cai && P.bag[i] !== "cai") P.bag[i] = "cai", n++;
+	for (const i of at) if (n < FLAG.cai && P.bag[i] !== "market" && P.bag[i] !== "cai") P.bag[i] = "cai", n++;
 }
 function flagSettle(win) {
 	const k = P.flag;
@@ -18762,7 +18904,7 @@ var SCRATCH = [
 		}]
 	}
 ];
-var scratchPrize = (o) => o.miss ? `谢谢惠顾，安慰奖 ${o.money} 铜钱` : (o.pend ? `多选 ${o.pend} 次强化 + ` : "") + `${o.money} 铜钱`;
+var scratchPrize = (o, money = eventMoney(o.money)) => o.miss ? `谢谢惠顾，安慰奖 ${money} 铜钱` : (o.pend ? `多选 ${o.pend} 次强化 + ` : "") + `${money} 铜钱`;
 var scratchTxt = (i) => SCRATCH[i].out.map((o) => `${Math.round(o.p * 100)}%：${scratchPrize(o)}`).join("；");
 var SCRATCH_MISS = [
 	"谢谢惠顾，福气先欠着",
@@ -19805,9 +19947,9 @@ function gods() {
 	]] } : {});
 }
 function shop() {
-	const f = 1 + T / 240, c = (n) => Math.round(n * f), own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < 6);
+	const own = Object.keys(P.wp), up = own.filter((k) => P.wp[k] < WP_MAX);
 	const fixW = (o) => {
-		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < 6);
+		const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
 		if (!ks.includes(o.k)) o.k = ks.length ? ks[rn.up() * ks.length | 0] : null;
 		return o.k;
 	};
@@ -19816,7 +19958,7 @@ function shop() {
 			k: "dumpling",
 			n: "热饺子一盘",
 			dur: "立即生效",
-			cost: c(12),
+			cost: shopPrice(MONEY.shopPrice.dumpling),
 			d: "生命回满",
 			go() {
 				P.hp = P.mhp;
@@ -19827,7 +19969,7 @@ function shop() {
 			k: "shield",
 			n: "门神画",
 			dur: "用掉才没",
-			cost: c(12),
+			cost: shopPrice(MONEY.shopPrice.shield),
 			d: "护盾 +3，最多 6 层",
 			go() {
 				P.sh = Math.min(6, P.sh + 3);
@@ -19837,7 +19979,7 @@ function shop() {
 			k: up[rn.up() * up.length | 0],
 			n: "磨兵器",
 			dur: "整局",
-			cost: c(20),
+			cost: shopPrice(MONEY.shopPrice.sharpen),
 			mo: 1,
 			get d() {
 				return `「${WP[this.k].n}」直接 +1 级`;
@@ -19850,7 +19992,7 @@ function shop() {
 			k: "packet",
 			n: "请神香",
 			dur: "立即生效",
-			cost: c(32),
+			cost: shopPrice(MONEY.shopPrice.packet),
 			d: "马上请一位神明",
 			go() {
 				P.q.push(gods);
@@ -19860,7 +20002,7 @@ function shop() {
 			k: "bowl",
 			n: "签筒",
 			dur: "用掉才没",
-			cost: c(9),
+			cost: shopPrice(MONEY.shopPrice.bowl),
 			d: "换一批次数 +3",
 			go() {
 				P.rr += 3;
@@ -19869,14 +20011,25 @@ function shop() {
 		{
 			k: "crowd",
 			n: "换兵器",
-			cost: c(10),
+			cost: shopPrice(MONEY.shopPrice.swap),
 			d: "拿一件武器换另一件，等级不变",
 			dur: "整局",
 			swap: 1
 		}
 	];
-	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4).concat([]);
-	let list = keep;
+	const keep = shuf(goods.filter((o) => o.k !== "shield" || endShieldOk()), rn.up).slice(0, 4);
+	const luxCost = luxPrice(P.luxN || 0);
+	const lux = {
+		k: "stall",
+		n: "豪华年货",
+		dur: "每摊一次",
+		cost: luxCost,
+		lux: 1,
+		cls: "lux",
+		d: `付了钱摆出 ${MONEY.luxPickFrom} 样，任选 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
+		go() {}
+	};
+	let list = keep.concat([lux]);
 	const show = () => {
 		list = list.filter((o) => !o.mo || fixW(o));
 		ask("年货摊", `你有 ${P.money | 0} 铜钱`, list, { acts: [[
@@ -19889,20 +20042,113 @@ function shop() {
 	for (const o of list) {
 		const go = o.go;
 		o.go = () => {
+			if (o.lux) {
+				P.shopSpent = (P.shopSpent || 0) + o.cost;
+				P.luxN = (P.luxN || 0) + 1;
+				list = list.filter((q) => q !== o);
+				openLux(o.cost, show);
+				return;
+			}
 			if (o.swap) {
 				swap(show, () => {
 					P.money -= o.cost;
+					P.shopSpent = (P.shopSpent || 0) + o.cost;
 					list = list.filter((q) => q !== o);
 					show();
 				});
 				return;
 			}
+			P.shopSpent = (P.shopSpent || 0) + o.cost;
 			list = list.filter((q) => q !== o);
 			go.call(o);
 			show();
 		};
 	}
 	show();
+}
+function openLux(cost, done) {
+	const canUp = () => Object.keys(P.wp).some((k) => P.wp[k] < WP_MAX);
+	const pool = [
+		{
+			id: "weapon",
+			get k() {
+				return Object.keys(P.wp).find((k) => P.wp[k] < WP_MAX) || "hp";
+			},
+			get n() {
+				return MONEY.luxWeaponAll ? "武器全 +1 级" : "一件武器 +1 级";
+			},
+			dur: "已付款",
+			get d() {
+				return canUp() ? MONEY.luxWeaponAll ? "每件没满级的武器各 +1 级" : "随机一件没满级的武器 +1 级" : `没武器可升了，生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
+			}
+		},
+		{
+			id: "god",
+			k: "packet",
+			n: "请一位神明",
+			dur: "已付款",
+			d: "马上请一位神明"
+		},
+		{
+			id: "pend",
+			k: "cp_twice",
+			n: `多选${MONEY.luxPend === 2 ? "两" : MONEY.luxPend}次强化`,
+			dur: "已付款",
+			d: `升级时多选 ${MONEY.luxPend} 次强化`
+		},
+		{
+			id: "shield",
+			k: "shield",
+			get n() {
+				return `护盾 +${MONEY.luxShield}${MONEY.luxFullHeal ? " 回满血" : ""}`;
+			},
+			dur: "已付款",
+			get d() {
+				return `护盾 +${MONEY.luxShield}（最多 6 层）${MONEY.luxFullHeal ? "，生命回满" : ""}`;
+			}
+		}
+	];
+	const opts = shuf(pool.filter((o) => MONEY.luxOptions.includes(o.id)), rn.up).slice(0, MONEY.luxPickFrom), chosen = [];
+	const apply = () => {
+		for (const id of chosen) {
+			if (id === "weapon") {
+				const ks = Object.keys(P.wp).filter((k) => P.wp[k] < WP_MAX);
+				if (ks.length) {
+					const list = MONEY.luxWeaponAll ? ks : [ks[rn.up() * ks.length | 0]];
+					for (const k of list) P.wp[k]++;
+					note(`${list.length} 件武器各升 1 级`, 28);
+				} else {
+					const add = P.mhp * MONEY.luxHp;
+					P.mhp += add;
+					P.hp = Math.min(P.mhp, P.hp + add);
+					note(`生命上限 +${Math.round(MONEY.luxHp * 100)}%`, 28);
+				}
+			} else if (id === "god") P.q.push(gods);
+			else if (id === "pend") P.pend += MONEY.luxPend;
+			else if (id === "shield") {
+				P.sh = Math.min(6, P.sh + MONEY.luxShield);
+				if (MONEY.luxFullHeal) P.hp = P.mhp;
+			}
+		}
+		sfx("evo");
+	};
+	const pick = (left, items) => {
+		ask("豪华年货", left === MONEY.luxPick ? `已付 ${cost} 铜钱，从这 ${items.length} 样里任选 ${MONEY.luxPick} 样` : `已付 ${cost} 铜钱，再选 ${left} 样`, items.map((o) => ({
+			...o,
+			get k() {
+				return o.k;
+			},
+			go() {
+				chosen.push(o.id);
+				if (left > 1) pick(left - 1, items.filter((q) => q !== o));
+				else {
+					apply();
+					done();
+				}
+			}
+		})));
+	};
+	pick(MONEY.luxPick, opts);
 }
 function swap(back, done) {
 	const alt = Object.keys(WP).filter((k) => !P.wp[k] && haveW(k));
@@ -19974,10 +20220,12 @@ function gamble() {
 			n: "断食守岁",
 			tag: `${DUR.nofood} 秒没有食物掉落`,
 			dur: `${DUR.nofood} 秒`,
-			d: "马上请一位神明，再得 30 铜钱",
+			get d() {
+				return `马上请一位神明，再得 ${eventMoney(MONEY.nofood)} 铜钱`;
+			},
 			go() {
 				P.nofood = T + DUR.nofood;
-				P.money += 30;
+				P.money += eventMoney(MONEY.nofood);
 				P.q.push(gods);
 			}
 		},
@@ -20326,7 +20574,7 @@ function thiefStep(h, dt) {
 	const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
 	if (q.got == null) {
 		if (m < 40) {
-			q.got = Math.max(0, Math.min(THIEF.cap, Math.floor(P.money * THIEF.rate)));
+			q.got = Math.max(0, Math.min(thiefCap(), Math.floor(P.money * THIEF.rate)));
 			P.money -= q.got;
 			q.t = 0;
 			q.hits = 0;
@@ -20383,10 +20631,10 @@ function scratchRoll(seed, n, i) {
 	return out.find((o) => (u -= o.p) < 0) ?? out[out.length - 1];
 }
 function scratchOpen(n, i) {
-	const h = hapState(), o = scratchRoll(h.seed, n, i);
-	P.money += o.money;
+	const h = hapState(), o = scratchRoll(h.seed, n, i), m = eventMoney(o.money);
+	P.money += m;
 	P.pend += o.pend || 0;
-	const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? "大奖！" : "中啦！", body = o.miss ? `安慰奖 ${o.money} 铜钱` : scratchPrize(o);
+	const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? "大奖！" : "中啦！", body = o.miss ? `安慰奖 ${m} 铜钱` : scratchPrize(o, m);
 	ask("刮刮乐", `「${SCRATCH[i].n}」这张，点卡片可以直接看结果`, [{
 		k: "packet",
 		n: "收下",
@@ -20758,7 +21006,7 @@ var PAR_ART = {
 			rect("#8a4b2a", 3 - k, 39, 9, 4, 1);
 			g.save();
 			g.translate(0, -18);
-			body(0, "#e8762c", "#2f9e8f", "#fff");
+			body$1(0, "#e8762c", "#2f9e8f", "#fff");
 			face();
 			rect(INK, -13, -17, 26, 6, 3);
 			for (const x of [
@@ -20807,7 +21055,7 @@ var PAR_ART = {
 			g.save();
 			g.translate(-6, 6);
 			g.scale(.86, .86);
-			body(k, "#e2566c", "#f0b429");
+			body$1(k, "#e2566c", "#f0b429");
 			face();
 			for (const d of [-1, 1]) {
 				circ(d * 11, -15, 6, INK);
@@ -22293,7 +22541,10 @@ function happenTick(dt) {
 		hapAuto(h);
 	}
 }
-var streakPrize = (n) => STREAK[Math.min(n, STREAK.length) - 1];
+var streakPrize = (n) => {
+	const [money, pend] = STREAK[Math.min(n, STREAK.length) - 1];
+	return [eventMoney(money), pend];
+};
 var streakTxt = ([money, pend]) => `${money} 铜钱、多选 ${pend} 次强化`;
 function riddleWin() {
 	const h = hapState(), [money, pend] = streakPrize(++h.streak);
@@ -24681,10 +24932,10 @@ var TALK = {
 	stone: ["山里来的馋猴子，一条腿蹦着走，手里抱着刚偷来的东西，挨打也不肯放。", "《荆楚岁时记》说，正月初一鸡一叫就起来，在院子里放爆竹，为的就是赶走山臊。"],
 	bomber: ["一脸不高兴的爆竹，走到你跟前就要炸，谁劝都不听。", "最早的爆竹真是竹子：把竹节扔进火里烧，“啪”一声爆开。"],
 	coward: ["胆子比米粒还小，被追急了蹲下抱头。可你要是背过身去，它马上就觉得自己又行了。"],
-	jinx: ["它也不想的。走到哪儿，哪儿就掉瓦片。"],
+	jinx: ["咦，倒霉熊不是停播了吗？它也不想的，瓦片、花盆、招牌、被子，天上掉什么它接什么。"],
 	dice: ["临走还要跟你赌最后一把。", "骰子上的一点和四点，按老规矩是涂成红色的。"],
 	drunk: ["从年夜饭桌上晃出来，怀里还抱着没喝完的那坛。"],
-	sleepy: ["守岁守到一半就不行了，走着走着能睡着，还把旁边的人一起带困。", "除夕夜一家人不睡觉，等着新年到，就叫守岁。"],
+	sleepy: ["守岁守到一半就不行了，走到哪儿睡到哪儿。你要是把它吵醒，它能追你半条街。", "除夕夜一家人不睡觉，等着新年到，就叫守岁。"],
 	miser: ["一个铜板都舍不得掉。跑起来钱袋子叮当响，比它自己还慌。"],
 	jiang: ["讲究礼数的僵尸，跳过来就是一个大礼，震得地都抖。", "拱手作揖是老式的拜年礼。"],
 	gao: ["软乎乎的，一巴掌下去变三个，个个都想粘着你。", "“年糕”听着像“年高”，吃了图个一年比一年高。"],
@@ -27716,6 +27967,282 @@ $("spd").onclick = (e) => {
 	if (e?.currentTarget?.blur) e.currentTarget.blur();
 };
 
+// src/ice.ts
+var ICE = {
+	go: 9,
+	turn: 2.6,
+	stop: 1.9,
+	fast: .3,
+	ramp: 1.4,
+	foe: 2.2,
+	foeSp: 1.15,
+	mark: 1.5
+};
+var iceOn = () => P.wx?.k === "snow";
+function iceMove(mx, my, v, dt) {
+	const now = Math.hypot(P.vx, P.vy), dot = now > 1 ? (P.vx * mx + P.vy * my) / now : 1, held = !!(mx || my);
+	P.iceRun = held && dot > .5 ? Math.min(1, (P.iceRun || 0) + dt / ICE.ramp) : Math.max(0, (P.iceRun || 0) - dt * 2);
+	const top = v * (1 + ICE.fast * P.iceRun), k = !held ? ICE.stop : dot > .3 ? ICE.go : ICE.turn, f = 1 - Math.exp(-k * dt);
+	P.vx += (mx * top - P.vx) * f;
+	P.vy += (my * top - P.vy) * f;
+	const L = P.iceTr ||= [];
+	if (now > v * .3 && (!held || dot < .75 || P.iceRun > .6)) L.push({
+		x: P.x,
+		y: P.y + 20,
+		a: Math.atan2(P.vy, P.vx),
+		t: T
+	});
+	while (L.length && (T - L[0].t > ICE.mark || L.length > 90)) L.shift();
+}
+function iceFoe(e, sx, sy, dt) {
+	const f = 1 - Math.exp(-ICE.foe * dt);
+	e.ix = (e.ix ?? sx) + (sx * ICE.foeSp - (e.ix ?? sx)) * f;
+	e.iy = (e.iy ?? sy) + (sy * ICE.foeSp - (e.iy ?? sy)) * f;
+	return [e.ix, e.iy];
+}
+function iceDraw() {
+	const L = P.iceTr;
+	if (!L?.length) return;
+	g.save();
+	g.lineCap = "round";
+	for (const [c, w, up] of [[
+		"#3f7f9c",
+		5,
+		0
+	], [
+		"#f4fdff",
+		2.5,
+		-1.5
+	]]) for (const s of [-8, 8]) for (let i = 1; i < L.length; i++) {
+		const a = L[i - 1], b = L[i], q = 1 - (T - b.t) / ICE.mark;
+		if (b.t - a.t > .1 || q <= 0) continue;
+		g.strokeStyle = c;
+		g.lineWidth = w;
+		g.globalAlpha = Math.min(.9, q * 1.4);
+		g.beginPath();
+		g.moveTo(a.x - Math.sin(a.a) * s, a.y + Math.cos(a.a) * s + up);
+		g.lineTo(b.x - Math.sin(b.a) * s, b.y + Math.cos(b.a) * s + up);
+		g.stroke();
+	}
+	g.restore();
+}
+
+// src/enemies.ts
+function shoot(x, y, a, v, d, r = 7) {
+	EB.push({
+		x,
+		y,
+		vx: Math.cos(a) * v,
+		vy: Math.sin(a) * v,
+		r,
+		d: endDmDmg(d),
+		t: 0
+	});
+}
+function bossAI(b, dt, dx, dy, m) {
+	if (b.k === "poor4") return poorAI(b, dt, dx, dy, m);
+	const rage = b.hp < b.mhp * .5, D = P.df.dmg, sc = b.scare > 0 ? MOOD.scareSp : 1;
+	b.cd -= dt;
+	if (b.st === "aim") {
+		if (b.cd <= 0) {
+			b.st = "rush";
+			b.cd = .75;
+			sfx("dash");
+		}
+		return;
+	}
+	if (b.st === "rush") {
+		b.x += Math.cos(b.a) * 620 * sc * dt;
+		b.y += Math.sin(b.a) * 620 * sc * dt;
+		if (b.cd <= 0) {
+			b.st = "walk";
+			b.cd = rage ? 1.1 : 1.8;
+		}
+		return;
+	}
+	if (b.st === "spin") {
+		b.sa += dt * 3.1;
+		if ((b.sc -= dt) <= 0) {
+			b.sc = .09;
+			for (let i = 0; i < 3; i++) shoot(b.x, b.y, b.sa + i * TAU / 3, 165, 15 * D, 9);
+		}
+		if (b.cd <= 0) {
+			b.st = "walk";
+			b.cd = 1.4;
+		}
+		return;
+	}
+	const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? .6 : 1) * sc * (P.fast || 1);
+	b.x += dx / m * s * dt;
+	b.y += dy / m * s * dt;
+	if (b.cd <= 0) {
+		b.cd = rage ? 1.7 : 2.5;
+		const k = wpick(MOVE[b.k]);
+		if (k === "rush") {
+			b.st = "aim";
+			b.a = Math.atan2(dy, dx);
+			b.cd = .8;
+		}
+		if (k === "ring") {
+			const n = (b.k === "xi" ? 10 : 16) + (rage ? 6 : 0), o = R(0, 1);
+			for (let i = 0; i < n; i++) shoot(b.x, b.y, i / n * TAU + o, 150, (b.k === "xi" ? 9 : 16) * D, 9);
+			sfx("roar");
+		}
+		if (k === "spiral") {
+			b.st = "spin";
+			b.cd = 2.4;
+			b.sa = 0;
+			b.sc = 0;
+		}
+		if (k === "stomp") for (let i = 0; i < (rage ? 7 : 4); i++) HZ.push({
+			x: P.x + (i ? R(-190, 190) : 0),
+			y: P.y + (i ? R(-190, 190) : 0),
+			r: 68,
+			t: -i * .12,
+			l: 1,
+			d: endDmDmg(b.k === "king" ? 18 : 24),
+			hand: b.k === "king"
+		});
+		if (k === "bats") for (let i = 0; i < (b.k === "xi" ? 6 : 9); i++) add("bat", b.x + R(-70, 70), b.y + R(-70, 70));
+		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
+	}
+}
+var lateSp = () => P.won || T < LATE.from ? 1 : 1 + LATE.sp * clamp((T - LATE.from) / (LATE.full - LATE.from), 0, 1);
+function enemies(dt) {
+	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp(), pr = 13 * size(), ice = iceOn();
+	foeFrame();
+	for (const e of [...E]) {
+		if (e.hp <= 0) continue;
+		e.t += dt;
+		e.fl -= dt;
+		if (e.skw > T - .1) continue;
+		const px = P.x - e.x, py = P.y - e.y, m = Math.hypot(px, py) || 1;
+		let dx = px, dy = py;
+		if (mist) {
+			dx = Math.cos(e.id * 2.4 + e.t * .4) * m;
+			dy = Math.sin(e.id * 2.4 + e.t * .4) * m;
+		}
+		if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m);
+		const fz = e.stun > 0;
+		e.stun -= dt;
+		e.root -= dt;
+		e.slow -= dt;
+		if (!e.boss && e.el > 2) {
+			if (e.stand > 0) {
+				e.stand -= dt;
+				e.wkx = e.wky = 0;
+				if (e.stand <= 0) {
+					e.stand = 0;
+					e.kbc = 0;
+				}
+			} else if (T - e.kbh <= KB_GAP) {
+				e.kbc += dt;
+				if (e.kbc >= KB_BUILD) {
+					e.stand = KB_STAND_T[Math.min(5, Math.max(0, u("kb") | 0))];
+					e.kbc = 0;
+					e.kbh = -1e9;
+					e.wkx = e.wky = 0;
+				}
+			} else e.kbc = 0;
+		}
+		if (e.boss) {
+			if (e.scare > 0) e.scare -= dt;
+			if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
+		} else {
+			let s = e.sp * wx * (e.slow > 0 ? .5 : 1) * (cake && m < 230 ? .25 : 1);
+			if (fz || e.root > 0) s = 0;
+			if (e.vx != null) {
+				if (s) {
+					const ff = (P.fast || 1) * (e.slow > 0 ? .5 : 1);
+					e.x += e.vx * dt * ff;
+					e.y += e.vy * dt * ff;
+				} else {
+					e.x += e.kx * dt;
+					e.y += e.ky * dt;
+				}
+				if (e.t > 16) e.vx = null;
+			} else {
+				if (e.k === "ghost" && !fz && !mist) {
+					e.cd -= dt;
+					if (m < 230) s = e.el > 2 ? 0 : m < 170 ? -s * .7 : 0;
+					if (e.cd <= 0 && m < 420) {
+						e.cd = 3;
+						const a = Math.atan2(dy, dx), n = e.el > 2 ? 7 : 1;
+						for (let i = 0; i < n; i++) shoot(e.x, e.y, a + (i - (n - 1) / 2) * .22, 150, (9 + T / 80) * P.df.dmg);
+					}
+				}
+				if (e.k === "bomber" && !fz) {
+					if (e.fuse) {
+						e.fuse -= dt;
+						s = 0;
+						if (e.fuse <= 0) {
+							e.hp = 0;
+							HZ.push({
+								x: e.x,
+								y: e.y,
+								r: 66,
+								t: 0,
+								l: .01,
+								d: endDmDmg(22)
+							});
+						}
+					} else if (m < 52 && !mist) {
+						e.fuse = .75;
+						HZ.push({
+							x: e.x,
+							y: e.y,
+							r: 66,
+							t: 0,
+							l: .75,
+							d: 0
+						});
+					}
+				}
+				if (e.k === "bat" && s) e.x += Math.sin(e.t * 5) * 22 * dt;
+				const rule = foeRule(e.k);
+				if (rule?.act && !fz && !(e.root > 0)) rule.act(e, dt, m);
+				let sx = dx / m * s, sy = dy / m * s;
+				if (rule?.move) [sx, sy] = rule.move(e, dt, dx / m, dy / m, m, s);
+				if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
+				e.x += (sx + e.kx + e.wkx) * dt;
+				e.y += (sy + e.ky + e.wky) * dt;
+			}
+			const f = Math.exp(-7 * dt);
+			e.kx *= f;
+			e.ky *= f;
+			e.wkx *= f;
+			e.wky *= f;
+			const c = grid.get(key(e.x, e.y));
+			if (c) for (let i = 0, n = 0; i < c.length && n < 5; i++) {
+				const o = c[i];
+				if (o === e) continue;
+				n++;
+				const ax = e.x - o.x, ay = e.y - o.y, q = ax * ax + ay * ay, rr = (e.r + o.r) * .85;
+				if (q < rr * rr && q > .01) {
+					const l = Math.sqrt(q), p = (rr - l) * 6 * dt / l * (e.el > 2 ? .1 : 1);
+					e.x += ax * p;
+					e.y += ay * p;
+				}
+			}
+			if (m > far && e.nap) {
+				if (m > far * 1.7) e.hp = 0;
+				continue;
+			}
+			if (m > far) {
+				if (e.vx != null && e.t > 5) {
+					e.hp = 0;
+					continue;
+				}
+				if (e.vx == null) [e.x, e.y] = edge();
+			}
+		}
+		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !e.jx && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1), 0, e.el > 2 ? "elite:" + e.k : e.k);
+		if (mode !== "play") return;
+	}
+	if (P.map) mapEnemies(dt);
+	setE(E.filter((e) => e.hp > 0));
+}
+
 // src/poor4-data.ts
 var POOR = {
 	hp: 48e3,
@@ -28974,66 +29501,6 @@ function lfSkip(force = false, tap = false) {
 	}
 	lfEnd();
 	return true;
-}
-
-// src/ice.ts
-var ICE = {
-	go: 9,
-	turn: 2.6,
-	stop: 1.9,
-	fast: .3,
-	ramp: 1.4,
-	foe: 2.2,
-	foeSp: 1.15,
-	mark: 1.5
-};
-var iceOn = () => P.wx?.k === "snow";
-function iceMove(mx, my, v, dt) {
-	const now = Math.hypot(P.vx, P.vy), dot = now > 1 ? (P.vx * mx + P.vy * my) / now : 1, held = !!(mx || my);
-	P.iceRun = held && dot > .5 ? Math.min(1, (P.iceRun || 0) + dt / ICE.ramp) : Math.max(0, (P.iceRun || 0) - dt * 2);
-	const top = v * (1 + ICE.fast * P.iceRun), k = !held ? ICE.stop : dot > .3 ? ICE.go : ICE.turn, f = 1 - Math.exp(-k * dt);
-	P.vx += (mx * top - P.vx) * f;
-	P.vy += (my * top - P.vy) * f;
-	const L = P.iceTr ||= [];
-	if (now > v * .3 && (!held || dot < .75 || P.iceRun > .6)) L.push({
-		x: P.x,
-		y: P.y + 20,
-		a: Math.atan2(P.vy, P.vx),
-		t: T
-	});
-	while (L.length && (T - L[0].t > ICE.mark || L.length > 90)) L.shift();
-}
-function iceFoe(e, sx, sy, dt) {
-	const f = 1 - Math.exp(-ICE.foe * dt);
-	e.ix = (e.ix ?? sx) + (sx * ICE.foeSp - (e.ix ?? sx)) * f;
-	e.iy = (e.iy ?? sy) + (sy * ICE.foeSp - (e.iy ?? sy)) * f;
-	return [e.ix, e.iy];
-}
-function iceDraw() {
-	const L = P.iceTr;
-	if (!L?.length) return;
-	g.save();
-	g.lineCap = "round";
-	for (const [c, w, up] of [[
-		"#3f7f9c",
-		5,
-		0
-	], [
-		"#f4fdff",
-		2.5,
-		-1.5
-	]]) for (const s of [-8, 8]) for (let i = 1; i < L.length; i++) {
-		const a = L[i - 1], b = L[i], q = 1 - (T - b.t) / ICE.mark;
-		if (b.t - a.t > .1 || q <= 0) continue;
-		g.strokeStyle = c;
-		g.lineWidth = w;
-		g.globalAlpha = Math.min(.9, q * 1.4);
-		g.beginPath();
-		g.moveTo(a.x - Math.sin(a.a) * s, a.y + Math.cos(a.a) * s + up);
-		g.lineTo(b.x - Math.sin(b.a) * s, b.y + Math.cos(b.a) * s + up);
-		g.stroke();
-	}
-	g.restore();
 }
 
 // src/loot.ts
@@ -31700,6 +32167,7 @@ function labSeek(toT) {
 	if (f < FORT.length) P.fo = f;
 	else if (P.won) P.fo = Math.max(FORT.length, FORT.length - 1 + Math.ceil((t - wonAt) / 55));
 	else P.fo = FORT.length;
+	P.mkAt = P.won ? nextMarketAt(t) : 0;
 	P.spawn = .32;
 }
 function labExit() {
@@ -35280,7 +35748,7 @@ var smithTree = () => {
 };
 var smithArt = (k) => {
 	smithTree();
-	body(k, "#8f2a1c", "#5a1a16", "#2a1c1a");
+	body$1(k, "#8f2a1c", "#5a1a16", "#2a1c1a");
 	rect("#2b1a18", -9, 9, 18, 19, 3);
 	for (let i = 0; i < 10; i++) {
 		const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 4.8 : 7.2, x = Math.cos(a) * r, y = 19 + Math.sin(a) * r;
@@ -37173,7 +37641,7 @@ function pause() {
 }
 function pay() {
 	syncSave();
-	const all = Math.round((P.money + P.bossK * 20 + T / 12) * P.df.coin), n = Math.max(0, all - P.paid);
+	const all = payTotal(P.money, P.shopSpent || 0, P.bossK * 20 + T / 12, P.df.coin), n = Math.max(0, all - P.paid);
 	P.paid = Math.max(P.paid, all);
 	M.money += n;
 	save();
@@ -37234,6 +37702,7 @@ function over(win) {
 		["击退", P.kills],
 		["等级", P.lv],
 		...lab ? [] : [["压岁钱", `+${n}，共 ${M.money | 0}`]],
+		...P.shopSpent > 0 && !lab ? [["年货摊花掉", `${Math.round(P.shopSpent)}，八成也算压岁钱`]] : [],
 		...flagRow(win),
 		...cardNote(),
 		...P.daily ? [["每日得分", score()]] : [],
@@ -39187,15 +39656,15 @@ var gods3 = () => ({
 	fulushou: {
 		sec: G3_VIS.fuShow,
 		start(s) {
-			const h = g3Hook, md = GD.fulushou;
-			P.money += md.money;
+			const h = g3Hook, md = GD.fulushou, gain = eventMoney(md.money);
+			P.money += gain;
 			P.mhp += md.hp;
 			P.hp = Math.min(P.mhp, P.hp + md.hp);
 			P.gk ||= {};
 			P.gk.fulushou = (P.gk.fulushou || 0) + 1;
 			s.o = s.o || {};
 			s.o.t = 0;
-			h.note(`福禄寿到！铜钱 +${md.money}、生命上限 +${md.hp}、好运 +${Math.round(md.luck * 100)}%`, 30);
+			h.note(`福禄寿到！铜钱 +${gain}、生命上限 +${md.hp}、好运 +${Math.round(md.luck * 100)}%`, 30);
 			h.spark(P.x, P.y, 24, [
 				"#f0b429",
 				"#fff3da",
@@ -39746,216 +40215,862 @@ function endlessTick(dt, spawnBoss) {
 	}
 }
 
-// src/enemies.ts
-function shoot(x, y, a, v, d, r = 7) {
-	EB.push({
-		x,
-		y,
-		vx: Math.cos(a) * v,
-		vy: Math.sin(a) * v,
-		r,
-		d: endDmDmg(d),
-		t: 0
+// src/jinx-draw.ts
+SP.jxThing = [
+	sprite(38, 26, () => {
+		poly("#4d5b6b", -16, 7, -13, -7, 13, -7, 16, 7);
+		ell(0, 7, 16, 5, "#3a4654");
+		ell(0, -7, 13, 4, "#75879a");
+		for (const x of [
+			-8,
+			0,
+			8
+		]) line("#3a4654", 2, x * .85, -4, x, 6);
+	}),
+	sprite(38, 48, () => {
+		poly("#c4633a", -12, 2, 12, 2, 8, 20, -8, 20);
+		rect("#dd7f4e", -14, -3, 28, 8, 2.5);
+		line("#e9a273", 2, -7, 9, -5.5, 16);
+		line("#2f8a55", 3, 0, -3, 0, -12);
+		ell(-7, -7, 6.5, 3.4, "#3fae6b", .5);
+		ell(7, -7, 6.5, 3.4, "#3fae6b", -.5);
+		for (let i = 0; i < 5; i++) circ(Math.cos(i * 1.257) * 5, -15 + Math.sin(i * 1.257) * 5, 3.8, "#ff8fb0");
+		circ(0, -15, 3, "#ffd24a");
+	}),
+	sprite(42, 42, () => {
+		ell(0, 5, 17, 14, "#3c4152");
+		poly("#3c4152", -7, -6, 7, -6, 4, -11, 10, -17, 0, -14, -10, -17, -4, -11);
+		line("#e2b23c", 3, -5, -9, 5, -9);
+		arc("#6b7390", 2.6, -3, 4, 10, 3.4, 4.6);
+		poly("#e9e2cf", 9, -2, 18, -8, 15, 3);
+		line("#b9523a", 1.8, 12, -2.5, 15.5, -4.5);
+	}),
+	sprite(58, 34, () => {
+		line("#6a4326", 2.6, -17, -15, -17, -9);
+		line("#6a4326", 2.6, 17, -15, 17, -9);
+		rect("#8e1820", -26, -11, 52, 25, 4);
+		rect("#ffdf6e", -23, -8, 46, 19, 3);
+		g.font = "900 14px \"Microsoft YaHei\", \"PingFang SC\", sans-serif";
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillStyle = "#c9252d";
+		g.fillText("大甩卖", 0, 2);
+	}),
+	sprite(56, 38, () => {
+		rect("#d8455a", -25, -12, 50, 27, 9);
+		rect("#ffe9d2", -25, -14, 50, 10, 5);
+		for (const [x, y] of [
+			[-14, 5],
+			[1, 8],
+			[15, 3]
+		]) {
+			for (let i = 0; i < 5; i++) circ(x + Math.cos(i * 1.257) * 3, y + Math.sin(i * 1.257) * 3, 2.3, "#ffc2cb");
+			circ(x, y, 1.9, "#ffd24a");
+		}
+		arc("#a82c42", 1.8, 0, 28, 24, 4.1, 5.3);
+	})
+];
+var body = (id) => id % 2 ? SP.jinx : SP.jinxB;
+var flip = (s, face) => face < 0 && s.l || s;
+var stars = (x, y, t) => {
+	for (let i = 0; i < 3; i++) {
+		const a = (calm ? 0 : t * 5) + i * 2.1, px = x + Math.cos(a) * 15, py = y + Math.sin(a) * 5;
+		poly("#ffe468", px - 4, py, px, py - 1.4, px + 4, py, px, py + 1.4);
+		poly("#ffe468", px, py - 4, px + 1.4, py, px, py + 4, px - 1.4, py);
+	}
+};
+function jxDraw(e, face) {
+	const q = e.jx;
+	if (!q) return false;
+	const t = T - q.t0, s = body(e.id);
+	if (q.k === "drop") {
+		put(flip(s, face), e.x + (calm ? 0 : Math.sin(t * 50) * 1.2), e.y, e.z, face, -.1 * face, e.fl > 0);
+		return true;
+	}
+	const side = q.k === "slide" ? Math.cos(q.a) >= 0 ? 1 : -1 : face, u = clamp(t / (q.k === "slide" ? .12 : JINX.trip), 0, 1);
+	if (q.k === "slide" && t < JINX.slide.sec) for (let i = 1; i < 4; i++) {
+		g.globalAlpha = .4 - i * .1;
+		ell(e.x - Math.cos(q.a) * i * 17, e.y + e.r - Math.sin(q.a) * i * 17, 11 - i * 2, 5 - i, "#e8ddc8");
+	}
+	g.globalAlpha = 1;
+	put(flip(s, side), e.x, e.y + e.r * .4 * u, e.z, side, (q.k === "slide" ? -1.25 : 1.4) * side * u, e.fl > 0);
+	if (q.k === "slide" && t >= JINX.slide.sec) stars(e.x, e.y - e.r - 4, t);
+	return true;
+}
+function jxGround(e) {
+	if (e.jx?.k !== "drop") return;
+	const u = clamp((T - e.jx.t0) / JINX.warn, 0, 1);
+	g.globalAlpha = .2 + .25 * u;
+	ell(e.x, e.y + e.r + 3, 14 + 18 * u, 6 + 6 * u, "#10201c");
+	g.globalAlpha = 1;
+}
+function jxTop() {
+	const st = P.jx;
+	if (!st) return;
+	for (const e of st.busy) {
+		const q = e.jx;
+		if (!q || q.k !== "drop" || e.hp <= 0) continue;
+		const u = clamp((T - q.t0) / JINX.warn, 0, 1);
+		g.globalAlpha = Math.min(1, u * 6);
+		put(SP.jxThing[q.i], e.x, e.y - e.r - 6 - 170 * (1 - u * u), 1, 1, calm ? 0 : (1 - u) * 1.6);
+		g.globalAlpha = 1;
+	}
+	for (const f of st.fall) {
+		const t = T - f.t0, fade = clamp((JINX.lie - t) / .35, 0, 1), s = body(f.id);
+		g.globalAlpha = fade;
+		if (f.trip) put(flip(s, f.face), f.x, f.y + 6, f.z, f.face, 1.4 * f.face);
+		else {
+			g.save();
+			g.translate(f.x, f.y + 14);
+			g.scale(1.25, .42);
+			put(flip(s, f.face), 0, -10, f.z, f.face);
+			g.restore();
+			put(SP.jxThing[f.i], f.x, f.y - 2 - (calm ? 0 : Math.abs(Math.sin(t * 11)) * 12 * Math.max(0, 1 - t * 3)), 1, 1, .12);
+		}
+		stars(f.x, f.y - 24, t);
+		g.globalAlpha = 1;
+	}
+}
+
+// src/foes-1-draw.ts
+var f1PipPos = {
+	1: [[0, 0]],
+	2: [[-5, -5], [5, 5]],
+	3: [
+		[-5, -5],
+		[0, 0],
+		[5, 5]
+	],
+	4: [
+		[-5, -5],
+		[5, -5],
+		[-5, 5],
+		[5, 5]
+	],
+	5: [
+		[-5, -5],
+		[5, -5],
+		[0, 0],
+		[-5, 5],
+		[5, 5]
+	],
+	6: [
+		[-5, -6],
+		[5, -6],
+		[-5, 0],
+		[5, 0],
+		[-5, 6],
+		[5, 6]
+	]
+};
+var f1DieArt = (n) => {
+	const good = n > 3, edge = good ? "#8a5a10" : "#5c0f14";
+	rect(edge, -14, -14, 28, 28, 7.5);
+	rect(good ? "#e0a422" : "#8e1820", -12.4, -12.4, 24.8, 24.8, 6);
+	rect(good ? "#fff6da" : "#e23a3a", -12.4, -12.4, 24.8, 21.6, 6);
+	line(good ? "#ffffff" : "#ff8a80", 1.6, -8.4, -10, 4, -10);
+	const big = n === 1 ? 5.6 : n > 4 ? 2.7 : 3.2;
+	for (const [x, y] of f1PipPos[n]) {
+		const py = y * .95 - 1.6;
+		circ(x * 1.08, py + .7, big, good ? "#14603a" : "#8e1820");
+		circ(x * 1.08, py, big * .86, good ? "#24a45c" : "#fff8ee");
+	}
+};
+SP.f1die = [
+	1,
+	2,
+	3,
+	4,
+	5,
+	6
+].map((n) => sprite(30, 30, () => f1DieArt(n), 2));
+SP.f1z = sprite(18, 18, () => {
+	for (const [c, w] of [["#5a3a9a", 6], ["#e6d6ff", 2.8]]) line(c, w, -5, -5.4, 5, -5.4, -5, 5.4, 5.4, 5.4);
+});
+SP.f1bang = sprite(14, 22, () => {
+	poly("#d8262e", -4.8, -8, 4.8, -8, 2, 4, -2, 4);
+	circ(0, -7.4, 4.8, "#d8262e");
+	circ(0, 8.6, 3.4, "#d8262e");
+	line("#ffb0a8", 1.6, -1.8, -8.4, -.9, -1);
+});
+SP.f1drop = sprite(12, 16, () => {
+	circ(0, 2.4, 4.6, "#63b6f2");
+	poly("#63b6f2", -4.2, .4, 0, -7.6, 4.2, .4);
+	circ(-1.5, 1.4, 1.4, "#fff");
+});
+var f1DrawHooks = {
+	coward(e, face) {
+		const st = e.f1st, by = calm || st === "cower" ? st === "cower" ? 5 : 0 : -Math.abs(Math.sin(e.t * 7)) * 3;
+		const k = e.z * (e.scare > 0 ? .92 : 1), sp = st === "cower" ? SP.cowardCower : st === "brave" || st === "rush" ? SP.cowardBrave : SP.coward;
+		let x = e.x, y = e.y + by, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
+		if (st === "tremble") {
+			x += calm ? 0 : Math.sin(e.t * 55) * 1.8;
+			rot += calm ? 0 : Math.sin(e.t * 48) * .12;
+		}
+		if (st === "brave") rot += calm ? 0 : Math.sin(e.t * 40) * .08;
+		if (!e.boss && e.el > 2 && e.stand > 0) y += 5;
+		put(sp, x, y, k, face, rot, e.fl > 0);
+		return true;
+	},
+	cowardOver(e) {
+		if (e.f1st === "brave" && e.hp > 0) {
+			const q = calm ? 0 : Math.sin(e.t * 18) * 2;
+			put(SP.f1bang, e.x, e.y - e.r - 18 + q, 1, 1, 0);
+		}
+		if (e.f1st === "tremble" && e.hp > 0) {
+			const n = calm ? 2 : 3;
+			for (let i = 0; i < n; i++) {
+				const q = calm ? .5 : (e.t * 2.4 + i * .33) % 1;
+				g.globalAlpha = calm ? .6 : .85 * (1 - q);
+				put(SP.f1drop, e.x + (i ? 9 : -10) + (calm ? 0 : q * 4), e.y - e.r - 6 - q * 16, .8, 1, 0);
+			}
+			g.globalAlpha = 1;
+		}
+	},
+	jinx(e, face) {
+		if (jxDraw(e, face)) return true;
+		const s = e.id % 2 ? SP.jinx : SP.jinxB, by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
+		put(face < 0 && s.l || s, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
+		return true;
+	},
+	jinxGround(e) {
+		jxGround(e);
+		g.globalAlpha = .06;
+		circ(e.x, e.y, FOES.jinx.r, "#5c6470");
+		g.globalAlpha = .24;
+		arc("#7b8494", 2.6, e.x, e.y, FOES.jinx.r, 0, Math.PI * 2);
+		g.globalAlpha = 1;
+	},
+	drunk(e, face) {
+		const by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, lean = e.f1dash > 0 ? Math.cos(e.f1da) >= 0 ? .25 : -.25 : 0, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 4.5 + (e.f1ph || 0)) * .16 + lean;
+		put(SP.drunk, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
+		return true;
+	},
+	sleepy(e, face) {
+		if (!e.nap) return false;
+		const q = calm ? 0 : Math.sin(e.t * 1.7) * .035;
+		g.save();
+		g.translate(e.x, e.y + e.r);
+		g.scale(1 + q, 1 - q);
+		put(SP.sleepy, 0, -e.r * .8, e.z, face, .42 * face, e.fl > 0);
+		g.restore();
+		return true;
+	},
+	sleepyOver(e) {
+		if (e.hp <= 0) return;
+		if (e.nap) for (let i = 0; i < (calm ? 1 : 3); i++) {
+			const q = calm ? .4 : (e.t * .35 + i / 3) % 1;
+			g.globalAlpha = Math.min(1, q * 5, (1 - q) * 2.5);
+			put(SP.f1z, e.x + 16 + Math.sin(q * 5) * 5 + q * 8, e.y - e.r - 8 - q * 30, .55 + q * .6, 1, 0);
+		}
+		else if (e.f1up && T - e.f1up < FOES.sleepy.nap.up + FOES.sleepy.nap.mad) put(SP.f1bang, e.x, e.y - e.r - 20 + (calm ? 0 : Math.sin(e.t * 16) * 1.5), .85, 1, 0);
+		g.globalAlpha = 1;
+	},
+	sleepyGround(e) {
+		if (e.nap) return;
+		g.globalAlpha = calm ? .065 : .055 + .015 * Math.sin(T * 2);
+		circ(e.x, e.y, FOES.sleepy.r, "#b48cf0");
+		g.globalAlpha = .2;
+		arc("#b48cf0", 2.6, e.x, e.y, FOES.sleepy.r, 0, Math.PI * 2);
+		g.globalAlpha = 1;
+	},
+	miser(e, face) {
+		const run = e.hp < e.mhp * FOES.miser.run, by = calm ? 0 : -Math.abs(Math.sin(e.t * (run ? 12 : 7))) * (run ? 5 : 3), rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * (run ? 11 : 7)) * (run ? .14 : .06), f = run ? -face : face, sp = run ? SP.miserRun : SP.miser;
+		put(f < 0 && sp.l || sp, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), f, rot, e.fl > 0);
+		return true;
+	}
+};
+function f1DrawDie(d) {
+	const b = FOES.dice.boom, age = T - d.t0;
+	if (!d.done) {
+		const u = clamp(age / d.roll, 0, 1), left = (1 - u) * (1 - u), hop = calm ? 0 : Math.abs(Math.sin(u * Math.PI * 3)) * 22 * (1 - u), x = d.x - d.dx * d.dist * left, y = d.y - d.dy * d.dist * left, face = u > .82 ? d.pips : 1 + (Math.floor(age * 14) + d.pips) % 6;
+		g.globalAlpha = .3;
+		ell(x, y + 12, 13 - hop * .2, 5 - hop * .08, "#10201c");
+		g.globalAlpha = 1;
+		put(SP.f1die[face - 1], x, y - hop, 1, 1, calm ? 0 : d.tilt + left * d.spin);
+		return;
+	}
+	const since = T - d.warnT;
+	if (d.good) {
+		const u = clamp(since / .35, 0, 1), pop = calm ? 1 : 1 + Math.sin(u * Math.PI) * .4;
+		g.globalAlpha = .45 * (1 - u);
+		circ(d.x, d.y, 16 + u * 26, "#8cf0a8");
+		g.globalAlpha = 1 - u;
+		arc("#fff2a0", 3.4, d.x, d.y, 15 + u * 26, 0, Math.PI * 2);
+		for (let i = 0; i < 6; i++) {
+			const a = i / 6 * Math.PI * 2 + .4, r = 20 + u * 24, x = d.x + Math.cos(a) * r, y = d.y + Math.sin(a) * r;
+			poly("#ffe468", x - 5, y, x, y - 1.6, x + 5, y, x, y + 1.6);
+			poly("#ffe468", x, y - 5, x + 1.6, y, x, y + 5, x - 1.6, y);
+		}
+		g.globalAlpha = 1 - u * u;
+		put(SP.f1die[d.pips - 1], d.x, d.y - u * 10, 1.15 * pop);
+		g.globalAlpha = 1;
+		return;
+	}
+	const u = clamp(since / b.warn, 0, 1), flash = !calm && Math.sin(since * (14 + u * 30)) > 0;
+	g.globalAlpha = .1;
+	circ(d.x, d.y, b.r, "#ff2a1e");
+	g.globalAlpha = .16;
+	circ(d.x, d.y, b.r * u, "#ff2a1e");
+	g.globalAlpha = .9;
+	arc(flash ? "#ffe468" : "#e8262a", 3, d.x, d.y, b.r, 0, Math.PI * 2);
+	g.globalAlpha = 1;
+	const x = d.x + (calm ? 0 : Math.sin(since * 60) * 2.6 * u), k = 1.15 + (calm ? 0 : u * .25);
+	if (flash) circ(x, d.y, 21 * k, "#ffe46888");
+	put(SP.f1die[d.pips - 1], x, d.y, k);
+	line("#3a1416", 2.4, x + 7 * k, d.y - 12 * k, x + 14 * k, d.y - 19 * k, x + 18 * k, d.y - 17 * k);
+	const sx = x + 18 * k, sy = d.y - 17 * k, q = calm ? 1 : .8 + .4 * Math.abs(Math.sin(since * 23));
+	poly("#ff8a22", sx - 7 * q, sy, sx - 1.5, sy - 1.5, sx, sy - 7 * q, sx + 1.5, sy - 1.5, sx + 7 * q, sy, sx + 1.5, sy + 1.5, sx, sy + 7 * q, sx - 1.5, sy + 1.5);
+	circ(sx, sy, 2.4, "#fff6c4");
+	put(SP.f1bang, x - 3, d.y - 34 - (calm ? 0 : Math.abs(Math.sin(since * 9)) * 4), 1);
+}
+function f1DrawWorld() {
+	const list = P.f1Dice;
+	if (list) for (const d of list) f1DrawDie(d);
+	jxTop();
+	if (P.foeFx && P.foeFx.cd > 0 && P.hp > 0) {
+		const q = calm ? .4 : T * .55 % 1;
+		g.globalAlpha = calm ? .65 : .9 * (1 - q * .6);
+		put(SP.f1z, P.x + 18 + (calm ? 0 : q * 8), P.y - 44 - (calm ? 0 : q * 12), .62, 1, calm ? 0 : Math.sin(T * 3) * .12);
+		g.globalAlpha = 1;
+	}
+}
+
+// src/jinx.ts
+var jxSt = () => P.jx ||= {
+	busy: [],
+	fall: []
+};
+var jxBorn = (e) => e.jxAt = T + R(...JINX.first);
+var end = (e) => {
+	e.jx = null;
+	e.jxAt = T + R(...JINX.gap);
+};
+function jxDown(e, i, trip) {
+	if (e.el > 2) {
+		hurt(e, e.mhp * JINX.elite, "item");
+		e.stun = Math.max(e.stun, 1);
+		end(e);
+		return;
+	}
+	jxSt().fall.push({
+		x: e.x,
+		y: e.y,
+		i,
+		t0: T,
+		id: e.id,
+		z: e.z,
+		face: e.x < P.x ? 1 : -1,
+		trip
+	});
+	e.hp = 0;
+	die(e);
+}
+function jxAct(e) {
+	const s = jxSt(), q = e.jx;
+	if (!q) {
+		if (T < e.jxAt || e.f1g || !onScreen(e)) return;
+		s.busy = s.busy.filter((o) => o.jx && o.hp > 0);
+		if (s.busy.length >= JINX.most) {
+			e.jxAt = T + R(1, 3);
+			return;
+		}
+		const r = Math.random(), k = r < JINX.odds.drop ? "drop" : r < JINX.odds.drop + JINX.odds.trip ? "trip" : "slide";
+		e.jx = {
+			k,
+			t0: T,
+			i: Math.floor(Math.random() * JINX.things.length),
+			hit: [],
+			a: 0
+		};
+		s.busy.push(e);
+		say(k === "drop" ? "欸？" : "欸——", e.x, e.y - e.r - 26, "#dfe4ec", 18);
+		if (k === "slide") e.jx.a = Math.random() < .6 ? Math.atan2(P.y - e.y, P.x - e.x) + R(-.5, .5) : R(0, TAU);
+		return;
+	}
+	const t = T - q.t0;
+	if (q.k === "drop") {
+		if (t < JINX.warn) return;
+		sfx("pop");
+		spark(e.x, e.y, 8, [
+			"#b8bfcc",
+			"#e8ddc8",
+			"#8a5a3a"
+		], 170);
+		near(e.x, e.y, JINX.splash, (o) => {
+			if (o !== e && !o.boss) hurt(o, JINX.foe * (1 + T / 120), "item", (o.x - e.x) * 3, (o.y - e.y) * 3);
+		});
+		jxDown(e, q.i, 0);
+	} else if (q.k === "trip") {
+		if (t >= JINX.trip) jxDown(e, -1, 1);
+	} else if (t < JINX.slide.sec) {
+		near(e.x, e.y, JINX.slide.r, (o) => {
+			if (o === e || o.boss || o.nap || q.hit.includes(o.id)) return;
+			q.hit.push(o.id);
+			const a = Math.atan2(o.y - e.y, o.x - e.x);
+			hurt(o, JINX.foe * (1 + T / 120), "item", Math.cos(a) * 260, Math.sin(a) * 260);
+			if (!(o.el > 2)) o.stun = Math.max(o.stun, JINX.slide.stun);
+		});
+		if (!q.me && Math.hypot(P.x - e.x, P.y - e.y) < e.r + 14 * size() && !(P.inv > 0 || P.dash > 0)) {
+			q.me = 1;
+			ouch(JINX.me * P.df.dmg, 0, "jinx");
+			P.jxDaze = T + JINX.daze;
+		}
+	} else if (t > JINX.slide.sec + JINX.slide.lie) end(e);
+}
+function jxMove(e) {
+	const q = e.jx;
+	if (!q) return null;
+	const t = T - q.t0;
+	if (q.k !== "slide" || t >= JINX.slide.sec) return [0, 0];
+	const v = JINX.slide.v * (1 - .6 * t / JINX.slide.sec), x = Math.cos(q.a) * v, y = Math.sin(q.a) * v;
+	if (P.map && mapSd(e.x + x * .06, e.y + e.r * .75 + y * .06) < 12) return [0, 0];
+	return [x, y];
+}
+var jxTick = () => {
+	const s = jxSt();
+	if (s.fall.length) s.fall = s.fall.filter((q) => T - q.t0 < JINX.lie);
+};
+var jxSlow = () => T < (P.jxDaze || 0) ? 0 : 1;
+
+// src/foes-1.ts
+var f1Six = [
+	"coward",
+	"jinx",
+	"dice",
+	"drunk",
+	"sleepy",
+	"miser"
+];
+function f1Safe(e, rx, ry) {
+	const m = Math.hypot(rx, ry);
+	if (!P.map || !m) return [rx, ry];
+	rx /= m;
+	ry /= m;
+	const foot = e.r * .75, ok = (x, y) => mapSd(x, y) >= 12;
+	if (ok(e.x + rx * 26, e.y + foot + ry * 26)) return [rx, ry];
+	const a0 = Math.atan2(ry, rx);
+	for (const d of [
+		.5,
+		-.5,
+		1,
+		-1,
+		1.5,
+		-1.5,
+		2.1,
+		-2.1,
+		2.7,
+		-2.7
+	]) {
+		const a = a0 + d, x = Math.cos(a), y = Math.sin(a);
+		if (ok(e.x + x * 26, e.y + foot + y * 26) && ok(e.x + x * 12, e.y + foot + y * 12)) return [x, y];
+	}
+	let bx = rx, by = ry, bq = -1e9;
+	for (let i = 0; i < 8; i++) {
+		const a = i / 8 * TAU, x = Math.cos(a), y = Math.sin(a), q = mapSd(e.x + x * 26, e.y + foot + y * 26);
+		if (q > bq) {
+			bq = q;
+			bx = x;
+			by = y;
+		}
+	}
+	return [bx, by];
+}
+function f1GangMarch(e, ux, uy, m, s) {
+	const g = e.f1g;
+	if (!g) return null;
+	if (!s) return [0, 0];
+	if (m < 220 || T - g.t0 > 13) {
+		e.f1g = null;
+		return null;
+	}
+	const [rx, ry] = f1Safe(e, g.dx, g.dy), v = s * (g.v / e.sp);
+	return [rx * v, ry * v];
+}
+function f1SpawnWave(g, idx) {
+	const dir = g.a, q = Math.hypot(W, H) / 2 + 60, cx = P.x + Math.cos(dir) * q, cy = P.y + Math.sin(dir) * q, px = -Math.sin(dir), py = Math.cos(dir), k = g.types[idx], n = g.counts[idx], gap = FOES[k].type[3] * 2 + 2, es = [];
+	for (let i = 0; i < n; i++) {
+		const o = i - (n - 1) / 2;
+		let x = cx + px * o * gap, y = cy + py * o * gap + (i % 2 ? 2 : -2);
+		if (P.map) [x, y] = mapPut(x, y, 18);
+		es.push(add(k, x, y));
+	}
+	const v = es.reduce((a, e) => a + e.sp, 0) / es.length;
+	for (const e of es) e.f1g = {
+		t0: T,
+		dx: -Math.cos(dir),
+		dy: -Math.sin(dir),
+		v
+	};
+}
+function f1GangTick() {
+	const g = P.gang;
+	if (!g) return;
+	if (mode !== "play" || P.winT > 0) {
+		P.gang = null;
+		return;
+	}
+	for (const b of BS) if (!g.seen.includes(b.id)) {
+		P.gang = null;
+		return;
+	}
+	let guard = 0;
+	while (g.i < g.types.length && T - g.t0 >= g.i * g.gap && guard++ < 4) {
+		f1SpawnWave(g, g.i);
+		g.i++;
+	}
+	if (g.i >= g.types.length) P.gang = null;
+}
+function f1Coin(x, y, v) {
+	if (GEM.length > 240) {
+		const q = GEM.find((o) => o.k === "coin");
+		if (q) {
+			q.v += v;
+			return;
+		}
+	}
+	GEM.push({
+		k: "coin",
+		v,
+		x: x + R(-7, 7),
+		y: y + R(-7, 7)
 	});
 }
-function bossAI(b, dt, dx, dy, m) {
-	if (b.k === "poor4") return poorAI(b, dt, dx, dy, m);
-	const rage = b.hp < b.mhp * .5, D = P.df.dmg, sc = b.scare > 0 ? MOOD.scareSp : 1;
-	b.cd -= dt;
-	if (b.st === "aim") {
-		if (b.cd <= 0) {
-			b.st = "rush";
-			b.cd = .75;
-			sfx("dash");
+function f1MiserDrop(e) {
+	const lk = FOES.miser.leak;
+	for (let i = 0; i < lk.n; i++) f1Coin(e.x, e.y, lk.v);
+	spark(e.x, e.y, 4, ["#f0b429", "#ffe08a"], 110);
+}
+function f1Wake(e) {
+	e.nap = 0;
+	e.f1up = T;
+	say("谁吵我！", e.x, e.y - 40, "#e6d4ff", 17);
+}
+function f1DiceDie(e) {
+	const b = FOES.dice.boom, list = P.f1Dice ||= [];
+	if (list.length >= b.cap) return;
+	const good = Math.random() < FOES.dice.good, pips = good ? 4 + (Math.random() * 3 | 0) : 1 + (Math.random() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
+	list.push({
+		x: e.x,
+		y: e.y,
+		x0: e.x,
+		y0: e.y,
+		dx: Math.cos(a),
+		dy: Math.sin(a),
+		dist: R(18, 34),
+		pips,
+		good,
+		t0: T,
+		roll: b.roll,
+		spin: R(7, 11),
+		tilt: R(-.35, .35),
+		done: 0,
+		warnT: 0
+	});
+	sfx("pop");
+}
+function f1DiceGood(d) {
+	const p = d.pips;
+	say(p === 6 ? "6 点！道具" : `${p} 点！铜钱`, d.x, d.y - 24, "#9df0b0", 18);
+	sfx("coin");
+	if (p === 6) drop(wpick(ITEM), d.x, d.y);
+	else for (let i = 0; i < p - 3; i++) f1Coin(d.x, d.y, 1);
+}
+function f1DiceBoom(d) {
+	const b = FOES.dice.boom, r = b.r;
+	FX.push({
+		k: "boom",
+		x: d.x,
+		y: d.y,
+		r,
+		t: 0,
+		l: .38,
+		c: "#e8762c"
+	});
+	sfx("boom");
+	spark(d.x, d.y, 14, [
+		"#e8762c",
+		"#f0b429",
+		"#fff"
+	], 240);
+	if (Math.hypot(P.x - d.x, P.y - d.y) < r + 8 * size()) ouch(endDmDmg(b.d) * P.df.dmg, 0, "dice");
+	near(d.x, d.y, r, (e) => {
+		if (e.hp <= 0) return;
+		const a = Math.atan2(e.y - d.y, e.x - d.x);
+		hurt(e, endDmDmg(b.foe) * (1 + T / 120), "item", Math.cos(a) * 140, Math.sin(a) * 140, 1);
+	});
+}
+function f1DiceTick() {
+	const list = P.f1Dice;
+	if (!list || !list.length) return;
+	for (let i = list.length - 1; i >= 0; i--) {
+		const d = list[i], age = T - d.t0, b = FOES.dice.boom;
+		if (!d.done && age >= d.roll) {
+			d.done = 1;
+			d.warnT = T;
+			if (d.good) f1DiceGood(d);
+			else say(`${d.pips} 点！炸弹！`, d.x, d.y - 24, "#ff9d94", 18);
 		}
-		return;
-	}
-	if (b.st === "rush") {
-		b.x += Math.cos(b.a) * 620 * sc * dt;
-		b.y += Math.sin(b.a) * 620 * sc * dt;
-		if (b.cd <= 0) {
-			b.st = "walk";
-			b.cd = rage ? 1.1 : 1.8;
+		if (d.good) {
+			if (age >= d.roll + .35) list.splice(i, 1);
+		} else if (d.done && T - d.warnT >= b.warn) {
+			f1DiceBoom(d);
+			list.splice(i, 1);
 		}
-		return;
-	}
-	if (b.st === "spin") {
-		b.sa += dt * 3.1;
-		if ((b.sc -= dt) <= 0) {
-			b.sc = .09;
-			for (let i = 0; i < 3; i++) shoot(b.x, b.y, b.sa + i * TAU / 3, 165, 15 * D, 9);
-		}
-		if (b.cd <= 0) {
-			b.st = "walk";
-			b.cd = 1.4;
-		}
-		return;
-	}
-	const s = b.sp * (rage ? 1.35 : 1) * (b.slow > 0 ? .6 : 1) * sc * (P.fast || 1);
-	b.x += dx / m * s * dt;
-	b.y += dy / m * s * dt;
-	if (b.cd <= 0) {
-		b.cd = rage ? 1.7 : 2.5;
-		const k = wpick(MOVE[b.k]);
-		if (k === "rush") {
-			b.st = "aim";
-			b.a = Math.atan2(dy, dx);
-			b.cd = .8;
-		}
-		if (k === "ring") {
-			const n = (b.k === "xi" ? 10 : 16) + (rage ? 6 : 0), o = R(0, 1);
-			for (let i = 0; i < n; i++) shoot(b.x, b.y, i / n * TAU + o, 150, (b.k === "xi" ? 9 : 16) * D, 9);
-			sfx("roar");
-		}
-		if (k === "spiral") {
-			b.st = "spin";
-			b.cd = 2.4;
-			b.sa = 0;
-			b.sc = 0;
-		}
-		if (k === "stomp") for (let i = 0; i < (rage ? 7 : 4); i++) HZ.push({
-			x: P.x + (i ? R(-190, 190) : 0),
-			y: P.y + (i ? R(-190, 190) : 0),
-			r: 68,
-			t: -i * .12,
-			l: 1,
-			d: endDmDmg(b.k === "king" ? 18 : 24),
-			hand: b.k === "king"
-		});
-		if (k === "bats") for (let i = 0; i < (b.k === "xi" ? 6 : 9); i++) add("bat", b.x + R(-70, 70), b.y + R(-70, 70));
-		if (k === "stones") for (let i = 0; i < 4; i++) add("stone", b.x + R(-90, 90), b.y + R(-90, 90));
 	}
 }
-var lateSp = () => P.won || T < LATE.from ? 1 : 1 + LATE.sp * clamp((T - LATE.from) / (LATE.full - LATE.from), 0, 1);
-function enemies(dt) {
-	const far = Math.hypot(W, H) / 2 + 260, mist = bf("mist"), cake = bf("cake"), wx = (P.wx?.k === "mid" ? 1.2 : 1) * (P.fast || 1) * godFoe() * lateSp(), pr = 13 * size(), ice = iceOn();
-	foeFrame();
-	for (const e of [...E]) {
-		if (e.hp <= 0) continue;
-		e.t += dt;
-		e.fl -= dt;
-		if (e.skw > T - .1) continue;
-		const px = P.x - e.x, py = P.y - e.y, m = Math.hypot(px, py) || 1;
-		let dx = px, dy = py;
-		if (mist) {
-			dx = Math.cos(e.id * 2.4 + e.t * .4) * m;
-			dy = Math.sin(e.id * 2.4 + e.t * .4) * m;
-		}
-		if (P.map && !e.boss && !mist) [dx, dy] = mapSteer(e, dx, dy, m);
-		const fz = e.stun > 0;
-		e.stun -= dt;
-		e.root -= dt;
-		e.slow -= dt;
-		if (!e.boss && e.el > 2) {
-			if (e.stand > 0) {
-				e.stand -= dt;
-				e.wkx = e.wky = 0;
-				if (e.stand <= 0) {
-					e.stand = 0;
-					e.kbc = 0;
+function foe1Tick() {
+	f1GangTick();
+	f1DiceTick();
+	jxTick();
+}
+var foes1 = () => ({
+	coward: {
+		born(e) {
+			e.f1st = "follow";
+			e.f1t = 0;
+			e.f1side = Math.random() < .5 ? -1 : 1;
+			e.cd = R(2.5, 4.5);
+		},
+		act(e, dt, m) {
+			if (e.f1g) return;
+			const c = FOES.coward;
+			e.f1t += dt;
+			const pv = Math.hypot(P.vx, P.vy), toward = pv > 30 ? ((e.x - P.x) * P.vx + (e.y - P.y) * P.vy) / (m * pv) : 0, scared = m < 80 || toward > .35, open = !P.map || e.f1ux == null || (e.f1ux * (P.x - e.x) + e.f1uy * (P.y - e.y)) / m > .6;
+			if (e.f1st === "cower") {
+				if (e.f1t >= c.cower.time) {
+					e.f1st = "flee";
+					e.f1t = 0;
+					e.f1near = 0;
 				}
-			} else if (T - e.kbh <= KB_GAP) {
-				e.kbc += dt;
-				if (e.kbc >= KB_BUILD) {
-					e.stand = KB_STAND_T[Math.min(5, Math.max(0, u("kb") | 0))];
-					e.kbc = 0;
-					e.kbh = -1e9;
-					e.wkx = e.wky = 0;
-				}
-			} else e.kbc = 0;
-		}
-		if (e.boss) {
-			if (e.scare > 0) e.scare -= dt;
-			if (!(e.fin && nianAct(e, dt, dx, dy, m)) && !fz) bossAI(e, dt, dx, dy, m);
-		} else {
-			let s = e.sp * wx * (e.slow > 0 ? .5 : 1) * (cake && m < 230 ? .25 : 1);
-			if (fz || e.root > 0) s = 0;
-			if (e.vx != null) {
-				if (s) {
-					const ff = (P.fast || 1) * (e.slow > 0 ? .5 : 1);
-					e.x += e.vx * dt * ff;
-					e.y += e.vy * dt * ff;
-				} else {
-					e.x += e.kx * dt;
-					e.y += e.ky * dt;
-				}
-				if (e.t > 16) e.vx = null;
-			} else {
-				if (e.k === "ghost" && !fz && !mist) {
-					e.cd -= dt;
-					if (m < 230) s = e.el > 2 ? 0 : m < 170 ? -s * .7 : 0;
-					if (e.cd <= 0 && m < 420) {
-						e.cd = 3;
-						const a = Math.atan2(dy, dx), n = e.el > 2 ? 7 : 1;
-						for (let i = 0; i < n; i++) shoot(e.x, e.y, a + (i - (n - 1) / 2) * .22, 150, (9 + T / 80) * P.df.dmg);
-					}
-				}
-				if (e.k === "bomber" && !fz) {
-					if (e.fuse) {
-						e.fuse -= dt;
-						s = 0;
-						if (e.fuse <= 0) {
-							e.hp = 0;
-							HZ.push({
-								x: e.x,
-								y: e.y,
-								r: 66,
-								t: 0,
-								l: .01,
-								d: endDmDmg(22)
-							});
-						}
-					} else if (m < 52 && !mist) {
-						e.fuse = .75;
-						HZ.push({
-							x: e.x,
-							y: e.y,
-							r: 66,
-							t: 0,
-							l: .75,
-							d: 0
-						});
-					}
-				}
-				if (e.k === "bat" && s) e.x += Math.sin(e.t * 5) * 22 * dt;
-				const rule = foeRule(e.k);
-				if (rule?.act && !fz && !(e.root > 0)) rule.act(e, dt, m);
-				let sx = dx / m * s, sy = dy / m * s;
-				if (rule?.move) [sx, sy] = rule.move(e, dt, dx / m, dy / m, m, s);
-				if (ice && !(e.el > 2) && !(e.root > 0)) [sx, sy] = iceFoe(e, sx, sy, dt);
-				e.x += (sx + e.kx + e.wkx) * dt;
-				e.y += (sy + e.ky + e.wky) * dt;
+				return;
 			}
-			const f = Math.exp(-7 * dt);
-			e.kx *= f;
-			e.ky *= f;
-			e.wkx *= f;
-			e.wky *= f;
-			const c = grid.get(key(e.x, e.y));
-			if (c) for (let i = 0, n = 0; i < c.length && n < 5; i++) {
-				const o = c[i];
-				if (o === e) continue;
-				n++;
-				const ax = e.x - o.x, ay = e.y - o.y, q = ax * ax + ay * ay, rr = (e.r + o.r) * .85;
-				if (q < rr * rr && q > .01) {
-					const l = Math.sqrt(q), p = (rr - l) * 6 * dt / l * (e.el > 2 ? .1 : 1);
-					e.x += ax * p;
-					e.y += ay * p;
+			if (e.f1st === "tremble") {
+				if (e.f1t >= .7) {
+					e.f1st = scared ? "flee" : "peek";
+					e.f1t = 0;
+					e.cd = c.rush.cd;
 				}
+				return;
 			}
-			if (m > far) {
-				if (e.vx != null && e.t > 5) {
-					e.hp = 0;
-					continue;
+			if (e.f1st === "brave") {
+				if (e.f1t >= (e.el > 2 ? c.rush.windEl : c.rush.wind)) {
+					e.f1st = "rush";
+					e.f1t = 0;
+					e.f1a = Math.atan2(P.y - e.y, P.x - e.x);
 				}
-				if (e.vx == null) [e.x, e.y] = edge();
+				return;
 			}
-		}
-		if (e.dmg && m < e.r + pr && e.hp > 0 && !(e.flee > 0) && !mist && !fz && !(P.ch === "stilts" && !(e.el > 2) && (e.k === "nian" || e.k === "bat"))) ouch(e.dmg * (P.wx?.k === "mid" ? 1.2 : 1), 0, e.el > 2 ? "elite:" + e.k : e.k);
-		if (mode !== "play") return;
+			if (e.f1st === "rush") {
+				if (e.f1t >= c.rush.run) {
+					e.f1st = "tremble";
+					e.f1t = 0;
+				}
+				return;
+			}
+			if (scared) {
+				if (e.f1st !== "flee") {
+					e.f1st = "flee";
+					e.f1t = 0;
+					e.f1near = 0;
+				}
+				if (m < c.cower.near + (e.r - c.type[3])) e.f1near = (e.f1near || 0) + dt;
+				else e.f1near = Math.max(0, (e.f1near || 0) - dt * .6);
+				if ((e.f1near || 0) >= c.cower.hold) {
+					e.f1st = "cower";
+					e.f1t = 0;
+				}
+				return;
+			}
+			e.f1near = 0;
+			if (e.f1st === "flee") {
+				e.f1st = "peek";
+				e.f1t = 0;
+			}
+			if (e.f1st === "follow") {
+				if (m <= c.back && open) {
+					e.f1st = "peek";
+					e.f1t = 0;
+				}
+				return;
+			}
+			e.f1t += dt;
+			e.cd -= dt;
+			if (e.cd <= 0 && open && m > 85 && m < 420) {
+				e.f1st = "brave";
+				e.f1t = 0;
+			} else if (m > c.back + 60 || !open) {
+				e.f1st = "follow";
+				e.f1t = 0;
+			}
+		},
+		move(e, dt, ux, uy, m, s) {
+			e.f1ux = ux;
+			e.f1uy = uy;
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			const c = FOES.coward, st = e.f1st;
+			if (st === "flee") {
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.5, e.el > 2 ? FOE.flee : c.flee);
+				return [rx * v, ry * v];
+			}
+			if (st === "follow") return [ux * s, uy * s];
+			if (st === "rush") {
+				const [rx, ry] = f1Safe(e, Math.cos(e.f1a), Math.sin(e.f1a));
+				return [rx * s * c.rush.sp, ry * s * c.rush.sp];
+			}
+			return [0, 0];
+		},
+		draw: f1DrawHooks.coward,
+		over: f1DrawHooks.cowardOver
+	},
+	jinx: {
+		born: jxBorn,
+		act(e, dt, m) {
+			jxAct(e);
+			if (e.hp <= 0) return;
+			if (P.foeFx && m <= FOES.jinx.r) P.foeFx.luck = Math.max(P.foeFx.luck || 0, FOES.jinx.luck);
+		},
+		move(e, dt, ux, uy, m, s) {
+			const jm = jxMove(e);
+			if (jm) return s ? jm : [0, 0];
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			return s ? [ux * s, uy * s] : [0, 0];
+		},
+		die(e) {
+			e.jx = null;
+			spark(e.x, e.y - e.r, 8, [
+				"#7b8496",
+				"#aab2bf",
+				"#dfe4ec"
+			], 130);
+			if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
+		},
+		draw: f1DrawHooks.jinx,
+		ground: f1DrawHooks.jinxGround
+	},
+	dice: {
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			return s ? [ux * s, uy * s] : [0, 0];
+		},
+		die: f1DiceDie
+	},
+	drunk: {
+		born(e) {
+			e.f1ph = R(0, TAU);
+			e.f1dash = 0;
+			e.f1da = 0;
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			const w = FOES.drunk.weave;
+			if (e.f1dash > 0) {
+				e.f1dash -= dt;
+				const [rx, ry] = f1Safe(e, Math.cos(e.f1da), Math.sin(e.f1da));
+				return [rx * s * w.sp, ry * s * w.sp];
+			}
+			e.cd -= dt;
+			if (e.cd <= 0 && m > 50) {
+				e.cd = R(w.cd * .75, w.cd * 1.3);
+				e.f1dash = w.time;
+				e.f1da = Math.atan2(uy, ux) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - .35);
+				return [0, 0];
+			}
+			const a = Math.sin(e.t * 2.3 + e.f1ph) * w.sway, c = Math.cos(a), sn = Math.sin(a), [rx, ry] = f1Safe(e, ux * c - uy * sn, ux * sn + uy * c);
+			return [rx * s, ry * s];
+		},
+		die(e) {
+			if (Math.random() < FOES.drunk.wine) drop("wine", e.x, e.y);
+		},
+		draw: f1DrawHooks.drunk
+	},
+	sleepy: {
+		act(e, dt, m) {
+			if (e.nap) {
+				if (m < FOES.sleepy.nap.wake) f1Wake(e);
+				return;
+			}
+			if (P.foeFx && m <= FOES.sleepy.r) P.foeFx.cd = Math.max(P.foeFx.cd || 0, FOES.sleepy.cd);
+		},
+		move(e, dt, ux, uy, m, s) {
+			if (e.nap) return [0, 0];
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			const n = FOES.sleepy.nap, t = e.f1up ? T - e.f1up : 1e9;
+			if (!s || t < n.up) return [0, 0];
+			const v = t < n.up + n.mad ? s * n.sp : s;
+			return [ux * v, uy * v];
+		},
+		hit(e) {
+			if (e.nap && e.hp > 0) f1Wake(e);
+		},
+		die(e) {
+			if (!e.f1up && !e.nap) return;
+			const n = FOES.sleepy.nap;
+			for (let i = 0; i < n.coin; i++) f1Coin(e.x, e.y, 1);
+			if (Math.random() < n.gift) drop(wpick(ITEM), e.x, e.y);
+		},
+		draw: f1DrawHooks.sleepy,
+		over: f1DrawHooks.sleepyOver,
+		ground: f1DrawHooks.sleepyGround
+	},
+	miser: {
+		hit(e, d, src) {
+			if (e.hp <= 0) return;
+			const c = FOES.miser.coins, step = e.mhp / c;
+			e.f1lost = (e.f1lost || 0) + d;
+			while ((e.f1hand || 0) < c - 1 && e.f1lost >= ((e.f1hand || 0) + 1) * step - 1e-6) {
+				e.f1hand = (e.f1hand || 0) + 1;
+				f1MiserDrop(e);
+			}
+		},
+		move(e, dt, ux, uy, m, s) {
+			const gm = f1GangMarch(e, ux, uy, m, s);
+			if (gm) return gm;
+			if (!s) return [0, 0];
+			if (e.hp < e.mhp * FOES.miser.run) {
+				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.8, e.el > 2 ? FOE.flee : 140);
+				return [rx * v, ry * v];
+			}
+			return [ux * s, uy * s];
+		},
+		die(e) {
+			const c = FOES.miser.coins;
+			if ((e.f1hand || 0) < c) {
+				e.f1hand = (e.f1hand || 0) + 1;
+				f1MiserDrop(e);
+			}
+		},
+		draw: f1DrawHooks.miser
 	}
-	if (P.map) mapEnemies(dt);
-	setE(E.filter((e) => e.hp > 0));
+});
+function foeGang() {
+	const picked = (P.foes || []).filter((k) => f1Six.includes(k)), rest = f1Six.filter((k) => !picked.includes(k)), pool = shuf(picked, rn.en).concat(shuf(rest, rn.en)), nw = rn.en() < .55 ? 4 : 3, counts = nw === 4 ? [
+		14,
+		14,
+		13,
+		13
+	] : [
+		18,
+		18,
+		18
+	];
+	P.gang = {
+		a: R(0, TAU),
+		t0: T,
+		i: 0,
+		types: pool.slice(0, nw),
+		counts,
+		gap: nw === 4 ? 8 : 11,
+		seen: BS.map((b) => b.id)
+	};
+	note("小鬼手拉手排成队，来讨压岁钱啦！", 30);
 }
 
 // src/foes-2-draw.ts
@@ -40688,13 +41803,14 @@ function edge() {
 }
 function choose() {
 	const t = T;
+	if (rn.en() < ghostShare(t)) return foeGhost();
 	return wpick({
 		nian: [10],
 		bat: [t > 50 ? 5 + t / 120 : 0],
 		ghost: [t > 130 ? 2 + t / 200 : 0],
 		stone: [t > 210 ? (t - 150) / 130 : 0],
 		bomber: [t > 300 ? 2.4 : 0],
-		...foeWeights()
+		gao: [t > FOE.gaoAt ? FOE.gao : 0]
 	}, rn.en);
 }
 function bossIn(k, keep) {
@@ -40887,7 +42003,7 @@ function spawnTick(dt) {
 	const cap = Math.min(330, 9 + T * .36 + Math.max(0, T - 300) * .5) * (fin ? .35 : 1) * (cai ? 1.35 : 1);
 	if (P.spawn <= 0) {
 		P.spawn = cai ? .2 : .32;
-		const n = 1 + T / 95 + Math.max(0, T - 300) / 55 | 0;
+		const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))), n = (1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late) | 0;
 		for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
 	}
 	const ev = THREAT[P.th], at = ev ? ev[0] : P.won ? P.wonAt + (P.th - THREAT.length + 1) * 32 : 1e9;
@@ -40895,9 +42011,13 @@ function spawnTick(dt) {
 		P.th++;
 		threat(ev ? ev[1] : ENDLESS_THREAT[rn.en() * ENDLESS_THREAT.length | 0]);
 	}
-	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
-	if (T >= f && !(P.hap?.cur?.k === "account" && P.bag[P.fo % P.bag.length] === "gamble")) {
-		fortune(P.bag[P.fo % P.bag.length]);
+	const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9), bag = P.fo < FORT.length ? P.bag : P.bag.filter((k) => k !== "market"), evk = bag[P.fo % bag.length];
+	if (P.won && T >= (P.mkAt ||= nextMarketAt(P.wonAt))) {
+		fortune("market");
+		P.mkAt = nextMarketAt(T);
+	}
+	if (T >= f && !(P.hap?.cur?.k === "account" && evk === "gamble")) {
+		fortune(evk);
 		P.fo++;
 	}
 }
@@ -40947,595 +42067,6 @@ function director(dt) {
 	setOB(OB.filter((o) => !o.done && o.t < o.l));
 }
 
-// src/foes-1-draw.ts
-var f1PipPos = {
-	1: [[0, 0]],
-	2: [[-5, -5], [5, 5]],
-	3: [
-		[-5, -5],
-		[0, 0],
-		[5, 5]
-	],
-	4: [
-		[-5, -5],
-		[5, -5],
-		[-5, 5],
-		[5, 5]
-	],
-	5: [
-		[-5, -5],
-		[5, -5],
-		[0, 0],
-		[-5, 5],
-		[5, 5]
-	],
-	6: [
-		[-5, -6],
-		[5, -6],
-		[-5, 0],
-		[5, 0],
-		[-5, 6],
-		[5, 6]
-	]
-};
-var f1DieArt = (n) => {
-	const good = n > 3, edge = good ? "#8a5a10" : "#5c0f14";
-	rect(edge, -14, -14, 28, 28, 7.5);
-	rect(good ? "#e0a422" : "#8e1820", -12.4, -12.4, 24.8, 24.8, 6);
-	rect(good ? "#fff6da" : "#e23a3a", -12.4, -12.4, 24.8, 21.6, 6);
-	line(good ? "#ffffff" : "#ff8a80", 1.6, -8.4, -10, 4, -10);
-	const big = n === 1 ? 5.6 : n > 4 ? 2.7 : 3.2;
-	for (const [x, y] of f1PipPos[n]) {
-		const py = y * .95 - 1.6;
-		circ(x * 1.08, py + .7, big, good ? "#14603a" : "#8e1820");
-		circ(x * 1.08, py, big * .86, good ? "#24a45c" : "#fff8ee");
-	}
-};
-SP.f1die = [
-	1,
-	2,
-	3,
-	4,
-	5,
-	6
-].map((n) => sprite(30, 30, () => f1DieArt(n), 2));
-SP.f1z = sprite(18, 18, () => {
-	for (const [c, w] of [["#5a3a9a", 6], ["#e6d6ff", 2.8]]) line(c, w, -5, -5.4, 5, -5.4, -5, 5.4, 5.4, 5.4);
-});
-SP.f1bang = sprite(14, 22, () => {
-	poly("#d8262e", -4.8, -8, 4.8, -8, 2, 4, -2, 4);
-	circ(0, -7.4, 4.8, "#d8262e");
-	circ(0, 8.6, 3.4, "#d8262e");
-	line("#ffb0a8", 1.6, -1.8, -8.4, -.9, -1);
-});
-SP.f1drop = sprite(12, 16, () => {
-	circ(0, 2.4, 4.6, "#63b6f2");
-	poly("#63b6f2", -4.2, .4, 0, -7.6, 4.2, .4);
-	circ(-1.5, 1.4, 1.4, "#fff");
-});
-var f1DrawHooks = {
-	coward(e, face) {
-		const st = e.f1st, by = calm || st === "cower" ? st === "cower" ? 5 : 0 : -Math.abs(Math.sin(e.t * 7)) * 3;
-		const k = e.z * (e.scare > 0 ? .92 : 1), sp = st === "cower" ? SP.cowardCower : st === "brave" || st === "rush" ? SP.cowardBrave : SP.coward;
-		let x = e.x, y = e.y + by, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
-		if (st === "tremble") {
-			x += calm ? 0 : Math.sin(e.t * 55) * 1.8;
-			rot += calm ? 0 : Math.sin(e.t * 48) * .12;
-		}
-		if (st === "brave") rot += calm ? 0 : Math.sin(e.t * 40) * .08;
-		if (!e.boss && e.el > 2 && e.stand > 0) y += 5;
-		put(sp, x, y, k, face, rot, e.fl > 0);
-		return true;
-	},
-	cowardOver(e) {
-		if (e.f1st === "brave" && e.hp > 0) {
-			const q = calm ? 0 : Math.sin(e.t * 18) * 2;
-			put(SP.f1bang, e.x, e.y - e.r - 18 + q, 1, 1, 0);
-		}
-		if (e.f1st === "tremble" && e.hp > 0) {
-			const n = calm ? 2 : 3;
-			for (let i = 0; i < n; i++) {
-				const q = calm ? .5 : (e.t * 2.4 + i * .33) % 1;
-				g.globalAlpha = calm ? .6 : .85 * (1 - q);
-				put(SP.f1drop, e.x + (i ? 9 : -10) + (calm ? 0 : q * 4), e.y - e.r - 6 - q * 16, .8, 1, 0);
-			}
-			g.globalAlpha = 1;
-		}
-	},
-	jinx(e, face) {
-		const s = e.id % 3 ? SP.jinx : SP.jinxB, by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 7) * .06;
-		put(face < 0 && s.l || s, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
-		return true;
-	},
-	jinxGround(e) {
-		g.globalAlpha = .06;
-		circ(e.x, e.y, FOES.jinx.r, "#5c6470");
-		g.globalAlpha = .24;
-		arc("#7b8494", 2.6, e.x, e.y, FOES.jinx.r, 0, Math.PI * 2);
-		g.globalAlpha = 1;
-	},
-	drunk(e, face) {
-		const by = calm ? 0 : -Math.abs(Math.sin(e.t * 7)) * 3, lean = e.f1dash > 0 ? Math.cos(e.f1da) >= 0 ? .25 : -.25 : 0, rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * 4.5 + (e.f1ph || 0)) * .16 + lean;
-		put(SP.drunk, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), face, rot, e.fl > 0);
-		return true;
-	},
-	sleepyGround(e) {
-		g.globalAlpha = calm ? .065 : .055 + .015 * Math.sin(T * 2);
-		circ(e.x, e.y, FOES.sleepy.r, "#b48cf0");
-		g.globalAlpha = .2;
-		arc("#b48cf0", 2.6, e.x, e.y, FOES.sleepy.r, 0, Math.PI * 2);
-		g.globalAlpha = 1;
-	},
-	miser(e, face) {
-		const run = e.hp < e.mhp * FOES.miser.run, by = calm ? 0 : -Math.abs(Math.sin(e.t * (run ? 12 : 7))) * (run ? 5 : 3), rot = e.stun > 0 ? .18 : calm ? 0 : Math.sin(e.t * (run ? 11 : 7)) * (run ? .14 : .06), f = run ? -face : face, sp = run ? SP.miserRun : SP.miser;
-		put(f < 0 && sp.l || sp, e.x, e.y + by, e.z * (e.scare > 0 ? .92 : 1), f, rot, e.fl > 0);
-		return true;
-	}
-};
-function f1DrawDie(d) {
-	const b = FOES.dice.boom, age = T - d.t0;
-	if (!d.done) {
-		const u = clamp(age / d.roll, 0, 1), left = (1 - u) * (1 - u), hop = calm ? 0 : Math.abs(Math.sin(u * Math.PI * 3)) * 22 * (1 - u), x = d.x - d.dx * d.dist * left, y = d.y - d.dy * d.dist * left, face = u > .82 ? d.pips : 1 + (Math.floor(age * 14) + d.pips) % 6;
-		g.globalAlpha = .3;
-		ell(x, y + 12, 13 - hop * .2, 5 - hop * .08, "#10201c");
-		g.globalAlpha = 1;
-		put(SP.f1die[face - 1], x, y - hop, 1, 1, calm ? 0 : d.tilt + left * d.spin);
-		return;
-	}
-	const since = T - d.warnT;
-	if (d.good) {
-		const u = clamp(since / .35, 0, 1), pop = calm ? 1 : 1 + Math.sin(u * Math.PI) * .4;
-		g.globalAlpha = .45 * (1 - u);
-		circ(d.x, d.y, 16 + u * 26, "#8cf0a8");
-		g.globalAlpha = 1 - u;
-		arc("#fff2a0", 3.4, d.x, d.y, 15 + u * 26, 0, Math.PI * 2);
-		for (let i = 0; i < 6; i++) {
-			const a = i / 6 * Math.PI * 2 + .4, r = 20 + u * 24, x = d.x + Math.cos(a) * r, y = d.y + Math.sin(a) * r;
-			poly("#ffe468", x - 5, y, x, y - 1.6, x + 5, y, x, y + 1.6);
-			poly("#ffe468", x, y - 5, x + 1.6, y, x, y + 5, x - 1.6, y);
-		}
-		g.globalAlpha = 1 - u * u;
-		put(SP.f1die[d.pips - 1], d.x, d.y - u * 10, 1.15 * pop);
-		g.globalAlpha = 1;
-		return;
-	}
-	const u = clamp(since / b.warn, 0, 1), flash = !calm && Math.sin(since * (14 + u * 30)) > 0;
-	g.globalAlpha = .1;
-	circ(d.x, d.y, b.r, "#ff2a1e");
-	g.globalAlpha = .16;
-	circ(d.x, d.y, b.r * u, "#ff2a1e");
-	g.globalAlpha = .9;
-	arc(flash ? "#ffe468" : "#e8262a", 3, d.x, d.y, b.r, 0, Math.PI * 2);
-	g.globalAlpha = 1;
-	const x = d.x + (calm ? 0 : Math.sin(since * 60) * 2.6 * u), k = 1.15 + (calm ? 0 : u * .25);
-	if (flash) circ(x, d.y, 21 * k, "#ffe46888");
-	put(SP.f1die[d.pips - 1], x, d.y, k);
-	line("#3a1416", 2.4, x + 7 * k, d.y - 12 * k, x + 14 * k, d.y - 19 * k, x + 18 * k, d.y - 17 * k);
-	const sx = x + 18 * k, sy = d.y - 17 * k, q = calm ? 1 : .8 + .4 * Math.abs(Math.sin(since * 23));
-	poly("#ff8a22", sx - 7 * q, sy, sx - 1.5, sy - 1.5, sx, sy - 7 * q, sx + 1.5, sy - 1.5, sx + 7 * q, sy, sx + 1.5, sy + 1.5, sx, sy + 7 * q, sx - 1.5, sy + 1.5);
-	circ(sx, sy, 2.4, "#fff6c4");
-	put(SP.f1bang, x - 3, d.y - 34 - (calm ? 0 : Math.abs(Math.sin(since * 9)) * 4), 1);
-}
-function f1DrawWorld() {
-	const list = P.f1Dice;
-	if (list) for (const d of list) f1DrawDie(d);
-	if (P.foeFx && P.foeFx.cd > 0 && P.hp > 0) {
-		const q = calm ? .4 : T * .55 % 1;
-		g.globalAlpha = calm ? .65 : .9 * (1 - q * .6);
-		put(SP.f1z, P.x + 18 + (calm ? 0 : q * 8), P.y - 44 - (calm ? 0 : q * 12), .62, 1, calm ? 0 : Math.sin(T * 3) * .12);
-		g.globalAlpha = 1;
-	}
-}
-
-// src/foes-1.ts
-var f1Six = [
-	"coward",
-	"jinx",
-	"dice",
-	"drunk",
-	"sleepy",
-	"miser"
-];
-function f1Safe(e, rx, ry) {
-	const m = Math.hypot(rx, ry);
-	if (!P.map || !m) return [rx, ry];
-	rx /= m;
-	ry /= m;
-	const foot = e.r * .75, ok = (x, y) => mapSd(x, y) >= 12;
-	if (ok(e.x + rx * 26, e.y + foot + ry * 26)) return [rx, ry];
-	const a0 = Math.atan2(ry, rx);
-	for (const d of [
-		.5,
-		-.5,
-		1,
-		-1,
-		1.5,
-		-1.5,
-		2.1,
-		-2.1,
-		2.7,
-		-2.7
-	]) {
-		const a = a0 + d, x = Math.cos(a), y = Math.sin(a);
-		if (ok(e.x + x * 26, e.y + foot + y * 26) && ok(e.x + x * 12, e.y + foot + y * 12)) return [x, y];
-	}
-	let bx = rx, by = ry, bq = -1e9;
-	for (let i = 0; i < 8; i++) {
-		const a = i / 8 * TAU, x = Math.cos(a), y = Math.sin(a), q = mapSd(e.x + x * 26, e.y + foot + y * 26);
-		if (q > bq) {
-			bq = q;
-			bx = x;
-			by = y;
-		}
-	}
-	return [bx, by];
-}
-function f1GangMarch(e, ux, uy, m, s) {
-	const g = e.f1g;
-	if (!g) return null;
-	if (!s) return [0, 0];
-	if (m < 220 || T - g.t0 > 13) {
-		e.f1g = null;
-		return null;
-	}
-	const [rx, ry] = f1Safe(e, g.dx, g.dy), v = s * (g.v / e.sp);
-	return [rx * v, ry * v];
-}
-function f1SpawnWave(g, idx) {
-	const dir = g.a, q = Math.hypot(W, H) / 2 + 60, cx = P.x + Math.cos(dir) * q, cy = P.y + Math.sin(dir) * q, px = -Math.sin(dir), py = Math.cos(dir), k = g.types[idx], n = g.counts[idx], gap = FOES[k].type[3] * 2 + 2, es = [];
-	for (let i = 0; i < n; i++) {
-		const o = i - (n - 1) / 2;
-		let x = cx + px * o * gap, y = cy + py * o * gap + (i % 2 ? 2 : -2);
-		if (P.map) [x, y] = mapPut(x, y, 18);
-		es.push(add(k, x, y));
-	}
-	const v = es.reduce((a, e) => a + e.sp, 0) / es.length;
-	for (const e of es) e.f1g = {
-		t0: T,
-		dx: -Math.cos(dir),
-		dy: -Math.sin(dir),
-		v
-	};
-}
-function f1GangTick() {
-	const g = P.gang;
-	if (!g) return;
-	if (mode !== "play" || P.winT > 0) {
-		P.gang = null;
-		return;
-	}
-	for (const b of BS) if (!g.seen.includes(b.id)) {
-		P.gang = null;
-		return;
-	}
-	let guard = 0;
-	while (g.i < g.types.length && T - g.t0 >= g.i * g.gap && guard++ < 4) {
-		f1SpawnWave(g, g.i);
-		g.i++;
-	}
-	if (g.i >= g.types.length) P.gang = null;
-}
-function f1Coin(x, y, v) {
-	if (GEM.length > 240) {
-		const q = GEM.find((o) => o.k === "coin");
-		if (q) {
-			q.v += v;
-			return;
-		}
-	}
-	GEM.push({
-		k: "coin",
-		v,
-		x: x + R(-7, 7),
-		y: y + R(-7, 7)
-	});
-}
-function f1MiserDrop(e) {
-	const lk = FOES.miser.leak;
-	for (let i = 0; i < lk.n; i++) f1Coin(e.x, e.y, lk.v);
-	spark(e.x, e.y, 4, ["#f0b429", "#ffe08a"], 110);
-}
-function f1DiceDie(e) {
-	const b = FOES.dice.boom, list = P.f1Dice ||= [];
-	if (list.length >= b.cap) return;
-	const good = Math.random() < FOES.dice.good, pips = good ? 4 + (Math.random() * 3 | 0) : 1 + (Math.random() * 3 | 0), a = Math.atan2(e.y - P.y, e.x - P.x) + R(-.7, .7);
-	list.push({
-		x: e.x,
-		y: e.y,
-		x0: e.x,
-		y0: e.y,
-		dx: Math.cos(a),
-		dy: Math.sin(a),
-		dist: R(18, 34),
-		pips,
-		good,
-		t0: T,
-		roll: b.roll,
-		spin: R(7, 11),
-		tilt: R(-.35, .35),
-		done: 0,
-		warnT: 0
-	});
-	sfx("pop");
-}
-function f1DiceGood(d) {
-	const p = d.pips;
-	say(p === 6 ? "6 点！道具" : `${p} 点！铜钱`, d.x, d.y - 24, "#9df0b0", 18);
-	sfx("coin");
-	if (p === 6) drop(wpick(ITEM), d.x, d.y);
-	else for (let i = 0; i < p - 3; i++) f1Coin(d.x, d.y, 1);
-}
-function f1DiceBoom(d) {
-	const b = FOES.dice.boom, r = b.r;
-	FX.push({
-		k: "boom",
-		x: d.x,
-		y: d.y,
-		r,
-		t: 0,
-		l: .38,
-		c: "#e8762c"
-	});
-	sfx("boom");
-	spark(d.x, d.y, 14, [
-		"#e8762c",
-		"#f0b429",
-		"#fff"
-	], 240);
-	if (Math.hypot(P.x - d.x, P.y - d.y) < r + 8 * size()) ouch(endDmDmg(b.d) * P.df.dmg, 0, "dice");
-	near(d.x, d.y, r, (e) => {
-		if (e.hp <= 0) return;
-		const a = Math.atan2(e.y - d.y, e.x - d.x);
-		hurt(e, endDmDmg(b.foe) * (1 + T / 120), "item", Math.cos(a) * 140, Math.sin(a) * 140, 1);
-	});
-}
-function f1DiceTick() {
-	const list = P.f1Dice;
-	if (!list || !list.length) return;
-	for (let i = list.length - 1; i >= 0; i--) {
-		const d = list[i], age = T - d.t0, b = FOES.dice.boom;
-		if (!d.done && age >= d.roll) {
-			d.done = 1;
-			d.warnT = T;
-			if (d.good) f1DiceGood(d);
-			else say(`${d.pips} 点！炸弹！`, d.x, d.y - 24, "#ff9d94", 18);
-		}
-		if (d.good) {
-			if (age >= d.roll + .35) list.splice(i, 1);
-		} else if (d.done && T - d.warnT >= b.warn) {
-			f1DiceBoom(d);
-			list.splice(i, 1);
-		}
-	}
-}
-function foe1Tick() {
-	f1GangTick();
-	f1DiceTick();
-}
-var foes1 = () => ({
-	coward: {
-		born(e) {
-			e.f1st = "follow";
-			e.f1t = 0;
-			e.f1side = Math.random() < .5 ? -1 : 1;
-			e.cd = R(2.5, 4.5);
-		},
-		act(e, dt, m) {
-			if (e.f1g) return;
-			const c = FOES.coward;
-			e.f1t += dt;
-			const pv = Math.hypot(P.vx, P.vy), toward = pv > 30 ? ((e.x - P.x) * P.vx + (e.y - P.y) * P.vy) / (m * pv) : 0, scared = m < 80 || toward > .35, open = !P.map || e.f1ux == null || (e.f1ux * (P.x - e.x) + e.f1uy * (P.y - e.y)) / m > .6;
-			if (e.f1st === "cower") {
-				if (e.f1t >= c.cower.time) {
-					e.f1st = "flee";
-					e.f1t = 0;
-					e.f1near = 0;
-				}
-				return;
-			}
-			if (e.f1st === "tremble") {
-				if (e.f1t >= .7) {
-					e.f1st = scared ? "flee" : "peek";
-					e.f1t = 0;
-					e.cd = c.rush.cd;
-				}
-				return;
-			}
-			if (e.f1st === "brave") {
-				if (e.f1t >= (e.el > 2 ? c.rush.windEl : c.rush.wind)) {
-					e.f1st = "rush";
-					e.f1t = 0;
-					e.f1a = Math.atan2(P.y - e.y, P.x - e.x);
-				}
-				return;
-			}
-			if (e.f1st === "rush") {
-				if (e.f1t >= c.rush.run) {
-					e.f1st = "tremble";
-					e.f1t = 0;
-				}
-				return;
-			}
-			if (scared) {
-				if (e.f1st !== "flee") {
-					e.f1st = "flee";
-					e.f1t = 0;
-					e.f1near = 0;
-				}
-				if (m < c.cower.near + (e.r - c.type[3])) e.f1near = (e.f1near || 0) + dt;
-				else e.f1near = Math.max(0, (e.f1near || 0) - dt * .6);
-				if ((e.f1near || 0) >= c.cower.hold) {
-					e.f1st = "cower";
-					e.f1t = 0;
-				}
-				return;
-			}
-			e.f1near = 0;
-			if (e.f1st === "flee") {
-				e.f1st = "peek";
-				e.f1t = 0;
-			}
-			if (e.f1st === "follow") {
-				if (m <= c.back && open) {
-					e.f1st = "peek";
-					e.f1t = 0;
-				}
-				return;
-			}
-			e.f1t += dt;
-			e.cd -= dt;
-			if (e.cd <= 0 && open && m > 85 && m < 420) {
-				e.f1st = "brave";
-				e.f1t = 0;
-			} else if (m > c.back + 60 || !open) {
-				e.f1st = "follow";
-				e.f1t = 0;
-			}
-		},
-		move(e, dt, ux, uy, m, s) {
-			e.f1ux = ux;
-			e.f1uy = uy;
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			if (!s) return [0, 0];
-			const c = FOES.coward, st = e.f1st;
-			if (st === "flee") {
-				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.5, e.el > 2 ? FOE.flee : c.flee);
-				return [rx * v, ry * v];
-			}
-			if (st === "follow") return [ux * s, uy * s];
-			if (st === "rush") {
-				const [rx, ry] = f1Safe(e, Math.cos(e.f1a), Math.sin(e.f1a));
-				return [rx * s * c.rush.sp, ry * s * c.rush.sp];
-			}
-			return [0, 0];
-		},
-		draw: f1DrawHooks.coward,
-		over: f1DrawHooks.cowardOver
-	},
-	jinx: {
-		act(e, dt, m) {
-			if (P.foeFx && m <= FOES.jinx.r) P.foeFx.luck = Math.max(P.foeFx.luck || 0, FOES.jinx.luck);
-		},
-		move(e, dt, ux, uy, m, s) {
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			return s ? [ux * s, uy * s] : [0, 0];
-		},
-		die(e) {
-			spark(e.x, e.y - e.r, 8, [
-				"#7b8496",
-				"#aab2bf",
-				"#dfe4ec"
-			], 130);
-			if (Math.random() < FOES.jinx.gift) drop(wpick(ITEM), e.x, e.y);
-		},
-		draw: f1DrawHooks.jinx,
-		ground: f1DrawHooks.jinxGround
-	},
-	dice: {
-		move(e, dt, ux, uy, m, s) {
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			return s ? [ux * s, uy * s] : [0, 0];
-		},
-		die: f1DiceDie
-	},
-	drunk: {
-		born(e) {
-			e.f1ph = R(0, TAU);
-			e.f1dash = 0;
-			e.f1da = 0;
-		},
-		move(e, dt, ux, uy, m, s) {
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			if (!s) return [0, 0];
-			const w = FOES.drunk.weave;
-			if (e.f1dash > 0) {
-				e.f1dash -= dt;
-				const [rx, ry] = f1Safe(e, Math.cos(e.f1da), Math.sin(e.f1da));
-				return [rx * s * w.sp, ry * s * w.sp];
-			}
-			e.cd -= dt;
-			if (e.cd <= 0 && m > 50) {
-				e.cd = R(w.cd * .75, w.cd * 1.3);
-				e.f1dash = w.time;
-				e.f1da = Math.atan2(uy, ux) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - .35);
-				return [0, 0];
-			}
-			const a = Math.sin(e.t * 2.3 + e.f1ph) * w.sway, c = Math.cos(a), sn = Math.sin(a), [rx, ry] = f1Safe(e, ux * c - uy * sn, ux * sn + uy * c);
-			return [rx * s, ry * s];
-		},
-		die(e) {
-			if (Math.random() < FOES.drunk.wine) drop("wine", e.x, e.y);
-		},
-		draw: f1DrawHooks.drunk
-	},
-	sleepy: {
-		act(e, dt, m) {
-			if (P.foeFx && m <= FOES.sleepy.r) P.foeFx.cd = Math.max(P.foeFx.cd || 0, FOES.sleepy.cd);
-		},
-		move(e, dt, ux, uy, m, s) {
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			return s ? [ux * s, uy * s] : [0, 0];
-		},
-		ground: f1DrawHooks.sleepyGround
-	},
-	miser: {
-		hit(e, d, src) {
-			if (e.hp <= 0) return;
-			const c = FOES.miser.coins, step = e.mhp / c;
-			e.f1lost = (e.f1lost || 0) + d;
-			while ((e.f1hand || 0) < c - 1 && e.f1lost >= ((e.f1hand || 0) + 1) * step - 1e-6) {
-				e.f1hand = (e.f1hand || 0) + 1;
-				f1MiserDrop(e);
-			}
-		},
-		move(e, dt, ux, uy, m, s) {
-			const gm = f1GangMarch(e, ux, uy, m, s);
-			if (gm) return gm;
-			if (!s) return [0, 0];
-			if (e.hp < e.mhp * FOES.miser.run) {
-				const [rx, ry] = f1Safe(e, -ux, -uy), v = Math.min(s * 1.8, e.el > 2 ? FOE.flee : 140);
-				return [rx * v, ry * v];
-			}
-			return [ux * s, uy * s];
-		},
-		die(e) {
-			const c = FOES.miser.coins;
-			if ((e.f1hand || 0) < c) {
-				e.f1hand = (e.f1hand || 0) + 1;
-				f1MiserDrop(e);
-			}
-		},
-		draw: f1DrawHooks.miser
-	}
-});
-function foeGang() {
-	const picked = (P.foes || []).filter((k) => f1Six.includes(k)), rest = f1Six.filter((k) => !picked.includes(k)), pool = shuf(picked, rn.en).concat(shuf(rest, rn.en)), nw = rn.en() < .55 ? 4 : 3, counts = nw === 4 ? [
-		14,
-		14,
-		13,
-		13
-	] : [
-		18,
-		18,
-		18
-	];
-	P.gang = {
-		a: R(0, TAU),
-		t0: T,
-		i: 0,
-		types: pool.slice(0, nw),
-		counts,
-		gap: nw === 4 ? 8 : 11,
-		seen: BS.map((b) => b.id)
-	};
-	note("小鬼手拉手排成队，来讨压岁钱啦！", 30);
-}
-
 // src/foes.ts
 var foeBook = null;
 var book = () => foeBook ||= {
@@ -41545,26 +42076,72 @@ var book = () => foeBook ||= {
 };
 var foeRule = (k) => book()[k];
 function foesNew() {
-	P.foes = shuf(Object.keys(FOES), rn.en).slice(0, FOE.pick);
+	P.foes = shuf(Object.keys(FOES), rn.en);
+	P.napC = {};
+	P.bratAt = 0;
 	P.foeFx = {
 		cd: 0,
 		luck: 0
 	};
 }
-var foeWeights = () => Object.fromEntries((P.foes || []).map((k, i) => [k, [T > FOE.from[i] ? FOES[k].w : 0]]));
+function ghostShare(t) {
+	const s = FOE.share;
+	if (t <= s[0][0]) return 0;
+	for (let i = 1; i < s.length; i++) {
+		const [a, x] = s[i - 1], [b, y] = s[i];
+		if (t < b) return x + (y - x) * (t - a) / (b - a);
+	}
+	return s[s.length - 1][1];
+}
+var ghostTab = Object.fromEntries(Object.entries(FOE.ghost).map(([k, w]) => [k, [w]]));
+var foeGhost = () => wpick(ghostTab, rn.en);
+function bratTick() {
+	const b = FOE.brat;
+	if (T < b.from || P.winT > 0) return;
+	P.bratAt ||= T + rn.en() * b.gap[0];
+	if (T < P.bratAt) return;
+	P.bratAt = T + b.gap[0] + rn.en() * (b.gap[1] - b.gap[0]);
+	if (E.filter((e) => e.k === "brat" && e.hp > 0).length < b.max) add("brat", ...edge());
+}
+function napTick() {
+	const n = FOE.nap;
+	if (T < n.from || P.winT > 0 || T < (P.napT || 0)) return;
+	P.napT = T + .25;
+	const x0 = W / 2 + 60, y0 = H / 2 + 60, ci = Math.floor(P.x / n.cell), cj = Math.floor(P.y / n.cell), ri = Math.ceil(x0 / n.cell) + 1, rj = Math.ceil(y0 / n.cell) + 1;
+	for (let i = ci - ri; i <= ci + ri; i++) for (let j = cj - rj; j <= cj + rj; j++) {
+		const key = i + "," + j, seen = P.napC[key];
+		if (seen && T - seen < n.again) {
+			P.napC[key] = T;
+			continue;
+		}
+		const x = (i + .15 + Math.random() * .7) * n.cell, y = (j + .15 + Math.random() * .7) * n.cell;
+		if (Math.abs(x - P.x) < x0 && Math.abs(y - P.y) < y0) {
+			P.napC[key] ||= T;
+			continue;
+		}
+		P.napC[key] = T;
+		if (Math.random() >= n.odds || P.map && mapSd(x, y) < 24) continue;
+		const e = add("sleepy", x, y);
+		e.nap = 1;
+	}
+}
 var foeBorn = (e) => book()[e.k]?.born?.(e);
 var foeDie = (e) => book()[e.k]?.die?.(e);
 var foeHurt = (e, src) => book()[e.k]?.hurt?.(e, src) ?? 1;
 var foeHit = (e, d, src) => book()[e.k]?.hit?.(e, d, src);
 var foeFrame = () => {
 	if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
+	if (P.spawn < 1e5) {
+		bratTick();
+		napTick();
+	}
 	foe1Tick();
 	foe2Tick();
 	poorTick();
 };
 var foeCd = () => 1 + (P.foeFx?.cd || 0);
 var foeLuck = () => -(P.foeFx?.luck || 0);
-var foeSpeed = () => foe2Slow() * poorSlow();
+var foeSpeed = () => foe2Slow() * poorSlow() * jxSlow();
 var foeTop = () => {
 	foe2Top();
 	poorTop();
@@ -42205,16 +42782,20 @@ var GOD = {
 	},
 	caishen: {
 		n: "财神送宝",
-		d: "得 60 铜钱，多选一次强化",
+		get d() {
+			return `得 ${eventMoney(MONEY.caishen)} 铜钱，多选一次强化`;
+		},
 		dur: "立即生效",
 		go() {
-			P.money += 60;
+			P.money += eventMoney(MONEY.caishen);
 			P.pend++;
 		}
 	},
 	...Object.fromEntries(Object.entries(GOD2).map(([k, o]) => [k, {
 		n: o.n,
-		d: o.d,
+		get d() {
+			return o.d;
+		},
 		dur: o.dur,
 		go: () => godStart(k)
 	}]))
@@ -42367,7 +42948,8 @@ var CH = {
 var LATE = {
 	from: 300,
 	full: 420,
-	sp: .3
+	sp: .3,
+	more: .25
 };
 var DF = [
 	{
@@ -42530,7 +43112,7 @@ var THREAT = [
 	[330, "gang"],
 	[360, "king"],
 	[420, "night"],
-	[430, "swarm"],
+	[460, "swarm"],
 	[450, "elite"],
 	[490, "ring"],
 	[510, "poor4"],
@@ -42679,6 +43261,9 @@ function reset(daily) {
 		cai: 0,
 		bossK: 0,
 		paid: 0,
+		shopSpent: 0,
+		luxN: 0,
+		mkAt: 0,
 		maxW: 1,
 		lan: [],
 		dbuf: 0,
@@ -42692,21 +43277,7 @@ function reset(daily) {
 		gk: {},
 		map: ""
 	});
-	P.bag = shuf([
-		"cai",
-		"snow",
-		"mid",
-		"market",
-		"gamble",
-		"riddle"
-	], rn.ev).concat(shuf([
-		"cai",
-		"market",
-		"riddle",
-		"snow",
-		"mid",
-		"cai"
-	], rn.ev));
+	P.bag = fortuneBag(rn.ev);
 	foesNew();
 	P.cp = cpNew(daily);
 	P.door = doorNew();
@@ -42792,14 +43363,14 @@ var nearest = (x, y, m = 520) => {
 	let q = null, d = m * m;
 	for (const e of E) {
 		const k = (e.x - x) ** 2 + (e.y - y) ** 2;
-		if (k < d && e.hp > 0) {
+		if (k < d && e.hp > 0 && !e.nap) {
 			d = k;
 			q = e;
 		}
 	}
 	return q;
 };
-var onScreen = (e) => Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
+var onScreen = (e) => !e.nap && Math.abs(e.x - P.x) < W / 2 && Math.abs(e.y - P.y) < H / 2;
 var noteSec = (s) => s.length > 20 ? 4.5 : 2.6;
 var note = (s, z = 26) => {
 	P.note = {

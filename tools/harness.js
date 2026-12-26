@@ -66,7 +66,14 @@ function choose(G,Z,skill){
   const o=Z.opts,t=G.els.title.textContent;
   // 只放动画、没有选项的面板（饺子硬币）：点它下面的按钮
   if(!o.length){G.els.acts.children[0].onclick();return}let i=o.findIndex(a=>a.evo);
-  if(t==='年货摊'){i=o.findIndex(a=>a.cost<=Z.P.money&&!a.swap);if(i<0){Z.close();return}}
+  if(t==='年货摊'){
+    if(skill==='good'){
+      for(const n of['豪华年货','磨兵器','请神香']){i=o.findIndex(a=>a.n===n&&a.cost<=Z.P.money&&!a.swap);if(i>=0)break}
+    }
+    if(i<0)i=o.findIndex(a=>a.cost<=Z.P.money&&!a.swap);if(i<0){Z.close();return}}
+  if(t==='豪华年货'){
+    if(skill==='good')for(const n of['武器全 +1 级','一件武器 +1 级','请一位神明','护盾 +3 回满血','护盾 +3','多选两次强化','多选1次强化']){i=o.findIndex(a=>a.n===n);if(i>=0)break}
+    if(i<0)i=0;Z.take(i);return}
   if(t==='捡到红纸'&&skill==='good'){i=o.findIndex(a=>/→/.test(a.tag));if(i<0||G.random()<.5){const j=o.findIndex(a=>a.tag==='新横批');if(j>=0)i=j}}
   if(i<0)i=o.findIndex(a=>/搭档/.test(a.hint||'')&&a.tag==='新宝物');
   if(i<0&&skill==='good'){let b=-1;o.forEach((a,j)=>{const l=Z.P.wp[a.k]||0;if(l>b&&a.k in Z.P.wp){b=l;i=j}});if(i<0)i=o.findIndex(a=>a.tag==='新武器')}

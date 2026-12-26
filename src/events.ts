@@ -1,6 +1,6 @@
 // 请神、年货摊、赌局、灯谜
 import { P, T, rn, M } from './state';
-import { WP } from './data-gear';
+import { WP, WP_MAX } from './data-gear';
 import { godCan } from './gods';
 import { GOD, GOD_ACH, RID, DUR } from './data-world';
 import { sfx } from './audio';
@@ -14,6 +14,8 @@ import { moodAdd, MOOD } from './night';
 import { riddleWin, riddleLose, riddleBar } from './happen';
 import { SP } from './sprites';
 import { dishAdd } from './happen4';
+import { eventMoney, luxPrice, shopPrice } from './money';
+import { MONEY } from './money-data';
 
 export function gods() {
   const pool = shuf(
@@ -43,12 +45,10 @@ export function gods() {
   ask('请神明', '选一位保佑你', o, P.flag === 'nogod' && !P.gods ? { acts: [['不请了，守住 flag', close, 1]] } : {});
 }
 export function shop() {
-  const f = 1 + T / 240,
-    c = n => Math.round(n * f),
-    own = Object.keys(P.wp),
-    up = own.filter(k => P.wp[k] < 6);
+  const own = Object.keys(P.wp),
+    up = own.filter(k => P.wp[k] < WP_MAX);
   const fixW = o => {
-    const ks = Object.keys(P.wp).filter(k => P.wp[k] < 6);
+    const ks = Object.keys(P.wp).filter(k => P.wp[k] < WP_MAX);
     if (!ks.includes(o.k)) o.k = ks.length ? ks[(rn.up() * ks.length) | 0] : null;
     return o.k;
   };
@@ -57,7 +57,7 @@ export function shop() {
       k: 'dumpling',
       n: '热饺子一盘',
       dur: '立即生效',
-      cost: c(12),
+      cost: shopPrice(MONEY.shopPrice.dumpling),
       d: '生命回满',
       go() {
         P.hp = P.mhp;
@@ -68,7 +68,7 @@ export function shop() {
       k: 'shield',
       n: '门神画',
       dur: '用掉才没',
-      cost: c(12),
+      cost: shopPrice(MONEY.shopPrice.shield),
       d: '护盾 +3，最多 6 层',
       go() {
         P.sh = Math.min(6, P.sh + 3);
@@ -80,7 +80,7 @@ export function shop() {
             k: up[(rn.up() * up.length) | 0],
             n: '磨兵器',
             dur: '整局',
-            cost: c(20),
+            cost: shopPrice(MONEY.shopPrice.sharpen),
             mo: 1,
             get d() {
               return `「${WP[this.k].n}」直接 +1 级`;
@@ -95,7 +95,7 @@ export function shop() {
       k: 'packet',
       n: '请神香',
       dur: '立即生效',
-      cost: c(32),
+      cost: shopPrice(MONEY.shopPrice.packet),
       d: '马上请一位神明',
       go() {
         P.q.push(gods);
@@ -105,21 +105,37 @@ export function shop() {
       k: 'bowl',
       n: '签筒',
       dur: '用掉才没',
-      cost: c(9),
+      cost: shopPrice(MONEY.shopPrice.bowl),
       d: '换一批次数 +3',
       go() {
         P.rr += 3;
       },
     },
-    { k: 'crowd', n: '换兵器', cost: c(10), d: '拿一件武器换另一件，等级不变', dur: '整局', swap: 1 },
+    {
+      k: 'crowd',
+      n: '换兵器',
+      cost: shopPrice(MONEY.shopPrice.swap),
+      d: '拿一件武器换另一件，等级不变',
+      dur: '整局',
+      swap: 1,
+    },
   ];
   const keep = shuf(
     goods.filter(o => o.k !== 'shield' || endShieldOk()),
     rn.up,
-  )
-    .slice(0, 4)
-    .concat([]);
-  let list = keep;
+  ).slice(0, 4);
+  const luxCost = luxPrice(P.luxN || 0);
+  const lux = {
+    k: 'stall',
+    n: '豪华年货',
+    dur: '每摊一次',
+    cost: luxCost,
+    lux: 1,
+    cls: 'lux',
+    d: `付了钱摆出 ${MONEY.luxPickFrom} 样，任选 ${MONEY.luxPick} 样。可能有：武器升级、请神明、多选强化、护盾加回满血`,
+    go() {},
+  };
+  let list = keep.concat([lux as any]);
   const show = () => {
     list = list.filter(o => !o.mo || fixW(o));
     ask('年货摊', `你有 ${P.money | 0} 铜钱`, list, { acts: [['走了', close, 1]] });
@@ -128,20 +144,126 @@ export function shop() {
   for (const o of list) {
     const go = o.go;
     o.go = () => {
+      if (o.lux) {
+        P.shopSpent = (P.shopSpent || 0) + o.cost;
+        P.luxN = (P.luxN || 0) + 1;
+        list = list.filter(q => q !== o);
+        openLux(o.cost, show);
+        return;
+      }
       if (o.swap) {
         swap(show, () => {
           P.money -= o.cost;
+          P.shopSpent = (P.shopSpent || 0) + o.cost;
           list = list.filter(q => q !== o);
           show();
         });
         return;
       }
+      P.shopSpent = (P.shopSpent || 0) + o.cost;
       list = list.filter(q => q !== o);
       go.call(o);
       show();
     };
   }
   show();
+}
+// 豪华年货：从 4 样里抽 3 样，任选 2 样
+function openLux(cost: number, done: () => void) {
+  const canUp = () => Object.keys(P.wp).some(k => P.wp[k] < WP_MAX);
+  const pool = [
+    {
+      id: 'weapon',
+      get k() {
+        return Object.keys(P.wp).find(k => P.wp[k] < WP_MAX) || 'hp';
+      },
+      get n() {
+        return MONEY.luxWeaponAll ? '武器全 +1 级' : '一件武器 +1 级';
+      },
+      dur: '已付款',
+      get d() {
+        return canUp()
+          ? MONEY.luxWeaponAll
+            ? '每件没满级的武器各 +1 级'
+            : '随机一件没满级的武器 +1 级'
+          : `没武器可升了，生命上限 +${Math.round(MONEY.luxHp * 100)}%`;
+      },
+    },
+    { id: 'god', k: 'packet', n: '请一位神明', dur: '已付款', d: '马上请一位神明' },
+    {
+      id: 'pend',
+      k: 'cp_twice',
+      n: `多选${MONEY.luxPend === 2 ? '两' : MONEY.luxPend}次强化`,
+      dur: '已付款',
+      d: `升级时多选 ${MONEY.luxPend} 次强化`,
+    },
+    {
+      id: 'shield',
+      k: 'shield',
+      get n() {
+        return `护盾 +${MONEY.luxShield}${MONEY.luxFullHeal ? ' 回满血' : ''}`;
+      },
+      dur: '已付款',
+      get d() {
+        return `护盾 +${MONEY.luxShield}（最多 6 层）${MONEY.luxFullHeal ? '，生命回满' : ''}`;
+      },
+    },
+  ];
+  const opts = shuf(
+      pool.filter(o => MONEY.luxOptions.includes(o.id)),
+      rn.up,
+    ).slice(0, MONEY.luxPickFrom),
+    chosen: string[] = [];
+  const apply = () => {
+    for (const id of chosen) {
+      if (id === 'weapon') {
+        const ks = Object.keys(P.wp).filter(k => P.wp[k] < WP_MAX);
+        if (ks.length) {
+          const list = MONEY.luxWeaponAll ? ks : [ks[(rn.up() * ks.length) | 0]];
+          for (const k of list) P.wp[k]++;
+          note(`${list.length} 件武器各升 1 级`, 28);
+        } else {
+          const add = P.mhp * MONEY.luxHp;
+          P.mhp += add;
+          P.hp = Math.min(P.mhp, P.hp + add);
+          note(`生命上限 +${Math.round(MONEY.luxHp * 100)}%`, 28);
+        }
+      } else if (id === 'god') P.q.push(gods);
+      else if (id === 'pend') P.pend += MONEY.luxPend;
+      else if (id === 'shield') {
+        P.sh = Math.min(6, P.sh + MONEY.luxShield);
+        if (MONEY.luxFullHeal) P.hp = P.mhp;
+      }
+    }
+    sfx('evo');
+  };
+  const pick = (left: number, items: any[]) => {
+    ask(
+      '豪华年货',
+      left === MONEY.luxPick
+        ? `已付 ${cost} 铜钱，从这 ${items.length} 样里任选 ${MONEY.luxPick} 样`
+        : `已付 ${cost} 铜钱，再选 ${left} 样`,
+      items.map(o => ({
+        ...o,
+        get k() {
+          return o.k;
+        },
+        go() {
+          chosen.push(o.id);
+          if (left > 1)
+            pick(
+              left - 1,
+              items.filter(q => q !== o),
+            );
+          else {
+            apply();
+            done();
+          }
+        },
+      })),
+    );
+  };
+  pick(MONEY.luxPick, opts);
 }
 export function swap(back, done) {
   const alt = Object.keys(WP).filter(k => !P.wp[k] && haveW(k));
@@ -218,10 +340,12 @@ export function gamble() {
       n: '断食守岁',
       tag: `${DUR.nofood} 秒没有食物掉落`,
       dur: `${DUR.nofood} 秒`,
-      d: '马上请一位神明，再得 30 铜钱',
+      get d() {
+        return `马上请一位神明，再得 ${eventMoney(MONEY.nofood)} 铜钱`;
+      },
       go() {
         P.nofood = T + DUR.nofood;
-        P.money += 30;
+        P.money += eventMoney(MONEY.nofood);
         P.q.push(gods);
       },
     },

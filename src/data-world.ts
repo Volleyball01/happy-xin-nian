@@ -7,6 +7,8 @@ import { edict } from './items';
 import { DRG, CHEF, CUB } from './roles-data';
 import { GOD2 } from './gods-data';
 import { godStart, godHello } from './gods';
+import { eventMoney } from './money';
+import { MONEY } from './money-data';
 
 // 限时效果的总时长（秒）
 export const DUR = {
@@ -124,16 +126,28 @@ export const GOD: Record<string, { n: string; d: string; dur: string; go: () => 
   },
   caishen: {
     n: '财神送宝',
-    d: '得 60 铜钱，多选一次强化',
+    get d() {
+      return `得 ${eventMoney(MONEY.caishen)} 铜钱，多选一次强化`;
+    },
     dur: '立即生效',
     go() {
-      P.money += 60;
+      P.money += eventMoney(MONEY.caishen);
       P.pend++;
     },
   },
   // 后加的 12 位，见 gods-data.ts
   ...Object.fromEntries(
-    Object.entries(GOD2).map(([k, o]) => [k, { n: o.n, d: o.d, dur: o.dur, go: () => godStart(k) }]),
+    Object.entries(GOD2).map(([k, o]) => [
+      k,
+      {
+        n: o.n,
+        get d() {
+          return o.d;
+        },
+        dur: o.dur,
+        go: () => godStart(k),
+      },
+    ]),
   ),
 };
 // 最早这几位请到时记一笔，亮相画面见 gods-0-draw.ts
@@ -191,7 +205,8 @@ export const CH: Record<string, { n: string; d: string; hp: number; sp: number; 
 };
 // 难度：hp 血量、dmg 伤害、sp 速度、coin 压岁钱倍率
 // 后半场小怪慢慢跑起来：from 秒开始，full 秒到顶，最多快 sp。不加血，逼人走位；年兽登场后不再算
-export const LATE = { from: 300, full: 420, sp: 0.3 };
+// more 是同一段时间里多出多少怪
+export const LATE = { from: 300, full: 420, sp: 0.3, more: 0.25 };
 export const DF = [
   { n: '普通', hp: 1.25, dmg: 1.18, sp: 1, coin: 1 },
   { n: '困难', hp: 1.6, dmg: 1.38, sp: 1.07, coin: 1.5 },
@@ -264,7 +279,7 @@ export const THREAT: [number, string][] = [
   [330, 'gang'],
   [360, 'king'],
   [420, 'night'],
-  [430, 'swarm'],
+  [460, 'swarm'],
   [450, 'elite'],
   [490, 'ring'],
   [510, 'poor4'],

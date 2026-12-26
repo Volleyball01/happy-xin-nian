@@ -26,6 +26,7 @@ import { clamp, clock, BOSS_AT } from './util';
 import { icon } from './sprites';
 import { WP, PS, SK, UP, evoName } from './data-gear';
 import { FOOD, ITEM, GOD, CH, DF, THREAT, FORT } from './data-world';
+import { nextMarketAt } from './money';
 import { reset, maxChg, need, note } from './stats';
 import { setLabSnap, hasLabSnap, restoreLabSnap } from './save';
 import { audio } from './audio';
@@ -325,6 +326,7 @@ export function labSeek(toT: any) {
   if (f < FORT.length) P.fo = f;
   else if (P.won) P.fo = Math.max(FORT.length, FORT.length - 1 + Math.ceil((t - wonAt) / 55));
   else P.fo = FORT.length;
+  P.mkAt = P.won ? nextMarketAt(t) : 0;
   P.spawn = 0.32;
 }
 

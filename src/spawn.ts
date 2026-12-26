@@ -1,12 +1,13 @@
 // 出怪与事件
-import { foeWeights, foeBorn } from './foes';
+import { ghostShare, foeGhost, foeBorn } from './foes';
+import { FOE } from './foes-data';
 import { foeGang } from './foes-1';
 import { foeNight, foeMirror } from './foes-2';
 import { W, H, mode, P, E, setE, BS, setBS, OB, setOB, T, rn, nextId, M } from './state';
 import { R, pick, TAU, pct } from './util';
 import { ACCT } from './happen4-data';
 import { RED, GOLD } from './gfx';
-import { TYPE, THREAT, FORT, DUR } from './data-world';
+import { TYPE, THREAT, LATE, FORT, DUR } from './data-world';
 import { sfx } from './audio';
 import { wpick } from './save';
 import { spark, note, heal, ach } from './stats';
@@ -22,6 +23,7 @@ import { SUI } from './shansui';
 import { poorIn, poorScram } from './poor4';
 import { POOR, POOR_TXT } from './poor4-data';
 import { endlessTick, endBossHp, endBossDmg, endDmHpMul, endDmDmgMul } from './endless';
+import { nextMarketAt } from './money';
 
 export const grow = () => {
   const m = T / 60;
@@ -77,6 +79,7 @@ export function edge(): [number, number] {
 }
 export function choose() {
   const t = T;
+  if (rn.en() < ghostShare(t)) return foeGhost();
   return wpick(
     {
       nian: [10],
@@ -84,7 +87,7 @@ export function choose() {
       ghost: [t > 130 ? 2 + t / 200 : 0],
       stone: [t > 210 ? (t - 150) / 130 : 0],
       bomber: [t > 300 ? 2.4 : 0],
-      ...foeWeights(),
+      gao: [t > FOE.gaoAt ? FOE.gao : 0],
     },
     rn.en,
   );
@@ -155,7 +158,7 @@ export const ring = (n = 26, r = 300) => {
     add('nian', P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, { el: 1.6 });
   }
 };
-// 精英从哪些怪里抽：老三样、这局抽中的几种小鬼，7:30 以后加上镜妖。一局里抽过的先不再抽，抽完一轮再来
+// 精英从哪些怪里抽：老三样、各种小鬼，7:30 以后加上镜妖。一局里抽过的先不再抽，抽完一轮再来
 const MIRROR_AT = 450;
 export function eliteKind() {
   const all = ['stone', 'nian', 'ghost', ...(P.foes || []), ...(T >= MIRROR_AT ? ['jing'] : [])];
@@ -219,7 +222,8 @@ function spawnTick(dt) {
   const cap = Math.min(330, 9 + T * 0.36 + Math.max(0, T - 300) * 0.5) * (fin ? 0.35 : 1) * (cai ? 1.35 : 1);
   if (P.spawn <= 0) {
     P.spawn = cai ? 0.2 : 0.32;
-    const n = (1 + T / 95 + Math.max(0, T - 300) / 55) | 0;
+    const late = P.won ? 0 : Math.min(1, Math.max(0, (T - LATE.from) / (LATE.full - LATE.from))),
+      n = ((1 + T / 95 + Math.max(0, T - 300) / 55) * (1 + LATE.more * late)) | 0;
     for (let i = 0; i < n && E.length < cap; i++) add(choose(), ...edge());
   }
   const ev = THREAT[P.th],
@@ -228,10 +232,17 @@ function spawnTick(dt) {
     P.th++;
     threat(ev ? ev[1] : ENDLESS_THREAT[(rn.en() * ENDLESS_THREAT.length) | 0]);
   }
-  const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9);
+  // 通关后奇遇照旧每 55 秒一次，年货摊单独按 3 分钟整点来
+  const f = FORT[P.fo] ?? (P.won ? P.wonAt + (P.fo - FORT.length + 1) * 55 : 1e9),
+    bag = P.fo < FORT.length ? P.bag : P.bag.filter(k => k !== 'market'),
+    evk = bag[P.fo % bag.length];
+  if (P.won && T >= (P.mkAt ||= nextMarketAt(P.wonAt))) {
+    fortune('market');
+    P.mkAt = nextMarketAt(T);
+  }
   // 灶王爷记账时，他的赌局晚点摆
-  if (T >= f && !(P.hap?.cur?.k === 'account' && P.bag[P.fo % P.bag.length] === 'gamble')) {
-    fortune(P.bag[P.fo % P.bag.length]);
+  if (T >= f && !(P.hap?.cur?.k === 'account' && evk === 'gamble')) {
+    fortune(evk);
     P.fo++;
   }
 }

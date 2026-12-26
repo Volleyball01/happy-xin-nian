@@ -1,5 +1,7 @@
-// 后加的 12 位神明：名称、说明、数值。只有数据，不引用别的模块。规则在 gods-1.ts、gods-2.ts、gods-3.ts，总管在 gods.ts。
+// 后加的 12 位神明：名称、说明、数值。规则在 gods-1.ts、gods-2.ts、gods-3.ts，总管在 gods.ts。
 // sec 有值的是限时神明；说明里的数字一律从这里取
+import { eventMoney } from './money';
+import { MONEY } from './money-data';
 export const GD = {
   yuelao: { sec: 40, n: 8, r: 380, share: 0.5, bossShare: 0.35, bossCap: 0.012 }, // bossCap：每秒最多传给 Boss 多少比例的血
   menshen: { sec: 35, gap: 74, r: 54, d: 70, tick: 0.5, push: 260 },
@@ -102,7 +104,9 @@ export const GOD2: Record<keyof typeof GD, Info> = {
   },
   fulushou: {
     n: '福禄寿到',
-    d: `得 ${GD.fulushou.money} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}；再请还能叠加`,
+    get d() {
+      return `得 ${eventMoney(MONEY.fulushou)} 铜钱，生命上限 +${GD.fulushou.hp} 并回血，好运 +${pc(GD.fulushou.luck)}；再请还能叠加`;
+    },
     dur: '整局',
     seal: '福',
   },

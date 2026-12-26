@@ -14,6 +14,7 @@ import { gods } from './events';
 import { hapState, hapSfx } from './happen';
 import { mapAt, mapGo, mapTurn } from './map';
 import { MJ, RUNNER, THIEF, SCRATCH, SCRATCH_MISS, scratchPrize, scratchTxt } from './happen2-data';
+import { eventMoney, thiefCap } from './money';
 
 // 铜钱当场到账，蹦出来的只是样子
 export function coinPop(x: number, y: number, money: number, n = 8) {
@@ -281,7 +282,7 @@ function thiefStep(h, dt: number) {
     m = Math.hypot(dx, dy) || 1;
   if (q.got == null) {
     if (m < 40) {
-      q.got = Math.max(0, Math.min(THIEF.cap, Math.floor(P.money * THIEF.rate)));
+      q.got = Math.max(0, Math.min(thiefCap(), Math.floor(P.money * THIEF.rate)));
       P.money -= q.got;
       q.t = 0;
       q.hits = 0;
@@ -345,11 +346,12 @@ export function scratchRoll(seed: number, n: number, i: number) {
 }
 function scratchOpen(n: number, i: number) {
   const h = hapState(),
-    o = scratchRoll(h.seed, n, i);
-  P.money += o.money;
+    o = scratchRoll(h.seed, n, i),
+    m = eventMoney(o.money);
+  P.money += m;
   P.pend += o.pend || 0;
   const head = o.miss ? SCRATCH_MISS[n % SCRATCH_MISS.length] : o.pend ? '大奖！' : '中啦！',
-    body = o.miss ? `安慰奖 ${o.money} 铜钱` : scratchPrize(o);
+    body = o.miss ? `安慰奖 ${m} 铜钱` : scratchPrize(o, m);
   ask(
     '刮刮乐',
     `「${SCRATCH[i].n}」这张，点卡片可以直接看结果`,

@@ -212,6 +212,10 @@ export function enemies(dt) {
             e.y += ay * p;
           }
         }
+      if (m > far && e.nap) {
+        if (m > far * 1.7) e.hp = 0;
+        continue;
+      }
       if (m > far) {
         if (e.vx != null && e.t > 5) {
           e.hp = 0;
@@ -225,6 +229,7 @@ export function enemies(dt) {
       m < e.r + pr &&
       e.hp > 0 &&
       !(e.flee > 0) &&
+      !e.jx &&
       !mist &&
       !fz &&
       !(P.ch === 'stilts' && !(e.el > 2) && (e.k === 'nian' || e.k === 'bat'))

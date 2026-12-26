@@ -200,10 +200,57 @@ module.exports = h => {
       },
     ],
     [
+      '倒霉鬼：被砸、绊倒会自己倒下；脚滑铲倒一圈妖怪，铲到你伤害很低、愣一下；同时出事的有上限，精英砸不死',
+      () => {
+        const mk = (kind, el) => {
+          const G = quiet({ seed: 21 });
+          G.x(`P.wp={};P.need=1e12;P.th=99;P.fo=99;P.spawn=1e9;happenTick=()=>{};T=400;E=[];P.inv=0;const e=add('jinx',P.x+150,P.y,{el:${el || 0}});e.jxAt=1e9;globalThis.__e=e;e.jx={k:'${kind}',t0:T,i:0,hit:[],a:Math.PI}`);
+          return G;
+        };
+        for (let i = 0; i < 5; i++) {
+          const G = mk('drop');
+          G.x(`__e.jx.i=${i}`);
+          steps(G, 0.5);
+          G.render();
+          ok(G.x('__e.hp>0'), '先有影子');
+          steps(G, 0.4);
+          ok(G.x('__e.hp<=0&&P.jx.fall.length===1'), '砸倒');
+          G.render();
+          steps(G, 1);
+          eq(G.x('P.jx.fall.length'), 0, '过一会儿收走');
+        }
+        const A = mk('trip');
+        steps(A, 0.5);
+        ok(A.x('__e.hp<=0'), '自己摔倒');
+        A.render();
+        const L = mk('drop', 11);
+        steps(L, 1);
+        ok(L.x('__e.hp>0&&__e.hp<__e.mhp&&!__e.jx'), '精英只掉血');
+        const S = mk('slide');
+        S.x("globalThis.__n=add('stone',P.x+110,P.y+6);__n.sp=0;P.hp=P.mhp;P.sh=0;P.inv=0");
+        S.x('globalThis.__h=__n.hp');
+        steps(S, 0.2);
+        S.render();
+        ok(S.x('__n.hp<__h&&__n.stun>0'), '铲倒旁边的妖怪');
+        steps(S, 0.3);
+        const lost = S.x('P.mhp-P.hp');
+        ok(lost > 0 && lost < 6, `铲到你伤害很低，实际 ${lost}`);
+        eq(S.x('T=1;P.jxDaze=1.05;speed()'), 0, '愣神走不动');
+        ok(S.x('T=2;speed()') > 0, '马上恢复');
+        const M = quiet({ seed: 22 });
+        M.x("P.wp={};P.labGod=true;P.need=1e12;P.th=99;P.fo=99;P.spawn=1e9;happenTick=()=>{};T=400;E=[];for(let i=0;i<30;i++)add('jinx',P.x+200*Math.cos(i),P.y+200*Math.sin(i)).jxAt=0");
+        steps(M, 0.1);
+        ok(M.x('E.filter(e=>e.jx).length<=JINX.most&&E.some(e=>e.jx)'), '同时出事有上限');
+        steps(M, 20);
+        M.render();
+      },
+    ],
+    [
       '5:30 小鬼结伴：同一方向手拉手分 3 到 4 波来，共 45 到 60 只，优先用本局抽中的小鬼；Boss 登场和收场停掉',
       () => {
         const six = "['coward','jinx','dice','drunk','sleepy','miser']";
         const G = quiet({ seed: 12 });
+        G.x('JINX.most=0');
         G.x(
           "P.wp={};P.labGod=true;P.foes=['coward','jinx','sleepy','dice'];P.x=0;P.y=0;T=330;E=[];BS=[];foeGang()",
         );
@@ -237,6 +284,7 @@ module.exports = h => {
         ok(G.x(`E.every(e=>${six}.includes(e.k))`), '都是这六种小鬼');
 
         const H = quiet({ seed: 13 });
+        H.x('JINX.most=0');
         H.x(
           "P.wp={};P.labGod=true;P.foes=['coward','jinx'];P.x=0;P.y=0;T=330;E=[];BS=[];foeGang()",
         );

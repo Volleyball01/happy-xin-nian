@@ -4073,3 +4073,8 @@ body.tigo #panel {
 .home #info li * {
   word-break: keep-all;
 }
+
+/* 豪华年货占一整行 */
+.opt.lux {
+  grid-column: 1 / -1;
+}
