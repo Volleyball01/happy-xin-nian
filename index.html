@@ -5740,7 +5740,8 @@ var RIGT = {
 	turn: .1,
 	blink: 3.4,
 	shut: .13,
-	breath: .4
+	breath: .4,
+	pace: 2.3
 };
 function rigTrack(o, sz, walking, stride) {
 	let s = rigTracks.get(o);
@@ -5751,13 +5752,16 @@ function rigTrack(o, sz, walking, stride) {
 		face: P.face || 1,
 		turn: -9,
 		hp: P.hp,
-		hurt: -9
+		hurt: -9,
+		at: T
 	});
 	const m = Math.hypot(o.x - s.x, o.y - s.y);
 	s.x = o.x;
 	s.y = o.y;
+	const dt = clamp(T - s.at, 0, .1);
+	s.at = T;
 	if (!walking) s.d = 0;
-	else if (m < 60) s.d = (s.d + m / (stride * sz)) % 1;
+	else if (m < 60) s.d = (s.d + Math.min(m / (stride * sz), dt * RIGT.pace)) % 1;
 	const face = P.face || 1;
 	if (face !== s.face) {
 		s.face = face;
@@ -6175,7 +6179,7 @@ function lkDraw(p) {
 RIG.lion = {
 	w: 82,
 	h: 82,
-	stride: 44,
+	stride: 84,
 	draw: lkDraw
 };
 
@@ -44093,7 +44097,7 @@ function lionRig(p) {
 RIG.lion2 = {
 	w: 112,
 	h: 122,
-	stride: 44,
+	stride: 84,
 	bare: true,
 	draw: lionRig
 };

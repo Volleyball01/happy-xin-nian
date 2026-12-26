@@ -192,18 +192,20 @@ export const rigState = () =>
 
 // ---------- 挑帧 ----------
 // 每个画的对象（主角、分身）记一点只跟画面有关的事
-type RigTrack = { x: number; y: number; d: number; face: number; turn: number; hp: number; hurt: number };
+type RigTrack = { x: number; y: number; d: number; face: number; turn: number; hp: number; hurt: number; at: number };
 const rigTracks = new WeakMap<object, RigTrack>();
-export const RIGT = { hurt: 0.3, turn: 0.1, blink: 3.4, shut: 0.13, breath: 0.4 };
+export const RIGT = { hurt: 0.3, turn: 0.1, blink: 3.4, shut: 0.13, breath: 0.4, pace: 2.3 }; // pace：一秒最多走几个来回（一个来回两步）
 function rigTrack(o: any, sz: number, walking: boolean, stride: number) {
   let s = rigTracks.get(o);
-  if (!s) rigTracks.set(o, (s = { x: o.x, y: o.y, d: 0, face: P.face || 1, turn: -9, hp: P.hp, hurt: -9 }));
+  if (!s) rigTracks.set(o, (s = { x: o.x, y: o.y, d: 0, face: P.face || 1, turn: -9, hp: P.hp, hurt: -9, at: T }));
   const m = Math.hypot(o.x - s.x, o.y - s.y);
   s.x = o.x;
   s.y = o.y;
-  // 步子跟着走过的路走，不跟时间走
+  // 步子跟着走过的路走，但有上限：腿短跑得快，严丝合缝地跟会快得像抽搐
+  const dt = clamp(T - s.at, 0, 0.1);
+  s.at = T;
   if (!walking) s.d = 0;
-  else if (m < 60) s.d = (s.d + m / (stride * sz)) % 1;
+  else if (m < 60) s.d = (s.d + Math.min(m / (stride * sz), dt * RIGT.pace)) % 1;
   const face = P.face || 1;
   if (face !== s.face) {
     s.face = face;

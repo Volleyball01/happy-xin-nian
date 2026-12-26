@@ -745,4 +745,4 @@ function lkDraw(p: HeroPose) {
   lkWhole(p);
   g.restore();
 }
-RIG.lion = { w: 82, h: 82, stride: 44, draw: lkDraw };
+RIG.lion = { w: 82, h: 82, stride: 84, draw: lkDraw };

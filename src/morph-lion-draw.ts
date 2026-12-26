@@ -220,7 +220,7 @@ function lionRig(p: HeroPose) {
     lionArms(p, open, lift);
   });
 }
-RIG.lion2 = { w: 112, h: 122, stride: 44, bare: true, draw: lionRig };
+RIG.lion2 = { w: 112, h: 122, stride: 84, bare: true, draw: lionRig };
 SP.lion2 = (['stand', 'walk'] as const).map(k => sprite(112, 122, () => lionRig(heroPose(k))));
 // 甩头时身子和头分开画，头的正中在原点
 SP.lionBody = sprite(112, 122, () => lionRig({ ...heroPose('stand'), bare: true }));
