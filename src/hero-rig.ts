@@ -15,7 +15,7 @@ import {
 } from './hero-face';
 import { TAU, clamp } from './util';
 import { calm } from './dom';
-import { P, S, T, mode } from './state';
+import { P, S, T, animT, mode } from './state';
 
 export type HeroPose = {
   k: 'stand' | 'walk' | 'roll' | 'hurt';
@@ -285,22 +285,23 @@ const rigTracks = new WeakMap<object, RigTrack>();
 export const RIGT = { hurt: 0.3, turn: 0.1, blink: 3.4, shut: 0.13, breath: 0.4, pace: 2.3 }; // pace：一秒最多走几个来回（一个来回两步）
 function rigTrack(o: any, sz: number, walking: boolean, stride: number) {
   let s = rigTracks.get(o);
-  if (!s) rigTracks.set(o, (s = { x: o.x, y: o.y, d: 0, face: P.face || 1, turn: -9, hp: P.hp, hurt: -9, at: T }));
+  if (!s)
+    rigTracks.set(o, (s = { x: o.x, y: o.y, d: 0, face: P.face || 1, turn: -9, hp: P.hp, hurt: -9, at: animT() }));
   const m = Math.hypot(o.x - s.x, o.y - s.y);
   s.x = o.x;
   s.y = o.y;
-  const dt = clamp(T - s.at, 0, 0.1);
-  s.at = T;
+  const dt = clamp(animT() - s.at, 0, 0.1);
+  s.at = animT();
   // 步子跟着走过的路走，不跟时间走
   if (!walking) s.d = 0;
   else if (m < 60) s.d = (s.d + Math.min(m / (stride * sz), dt * RIGT.pace)) % 1;
   const face = P.face || 1;
   if (face !== s.face) {
     s.face = face;
-    s.turn = T;
+    s.turn = animT();
   }
   if (o === P) {
-    if (P.hp < s.hp - 0.5) s.hurt = T;
+    if (P.hp < s.hp - 0.5) s.hurt = animT();
     s.hp = P.hp;
   }
   return s;
@@ -312,8 +313,8 @@ function rigPickName(s: RigTrack, o: any, walking: boolean, bare: boolean) {
     return (bare ? 'b' : 'w') + (low ? i & ~1 : i);
   }
   if (bare) return 'b';
-  if (o === P && T >= s.hurt && T - s.hurt < RIGT.hurt) return 'h';
-  const q = [0, 1, 2, 3, 2, 1][Math.floor(T / RIGT.breath) % 6];
+  if (o === P && animT() >= s.hurt && animT() - s.hurt < RIGT.hurt) return 'h';
+  const q = [0, 1, 2, 3, 2, 1][Math.floor(animT() / RIGT.breath) % 6];
   return 's' + (low ? q & 2 : q);
 }
 export type RigOpt = {
@@ -338,7 +339,7 @@ export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
     name = show ? 'w' + (low ? step & ~1 : step) : rolling ? 'r' : rigPickName(s, o, walking, !!opt.bare),
     c = rigNow.f[name] || rigNow.f[opt.bare ? 'b' : 's0'];
   if (!c) return false;
-  const turn = calm || show ? 1 : 0.6 + 0.4 * clamp((T - s.turn) / RIGT.turn, 0, 1),
+  const turn = calm || show ? 1 : 0.6 + 0.4 * clamp((animT() - s.turn) / RIGT.turn, 0, 1),
     w = c.width / rigNow.z,
     h = c.height / rigNow.z;
   rigNow.last = name;
@@ -365,7 +366,7 @@ export function rigDraw(k: string, o: any, sz: number, opt: RigOpt = {}) {
     // 只有场上的主角换表情；暂停时不动。分身跟着主角的脸
     if (o === P && mode === 'play') rigMoodStep(rigNow.mood, low);
     const mood = show ? (low && !RIG_FEW.includes(show.mood) ? 'base' : show.mood) : rigNow.mood.mood,
-      blink = rigCanBlink(mood) && (name === 'r' || (show ? o.t : T) % RIGT.blink < RIGT.shut),
+      blink = rigCanBlink(mood) && (name === 'r' || (show ? o.t : animT()) % RIGT.blink < RIGT.shut),
       key = blink ? mood + ':k' : mood,
       face = rigNow.faces[key] || rigNow.faces.base;
     if (face) {

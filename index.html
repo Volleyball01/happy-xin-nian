@@ -4896,6 +4896,7 @@ var rn = {
 function setRn(v) {
 	rn = v;
 }
+var animT = () => T + (P?.pc?.clk || 0);
 var grid = new Map();
 var uid = 0;
 var nextId = () => ++uid;
@@ -6053,22 +6054,22 @@ function rigTrack(o, sz, walking, stride) {
 		turn: -9,
 		hp: P.hp,
 		hurt: -9,
-		at: T
+		at: animT()
 	});
 	const m = Math.hypot(o.x - s.x, o.y - s.y);
 	s.x = o.x;
 	s.y = o.y;
-	const dt = clamp(T - s.at, 0, .1);
-	s.at = T;
+	const dt = clamp(animT() - s.at, 0, .1);
+	s.at = animT();
 	if (!walking) s.d = 0;
 	else if (m < 60) s.d = (s.d + Math.min(m / (stride * sz), dt * RIGT.pace)) % 1;
 	const face = P.face || 1;
 	if (face !== s.face) {
 		s.face = face;
-		s.turn = T;
+		s.turn = animT();
 	}
 	if (o === P) {
-		if (P.hp < s.hp - .5) s.hurt = T;
+		if (P.hp < s.hp - .5) s.hurt = animT();
 		s.hp = P.hp;
 	}
 	return s;
@@ -6080,7 +6081,7 @@ function rigPickName(s, o, walking, bare) {
 		return (bare ? "b" : "w") + (low ? i & ~1 : i);
 	}
 	if (bare) return "b";
-	if (o === P && T >= s.hurt && T - s.hurt < RIGT.hurt) return "h";
+	if (o === P && animT() >= s.hurt && animT() - s.hurt < RIGT.hurt) return "h";
 	const q = [
 		0,
 		1,
@@ -6088,14 +6089,14 @@ function rigPickName(s, o, walking, bare) {
 		3,
 		2,
 		1
-	][Math.floor(T / RIGT.breath) % 6];
+	][Math.floor(animT() / RIGT.breath) % 6];
 	return "s" + (low ? q & 2 : q);
 }
 function rigDraw(k, o, sz, opt = {}) {
 	if (!rigNow || rigNow.k !== k) return false;
 	const show = opt.show, walking = !show && P.walk > 0, s = show ? null : rigTrack(o, sz, walking, rigNow.art.stride), rolling = !show && P.dash > 0 && !opt.bare, low = rigNow.quiet, step = show && Math.floor(show.ph * 8) % 8, name = show ? "w" + (low ? step & ~1 : step) : rolling ? "r" : rigPickName(s, o, walking, !!opt.bare), c = rigNow.f[name] || rigNow.f[opt.bare ? "b" : "s0"];
 	if (!c) return false;
-	const turn = calm || show ? 1 : .6 + .4 * clamp((T - s.turn) / RIGT.turn, 0, 1), w = c.width / rigNow.z, h = c.height / rigNow.z;
+	const turn = calm || show ? 1 : .6 + .4 * clamp((animT() - s.turn) / RIGT.turn, 0, 1), w = c.width / rigNow.z, h = c.height / rigNow.z;
 	rigNow.last = name;
 	g.save();
 	g.translate(o.x + (opt.dx || 0), o.y + (opt.dy || 0));
@@ -6116,7 +6117,7 @@ function rigDraw(k, o, sz, opt = {}) {
 	const m = c.face;
 	if (m && rigNow.art.face) {
 		if (o === P && mode === "play") rigMoodStep(rigNow.mood, low);
-		const mood = show ? low && !RIG_FEW.includes(show.mood) ? "base" : show.mood : rigNow.mood.mood, blink = rigCanBlink(mood) && (name === "r" || (show ? o.t : T) % RIGT.blink < RIGT.shut), key = blink ? mood + ":k" : mood, face = rigNow.faces[key] || rigNow.faces.base;
+		const mood = show ? low && !RIG_FEW.includes(show.mood) ? "base" : show.mood : rigNow.mood.mood, blink = rigCanBlink(mood) && (name === "r" || (show ? o.t : animT()) % RIGT.blink < RIGT.shut), key = blink ? mood + ":k" : mood, face = rigNow.faces[key] || rigNow.faces.base;
 		if (face) {
 			const fw = rigNow.art.face.w, fh = rigNow.art.face.h;
 			rigNow.lastFace = key;
@@ -31945,6 +31946,194 @@ function step(dt, mv = input()) {
 	if (P.winT > 0) finaleStart();
 }
 
+// src/sparks.ts
+var IRONP = {
+	max: 900,
+	low: 260,
+	rate: 200,
+	life: .42,
+	g: 420,
+	burst: 12
+};
+var drops = [], dropT = 0, dropN = 0, dropDue = 0, popped = new WeakSet();
+var DROP_C = [
+	["#fffbe6", .26],
+	["#ffe07a", .5],
+	["#ffa62e", .76],
+	["#ee5a14", 1]
+];
+var h01 = (k) => hash(dropN, k);
+function dropAdd(x, y, vx, vy, l, w) {
+	drops.push({
+		x,
+		y,
+		vx,
+		vy,
+		t: 0,
+		l,
+		w
+	});
+}
+var ironDropN = () => drops.length;
+var ironClear = () => drops = [];
+function ironSparks(list) {
+	let dt = T - dropT;
+	dropT = T;
+	if (dt < 0 || dt > .5) {
+		drops = [];
+		dt = 0;
+	}
+	if (!list.length && !drops.length) return;
+	const cap = qualNow() >= 2 ? IRONP.low : IRONP.max, drag = Math.exp(-3.4 * dt);
+	let n = 0;
+	for (const q of drops) {
+		if ((q.t += dt) >= q.l) continue;
+		q.vx *= drag;
+		q.vy = q.vy * drag + IRONP.g * dt;
+		q.x += q.vx * dt;
+		q.y += q.vy * dt;
+		drops[n++] = q;
+	}
+	drops.length = n;
+	if (list.length && dt > 0) {
+		dropDue += dt * Math.min(IRONP.rate, cap / (list.length * IRONP.life));
+		const each = Math.floor(dropDue);
+		dropDue -= each;
+		for (const b of list) {
+			const z = b.z || 1;
+			for (let i = 0; i < each && drops.length < cap; i++) {
+				dropN = (dropN + 1) % 99991;
+				const back = h01(1) * dt, a = h01(2) * TAU, v = (30 + 150 * h01(3) ** 2) * z, k = .25 + .6 * h01(4);
+				dropAdd(b.x - b.vx * back, b.y - b.vy * back, b.vx * k + Math.cos(a) * v, b.vy * k + Math.sin(a) * v - 40, IRONP.life * (.5 + h01(5)), (.9 + 1.7 * h01(6) ** 2) * Math.min(1.3, z));
+			}
+			if (b.t > b.l * .8 && !popped.has(b)) {
+				popped.add(b);
+				const m = Math.round(IRONP.burst * z);
+				for (let i = 0; i < m && drops.length < cap; i++) {
+					dropN = (dropN + 1) % 99991;
+					const a = (i + h01(7)) / m * TAU, v = (120 + 190 * h01(8)) * z;
+					dropAdd(b.x, b.y, Math.cos(a) * v, Math.sin(a) * v - 50, .28 + .3 * h01(9), 1.2 + 1.2 * h01(10));
+				}
+			}
+		}
+	}
+	g.lineCap = "round";
+	g.strokeStyle = "#b8320a";
+	g.globalAlpha = .6;
+	for (const big of [0, 1]) {
+		g.beginPath();
+		for (const q of drops) {
+			if (q.w > 1.7 !== !!big) continue;
+			g.moveTo(q.x, q.y);
+			g.lineTo(q.x - q.vx * .046, q.y - q.vy * .046);
+		}
+		g.lineWidth = big ? 4.4 : 2.9;
+		g.stroke();
+	}
+	g.globalAlpha = 1;
+	let from = 0;
+	for (const [c, to] of DROP_C) {
+		g.strokeStyle = c;
+		for (const big of [0, 1]) {
+			g.beginPath();
+			for (const q of drops) {
+				const u = q.t / q.l;
+				if (u < from || u >= to || q.w > 1.7 !== !!big) continue;
+				g.moveTo(q.x, q.y);
+				g.lineTo(q.x - q.vx * .04, q.y - q.vy * .04);
+			}
+			g.lineWidth = (big ? 2.7 : 1.6) * (1.15 - .45 * to);
+			g.stroke();
+		}
+		from = to;
+	}
+	for (const [c, w, k] of [
+		[
+			"#e8480e",
+			6,
+			.022
+		],
+		[
+			"#ffb23a",
+			4.2,
+			.018
+		],
+		[
+			"#fffbe6",
+			2.6,
+			.012
+		]
+	]) {
+		g.strokeStyle = c;
+		g.beginPath();
+		for (const b of list) {
+			const f = k * Math.min(1, b.t * 14) * (1 - .6 * (b.t / b.l));
+			g.moveTo(b.x, b.y);
+			g.lineTo(b.x - b.vx * f, b.y - b.vy * f);
+		}
+		g.lineWidth = w;
+		g.stroke();
+	}
+}
+var embers = [], emberT = 0, emberN = 0, emberDue = 0;
+var EMBER = {
+	rate: 70,
+	max: 80,
+	g: 300
+};
+var EMBER_C = [
+	["#fff6cf", .3],
+	["#ffcf5a", .6],
+	["#ff8a24", .82],
+	["#d9430f", 1]
+];
+function treeSparks(tips, by, sz, emit) {
+	let dt = animT() - emberT;
+	emberT = animT();
+	if (dt < 0 || dt > .5) {
+		embers = [];
+		dt = 0;
+	}
+	for (const q of embers) {
+		q.t += dt;
+		q.vx *= 1 - 1.6 * dt;
+		q.vy += EMBER.g * dt;
+		q.x += q.vx * dt;
+		q.y += q.vy * dt;
+	}
+	embers = embers.filter((q) => q.t < q.l);
+	emberDue = Math.min(4, emberDue + dt * EMBER.rate * (qualNow() >= 2 ? .4 : 1));
+	while (emberDue >= 1) {
+		emberDue--;
+		if (!emit || embers.length >= EMBER.max) continue;
+		const n = ++emberN % 9973, [x, y] = tips[Math.floor(hash(n, 3) * tips.length)], a = Math.atan2(y + 14, x) + (hash(n, 5) - .5) * 1.5, v = 60 + 130 * hash(n, 7);
+		embers.push({
+			x: P.x + x * sz,
+			y: by + y * sz,
+			vx: Math.cos(a) * v,
+			vy: Math.sin(a) * v - 45,
+			t: 0,
+			l: .35 + .4 * hash(n, 11),
+			w: 1.3 + 1.5 * hash(n, 13)
+		});
+	}
+	g.lineCap = "round";
+	let from = 0;
+	for (const [c, to] of EMBER_C) {
+		g.strokeStyle = c;
+		g.beginPath();
+		for (const q of embers) {
+			const u = q.t / q.l;
+			if (u < from || u >= to || u > .55 && hash(Math.floor(animT() * 24), q.w * 99) < .3) continue;
+			g.moveTo(q.x, q.y);
+			g.lineTo(q.x - q.vx * .045, q.y - q.vy * .045);
+		}
+		g.lineWidth = 2.9 - 1.6 * to;
+		g.stroke();
+		from = to;
+	}
+}
+
 // src/papercut-gen.ts
 var PC_BAND = .8;
 var PC_GAP = .0135;
@@ -32646,6 +32835,7 @@ var PC_FULL = [
 ];
 var pcBusy = () => PC_BUSY.includes(pcShow()?.st);
 var pcFull = () => PC_FULL.includes(pcShow()?.st);
+var pcOnPaper = (o) => pcBusy() && Math.hypot(o.x - pcShow().x, o.y - pcShow().y) < PC.R + 40;
 var pcHot = () => !!pcShow() && pcShow().st !== "sweep";
 var pcView = () => pcBusy() ? pcShow() : P;
 function pcState() {
@@ -32764,6 +32954,8 @@ function pcStart(long = !M.seen.cutShow) {
 	setPT([]);
 	setTX([]);
 	P.lan = [];
+	ironClear();
+	if (P.f1Dice) P.f1Dice = P.f1Dice.filter((d) => d.good);
 	P.vx = P.vy = P.inv = P.dash = P.dbuf = P.shake = 0;
 	P.note = P.quip = null;
 	P.door.on = P.fu.zone = null;
@@ -32867,6 +33059,7 @@ var pcGranny = () => W > H ? [PC.R * 1.16, PC.R * .62] : [PC.R * .78, PC.R * 1.1
 function pcStep(dt, mv) {
 	const s = pcShow();
 	s.tt += dt;
+	P.pc.clk = (P.pc.clk || 0) + dt;
 	P.shake = Math.max(0, P.shake - dt * 1.3);
 	pcMotes(s, dt);
 	for (const t of TX) t.t += dt;
@@ -33002,6 +33195,7 @@ function pcCrowd(s, dt) {
 	for (const e of E) {
 		if (e.hp <= 0) continue;
 		e.t += dt * .5;
+		e.fl = 0;
 		const dx = e.x - s.x, dy = e.y - s.y, d = Math.hypot(dx, dy) || 1, k = d < rim + e.r ? Math.min(420, 90 + (rim + e.r - d) * 6) : d > rim + e.r + 40 ? -e.sp * PC.slow : 0;
 		e.x += dx / d * k * dt;
 		e.y += dy / d * k * dt;
@@ -37363,193 +37557,6 @@ function stiltsTop(m, sz) {
 		}
 	}
 	g.globalAlpha = 1;
-}
-
-// src/sparks.ts
-var IRONP = {
-	max: 900,
-	low: 260,
-	rate: 200,
-	life: .42,
-	g: 420,
-	burst: 12
-};
-var drops = [], dropT = 0, dropN = 0, dropDue = 0, popped = new WeakSet();
-var DROP_C = [
-	["#fffbe6", .26],
-	["#ffe07a", .5],
-	["#ffa62e", .76],
-	["#ee5a14", 1]
-];
-var h01 = (k) => hash(dropN, k);
-function dropAdd(x, y, vx, vy, l, w) {
-	drops.push({
-		x,
-		y,
-		vx,
-		vy,
-		t: 0,
-		l,
-		w
-	});
-}
-var ironDropN = () => drops.length;
-function ironSparks(list) {
-	let dt = T - dropT;
-	dropT = T;
-	if (dt < 0 || dt > .5) {
-		drops = [];
-		dt = 0;
-	}
-	if (!list.length && !drops.length) return;
-	const cap = qualNow() >= 2 ? IRONP.low : IRONP.max, drag = Math.exp(-3.4 * dt);
-	let n = 0;
-	for (const q of drops) {
-		if ((q.t += dt) >= q.l) continue;
-		q.vx *= drag;
-		q.vy = q.vy * drag + IRONP.g * dt;
-		q.x += q.vx * dt;
-		q.y += q.vy * dt;
-		drops[n++] = q;
-	}
-	drops.length = n;
-	if (list.length && dt > 0) {
-		dropDue += dt * Math.min(IRONP.rate, cap / (list.length * IRONP.life));
-		const each = Math.floor(dropDue);
-		dropDue -= each;
-		for (const b of list) {
-			const z = b.z || 1;
-			for (let i = 0; i < each && drops.length < cap; i++) {
-				dropN = (dropN + 1) % 99991;
-				const back = h01(1) * dt, a = h01(2) * TAU, v = (30 + 150 * h01(3) ** 2) * z, k = .25 + .6 * h01(4);
-				dropAdd(b.x - b.vx * back, b.y - b.vy * back, b.vx * k + Math.cos(a) * v, b.vy * k + Math.sin(a) * v - 40, IRONP.life * (.5 + h01(5)), (.9 + 1.7 * h01(6) ** 2) * Math.min(1.3, z));
-			}
-			if (b.t > b.l * .8 && !popped.has(b)) {
-				popped.add(b);
-				const m = Math.round(IRONP.burst * z);
-				for (let i = 0; i < m && drops.length < cap; i++) {
-					dropN = (dropN + 1) % 99991;
-					const a = (i + h01(7)) / m * TAU, v = (120 + 190 * h01(8)) * z;
-					dropAdd(b.x, b.y, Math.cos(a) * v, Math.sin(a) * v - 50, .28 + .3 * h01(9), 1.2 + 1.2 * h01(10));
-				}
-			}
-		}
-	}
-	g.lineCap = "round";
-	g.strokeStyle = "#b8320a";
-	g.globalAlpha = .6;
-	for (const big of [0, 1]) {
-		g.beginPath();
-		for (const q of drops) {
-			if (q.w > 1.7 !== !!big) continue;
-			g.moveTo(q.x, q.y);
-			g.lineTo(q.x - q.vx * .046, q.y - q.vy * .046);
-		}
-		g.lineWidth = big ? 4.4 : 2.9;
-		g.stroke();
-	}
-	g.globalAlpha = 1;
-	let from = 0;
-	for (const [c, to] of DROP_C) {
-		g.strokeStyle = c;
-		for (const big of [0, 1]) {
-			g.beginPath();
-			for (const q of drops) {
-				const u = q.t / q.l;
-				if (u < from || u >= to || q.w > 1.7 !== !!big) continue;
-				g.moveTo(q.x, q.y);
-				g.lineTo(q.x - q.vx * .04, q.y - q.vy * .04);
-			}
-			g.lineWidth = (big ? 2.7 : 1.6) * (1.15 - .45 * to);
-			g.stroke();
-		}
-		from = to;
-	}
-	for (const [c, w, k] of [
-		[
-			"#e8480e",
-			6,
-			.022
-		],
-		[
-			"#ffb23a",
-			4.2,
-			.018
-		],
-		[
-			"#fffbe6",
-			2.6,
-			.012
-		]
-	]) {
-		g.strokeStyle = c;
-		g.beginPath();
-		for (const b of list) {
-			const f = k * Math.min(1, b.t * 14) * (1 - .6 * (b.t / b.l));
-			g.moveTo(b.x, b.y);
-			g.lineTo(b.x - b.vx * f, b.y - b.vy * f);
-		}
-		g.lineWidth = w;
-		g.stroke();
-	}
-}
-var embers = [], emberT = 0, emberN = 0, emberDue = 0;
-var EMBER = {
-	rate: 70,
-	max: 80,
-	g: 300
-};
-var EMBER_C = [
-	["#fff6cf", .3],
-	["#ffcf5a", .6],
-	["#ff8a24", .82],
-	["#d9430f", 1]
-];
-function treeSparks(tips, by, sz, emit) {
-	let dt = T - emberT;
-	emberT = T;
-	if (dt < 0 || dt > .5) {
-		embers = [];
-		dt = 0;
-	}
-	for (const q of embers) {
-		q.t += dt;
-		q.vx *= 1 - 1.6 * dt;
-		q.vy += EMBER.g * dt;
-		q.x += q.vx * dt;
-		q.y += q.vy * dt;
-	}
-	embers = embers.filter((q) => q.t < q.l);
-	emberDue = Math.min(4, emberDue + dt * EMBER.rate * (qualNow() >= 2 ? .4 : 1));
-	while (emberDue >= 1) {
-		emberDue--;
-		if (!emit || embers.length >= EMBER.max) continue;
-		const n = ++emberN % 9973, [x, y] = tips[Math.floor(hash(n, 3) * tips.length)], a = Math.atan2(y + 14, x) + (hash(n, 5) - .5) * 1.5, v = 60 + 130 * hash(n, 7);
-		embers.push({
-			x: P.x + x * sz,
-			y: by + y * sz,
-			vx: Math.cos(a) * v,
-			vy: Math.sin(a) * v - 45,
-			t: 0,
-			l: .35 + .4 * hash(n, 11),
-			w: 1.3 + 1.5 * hash(n, 13)
-		});
-	}
-	g.lineCap = "round";
-	let from = 0;
-	for (const [c, to] of EMBER_C) {
-		g.strokeStyle = c;
-		g.beginPath();
-		for (const q of embers) {
-			const u = q.t / q.l;
-			if (u < from || u >= to || u > .55 && hash(Math.floor(T * 24), q.w * 99) < .3) continue;
-			g.moveTo(q.x, q.y);
-			g.lineTo(q.x - q.vx * .045, q.y - q.vy * .045);
-		}
-		g.lineWidth = 2.9 - 1.6 * to;
-		g.stroke();
-		from = to;
-	}
 }
 
 // src/morph-smith-draw.ts
@@ -52828,7 +52835,7 @@ function drawOverlay(cx, cy) {
 	pcScreen();
 	zdScreen();
 	finaleScreen();
-	if (!(P.winT > 0)) yrBanner();
+	if (!(P.winT > 0) && !pcBusy()) yrBanner();
 	if (P.note && !(P.winT > 0)) {
 		const n = P.note;
 		g.globalAlpha = clamp(Math.min(n.t * 5, (noteSec(n.s) - n.t) * 3), 0, 1);
@@ -52964,7 +52971,7 @@ function draw() {
 		circ(P.x, P.y, 230, "#fffaf0");
 		g.globalAlpha = 1;
 	}
-	for (const q of GEM) if (vis(q)) {
+	for (const q of GEM) if (vis(q) && (q.fly || !pcOnPaper(q))) {
 		const up = q.air ? lootHigh(q) : 0;
 		if (up) {
 			ell(q.x, q.y + 10, 10, 4, "#0f4f4966");
@@ -53009,7 +53016,7 @@ function draw() {
 	L.push(P, ...AL, ...pcBusy() ? [] : [...rivalList(), ...parList()], ...doorItems());
 	if (P.map) L.push(...mapNow().list?.() || []);
 	if (P.clone) L.push(P.clone);
-	for (const l of lpList()) if (vis(l, 90)) L.push({
+	for (const l of lpList()) if (vis(l, 90) && !pcOnPaper(l)) L.push({
 		lp: l,
 		y: l.y - 8
 	});
@@ -53120,7 +53127,7 @@ function draw() {
 			rect(GOLD, e.x - 26, e.y - up, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
 		}
 	}
-	f1DrawWorld();
+	if (!pcBusy()) f1DrawWorld();
 	finaleWorld();
 	for (const [x, y] of P.lan) {
 		g.globalAlpha = .25;
@@ -53184,7 +53191,7 @@ function draw() {
 			g.globalAlpha = 1;
 		}
 	}
-	cpWorld();
+	if (!pcBusy()) cpWorld();
 	nianTop();
 	rivalTop();
 	if (!pcBusy()) happenTop();

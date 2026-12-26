@@ -1,5 +1,5 @@
 // 铁花的火星：铁花武器的弹丸、火树枝头迸出来的火星。只管画，不影响玩法。
-import { P, T } from './state';
+import { P, T, animT } from './state';
 import { TAU, hash } from './util';
 import { g } from './gfx';
 import { qualNow } from './quality-ui';
@@ -25,6 +25,7 @@ function dropAdd(x: number, y: number, vx: number, vy: number, l: number, w: num
   drops.push({ x, y, vx, vy, t: 0, l, w });
 }
 export const ironDropN = () => drops.length;
+export const ironClear = () => (drops = []); // 开剪时收走，免得停在纸上
 export function ironSparks(list: any[]) {
   let dt = T - dropT;
   dropT = T;
@@ -146,8 +147,8 @@ const EMBER_C: [string, number][] = [
 ];
 // tips 是枝头位置（相对主角），by 是主角这一帧画在多高
 export function treeSparks(tips: number[][], by: number, sz: number, emit: boolean) {
-  let dt = T - emberT;
-  emberT = T;
+  let dt = animT() - emberT;
+  emberT = animT();
   // 换局、跳时间就重来
   if (dt < 0 || dt > 0.5) {
     embers = [];
@@ -188,7 +189,7 @@ export function treeSparks(tips: number[][], by: number, sz: number, emit: boole
     g.beginPath();
     for (const q of embers) {
       const u = q.t / q.l;
-      if (u < from || u >= to || (u > 0.55 && hash(Math.floor(T * 24), q.w * 99) < 0.3)) continue;
+      if (u < from || u >= to || (u > 0.55 && hash(Math.floor(animT() * 24), q.w * 99) < 0.3)) continue;
       g.moveTo(q.x, q.y);
       g.lineTo(q.x - q.vx * 0.045, q.y - q.vy * 0.045);
     }

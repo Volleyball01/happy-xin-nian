@@ -13,6 +13,7 @@ import { finaleScreen } from './finale-draw';
 import { cpEdge, cpPad } from './couplet-draw';
 import { happenScreen } from './happen-draw';
 import { pcScreen } from './papercut-draw';
+import { pcBusy } from './papercut';
 import { lpEdge } from './lionpet-draw';
 import { fuEdge, fuSign, yrBanner } from './fu-draw';
 import { nfArrow } from './nianfight-draw';
@@ -84,7 +85,7 @@ export function drawOverlay(cx: number, cy: number) {
   pcScreen();
   zdScreen();
   finaleScreen();
-  if (!(P.winT > 0)) yrBanner();
+  if (!(P.winT > 0) && !pcBusy()) yrBanner(); // 剪窗花时先让开，剪完接着亮
   if (P.note && !(P.winT > 0)) {
     const n = P.note;
     g.globalAlpha = clamp(Math.min(n.t * 5, (noteSec(n.s) - n.t) * 3), 0, 1);

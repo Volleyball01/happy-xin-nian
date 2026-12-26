@@ -18,7 +18,7 @@ import { quipDraw } from './quips';
 import { cpWorld, cpPaper } from './couplet-draw';
 import { happenGround, happenTop } from './happen-draw';
 import { w2Ground, w2Top } from './weapons2-draw';
-import { pcView, pcBusy, pcFull } from './papercut';
+import { pcView, pcBusy, pcOnPaper, pcFull } from './papercut';
 import { rivalList } from './rival';
 import { rivalDraw, rivalGround, rivalTop } from './rival-draw';
 import { pcGround, pcTop, pcFullDraw } from './papercut-draw';
@@ -153,7 +153,7 @@ export function draw() {
     g.globalAlpha = 1;
   }
   for (const q of GEM)
-    if (vis(q)) {
+    if (vis(q) && (q.fly || !pcOnPaper(q))) {
       const up = q.air ? lootHigh(q) : 0;
       if (up) {
         ell(q.x, q.y + 10, 10, 4, '#0f4f4966');
@@ -199,7 +199,7 @@ export function draw() {
   L.push(P, ...AL, ...(pcBusy() ? [] : [...rivalList(), ...parList()]), ...doorItems());
   if (P.map) L.push(...(mapNow().list?.() || []));
   if (P.clone) L.push(P.clone);
-  for (const l of lpList()) if (vis(l, 90)) L.push({ lp: l, y: l.y - 8 });
+  for (const l of lpList()) if (vis(l, 90) && !pcOnPaper(l)) L.push({ lp: l, y: l.y - 8 });
   L.sort((a, c) => a.y - c.y);
   const hero = (o, al) => {
     g.globalAlpha = al;
@@ -337,7 +337,7 @@ export function draw() {
       rect(GOLD, e.x - 26, e.y - up, 52 * clamp(e.hp / e.mhp, 0, 1), 6, 3);
     }
   }
-  f1DrawWorld();
+  if (!pcBusy()) f1DrawWorld();
   finaleWorld();
   for (const [x, y] of P.lan) {
     g.globalAlpha = 0.25;
@@ -409,7 +409,7 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
-  cpWorld();
+  if (!pcBusy()) cpWorld();
   nianTop();
   rivalTop();
   if (!pcBusy()) happenTop();

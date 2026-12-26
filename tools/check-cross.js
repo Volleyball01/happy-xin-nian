@@ -147,6 +147,34 @@ module.exports = h => {
       },
     ],
     [
+      '剪窗花时：坏骰子和铁花火星收走，人物照常迈步，转身不会一直窄着；剪完《元日》接着亮',
+      () => {
+        const G = quiet();
+        G.x(base + "T=300;P.wp={ironI:6};for(let i=0;i<5;i++){const e=add('nian',P.x+150,P.y+i*9);e.hp=e.mhp=1e9;e.sp=0}");
+        for (let i = 0; i < 90; i++) {
+          G.x('step(1/60,[0,0])');
+          G.render();
+        }
+        G.x("P.f1Dice=[{x:P.x,y:P.y,good:false,t0:T,pips:1},{x:P.x,y:P.y,good:true,t0:T,pips:5}];P.yr.show={i:0,t:.5,l:2.6};pcStart(false)");
+        eq(G.x('P.f1Dice.length'), 1, '只留好骰子');
+        eq(G.x('ironDropN()'), 0, '火星收走');
+        const t = G.x('T'),
+          go = (n, mv) => {
+            for (let i = 0; i < n; i++) {
+              G.x(`step(1/60,${mv})`);
+              G.render();
+            }
+          };
+        for (let i = 0; i < 300 && G.x('pcShow().st') !== 'cut'; i++) go(1, '[0,0]');
+        const c = G.x('animT()');
+        go(20, '[1,0]');
+        go(20, '[-1,0]');
+        eq(G.x('T'), t, '游戏时间停着');
+        ok(G.x('animT()') - c > 0.6, '动作的钟在走');
+        eq(G.x('P.yr.show.t'), 0.5, '《元日》剪完接着亮');
+      },
+    ],
+    [
       '铁花的火星：有上限，省电时更少，灭了会清干净',
       () => {
         const G = quiet();

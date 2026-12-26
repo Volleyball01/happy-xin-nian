@@ -104,6 +104,9 @@ export function setRn(v: Rng) {
   rn = v;
 }
 
+// 给人物动作用的钟：剪窗花时 T 停着，人还在走，靠 P.pc.clk 接着数
+export const animT = () => T + (P?.pc?.clk || 0);
+
 export const grid = new Map<number, Enemy[]>();
 let uid = 0;
 export const nextId = () => ++uid;

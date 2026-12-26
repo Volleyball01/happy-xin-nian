@@ -17,6 +17,7 @@ import { qualNow } from './quality-ui';
 import { zdStop } from './zodiac';
 import { w2Stop } from './weapons2';
 import { dragonFollow } from './dragon';
+import { ironClear } from './sparks';
 import { cutBuild, cutPack, cutUnpack, cutNear, cutName, PC_BAND, type CutArt, type CutPt } from './papercut-gen';
 
 // 数值都在这里
@@ -114,6 +115,9 @@ const PC_BUSY = ['lay', 'cut', 'snap', 'lift', 'shake', 'open', 'hold'];
 const PC_FULL = ['lift', 'shake', 'open', 'hold'];
 export const pcBusy = () => PC_BUSY.includes(pcShow()?.st); // 整场定住
 export const pcFull = () => PC_FULL.includes(pcShow()?.st); // 整个画面都是纸
+// 这个位置压在红纸上：剪的时候石狮子之类先不画
+export const pcOnPaper = (o: { x: number; y: number }) =>
+  pcBusy() && Math.hypot(o.x - pcShow().x, o.y - pcShow().y) < PC.R + 40;
 export const pcHot = () => !!pcShow() && pcShow().st !== 'sweep'; // 从开剪到最后一击，升级面板先等等
 // 镜头对着谁：剪的时候对着纸心
 export const pcView = (): { x: number; y: number } => (pcBusy() ? pcShow() : P);
@@ -241,6 +245,8 @@ export function pcStart(long = !M.seen.cutShow) {
   setPT([]);
   setTX([]);
   P.lan = [];
+  ironClear();
+  if (P.f1Dice) P.f1Dice = P.f1Dice.filter(d => d.good); // 坏骰子的炸弹跟着预警圈一起收走
   P.vx = P.vy = P.inv = P.dash = P.dbuf = P.shake = 0;
   P.note = P.quip = null;
   // 门框、福地和倒福先收走，免得盖住红纸
@@ -334,6 +340,7 @@ export const pcGranny = () => (W > H ? [PC.R * 1.16, PC.R * 0.62] : [PC.R * 0.78
 export function pcStep(dt: number, mv: number[]) {
   const s = pcShow();
   s.tt += dt;
+  P.pc.clk = (P.pc.clk || 0) + dt; // 人物的动作接着走
   P.shake = Math.max(0, P.shake - dt * 1.3);
   pcMotes(s, dt);
   for (const t of TX) t.t += dt;
@@ -470,6 +477,7 @@ function pcCrowd(s: PcShow, dt: number) {
   for (const e of E) {
     if (e.hp <= 0) continue;
     e.t += dt * 0.5;
+    e.fl = 0; // 挨打的闪白别一直亮着
     const dx = e.x - s.x,
       dy = e.y - s.y,
       d = Math.hypot(dx, dy) || 1,
