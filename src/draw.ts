@@ -445,7 +445,7 @@ export function draw() {
   quipDraw(sz);
   // 跨年演出时收起血条和翻滚条
   if (!(P.winT > 0)) {
-    const by = P.y + 38 * sz;
+    const by = P.y + 38 * sz + (P.gd?.nezha ? 12 : 0);
     rect('#06302d', P.x - 23, by, 46, 7, 3);
     rect(P.hp < P.mhp * 0.3 ? '#ff5a4d' : '#7fdc8a', P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
     const mc = maxChg(),

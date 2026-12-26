@@ -31226,7 +31226,26 @@ var TOUR = [
 		}
 	}))]
 ];
-var tourList = () => TOUR.flatMap(([, L]) => L);
+var godStops = () => Object.keys(GOD).map((k) => ({
+	k: "god_" + k,
+	n: () => GOD[k].n,
+	tip: "",
+	icon: k,
+	cfg: { startMin: 3 },
+	go: () => {
+		for (let i = 0; i < 24; i++) {
+			const a = i / 24 * Math.PI * 2, r = 260 + i % 3 * 50;
+			add(i % 5 ? "nian" : "stone", P.x + Math.cos(a) * r, P.y + Math.sin(a) * r);
+		}
+		GOD[k].go();
+	}
+}));
+var tourAll = () => [
+	...TOUR.slice(0, 2),
+	["请神明", godStops()],
+	...TOUR.slice(2)
+];
+var tourList = () => tourAll().flatMap(([, L]) => L);
 
 // src/lab.ts
 var labBosses = [
@@ -31640,7 +31659,7 @@ var labZoNext = (k, lv, key) => {
 };
 var labHid = (k) => CH[k].hide && !M.own[k] && labCfg.ch !== k;
 var labPeek = "";
-var tourHtml = () => `<h2>快速体验 <small>点一个直接看，自带装备和无敌</small></h2>${TOUR.map(([n, L]) => `<p class="labhint">${n}</p><div class="lab-btns lab-tour">${L.map((s) => `<button type="button" data-lab="tour" data-key="${s.k}" class="${P?.tour === s.k ? "on" : ""} ${s.n() === "？？？" ? "hid" : ""}"><img alt="" src="${icon(s.icon)}">${s.n()}</button>`).join("")}</div>`).join("")}`;
+var tourHtml = () => `<h2>快速体验 <small>点一个直接看，自带装备和无敌</small></h2>${tourAll().map(([n, L]) => `<p class="labhint">${n}</p><div class="lab-btns lab-tour">${L.map((s) => `<button type="button" data-lab="tour" data-key="${s.k}" class="${P?.tour === s.k ? "on" : ""} ${s.n() === "？？？" ? "hid" : ""}"><img alt="" src="${icon(s.icon)}">${s.n()}</button>`).join("")}</div>`).join("")}`;
 function tourGo(k) {
 	const s = tourList().find((q) => q.k === k);
 	if (!s) return;
@@ -50661,7 +50680,7 @@ function draw() {
 	}
 	quipDraw(sz);
 	if (!(P.winT > 0)) {
-		const by = P.y + 38 * sz;
+		const by = P.y + 38 * sz + (P.gd?.nezha ? 12 : 0);
 		rect("#06302d", P.x - 23, by, 46, 7, 3);
 		rect(P.hp < P.mhp * .3 ? "#ff5a4d" : "#7fdc8a", P.x - 22, by + 1, 44 * clamp(P.hp / P.mhp, 0, 1), 5, 2);
 		const mc = maxChg(), cw = 44 / mc;

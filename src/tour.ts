@@ -1,7 +1,7 @@
 // 快速体验：每段直接跳到有看头的地方，配好装备、开无敌、不弹升级。只在练功房里用，不动正式存档。
 import { P, GEM } from './state';
 import { lpNew, lpWake } from './lionpet';
-import { CH } from './data-world';
+import { CH, GOD } from './data-world';
 import { HAPS, happenForce } from './happen';
 import { pcForce } from './papercut';
 import { rivalForce } from './rival';
@@ -49,7 +49,7 @@ const role = (ch: string, tip: string, k: string, more = {}): Stop => ({
     if (ch !== 'dragon') roleLabDo('morph');
   },
 });
-export const TOUR: [string, Stop[]][] = [
+const TOUR: [string, Stop[]][] = [
   [
     '大场面',
     [
@@ -200,4 +200,22 @@ export const TOUR: [string, Stop[]][] = [
     })),
   ],
 ];
-export const tourList = (): Stop[] => TOUR.flatMap(([, L]) => L);
+// 打开时才列：神明表比这个文件晚准备好
+const godStops = (): Stop[] =>
+  Object.keys(GOD).map(k => ({
+    k: 'god_' + k,
+    n: () => GOD[k].n,
+    tip: '',
+    icon: k,
+    cfg: { startMin: 3 },
+    go: () => {
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2,
+          r = 260 + (i % 3) * 50;
+        add(i % 5 ? 'nian' : 'stone', P.x + Math.cos(a) * r, P.y + Math.sin(a) * r);
+      }
+      GOD[k].go();
+    },
+  }));
+export const tourAll = (): [string, Stop[]][] => [...TOUR.slice(0, 2), ['请神明', godStops()], ...TOUR.slice(2)];
+export const tourList = (): Stop[] => tourAll().flatMap(([, L]) => L);

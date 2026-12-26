@@ -55,7 +55,7 @@ import { fuDrop, FU } from './fu';
 import { yrLight, yrNew } from './yuanri';
 import { ZD, ZOO, zdIcon, zdKeys, zdNorm, zdSet } from './zodiac';
 import { roleNew, roleLabBtns, roleLabDo } from './roles';
-import { TOUR, tourGear, tourList } from './tour';
+import { tourAll, tourGear, tourList } from './tour';
 import { MAP_N, MAP_TIP, mapNorm, mapStart } from './map';
 
 export const labBosses: [string, string][] = [
@@ -510,10 +510,12 @@ const labHid = (k: string) => CH[k].hide && !M.own[k] && labCfg.ch !== k;
 let labPeek = ''; // 点了一次问号，等着再点一次
 // 快速体验：点一段看一段，看完点“下一段”
 const tourHtml = () =>
-  `<h2>快速体验 <small>点一个直接看，自带装备和无敌</small></h2>${TOUR.map(
-    ([n, L]) =>
-      `<p class="labhint">${n}</p><div class="lab-btns lab-tour">${L.map(s => `<button type="button" data-lab="tour" data-key="${s.k}" class="${P?.tour === s.k ? 'on' : ''} ${s.n() === '？？？' ? 'hid' : ''}"><img alt="" src="${icon(s.icon)}">${s.n()}</button>`).join('')}</div>`,
-  ).join('')}`;
+  `<h2>快速体验 <small>点一个直接看，自带装备和无敌</small></h2>${tourAll()
+    .map(
+      ([n, L]) =>
+        `<p class="labhint">${n}</p><div class="lab-btns lab-tour">${L.map(s => `<button type="button" data-lab="tour" data-key="${s.k}" class="${P?.tour === s.k ? 'on' : ''} ${s.n() === '？？？' ? 'hid' : ''}"><img alt="" src="${icon(s.icon)}">${s.n()}</button>`).join('')}</div>`,
+    )
+    .join('')}`;
 export function tourGo(k: string) {
   const s = tourList().find(q => q.k === k);
   if (!s) return;
