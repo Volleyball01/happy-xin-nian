@@ -33,6 +33,7 @@ function g3Throw(q: any, x: number, y: number, ang: number, dist: number, late =
 // 一个坑：要么蹦出 3 只小年兽，要么给铜钱、吃的、小道具，最多一个红包
 function g3Dig(s: any, o: any) {
   const h = g3Hook,
+    rnd = P.fr?.dig || Math.random,
     a = R(0, TAU),
     d = R(90, 200),
     p = h.mapAt({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d }, 24);
@@ -40,7 +41,7 @@ function g3Dig(s: any, o: any) {
   o.pits.push(pit);
   h.spark(p.x, p.y, 8, ['#8a5a32', '#c88a56', '#f4deb0'], 160);
   h.sfx('pop');
-  if (Math.random() < GD.tudi.trap) {
+  if (rnd() < GD.tudi.trap) {
     pit.kind = 1;
     for (let i = 0; i < 3; i++) {
       const b = a + (i - 1) * 0.8 + R(-0.2, 0.2);
@@ -48,16 +49,16 @@ function g3Dig(s: any, o: any) {
     }
     return;
   }
-  if (!o.pack && Math.random() < 0.22) {
+  if (!o.pack && rnd() < 0.22) {
     o.pack = 1;
     pit.kind = 2;
     g3Throw({ k: 'packet', x: p.x, y: p.y }, p.x, p.y, R(0, TAU), R(28, 48));
     return;
   }
-  const roll = Math.random();
+  const roll = rnd();
   if (roll < 0.42) {
     pit.kind = 3;
-    const n = 5 + ((Math.random() * 3) | 0),
+    const n = 5 + ((rnd() * 3) | 0),
       v = Math.max(1, (h.need(P.lv) * 0.1) / n),
       base = R(0, TAU);
     for (let i = 0; i < n; i++)
@@ -65,11 +66,11 @@ function g3Dig(s: any, o: any) {
     h.sfx('coin');
   } else if (roll < 0.72) {
     pit.kind = 4;
-    const k = h.wpick(h.FOOD);
+    const k = h.wpick(h.FOOD, rnd);
     g3Throw({ k, x: p.x, y: p.y }, p.x, p.y, R(0, TAU), R(26, 44));
   } else {
     pit.kind = 5;
-    const k = h.wpick(h.ITEM);
+    const k = h.wpick(h.ITEM, rnd);
     g3Throw({ k, x: p.x, y: p.y }, p.x, p.y, R(0, TAU), R(26, 44));
   }
 }
@@ -173,6 +174,7 @@ export const gods3 = (): Record<string, GodRule> => ({
     screen: s => g3Hook.longScreen(s),
   },
   tudi: {
+    can: () => !BS.length,
     sec: GD.tudi.n * GD.tudi.gap + 1,
     start(s) {
       const h = g3Hook,
@@ -187,6 +189,7 @@ export const gods3 = (): Record<string, GodRule> => ({
       } else {
         // 再请一次：外头又添 n 个坑
         o.left += GD.tudi.n;
+        s.l = s.t + o.left * GD.tudi.gap + 1; // 坑多了，时间也跟着加
         o.stop = 0;
         o.stopT = 0;
       }
@@ -211,11 +214,17 @@ export const gods3 = (): Record<string, GodRule> => ({
         p.t += dt;
         if (p.t >= p.l) o.pits.splice(i, 1);
       }
-      // Boss 登场就收手，坑留在原地淡掉
-      if (BS.length) o.stop = 1;
-      if (o.stop) {
+      // Boss 登场就先躲起来，剩下的坑等 Boss 走了接着刨
+      if (BS.length) {
+        o.stop = 1;
         o.stopT += dt;
+        s.t -= dt;
         return;
+      }
+      if (o.stop) {
+        o.stop = o.stopT = o.emerge = 0;
+        o.next = G3_VIS.tuIntro + 0.05;
+        s.l = s.t + G3_VIS.tuIntro + o.left * GD.tudi.gap + 1;
       }
       const tx = P.x - 80,
         ty = P.y + 26;

@@ -1,7 +1,7 @@
 // 后加的妖怪的总管：出怪比例、熊孩子和瞌睡鬼什么时候来、每只怎么走、打倒以后、画法。别的模块只从这里接入。
 // 规则写在 foes-1.ts、foes-2.ts，画面写在同名的 -draw.ts，数值和文案在 foes-data.ts。
 import { P, E, T, W, H, BS, rn } from './state';
-import { shuf, wpick } from './save';
+import { shuf, wpick, mul } from './save';
 import { add, edge } from './spawn';
 import { mapSd } from './map';
 import { FOE, FOES } from './foes-data';
@@ -32,6 +32,10 @@ export const foeRule = (k: string): FoeRule | undefined => book()[k];
 export function foesNew() {
   P.foes = shuf(Object.keys(FOES), rn.en);
   P.napC = {};
+  P.napAt = 0;
+  // 骰子、土地公的坑、瞌睡鬼睡哪儿各有各的随机，不受别的事打乱，每日一局人人一样
+  const a = (rn.en() * 4294967296) | 0;
+  P.fr = { dice: mul(a), dig: mul(a ^ 0x5bd1e995), nap: a };
   P.bratAt = 0;
   P.foeFx = { cd: 0, luck: 0 };
 }
@@ -63,6 +67,11 @@ function napTick() {
   const n = FOE.nap;
   if (T < n.from || P.winT > 0 || T < (P.napT || 0)) return;
   P.napT = T + 0.25;
+  if (T > P.napAt) {
+    // 走过很久的格子不用记了
+    P.napAt = T + 30;
+    for (const k in P.napC) if (T - P.napC[k] >= n.again) delete P.napC[k];
+  }
   const x0 = W / 2 + 60,
     y0 = H / 2 + 60,
     ci = Math.floor(P.x / n.cell),
@@ -78,14 +87,15 @@ function napTick() {
         P.napC[key] = T;
         continue;
       }
-      const x = (i + 0.15 + Math.random() * 0.7) * n.cell,
-        y = (j + 0.15 + Math.random() * 0.7) * n.cell;
+      const r = mul(P.fr.nap ^ Math.imul(i, 73856093) ^ Math.imul(j, 19349663)),
+        x = (i + 0.15 + r() * 0.7) * n.cell,
+        y = (j + 0.15 + r() * 0.7) * n.cell;
       if (Math.abs(x - P.x) < x0 && Math.abs(y - P.y) < y0) {
         P.napC[key] ||= T; // 已经在眼前的格子不凭空冒出来
         continue;
       }
       P.napC[key] = T;
-      if (Math.random() >= n.odds || (P.map && mapSd(x, y) < 24)) continue;
+      if (r() >= n.odds || (P.map && mapSd(x, y) < 24)) continue;
       const e = add('sleepy', x, y) as any;
       e.nap = 1;
     }
@@ -98,7 +108,7 @@ export const foeHit = (e, d: number, src: string) => book()[e.k]?.hit?.(e, d, sr
 export const foeFrame = () => {
   if (P.foeFx) P.foeFx.cd = P.foeFx.luck = 0;
   // 平时出怪关着的时候（练功房、剧情）它们也不来
-  if (P.spawn < 1e5) {
+  if (P.spawn < 1e5 && !P.labNoSpawn) {
     bratTick();
     napTick();
   }

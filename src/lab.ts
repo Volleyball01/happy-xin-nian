@@ -284,6 +284,17 @@ function labJump(t: number, dm?: any) {
     dm: 0,
     winT: 0,
     wx: null,
+    // 记着时刻的：愣神、粘脚、欠条、掉到一半的东西、睡着的瞌睡鬼
+    jx: null,
+    jxDaze: 0,
+    f2: null,
+    f1Dice: null,
+    gang: null,
+    p4: null,
+    napC: {},
+    napT: 0,
+    napAt: 0,
+    bratAt: 0,
   });
   P.won = false;
   P.wonAt = 0;

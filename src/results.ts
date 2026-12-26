@@ -27,6 +27,7 @@ import { lfOn, lfSkip, lfStart } from './lantern';
 import { ksOpen } from './keepsake';
 import { cubCount, cubCard } from './cub';
 import { payTotal } from './money';
+import { poorSettle } from './poor4';
 
 export const dmgs = () => {
   const sum = Object.values(P.dmg as Record<string, number>).reduce((a, b) => a + b, 0) || 1,
@@ -99,6 +100,7 @@ export function pause() {
 }
 export function pay() {
   syncSave();
+  poorSettle();
   // 把本局铜钱换成压岁钱，只发新增部分；年货摊花掉的按八成也算
   const all = payTotal(P.money, P.shopSpent || 0, P.bossK * 20 + T / 12, P.df.coin),
     n = Math.max(0, all - P.paid);

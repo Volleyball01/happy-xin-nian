@@ -13,6 +13,7 @@ import { cardBox, cardNote } from './card';
 import { flagRow } from './flag';
 import { ksOpen } from './keepsake';
 import { begin, menu } from './menu';
+import { poorScram } from './poor4';
 
 // 数值表：改平衡只动这里。
 export const END_CFG = {
@@ -111,6 +112,7 @@ function endInfo(n: number, more = false) {
   ];
 }
 export function endDawn() {
+  poorScram(); // 穷神还没走就把钱还了
   const n = settle(false);
   ach('dawn');
   // 先结算记账，再演日出和拜年，演完弹面板

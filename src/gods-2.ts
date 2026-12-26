@@ -281,6 +281,12 @@ function yanBack(s: GodSt) {
 }
 function yanStep(s: GodSt) {
   if (!s.o.borrow) return;
+  // 年兽已经打跑了，正等着接跨年：人撑到了，算还阳
+  if (P.winT > 0) {
+    yanBack(s);
+    delete P.gd.yanwang;
+    return;
+  }
   if (s.o.n >= GD.yanwang.need) {
     yanBack(s);
     delete P.gd.yanwang;

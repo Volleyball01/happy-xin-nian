@@ -1,5 +1,5 @@
 // 倒霉鬼的倒霉事：被天上掉的东西砸倒、自己绊倒、脚滑铲出去放倒一圈小怪。数值在 foes-data.ts 的 JINX，画面在 jinx-draw.ts。
-import { P, T } from './state';
+import { P, E, T } from './state';
 import { R, TAU } from './util';
 import { JINX } from './foes-data';
 import { near, onScreen, say, size, spark } from './stats';
@@ -33,7 +33,6 @@ export function jxAct(e) {
     q = e.jx;
   if (!q) {
     if (T < e.jxAt || e.f1g || !onScreen(e)) return;
-    s.busy = s.busy.filter(o => o.jx && o.hp > 0);
     if (s.busy.length >= JINX.most) {
       e.jxAt = T + R(1, 3);
       return;
@@ -87,6 +86,7 @@ export function jxMove(e): [number, number] | null {
 }
 export const jxTick = () => {
   const s = jxSt();
+  if (s.busy.length) s.busy = s.busy.filter(o => o.jx && o.hp > 0 && E.includes(o)); // 清场带走的也让出名额
   if (s.fall.length) s.fall = s.fall.filter(q => T - q.t0 < JINX.lie);
 };
 // 被铲到愣神的那一下走不动

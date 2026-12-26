@@ -1,7 +1,7 @@
 // 快速体验：每段直接跳到有看头的地方，配好装备、开无敌、不弹升级。只在练功房里用，不动正式存档。
 import { P, GEM } from './state';
 import { lpNew, lpWake } from './lionpet';
-import { CH, GOD } from './data-world';
+import { CH, GOD, THREAT } from './data-world';
 import { HAPS, happenForce } from './happen';
 import { pcForce } from './papercut';
 import { rivalForce } from './rival';
@@ -14,6 +14,9 @@ import { M } from './state';
 import { wtTour } from './map-water';
 import { townTour } from './map-town';
 import { add } from './spawn';
+
+// 自己召了 Boss，就把排期里同一只划掉，免得过几秒又来一只
+const came = (k: string) => (P.th = Math.max(P.th, THREAT.findIndex(q => q[1] === k) + 1));
 
 export type Stop = {
   k: string;
@@ -101,6 +104,7 @@ const TOUR: [string, Stop[]][] = [
         cfg: { startMin: 6 },
         go: () => {
           bossIn('king');
+          came('king');
           for (let i = 0; i < 16; i++)
             GEM.push({ k: 'coin', v: 2, x: P.x - 150 + (i % 8) * 43, y: P.y + 70 + (i >> 3) * 60 });
         },
@@ -115,6 +119,7 @@ const TOUR: [string, Stop[]][] = [
           P.money = Math.max(P.money, 300);
           const b = bossIn('poor4');
           b.y = P.y - 330;
+          came('poor4');
           for (let i = 0; i < 16; i++)
             GEM.push({ k: 'coin', v: 2, x: P.x - 150 + (i % 8) * 43, y: P.y + 70 + (i >> 3) * 60 });
         },
@@ -207,7 +212,7 @@ const godStops = (): Stop[] =>
     n: () => GOD[k].n,
     tip: '',
     icon: k,
-    cfg: { startMin: 3 },
+    cfg: { startMin: 3.2 }, // 避开 3:00 的夕
     go: () => {
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * Math.PI * 2,

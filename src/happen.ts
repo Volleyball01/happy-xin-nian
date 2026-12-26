@@ -811,7 +811,7 @@ export function riddleBar(on: string, off: string) {
   const n = hapState().streak,
     lamps = STREAK.map((_, i) => `<img alt="" src="${i < n ? on : off}">`).join('');
   return `<div class="streak"><div>${lamps}</div><p>${n ? `已经连对 ${n} 次，` : ''}猜对这题是第 ${n + 1} 连胜：${streakTxt(streakPrize(n + 1))}</p><small>${STREAK.map(
-    (p, i) => `${i + 1}${i === STREAK.length - 1 ? ' 连胜起' : ' 连胜'}：${streakTxt(p)}`,
+    (_, i) => `${i + 1}${i === STREAK.length - 1 ? ' 连胜起' : ' 连胜'}：${streakTxt(streakPrize(i + 1))}`,
   ).join('；')}</small></div>`;
 }
 

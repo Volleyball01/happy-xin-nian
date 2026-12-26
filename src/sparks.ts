@@ -4,47 +4,130 @@ import { TAU, hash } from './util';
 import { g } from './gfx';
 import { qualNow } from './quality-ui';
 
-const SPARK_C: [string, number, number][] = [
-  // 颜色、粗细、尾巴留几成：外层长而暗，芯子短而亮
-  ['#d9430f', 1, 1],
-  ['#ff9a2a', 0.62, 0.8],
-  ['#fff3b8', 0.32, 0.45],
+// 铁花武器：铁水泼出去，一路洒下密密的铁水珠，往下坠，由白到黄到红，到头再炸开一朵。
+// 珠子留在世界里自己飞，位置只为了好看，记在画面这边
+type Drop = { x: number; y: number; vx: number; vy: number; t: number; l: number; w: number };
+export const IRONP = { max: 900, low: 260, rate: 200, life: 0.42, g: 420, burst: 12 };
+let drops: Drop[] = [],
+  dropT = 0,
+  dropN = 0,
+  dropDue = 0,
+  popped = new WeakSet<object>();
+// 颜色、走到寿命的几成
+const DROP_C: [string, number][] = [
+  ['#fffbe6', 0.26],
+  ['#ffe07a', 0.5],
+  ['#ffa62e', 0.76],
+  ['#ee5a14', 1],
 ];
-// 铁花武器：一道道拖尾的火星，快灭时在头上爆开几根细丝
+const h01 = (k: number) => hash(dropN, k);
+function dropAdd(x: number, y: number, vx: number, vy: number, l: number, w: number) {
+  drops.push({ x, y, vx, vy, t: 0, l, w });
+}
+export const ironDropN = () => drops.length;
 export function ironSparks(list: any[]) {
-  if (!list.length) return;
+  let dt = T - dropT;
+  dropT = T;
+  // 换局、跳时间就重来
+  if (dt < 0 || dt > 0.5) {
+    drops = [];
+    dt = 0;
+  }
+  if (!list.length && !drops.length) return;
+  const cap = qualNow() >= 2 ? IRONP.low : IRONP.max,
+    drag = Math.exp(-3.4 * dt);
+  let n = 0;
+  for (const q of drops) {
+    if ((q.t += dt) >= q.l) continue;
+    q.vx *= drag;
+    q.vy = q.vy * drag + IRONP.g * dt;
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    drops[n++] = q;
+  }
+  drops.length = n;
+  if (list.length && dt > 0) {
+    // 场上铁花多的时候每道少洒一点，总数不超
+    dropDue += dt * Math.min(IRONP.rate, cap / (list.length * IRONP.life));
+    const each = Math.floor(dropDue);
+    dropDue -= each;
+    for (const b of list) {
+      const z = b.z || 1;
+      for (let i = 0; i < each && drops.length < cap; i++) {
+        dropN = (dropN + 1) % 99991;
+        const back = h01(1) * dt,
+          a = h01(2) * TAU,
+          v = (30 + 150 * h01(3) ** 2) * z,
+          k = 0.25 + 0.6 * h01(4);
+        dropAdd(
+          b.x - b.vx * back,
+          b.y - b.vy * back,
+          b.vx * k + Math.cos(a) * v,
+          b.vy * k + Math.sin(a) * v - 40,
+          IRONP.life * (0.5 + h01(5)),
+          (0.9 + 1.7 * h01(6) ** 2) * Math.min(1.3, z),
+        );
+      }
+      // 快到头时炸开一朵
+      if (b.t > b.l * 0.8 && !popped.has(b)) {
+        popped.add(b);
+        const m = Math.round(IRONP.burst * z);
+        for (let i = 0; i < m && drops.length < cap; i++) {
+          dropN = (dropN + 1) % 99991;
+          const a = ((i + h01(7)) / m) * TAU,
+            v = (120 + 190 * h01(8)) * z;
+          dropAdd(b.x, b.y, Math.cos(a) * v, Math.sin(a) * v - 50, 0.28 + 0.3 * h01(9), 1.2 + 1.2 * h01(10));
+        }
+      }
+    }
+  }
   g.lineCap = 'round';
-  for (const [c, w, k] of SPARK_C) {
+  // 底下一层暗红托着，浅色地面上也看得清
+  g.strokeStyle = '#b8320a';
+  g.globalAlpha = 0.6;
+  for (const big of [0, 1]) {
+    g.beginPath();
+    for (const q of drops) {
+      if (q.w > 1.7 !== !!big) continue;
+      g.moveTo(q.x, q.y);
+      g.lineTo(q.x - q.vx * 0.046, q.y - q.vy * 0.046);
+    }
+    g.lineWidth = big ? 4.4 : 2.9;
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  let from = 0;
+  for (const [c, to] of DROP_C) {
     g.strokeStyle = c;
     for (const big of [0, 1]) {
       g.beginPath();
-      for (const b of list) {
-        const z = b.z || 1;
-        if (z > 1.25 !== !!big) continue;
-        const f = 0.055 * k * Math.min(1, b.t * 14);
-        g.moveTo(b.x, b.y);
-        g.lineTo(b.x - b.vx * f, b.y - b.vy * f);
+      for (const q of drops) {
+        const u = q.t / q.l;
+        if (u < from || u >= to || q.w > 1.7 !== !!big) continue;
+        g.moveTo(q.x, q.y);
+        g.lineTo(q.x - q.vx * 0.04, q.y - q.vy * 0.04);
       }
-      g.lineWidth = (big ? 8.5 : 6) * w;
+      g.lineWidth = (big ? 2.7 : 1.6) * (1.15 - 0.45 * to);
       g.stroke();
     }
+    from = to;
   }
-  if (qualNow() >= 2) return;
-  g.strokeStyle = '#ffd873';
-  g.lineWidth = 1.7;
-  g.beginPath();
-  for (const b of list) {
-    const u = b.t / b.l,
-      s = (b.z || 1) * 11 * Math.max(0, u - 0.35);
-    if (s <= 0) continue;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU + b.l * 90 + (b.z || 1) * 20,
-        r = i % 2 ? 1 : 1.7;
-      g.moveTo(b.x + Math.cos(a) * s * 0.5, b.y + Math.sin(a) * s * 0.5);
-      g.lineTo(b.x + Math.cos(a) * s * r * 1.5, b.y + Math.sin(a) * s * r * 1.5);
+  // 打头的铁水团：又亮又短
+  for (const [c, w, k] of [
+    ['#e8480e', 6, 0.022],
+    ['#ffb23a', 4.2, 0.018],
+    ['#fffbe6', 2.6, 0.012],
+  ] as [string, number, number][]) {
+    g.strokeStyle = c;
+    g.beginPath();
+    for (const b of list) {
+      const f = k * Math.min(1, b.t * 14) * (1 - 0.6 * (b.t / b.l));
+      g.moveTo(b.x, b.y);
+      g.lineTo(b.x - b.vx * f, b.y - b.vy * f);
     }
+    g.lineWidth = w;
+    g.stroke();
   }
-  g.stroke();
 }
 
 // ---------- 火树枝头的火星 ----------

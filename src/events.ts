@@ -210,7 +210,7 @@ function openLux(cost: number, done: () => void) {
     },
   ];
   const opts = shuf(
-      pool.filter(o => MONEY.luxOptions.includes(o.id)),
+      pool.filter(o => MONEY.luxOptions.includes(o.id) && (o.id !== 'shield' || endShieldOk())),
       rn.up,
     ).slice(0, MONEY.luxPickFrom),
     chosen: string[] = [];

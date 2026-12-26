@@ -116,6 +116,9 @@ export function die(e) {
     e.hp = e.mhp - 1;
     return;
   }
+  // 一只只结算一次：连锁、红线会在挨打的半路把它打倒，外层那一下回来时别再算
+  if (e.gone) return;
+  e.gone = 1;
   P.kills++;
   moodKill(e);
   wfKill(e);

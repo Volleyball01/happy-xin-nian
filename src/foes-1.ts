@@ -137,8 +137,9 @@ function f1DiceDie(e) {
   const b = FOES.dice.boom,
     list = (P.f1Dice ||= []);
   if (list.length >= b.cap) return;
-  const good = Math.random() < f1Good(),
-    pips = good ? 4 + ((Math.random() * 3) | 0) : 1 + ((Math.random() * 3) | 0),
+  const rnd = P.fr?.dice || Math.random,
+    good = rnd() < f1Good(),
+    pips = good ? 4 + ((rnd() * 3) | 0) : 1 + ((rnd() * 3) | 0),
     a = Math.atan2(e.y - P.y, e.x - P.x) + R(-0.7, 0.7);
   list.push({
     x: e.x,

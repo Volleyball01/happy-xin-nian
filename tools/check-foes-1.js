@@ -70,7 +70,7 @@ module.exports = h => {
       () => {
         let G = quiet({ seed: 5 });
         G.x(
-          "P.wp={};P.labGod=true;P.x=0;P.y=0;T=100;E=[];P.f1Dice=[];GEM.length=0;const e=add('dice',400,0);e.hp=1;const o=Math.random;Math.random=()=>0.1;hurt(e,1e6,'cracker');Math.random=o",
+          "P.wp={};P.labGod=true;P.x=0;P.y=0;T=100;E=[];P.f1Dice=[];GEM.length=0;const e=add('dice',400,0);e.hp=1;P.fr.dice=()=>0.1;hurt(e,1e6,'cracker')",
         );
         eq(G.x('P.f1Dice.length'), 1, '应掉出一颗骰子');
         ok(G.x('P.f1Dice[0].good') && G.x('P.f1Dice[0].pips') >= 4 && G.x('P.f1Dice[0].pips') <= 6, '好骰子应是 4 到 6 点');
@@ -86,7 +86,7 @@ module.exports = h => {
 
         G = quiet({ seed: 6 });
         G.x(
-          "P.wp={};P.labGod=false;P.x=0;P.y=0;P.hp=P.mhp=1000;P.inv=0;P.dash=0;P.bf={};T=100;E=[];P.f1Dice=[];const e=add('dice',40,0);e.hp=1;const o=Math.random;Math.random=()=>0.9;hurt(e,1e6,'cracker');Math.random=o;const d=add('nian',70,0);d.sp=0;d.dmg=0;d.hp=d.mhp=1e6;globalThis.__d=d",
+          "P.wp={};P.labGod=false;P.x=0;P.y=0;P.hp=P.mhp=1000;P.inv=0;P.dash=0;P.bf={};T=100;E=[];P.f1Dice=[];const e=add('dice',40,0);e.hp=1;P.fr.dice=()=>0.9;hurt(e,1e6,'cracker');const d=add('nian',70,0);d.sp=0;d.dmg=0;d.hp=d.mhp=1e6;globalThis.__d=d",
         );
         eq(G.x('P.f1Dice.length'), 1, '坏骰子也应掉出');
         ok(!G.x('P.f1Dice[0].good') && G.x('P.f1Dice[0].pips') >= 1 && G.x('P.f1Dice[0].pips') <= 3, '坏骰子应是 1 到 3 点');

@@ -51,6 +51,7 @@ export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
     xm = xpMul() * (P.wx?.k === 'mid' ? 2 : 1);
   for (const q of GEM) {
+    if (q.got) continue; // 已经进了穷神口袋的
     if (lootStep(q, dt)) continue;
     const dx = P.x - q.x,
       dy = P.y - q.y,

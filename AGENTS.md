@@ -44,13 +44,20 @@
 - 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`；第三批（灶王爷、火锅、灶台、花炮、饺子、年夜饭、雪球、亲戚）`happen4-data.ts`、`happen4.ts`、`happen4-draw.ts`、`coin.ts`、`feast.ts`、`feast-draw.ts`，新吃食要在 `FEAST_NAME` 和 `feast-draw.ts` 补上
 - 生肖大招：`zodiac.ts`（五个生肖的招、被动、局内强化，数值在 `ZD`，说明在 `ZOO`）、`zodiac-draw.ts`（贴图开局后一帧做一张）、`sprites-zodiac.ts`
 - 新武器和进化分支：`weapons2.ts`（糖葫芦串、一挂鞭、窜天猴、电网、院里的鞭炮串、第二批连携，数值在 `data-gear.ts`）、`weapons2-draw.ts`
-- 地图：`map.ts`（注册表和带障碍地图共用的规则：贴岸滑、落水、妖怪绕路的流场、掉落挪到岸上；老家院子不进这里）；江南水乡 `map-water-data.ts`（数值）、`map-water.ts`（河、桥、灯船）、`map-water-draw.ts`。现在只能从练功房进
+- 地图：`map.ts`（注册表和带障碍地图共用的规则：贴岸滑、落水、妖怪绕路的流场、掉落挪到岸上；老家院子不进这里）；江南水乡 `map-water-data.ts`（数值）、`map-water.ts`（河、桥、灯船）、`map-water-draw.ts`。现代小区 `map-town-data.ts`、`map-town.ts`、`map-town-draw.ts`（车、警报、物业、广场舞）。主界面能选地图
 - 雪天冰面：`ice.ts`（数值在 `ICE`）
 - 有专门玩法的角色：`roles.ts`（别的模块只从这里接入）、`roles-data.ts`（数值）、`dragon.ts`（舞龙接龙）、`chef.ts`（厨子）、`cub.ts`（隐藏角色小年兽和解锁）、`roles-draw.ts`、`sprites-roles.ts`
 - 变身：`morph.ts`（总管：攒进度、变身那一下、面板和图鉴文字，接入走 `roles.ts`）、`morph-data.ts`（条件，`need` 调的是几分钟变身，目标普通玩家 5 分钟左右）、`morph-draw.ts`；每个角色的招数在 `morph-角色.ts`，画面在 `morph-角色-draw.ts`。舞龙的金龙在 `dragon.ts`
 - 通关收尾：`parade.ts`、`parade-draw.ts`（庙会巡游队）、`photo.ts`（来拍全家福，数值和巡游队一起在 `parade-data.ts`）、`lantern.ts`、`lantern-draw.ts`（元宵大巡游，数值在 `LANTERN`）、`keepsake.ts`（合影贺卡）
 - 掉落：`loot.ts`（精英怪和 Boss 倒下时四散炸开，数值在 `LOOT`）；火星的画法 `sparks.ts`（铁花武器和火树枝头共用）
 - 跨局小玩意：`flag.ts`（立个 flag）、`leftover.ts`（剩菜）、`brief.ts`（守岁简报）、`card.ts`（拜年帖口令，白名单 `CARD_W` 只能往末尾加）
+- 神明：`gods.ts`（后加 12 位的总管，别的模块只从这里接入）、`gods-data.ts`（数值和文案）、规则 `gods-1.ts` 到 `gods-3.ts`，画面在同名 `-draw.ts`；最早六位的画面在 `gods-0-draw.ts`
+- 新小怪：`foes.ts`（总管：鬼怪占比、熊孩子和瞌睡鬼什么时候来）、`foes-data.ts`（数值，出怪比例在 `FOE`）、规则 `foes-1.ts`、`foes-2.ts`（含百鬼夜行、镜妖），画面在同名 `-draw.ts`；倒霉鬼的倒霉事 `jinx.ts`、`jinx-draw.ts`；山臊和祟 `shansui.ts`
+- 穷神 Boss：`poor4.ts`、`poor4-data.ts`、`poor4-draw.ts`、`poor4-art.ts`；局内铜钱（年货摊、奖罚、结算）：`money.ts`、`money-data.ts`
+- 门口石狮子：`lionpet.ts`、`lionpet-draw.ts`
+- 主角形象和动作：`hero-rig.ts`（走路、呼吸、受伤，成帧和缓存）、`hero-face.ts`（表情）、`hero-kit.ts`（共用画法）、`hero-lion.ts`、`hero-dragon.ts`、`hero-stilts.ts`、`hero-smith.ts`、`hero-chef.ts`。主角用 Q 版简化脸
+- 主界面：`title.ts`、`title-art.ts`、`title-draw.ts`；图鉴：`gallery.ts`、`gallery-view.ts`、`gallery-data.ts`（加了新东西要在这里补一条）、`bigart.ts`（按大尺寸重画贴纸）；剪纸皮肤 `skin.css`、按键图形 `skin-art.ts`
+- 全满试玩：`fullsave.ts`（只在本机打开时有，单独存档 `nian2full`）
 - 角色台词：`quips.ts`，不参与玩法随机
 - 访问统计：`visits.ts`（只在 https 线上加载 Vercel 的脚本，不传游戏数据）
 
@@ -72,6 +79,8 @@ node tools/sim.js index.html 8 good 1 lion 0 q
 node tools/sim.js index.html 8 good 2 lion 0 q
 node tools/sim.js index.html 8 poor 0 lion 0 q
 ```
+
+加 `map=water` 或 `map=town` 测别的地图。嫌慢可以分四份同时跑：`node tools/check.js index.html part=1/4` 到 `part=4/4`，四份都要全过。新检查写进单独的 `tools/check-名字.js`，再到 `tools/check.js` 末尾的列表登记。
 
 没有永久强化时，good 的参考通关率：普通约 85% 到 92%，困难约 58% 到 68%，噩梦约 25% 到 35%。poor 在普通约 15% 到 22%（v3.1.0 加春联后重测）。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。
 

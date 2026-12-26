@@ -123,6 +123,7 @@ function p4Iou(b, rage: boolean) {
     shoot(b.x + Math.cos(a) * 40, b.y - 20 + Math.sin(a) * 30, a, c.v * (0.8 + 0.4 * p4Rand(b, i + 9)), 4, 11);
     const q = EB[EB.length - 1] as any;
     q.iou = 1;
+    q.by = b;
     q.sw = Math.cos(a);
     q.sx = -Math.sin(a);
     q.ph = i * 1.9;
@@ -315,7 +316,7 @@ export function poorStick(q) {
   if (P.dash > 0 || P.inv > 0) return;
   q.t = 99;
   const st = p4St(),
-    b = BS.find(o => o.k === 'poor4' && o.hp > 0);
+    b = q.by?.hp > 0 && BS.includes(q.by) ? q.by : null; // 谁撒的欠条，钱进谁的口袋
   if (T > st.stick) say(POOR_TXT.stuck, P.x, P.y - 58, '#ffe9a8', 17);
   st.stick = T + POOR.iou.stick;
   sfx('paper');
@@ -334,6 +335,15 @@ export function poorScram() {
     say(POOR_TXT.scram, P.x, P.y - 84, '#9df0b0', 20);
     b.bag = 0;
   }
+}
+// 打跑他喷出来、还没捡的钱：结算前先算进手里，免得没飞回来就丢了。地上那几枚只剩经验
+export function poorSettle() {
+  const k = (1 + 0.1 * (P.mu.coin || 0)) * zdMoney();
+  for (const q of GEM)
+    if (q.p4 && !q.got) {
+      P.money += ((q.v || 0) * 0.055 + (q.m || 0)) * k;
+      q.m = -(q.v || 0) * 0.055;
+    }
 }
 function poorDie(b) {
   const st = p4St(),
