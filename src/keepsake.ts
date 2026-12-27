@@ -391,7 +391,7 @@ export function ksOpen(win: boolean) {
       fail();
     }
   };
-  // 手写字体按用到的字分批下载，先等一下；离线就直接用楷体
+  // 手写字体内嵌在网页里，解码要一小会儿，先等一下；解不出来就用楷体
   const words = d.ping + d.dui.join('') + d.say + '福';
   Promise.race([
     document.fonts?.load('40px "Ma Shan Zheng"', words).catch(() => {}),

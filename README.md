@@ -18,7 +18,7 @@
 
 ## 怎么玩
 
-也可以下载 `index.html`，用浏览器打开就能玩。标题字体来自 Google Fonts，离线时会换成系统字体。
+也可以下载 `index.html`，用浏览器打开就能玩。毛笔字体已经内嵌在文件里，断网也能正常显示。
 
 | | 电脑 | 手机 |
 |---|---|---|
@@ -36,7 +36,7 @@
 - `src/`：源码（TypeScript、样式、页面骨架）
 - `v1/index.html`：第一版，留作对照
 - `tools/sim.js`：自动玩家，用来测难度，需要 Node.js
-- `docs/`：脑洞池，以及技术栈和发行的方向
+- `docs/`：脑洞池、路线图、技术栈和发行的方向，以及[未来畅想](docs/future.md)
 - `AGENTS.md`：给 AI 编程助手看的项目说明
 
 ## 改代码
@@ -65,5 +65,7 @@ node tools/sim.js index.html 8 good 1 lion 0 q
 本仓库公开是为了展示作品和交流技术，不是开源项目。未经许可，请不要复制、改编、重新发布或商业使用这里的代码、角色设计、美术、音乐等原创内容，法律另有规定或 GitHub 服务条款允许的情况除外。想用在别的地方，欢迎先来问我。正式声明（中英文）见 [LICENSE](LICENSE)。
 
 **小年兽可以来看，可以来玩，但不可以抱走。**
+
+毛笔字体是[马善政楷体](https://github.com/googlefonts/mashanzheng)，按 SIL 开源字体许可证使用，不属于上面的声明范围，许可证见 [OFL.txt](src/fonts/OFL.txt)。
 
 © 2026 Volleyball01. All rights reserved.

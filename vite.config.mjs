@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import subsetFont from 'subset-font';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
@@ -68,6 +69,35 @@ function gameLog() {
   };
 }
 
+// 毛笔字体（马善政楷体）内嵌进网页：只留 src/ 和更新日志里出现过的字，加了新字重新构建就会带上。
+// 整行注释里的字不算；别的宁可多收，漏了会退成系统楷体
+async function brushFont() {
+  const dir = new URL('./src/', import.meta.url);
+  let text = readFileSync(new URL('./CHANGELOG.md', import.meta.url), 'utf8');
+  for (const f of readdirSync(dir).sort())
+    if (/\.(ts|css|html)$/.test(f)) text += readFileSync(new URL(f, dir), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  for (let i = 32; i < 127; i++) text += String.fromCharCode(i);
+  const chars = [...new Set(text)].sort().join('');
+  const font = await subsetFont(readFileSync(new URL('fonts/MaShanZheng-Regular.woff2', dir)), chars, {
+    targetFormat: 'woff2',
+  });
+  return `<style>
+/* Ma Shan Zheng：Copyright 2018 The Ma Shan Zheng Project Authors，SIL Open Font License 1.1，https://openfontlicense.org */
+@font-face{font-family:'Ma Shan Zheng';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${font.toString('base64')}) format('woff2')}
+</style>`;
+}
+
+function gameFont() {
+  let css;
+  return {
+    name: 'game-font',
+    async transformIndexHtml(html) {
+      css ??= await brushFont();
+      return html.replace('</head>', () => `${css}\n</head>`);
+    },
+  };
+}
+
 // 把打包结果写成根目录的 index.html：脚本改回页面末尾的普通 <script>，
 // 双击打开（file://）能运行，tools/harness.js 也能读取。
 function writeGame() {
@@ -100,7 +130,7 @@ export default defineConfig({
   root: 'src',
   // 主菜单显示的版本号，只在 package.json 里改
   define: { __GAME_VER__: JSON.stringify(version) },
-  plugins: [gameLog(), viteSingleFile({ useRecommendedBuildConfig: true }), writeGame()],
+  plugins: [gameLog(), gameFont(), viteSingleFile({ useRecommendedBuildConfig: true }), writeGame()],
   build: {
     write: false,
     minify: false,

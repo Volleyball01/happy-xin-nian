@@ -27,6 +27,7 @@
 - 页面：`index.html`、`style.css`、入口 `main.ts`（引入顺序就是初始化顺序）
 - 共享状态：`state.ts`。会被重新赋值的变量放这里，别的模块用 `setP()` 这类函数赋值；类型在 `types.ts`
 - 基础：`dom.ts`、`util.ts`、`gfx.ts`（画笔；`sprite()` 自动加纸边和受击闪白，`texOf()` 是不加纸边的背景贴图）
+- 字体：`fonts/`（马善政楷体原文件和许可证）。构建时只留 `src/` 和更新日志里出现过的字，内嵌进网页（`vite.config.mjs` 的 `brushFont`），加了新字重新构建就行，不要改回外链
 - 贴纸 `SP`：`sprites.ts` 和 `sprites-*.ts`；小怪换皮在 `sprites-skins.ts`，按怪物编号挑
 - 数据表：`data-gear.ts`（`WP` `PS` `SK` `UP` `SY`）、`data-world.ts`（补给、道具、神明、角色、难度、成就、妖怪、事件表）
 - 逻辑：`stats.ts`（开局与属性）、`spawn.ts`、`combat.ts`、`items.ts`、`weapons.ts`、`projectiles.ts`、`enemies.ts`、`loop.ts`（`step()`）
