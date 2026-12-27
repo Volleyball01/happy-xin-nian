@@ -14,6 +14,8 @@
 |---|---|
 | ![舞龙姑娘在江南水乡，金龙和灯笼围成一圈](docs/images/water-town.webp) | ![舞狮少年在满院妖怪里迎战年兽](docs/images/nian-fight.webp) |
 
+想看全部人物和妖怪：[角色图鉴](docs/gallery/README.md)（含剧透）
+
 ## 怎么玩
 
 也可以下载 `index.html`，用浏览器打开就能玩。标题字体来自 Google Fonts，离线时会换成系统字体。
