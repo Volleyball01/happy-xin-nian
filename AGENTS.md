@@ -108,6 +108,7 @@ python tools/perf.py 旧.html index.html
 
 - 仓库主人（Volleyball01）直接在 main 上开发，不开分支和 PR。
 - 协作者不能直接推送 main：从最新的 main 建自己的分支，改完按“改完必做”检查，推送分支后提 PR，由仓库主人批准后合并。版本号和标签由仓库主人处理。
+- 每个 PR 和每次推送 main，GitHub 会自动跑类型检查、构建和行为检查（`.github/workflows/check.yml`），还会查 `index.html` 是不是最新构建的。没变绿不要合并。`v` 开头的标签只有仓库主人能建、改、删。
 - 不确定当前是谁在用时，先看 `git config user.name` 和 `gh api user --jq .login`，还不确定就问。
 - 根目录 `index.html` 有合并冲突时不要手改，先解决 `src/` 的冲突，再运行 `npm run check` 重新生成。
 - 被派来干活的 AI 不要提交或推送，由主对话验收后统一提交。
