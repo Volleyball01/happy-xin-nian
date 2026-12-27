@@ -58,16 +58,12 @@ node tools/sim.js index.html 8 good 1 lion 0 q
 
 参数依次是：文件、局数、操作水平（good 或 poor）、难度（0 普通，1 困难，2 噩梦）、角色、永久强化等级，`q` 表示只看汇总。
 
-## Copyright & License
+## 关于版权
 
-Copyright © 2026 Volleyball01. All rights reserved.
+《年兽来了》是我的个人创作项目。欢迎免费玩，欢迎下载下来自己玩，也欢迎分享游戏链接、交流游戏设计和制作过程。
 
-This repository is publicly available for viewing and portfolio demonstration purposes only. It is not an open-source project.
+本仓库公开是为了展示作品和交流技术，不是开源项目。未经许可，请不要复制、改编、重新发布或商业使用这里的代码、角色设计、美术、音乐等原创内容，法律另有规定或 GitHub 服务条款允许的情况除外。想用在别的地方，欢迎先来问我。正式声明（中英文）见 [LICENSE](LICENSE)。
 
-Unless otherwise permitted by applicable law or GitHub's Terms of Service, no permission is granted to reproduce, modify, redistribute, or commercially exploit the source code, character designs, artwork, music, or other original content without prior written permission.
+**小年兽可以来看，可以来玩，但不可以抱走。**
 
-版权所有 © 2026 Volleyball01。保留所有权利。
-
-本仓库仅供公开查阅及个人作品展示，不属于开源项目。
-
-除适用法律或 GitHub 服务条款允许的情形外，未经事先书面许可，不得复制、修改、再分发或商业利用本项目的源代码、角色设计、美术、音乐及其他原创内容。
+© 2026 Volleyball01. All rights reserved.
