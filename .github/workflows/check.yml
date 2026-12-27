@@ -1,4 +1,4 @@
-# 每个 PR 和每次推送 main 自动检查：类型、构建产物是否最新、行为检查。只读，不发布。
+# 每个 PR 和每次推送 main 自动检查：类型、构建产物是否最新、行为检查。只读，不发布，只提醒不拦合并。
 name: 检查
 
 on:
@@ -14,10 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: 构建和行为检查
+  build:
+    name: 类型和构建
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,18 +38,22 @@ jobs:
             git diff --stat -- index.html
             exit 1
           fi
-      - name: 行为检查
-        if: ${{ !cancelled() }}
-        # 分四份同时跑，任何一份没过就算没过
-        run: |
-          pids=()
-          for i in 1 2 3 4; do
-            node tools/check.js index.html part=$i/4 > "$RUNNER_TEMP/part$i.log" 2>&1 &
-            pids+=($!)
-          done
-          bad=0
-          for i in 1 2 3 4; do
-            wait "${pids[$((i - 1))]}" || bad=1
-            cat "$RUNNER_TEMP/part$i.log"
-          done
-          exit $bad
+
+  # 查的是提交里的 index.html，它是不是最新由上面那项把关。四台机器各跑一份，挤在一台上不会变快
+  rules:
+    name: 行为检查 ${{ matrix.part }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node tools/check.js index.html part=${{ matrix.part }}/4
