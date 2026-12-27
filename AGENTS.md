@@ -106,7 +106,11 @@ python tools/perf.py 旧.html index.html
 
 ## Git
 
-- 直接在 main 上开发，不开分支和 PR。被派来干活的 AI 不要提交或推送，由主对话验收后统一提交。
+- 仓库主人（Volleyball01）直接在 main 上开发，不开分支和 PR。
+- 协作者不能直接推送 main：从最新的 main 建自己的分支，改完按“改完必做”检查，推送分支后提 PR，由仓库主人批准后合并。版本号和标签由仓库主人处理。
+- 不确定当前是谁在用时，先看 `git config user.name` 和 `gh api user --jq .login`，还不确定就问。
+- 根目录 `index.html` 有合并冲突时不要手改，先解决 `src/` 的冲突，再运行 `npm run check` 重新生成。
+- 被派来干活的 AI 不要提交或推送，由主对话验收后统一提交。
 - 推送 main 后 Vercel 会自动更新线上版，推送就等于发布。
 - 版本号和标签的规则见下面“版本”一节。
 - 不要提交密钥、`.env` 或个人信息。
