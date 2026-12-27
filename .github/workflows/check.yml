@@ -40,4 +40,16 @@ jobs:
           fi
       - name: 行为检查
         if: ${{ !cancelled() }}
-        run: node tools/check.js index.html
+        # 分四份同时跑，任何一份没过就算没过
+        run: |
+          pids=()
+          for i in 1 2 3 4; do
+            node tools/check.js index.html part=$i/4 > "$RUNNER_TEMP/part$i.log" 2>&1 &
+            pids+=($!)
+          done
+          bad=0
+          for i in 1 2 3 4; do
+            wait "${pids[$((i - 1))]}" || bad=1
+            cat "$RUNNER_TEMP/part$i.log"
+          done
+          exit $bad
