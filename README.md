@@ -36,7 +36,7 @@
 - `src/`：源码（TypeScript、样式、页面骨架）
 - `v1/index.html`：第一版，留作对照
 - `tools/sim.js`：自动玩家，用来测难度，需要 Node.js
-- `docs/`：脑洞池、路线图、技术栈和发行的方向，以及[未来畅想](docs/future.md)
+- `docs/`：脑洞池、路线图、试玩反馈、技术栈和发行的方向，以及[未来畅想](docs/future.md)
 - `AGENTS.md`：给 AI 编程助手看的项目说明
 
 ## 改代码
