@@ -35,7 +35,7 @@
 - 绘制：`scenery.ts`、`garden.ts`（花街铺地、大门、月洞门、亭子、太湖石，只是画，不挡路）、`draw.ts`、`draw-overlay.ts`、`hud.ts`
 - 界面：`panel.ts`、`pause-board.ts`（暂停面板内容）、`lab.ts`（练功房，不写正式存档）、`endless.ts`（无尽、天亮、死斗的数值和文案）、`upgrades.ts`、`events.ts`、`menu.ts`、`results.ts`、`input.ts`
 - 画质：`quality.ts`（自动省电的判断）、`quality-ui.ts`（状态和开关）；稳帧：`pace.ts`（高刷屏赶不上时隔帧画，数值在 `PACE`）；倍速：`speed.ts`（一帧多走几步，不改步长）
-- 触屏：`controls.ts`（按钮放左边还是右边、全屏、转横竖屏；`$('menu').onclick` 里有一份放行名单，加了新的 `data-` 按钮要登记，不然一点就跳回主菜单）；刘海和挖孔用 `style.css` 开头的 `--sat`、`--sab` 和 `--sx`（左右一律一样宽）让开，竖屏顶上的屋檐画在 `skin.css` 的 `#xp`；手机横屏的布局都在 `style.css` 末尾那段 `orientation: landscape`
+- 触屏：`controls.ts`（按钮放左边还是右边、全屏、转横竖屏；`$('menu').onclick` 里有一份放行名单，加了新的 `data-` 按钮要登记，不然一点就跳回主菜单）；刘海和挖孔用 `style.css` 开头的 `--sat`、`--sab` 和 `--sx`（左右一律一样宽）让开，竖屏顶上的屋檐画在 `skin.css` 的 `#xp`；横屏时 `#xp` 缩成等级后面的一小条；横屏主界面左栏的宽度在 `title-draw.ts` 的 `tiCol` 和 `style.css` 各写一份，要一起改；手机横屏的布局都在 `style.css` 末尾那段 `orientation: landscape`
 - 新手教学：`teach.ts`（四条短话和两条单独提示，时间在 `TEACH`）；箭头和名字牌：`mark-draw.ts`
 - 图标和安装：`webapp.ts`（只在线上挂 manifest）、`web/`（manifest 和图标，图标用 `tools/icons.js` 重画）；构建时和游戏一起放进 `dist/`，Vercel 发布的是 `dist/`
 - 快速体验：`tour.ts`（每段的装备和入口，做了新玩法在这里加一段，方便试玩）

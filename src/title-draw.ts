@@ -30,6 +30,11 @@ export const TI_GO = 0.62, // 开门推进去多久
 
 // 刘海占掉的高度（就是 #panel 的上边框）：竖屏的大字跟着右上角的按钮一起往下让
 const tiTop = () => $('panel').clientTop || 0;
+// 横屏手机左边那一栏（大字、小牌、按钮）从哪到哪，跟 style.css 的 data-ti='flat' 一致
+const tiCol = (w: number) => {
+  const x = ($('panel').clientLeft || 0) + 12;
+  return [x, Math.min(w * 0.43, 380)];
+};
 // 排版。foot 是主角脚底该站的高度（页面上名字牌的上沿）
 export function tiLayFor(w: number, h: number, foot: number, map = ''): TiLay {
   const m = w > h && h <= 520 ? 'flat' : w < 760 || w < h * 0.95 ? 'tall' : 'wide';
@@ -39,11 +44,12 @@ export function tiLayFor(w: number, h: number, foot: number, map = ''): TiLay {
       k = Math.min((gy - 58 - tiTop() - w * 0.29) / tiSet(map).head, w / 352);
     return { w, h, m, gx: w / 2, gy, k, hy, hh: 140 * k, nx: Math.min(204, w / 2 / k - 16), ns: 116 };
   }
-  const left = m === 'flat' ? w * 0.42 : Math.min(500, w * 0.37),
+  const [cx, cw] = tiCol(w),
+    left = m === 'flat' ? cx + cw : Math.min(500, w * 0.37),
     hy = foot,
     gy = hy - h * 0.055,
     // 窗口不够宽时大门往右让，名牌左边的箭头才不会被按钮盖住
-    gx = Math.max(left + (w - left) * 0.42, m === 'wide' ? 680 : 0),
+    gx = m === 'flat' ? (left + w - ($('panel').clientLeft || 0) * 0.6) / 2 : Math.max(left + (w - left) * 0.42, 680),
     k = Math.min((gy - h * 0.03) / 290, (w - left) / 400, (w - gx) / 222, 2.6);
   return { w, h, m, gx, gy, k, hy, hh: 141 * k, nx: Math.min(232, (w - gx) / k - (m === 'wide' ? 40 : 52)), ns: 136 };
 }
@@ -116,7 +122,7 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
         L.m === 'wide'
           ? Math.min(168, h * 0.2, w * 0.135)
           : L.m === 'flat'
-            ? Math.min(74, w * 0.088)
+            ? Math.max(40, Math.min(84, w * 0.094, (h - 205) / 1.5))
             : Math.min(116, w * 0.212);
     tiTex = {
       key,
@@ -407,8 +413,13 @@ export function tiDraw(s: TiSt, w: number, h: number, foot: number) {
   if (s.lv < 2 || !calm) tiSnow(s);
   // 标题
   const T = x.title,
-    tx = L.m === 'wide' ? Math.max(20, L.w * 0.026) : L.m === 'flat' ? 12 : (L.w - T.w) / 2,
-    ty = L.m === 'wide' ? Math.max(16, L.h * 0.055) : L.m === 'flat' ? 2 : 50 + tiTop();
+    tx =
+      L.m === 'wide'
+        ? Math.max(20, L.w * 0.026)
+        : L.m === 'flat'
+          ? tiCol(L.w)[0] + (tiCol(L.w)[1] - T.w) / 2
+          : (L.w - T.w) / 2,
+    ty = L.m === 'wide' ? Math.max(16, L.h * 0.055) : L.m === 'flat' ? L.h * 0.03 : 50 + tiTop();
   if (go < 0.6) {
     g.globalAlpha = 1 - go / 0.6;
     g.drawImage(T.c, tx, ty - go * 30, T.w, T.h);

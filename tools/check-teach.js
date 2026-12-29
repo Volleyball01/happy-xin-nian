@@ -123,5 +123,6 @@ return[
   const css=require('fs').readFileSync(process.argv[2]||'index.html','utf8').split(/<style[^>]*>/).slice(1).map(x=>x.split('</style>')[0]).join('\n');
   ok(/--sx:\s*max\(var\(--sal\),\s*var\(--sar\)\)/.test(css),'左右取大的那边');eq((css.match(/var\(--sa[lr]\)/g)||[]).length,2,'别处都用 --sx');
   ok(/#right button\s*\{\s*flex:\s*none/.test(css),'圆钮大小固定');ok(/#right button\[hidden\]\s*\{\s*display:\s*none/.test(css),'藏得住');
+  ok(/body\s*\{[^}]*-webkit-tap-highlight-color:\s*transparent/.test(css),'点按钮不闪蓝色方块');
 }],
 ]};

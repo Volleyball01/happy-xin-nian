@@ -82,7 +82,7 @@ export function hud() {
   $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
   // 手机血条窄，护盾和复活放到等级后面
   const kept = (P.sh ? `　盾 ${P.sh}` : '') + (P.rev ? `　复活 ${P.rev}` : ''),
-    slim = innerWidth <= 620;
+    slim = innerWidth <= 620 && !(innerWidth > innerHeight && innerHeight <= 520); // 横屏时等级后面是经验条，照样写在血条里
   $('lv').textContent = P.lv + ' 级' + (slim ? kept : '');
   $('time').textContent = clock(T) + (P.dm ? ' ' + END_TXT.dmTag : '');
   $('time').className = P.dm ? 'dm' : '';
