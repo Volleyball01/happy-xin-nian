@@ -54918,6 +54918,7 @@ function draw() {
 			g.globalAlpha = 1;
 		}
 	}
+	if (!pcBusy()) cpWorld();
 	for (const h of HZ) {
 		const q = clamp(h.t / h.l, 0, 1);
 		if (h.t < 0) continue;
@@ -55109,7 +55110,6 @@ function draw() {
 		g.globalAlpha = 1;
 	}
 	for (const f of FX) if (f.k === "suihand") suiSlap(f);
-	if (!pcBusy()) cpWorld();
 	nianTop();
 	rivalTop();
 	if (!pcBusy()) happenTop();
