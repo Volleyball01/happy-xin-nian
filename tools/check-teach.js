@@ -24,6 +24,11 @@ return[
   G.x("setMode('pick')");eq(G.x('teachText()'),null,'面板弹着时不亮');G.x("setMode('play')");
   G.x("$('teachx').onclick({currentTarget:{blur(){}}})");ok(G.x('!P.teach'),'跳过');eq(G.x('M.teach'),1,'跳过也记住');
 }],
+['新手教学：点“下一局重看”只改设置，不跳回主菜单；对局中暂停时点也不丢这一局',()=>{
+  const tap=(G,d)=>G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:d})}});
+  const G=start();G.x("menu('ctl')");const t=G.els.title.textContent;tap(G,{teach:'1'});eq(G.els.title.textContent,t,'还在操作设置');
+  const H=start();H.x('pause()');const m=H.x('mode');tap(H,{teach:'1'});eq(H.x('mode'),m,'还在暂停，不回主菜单');ok(H.x('P.lv>=1&&!P.over'),'这一局还在');
+}],
 ['新手教学：操作设置里能重看，有过成绩也会再教一遍；横竖屏只在手机上问一次，问完接着开局',()=>{
   const G=start({storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}},teach:1})}});ok(G.x('!P.teach'),'教过了');
   G.x("menu('ctl')");ok(G.els.menu.innerHTML.includes('data-teach'),'有重看按钮');G.x('M.teach=2');G.x('begin(false)');
