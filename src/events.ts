@@ -138,7 +138,12 @@ export function shop() {
   let list = keep.concat([lux as any]);
   const show = () => {
     list = list.filter(o => !o.mo || fixW(o));
-    ask('年货摊', `你有 ${P.money | 0} 铜钱`, list, { acts: [['走了', close, 1]] });
+    ask(
+      '年货摊',
+      `你有 ${P.money | 0} 铜钱${P.lab ? '' : `。没花完的回家换成压岁钱，在这儿花掉的也按 ${Math.round(MONEY.shopPayback * 100)}% 算`}`,
+      list,
+      { acts: [['走了', close, 1]] },
+    );
     if (list.some(o => o.cost === (P.money | 0) + 1)) ach('poor1');
   };
   for (const o of list) {

@@ -94,17 +94,20 @@ export function lpDraw(l: Lion) {
   if (lpHome(l)) {
     const snore = l.st === 'done' && !calm ? Math.sin(T * 2 + l.side) * 0.8 : 0;
     put(SP[l.st === 'sit' && l.p > 0 ? 'lionpet' : 'lionnap'], l.x, l.y - 7 + snore, 1, l.face);
-    if (l.st !== 'sit') return;
     const m = Math.hypot(P.x - l.x, P.y - l.y);
-    if (l.p > 0) arc(GOLD, 6, l.x, l.y, 46, -Math.PI / 2, -Math.PI / 2 + (l.p / LP.touch) * TAU);
+    if (l.st === 'sit' && l.p > 0) arc(GOLD, 6, l.x, l.y, 46, -Math.PI / 2, -Math.PI / 2 + (l.p / LP.touch) * TAU);
     else if (m < 190) {
-      const y = l.y - 52 + (calm ? 0 : Math.sin(T * 5) * 3);
-      rect('#fff3da', l.x - 30, y - 11, 60, 20, 10);
-      g.fillStyle = '#8a1b22';
-      g.font = '700 13px system-ui,"Microsoft YaHei",sans-serif';
+      // 没摸过：走近摸一摸，每只每局帮一次；摸过的：走近告诉你下局再来
+      const y = l.y - 52 + (calm || l.st !== 'sit' ? 0 : Math.sin(T * 5) * 3),
+        sit = l.st === 'sit';
+      rect(sit ? '#fff3da' : '#dfe6e3', l.x - 40, y - 13, 80, 34, 10);
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('摸一摸', l.x, y);
+      g.fillStyle = sit ? '#8a1b22' : '#4c5f5b';
+      g.font = '700 13px system-ui,"Microsoft YaHei",sans-serif';
+      g.fillText(sit ? '走近摸一摸' : '下局再来', l.x, y - 2);
+      g.font = '400 10px system-ui,"Microsoft YaHei",sans-serif';
+      g.fillText(sit ? `每局帮 ${LP.sec} 秒` : '这局歇了', l.x, y + 12);
       g.textBaseline = 'alphabetic';
     }
     return;

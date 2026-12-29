@@ -75,6 +75,15 @@ addEventListener('blur', () => {
   skipUp();
   setJoy(null);
 });
+// 手指按住不动，手机浏览器会弹长按菜单（查找、标记广告之类），盖住画面还会断掉摇杆。
+// 画面上一直拦；对局中只拦画面和对局按钮，输入框、可选文字、图片照常长按
+export const holdBlock = (t: any) =>
+  !!t?.closest?.('canvas, #hud, #dash, #ult, #skip, #labbtn, #tourbtn') &&
+  !t.closest('input, textarea, [contenteditable], img, .card-box, .sv, #shot, #panel');
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('contextmenu', e => {
+  if (mode === 'play' && holdBlock(e.target)) e.preventDefault();
+});
 cv.addEventListener('pointerdown', e => {
   if (mode === 'play' && !joy) {
     setJoy({ id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });

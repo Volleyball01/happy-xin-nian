@@ -15,6 +15,18 @@ module.exports = h => {
   };
   return [
     [
+      '年货摊说清楚：剩的铜钱回家换压岁钱，花掉的按八成算；练功房不提',
+      () => {
+        const G = quiet();
+        G.x('P.money=200;shop()');
+        const t = G.els.lead.textContent;
+        ok(t.includes('压岁钱') && t.includes(Math.round(G.x('MONEY.shopPayback') * 100) + '%'), '写明换压岁钱：' + t);
+        const L = quiet();
+        L.x('P.lab=true;P.money=200;shop()');
+        ok(!L.els.lead.textContent.includes('压岁钱'), '练功房不提');
+      },
+    ],
+    [
       '铜钱：3、6、9 分钟三次年货摊固定，通关后每 3 分钟一次，每日一局排法人人相同',
       () => {
         for (let s = 1; s <= 6; s++) {

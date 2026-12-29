@@ -6,7 +6,7 @@ import { clamp, TAU } from './util';
 import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
 import { SNOW } from './scenery';
-import { calm } from './dom';
+import { $, calm } from './dom';
 import { nianOverlay } from './nianfight-draw';
 import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
@@ -20,6 +20,16 @@ import { nfArrow } from './nianfight-draw';
 import { zdScreen } from './zodiac-draw';
 import { mapNow } from './map';
 
+// 顶上 DOM 状态栏最低到哪（CSS 像素）：提示字要画在它下面，免得被盖住
+function hudLow() {
+  let b = 0;
+  for (const id of ['row', 'boss', 'bfs']) {
+    const el = $(id);
+    const r = el && !el.hidden && el.getBoundingClientRect?.(); // 自动玩家的桩环境里没有这个
+    if (r?.height > 0) b = Math.max(b, r.bottom);
+  }
+  return b;
+}
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
     const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * 0.55);
@@ -93,8 +103,11 @@ export function drawOverlay(cx: number, cy: number) {
     const cut = n.s.length > (W < 900 ? 16 : 22) ? Math.max(n.s.indexOf('：'), n.s.indexOf('！')) + 1 : 0,
       ls = cut > 1 && cut < n.s.length ? [n.s.slice(0, cut), n.s.slice(cut)] : [n.s],
       fs = Math.min(n.z * 1.5, W / (Math.max(...ls.map(t => t.length)) + 1));
-    // 小屏上 Boss 血条占着这一行，往下让一让
-    const y0 = H * (BS.length && (innerWidth <= 620 || innerHeight <= 520) ? 0.42 : 0.34);
+    // 小屏上 Boss 血条占着这一行，往下让一让；顶上的状态牌（下雪倒计时之类）排多了，也让到它们下面
+    const y0 = Math.max(
+      H * (BS.length && (innerWidth <= 620 || innerHeight <= 520) ? 0.42 : 0.34),
+      hudLow() * (W / innerWidth) + fs * 1.15,
+    );
     g.font = `400 ${fs}px "Ma Shan Zheng",KaiTi,serif`;
     g.lineWidth = 8;
     g.strokeStyle = RED;
@@ -107,9 +120,10 @@ export function drawOverlay(cx: number, cy: number) {
     const k = W / innerWidth,
       m = Math.hypot(joy.dx, joy.dy) || 1,
       q = Math.min(m, 46);
-    g.globalAlpha = 0.35;
+    // 摇杆画淡：手指常按在主角附近，别再压住主角
+    g.globalAlpha = 0.2;
     circ(joy.x * k, joy.y * k, 56, '#06302d');
-    g.globalAlpha = 0.8;
+    g.globalAlpha = 0.45;
     circ((joy.x + (joy.dx / m) * q) * k, (joy.y + (joy.dy / m) * q) * k, 24, PAPER);
     g.globalAlpha = 1;
   }

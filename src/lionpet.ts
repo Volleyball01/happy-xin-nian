@@ -76,7 +76,7 @@ export function lpWake(l: Lion) {
   l.cd = LP.wake;
   sfx('level');
   spark(l.x, l.y - 10, 24, ['#cfd8da', GOLD, '#fff'], 240);
-  note('石狮子伸了个懒腰：我来搭把手！', 24);
+  note(`石狮子醒了：帮你打 ${LP.sec} 秒！`, 24);
 }
 // 挑离它最近的，但只在玩家身边找
 function lpPick(l: Lion) {
@@ -154,7 +154,9 @@ function lpHelp(l: Lion, dt: number) {
   if (l.act) return lpAct(l, dt);
   if (l.t >= LP.sec) {
     l.st = 'back';
-    note('石狮子打了个哈欠，回门口蹲着去了', 22);
+    // 说清这只本局不再来；另一只还没摸过就顺带提醒
+    const other = lpList().find(o => o !== l && o.st === 'sit');
+    note(other ? '石狮子回去歇着了：这局不再来，门口还有一只能摸' : '石狮子回去歇着了：这局不再来', 22);
     return;
   }
   l.cd -= dt;
