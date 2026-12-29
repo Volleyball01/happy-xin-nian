@@ -24,6 +24,14 @@ return[
   G.x("P.lions[0].st='done';P.lions[1].st='help';P.lions[1].t=LP.sec");steps(G,.05);ok(G.x("P.note.s.includes('不再来')&&!P.note.s.includes('还有一只')"),'两只都用过不再提醒');
   G.x('P.x=P.lions[0].hx;P.y=P.lions[0].hy+120');G.render();
 }],
+['手机长按菜单只拦画面和对局按钮：整页不禁长按，口令、存档框、可选文字、合影照常长按复制和存图',()=>{
+  const css=require('fs').readFileSync(process.argv[2]||'index.html','utf8').split(/<style[^>]*>/).slice(1).map(x=>x.split('</style>')[0]).join('\n');
+  const body=/\}\s*body\s*\{([^}]*)\}/.exec(css);ok(body,'找到 body 样式');ok(/user-select/.test(body[1])&&!/touch-callout/.test(body[1]),'body 不禁长按');
+  ok(/canvas#c[^{]*\{\s*-webkit-touch-callout:\s*none/.test(css),'画面禁长按菜单');
+  const G=quiet(),el=(sel,inside=[])=>({closest:q=>q.split(',').map(x=>x.trim()).some(x=>x===sel||inside.includes(x))?{}:null});
+  ok(G.x('holdBlock')(el('canvas')),'画面拦');ok(G.x('holdBlock')(el('#dash')),'翻滚键拦');
+  for(const [what,t] of[['口令框',el('input',['#panel'])],['存档框',el('textarea',['.sv','#panel'])],['合影',el('img',['#shot'])],['菜单里的字',el('p',['#panel'])]])ok(!G.x('holdBlock')(t),what+'不拦');
+}],
 ['江南水乡：石狮子蹲在岸上',()=>{
   const G=h.water();steps(G,.1);ok(G.x('P.lions.every(l=>mapSd(l.x,l.y)>=0)'),'在岸上');G.render();
 }],

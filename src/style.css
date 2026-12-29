@@ -26,6 +26,15 @@ body {
     sans-serif;
   user-select: none;
   -webkit-user-select: none;
+}
+/* 手指按住不动，手机浏览器会弹长按菜单（查找、存图之类），盖住画面还会断掉摇杆。只拦画面和对局里的按钮，口令、存档框、可选文字和合影存图照常 */
+canvas#c,
+#hud,
+#dash,
+#ult,
+#skip,
+#labbtn,
+#tourbtn {
   -webkit-touch-callout: none;
 }
 canvas#c {
