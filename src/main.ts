@@ -125,6 +125,7 @@ import './savecode';
 import { fullStart } from './fullsave';
 import './input';
 import './visits';
+import './webapp';
 import { W, H, mode, M, P } from './state';
 import { fast } from './speed';
 import { clamp } from './util';

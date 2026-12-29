@@ -1,10 +1,13 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const out = fileURLToPath(new URL('./index.html', import.meta.url));
+// 线上版（Vercel，见 vercel.json）发布 dist/：单文件游戏加 web/ 里的 manifest 和图标。dist/ 不进仓库
+const dist = fileURLToPath(new URL('./dist/', import.meta.url)),
+  web = fileURLToPath(new URL('./web/', import.meta.url));
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const banner = '<!-- 本文件由 src/ 构建（npm run build），不要手改。 -->';
 
@@ -120,6 +123,10 @@ function writeGame() {
           .replace('</body>', () => `<script>\n(() => {\n${code}\n})();\n</script>\n</body>`)
           .replace(/\r\n/g, '\n');
         writeFileSync(out, html);
+        rmSync(dist, { recursive: true, force: true });
+        mkdirSync(dist);
+        writeFileSync(dist + 'index.html', html);
+        cpSync(web, dist, { recursive: true });
         for (const name in bundle) delete bundle[name];
       },
     },

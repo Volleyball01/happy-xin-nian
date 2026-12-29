@@ -1137,7 +1137,7 @@ const tests=[
 }],
 ['春联：每条七个字，上下联没有重复的字，横批四个字；网页自带小图标',()=>{
   const G=quiet(),u=G.x('Object.values(CP_U).map(o=>o.s)'),l=G.x('Object.values(CP_L).map(o=>o.s)');for(const s of[...u,...l])eq([...s].length,7,s);for(const s of G.x('Object.values(CP_B).map(o=>o.s)'))eq([...s].length,4,s);
-  const set=new Set(l.join(''));eq([...u.join('')].filter(c=>set.has(c)).join(''),'','上下联重复的字');ok(/<link rel="icon" href="data:image\/svg\+xml/.test(fs.readFileSync(process.argv[2]||'index.html','utf8')),'小图标内联');
+  const set=new Set(l.join(''));eq([...u.join('')].filter(c=>set.has(c)).join(''),'','上下联重复的字');ok(/<link rel="icon" type="image\/png" sizes="16x16" href="data:image\/png;base64,/.test(fs.readFileSync(process.argv[2]||'index.html','utf8')),'小图标内联');
 }],
 ['事件抽取：一轮内不重样，全见过后重新洗牌，没见过的优先',()=>{
   const G=quiet();
@@ -2103,7 +2103,7 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','drum')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross','guide','yh','font','teach','mark'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross','guide','yh','font','teach','mark','icon'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 // 加 part=1/4 只跑四份里的第一份，几份可以同时开
