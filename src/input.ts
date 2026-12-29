@@ -75,6 +75,11 @@ addEventListener('blur', () => {
   skipUp();
   setJoy(null);
 });
+// 手指按住不动，手机浏览器会弹长按菜单（查找、标记广告之类），盖住画面还会断掉摇杆。画面上一直拦，对局时整页都拦
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('contextmenu', e => {
+  if (mode === 'play') e.preventDefault();
+});
 cv.addEventListener('pointerdown', e => {
   if (mode === 'play' && !joy) {
     setJoy({ id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });

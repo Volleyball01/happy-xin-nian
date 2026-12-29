@@ -17,6 +17,13 @@ return[
   const H=set();H.x('P.mhp=100;P.hp=100;lpTip();P.x+=3000');ok(H.x('!!lpTip()'),'刚走远亮一次');H.x('T+=LP.tipSec+.1');ok(!H.x('lpTip()'),'过几秒收起来');
   H.x('P.hp=20');ok(H.x('!!lpTip()'),'血少再提醒');H.x('T+=LP.tipSec+.1;P.hp=90;lpTip();P.hp=20');ok(!H.x('lpTip()'),'隔得太近不重复');H.x('T+=LP.tipGap;P.hp=90;lpTip();P.hp=20');ok(H.x('!!lpTip()'),'过一阵可以再提醒');
 }],
+['石狮子说清楚：醒来说帮几秒；回去说这局不再来，另一只没摸过就提醒；旁边的牌子看得出摸没摸过',()=>{
+  const G=set();G.x('P.x=P.lions[0].x;P.y=P.lions[0].y+40');steps(G,1.2);eq(G.x('P.lions[0].st'),'help','摸醒');
+  ok(G.x('P.note.s.includes(String(LP.sec))'),'醒来时说帮几秒');G.render();
+  G.x('P.lions[0].t=LP.sec');steps(G,.05);eq(G.x('P.lions[0].st'),'back','到点回去');ok(G.x("P.note.s.includes('不再来')&&P.note.s.includes('还有一只')"),'提醒另一只');
+  G.x("P.lions[0].st='done';P.lions[1].st='help';P.lions[1].t=LP.sec");steps(G,.05);ok(G.x("P.note.s.includes('不再来')&&!P.note.s.includes('还有一只')"),'两只都用过不再提醒');
+  G.x('P.x=P.lions[0].hx;P.y=P.lions[0].hy+120');G.render();
+}],
 ['江南水乡：石狮子蹲在岸上',()=>{
   const G=h.water();steps(G,.1);ok(G.x('P.lions.every(l=>mapSd(l.x,l.y)>=0)'),'在岸上');G.render();
 }],
