@@ -15,23 +15,35 @@ export function handSet(k: string) {
     b.classList.toggle('on', (b.dataset.hand === 'l') === lefty());
 }
 // 只有安卓一类能全屏的浏览器让网页自己转横屏；iPhone 要靠转手机
-const so: any = typeof screen === 'undefined' ? null : screen.orientation;
-export const canTurn = () => touch && canFs && typeof so?.lock === 'function';
+const so = (): any => (typeof screen === 'undefined' ? null : screen.orientation);
+export function canTurn() {
+  return touch && canFs && typeof so()?.lock === 'function';
+}
 const wide = () => innerWidth > innerHeight;
 // 手机：触屏、短边不到 600。平板、大屏和电脑默认就是横的，不问
 export const isPhone = () => touch && typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
 // 横竖屏只问一次，老玩家也问一次（M.turnAsk 跟着设备走）
 export const turnAskDue = () => isPhone() && !M.turnAsk;
 export const turnScreen = () => turnTo(wide() ? 'portrait' : 'landscape');
-// 转到指定方向（顺带全屏，画面能多出一截）；要在点按钮的那一下里调
+// 浏览器转屏最多等这么久，过了还没结果就当没转成（有的浏览器拒绝时既不报错也不回话）
+export const TURN_WAIT = 2.5;
+export const TURN_FAIL = '这个浏览器不让网页转屏，请关掉手机的方向锁定，再把手机转过来';
+// 转到指定方向（顺带全屏，画面能多出一截）；要在点按钮的那一下里调。转成了返回 true，被拒绝或等不到返回 false
 export async function turnTo(to: 'portrait' | 'landscape') {
-  try {
+  const go = async () => {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    await so.lock(to);
-  } catch {
+    await so().lock(to);
+    return true;
+  };
+  let t: any;
+  const late = new Promise<boolean>(r => (t = setTimeout(() => r(false), TURN_WAIT * 1000)));
+  const done = await Promise.race([go().catch(() => false), late]);
+  clearTimeout(t);
+  if (!done) {
     const p = $('turntip');
-    if (p) p.textContent = '这个浏览器不让网页转屏，请关掉手机的方向锁定，再把手机转过来';
+    if (p) p.textContent = TURN_FAIL;
   }
+  return done;
 }
 export const ctlHtml = () =>
   touch
