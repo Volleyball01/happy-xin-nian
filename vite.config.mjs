@@ -133,8 +133,10 @@ function writeGame() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: 'src',
+  // 开发服务器直接提供 web/ 里的 manifest 和图标；构建时由 writeGame 复制进 dist/，这里关掉
+  publicDir: command === 'serve' ? web : false,
   // 主菜单显示的版本号，只在 package.json 里改
   define: { __GAME_VER__: JSON.stringify(version) },
   plugins: [gameLog(), gameFont(), viteSingleFile({ useRecommendedBuildConfig: true }), writeGame()],
@@ -146,4 +148,4 @@ export default defineConfig({
     // 不做摇树和常量内联：内部名字原样保留，tools/harness.js 要按名字取
     rolldownOptions: { treeshake: false, optimization: { inlineConst: false }, output: { minify: false } },
   },
-});
+}));
