@@ -4,6 +4,7 @@ import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
 import { handTip, ctlHtml, turnHtml, canTurn, turnTo, turnAskDue } from './controls';
 import { teachBegin, teachHtml } from './teach';
+import { sndHtml } from './sound-ui';
 import { tiClick, tiDress, tiHid, tiMark, tiPick, tiReset, tiSeen, tiTurn, tiWho, titleLeave } from './title';
 import { galHtml, galClick, galDress } from './gallery';
 import { qualHtml } from './quality-ui';
@@ -216,7 +217,7 @@ export function menu(pg = 'main') {
       '操作设置',
       touch ? '按住画面任何地方拖动都能走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
       {
-        html: ctlHtml() + turnHtml() + qualHtml() + tipHtml() + teachHtml(),
+        html: ctlHtml() + turnHtml() + qualHtml() + sndHtml() + tipHtml() + teachHtml(),
         back: () => menu(),
         acts: [['返回', () => menu()]],
       },

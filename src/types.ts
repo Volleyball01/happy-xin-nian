@@ -197,6 +197,9 @@ export interface SaveData {
   teach?: number;
   /** 手机上问过横竖屏了。旧存档没有 */
   turnAsk?: number;
+  /** 背景音乐、音效：'off' 是关掉。旧存档没有，就是开着 */
+  mus?: string;
+  sfx?: string;
   logVer: string;
   winStreak: number;
   bossStreak: number;

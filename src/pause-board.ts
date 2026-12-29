@@ -15,6 +15,7 @@ import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, 
 import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
+import { sndHtml } from './sound-ui';
 import { ctlHtml } from './controls';
 import { tipHtml } from './advice';
 import { yhBoard } from './shoplist';
@@ -310,7 +311,7 @@ ${yhBoard() ? pzSection('年货单', yhBoard(), '只做记号') : ''}
 ${pzSection('限时效果', pzTimed(), '倒计时走完就没')}
 ${pzKept()}
 ${pzMood()}
-${qualHtml()}${ctlHtml()}${tipHtml()}
+${qualHtml()}${sndHtml()}${ctlHtml()}${tipHtml()}
 ${rivalLine() ? pzSection('隔壁村的狮子', pzNone(rivalLine())) : ''}
 <p class="pz-line">以下整局保留</p>
 ${pzRole()}
