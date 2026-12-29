@@ -2883,8 +2883,8 @@ body.lantern
     padding: 0 14px;
     font-size: 16px;
   }
-  /* 有内容又有按钮的面板：左边整栏是内容，自己滚；右边一栏是标题、说明和按钮，一直看得见；中间一道竖线 */
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) {
+  /* 有内容又有按钮的面板：左边整栏是内容，自己滚；右边一栏是标题、说明和按钮，一直看得见；中间一道竖线。主界面和图鉴有自己的排法，不算 */
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) {
     --side: 164px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--side);
@@ -2893,7 +2893,7 @@ body.lantern
     width: 100%;
     max-height: calc(100dvh - 16px - var(--sat) - var(--sab));
   }
-  #panel:not(.home) #card:has(#menu:not(:empty)):has(#acts:not(:empty))::after {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty))::after {
     content: '';
     position: absolute;
     top: 30px;
@@ -2901,26 +2901,26 @@ body.lantern
     right: calc(20px + var(--side) + 15px);
     border-left: 2px dashed #c9252d66;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(#menu, #opts, #info) {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(#menu, #opts, #info) {
     grid-column: 1;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead) {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead) {
     grid-column: 2;
     text-wrap: balance;
   }
-  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
+  #card#card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
     grid-row: 1;
     margin-top: 12px;
     font-size: 27px;
     line-height: 1.2;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #lead {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #lead {
     grid-row: 2;
     margin-top: 6px;
     font-size: 13px;
     line-height: 1.45;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #menu {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #menu {
     grid-row: 1 / 4;
     align-self: center;
     max-height: 100%;
@@ -2933,17 +2933,17 @@ body.lantern
     /* 没有滚动条，靠底边淡出去看得出下面还有 */
     mask-image: linear-gradient(#000 calc(100% - 16px), #0000);
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #opts {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #opts {
     grid-row: 4;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #info {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #info {
     grid-row: 5;
     /* 后期武器多，成绩会很长，自己滚，别把上面的简报挤没 */
     max-height: 38dvh;
     overflow: hidden auto;
     scrollbar-width: none;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #acts {
     grid-column: 2;
     grid-row: 3 / -1;
     display: grid;
@@ -2957,7 +2957,7 @@ body.lantern
     overflow: hidden auto;
     scrollbar-width: none;
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts button {
+  #card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) #acts button {
     width: 100%;
     min-height: 42px;
     padding: 0 6px;
@@ -3006,10 +3006,10 @@ body.lantern
   }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 620px) {
-  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) {
+  #card#card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) {
     --side: 140px;
   }
-  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
+  #card#card:not(.home #card, :has(.gl)):has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
     font-size: 23px;
   }
   .home[data-ti='flat'] .tichip .tith {
@@ -31542,7 +31542,7 @@ function tiBake(s, w, h, dpr, foot) {
 		tiOld = null;
 		tiFree();
 		tiOld = old;
-		const L = tiLayFor(w, h, foot, s.map), z = L.m === "wide" ? Math.min(168, h * .2, w * .135) : L.m === "flat" ? Math.min(84, w * .094) : Math.min(116, w * .212);
+		const L = tiLayFor(w, h, foot, s.map), z = L.m === "wide" ? Math.min(168, h * .2, w * .135) : L.m === "flat" ? Math.max(40, Math.min(84, w * .094, (h - 205) / 1.5)) : Math.min(116, w * .212);
 		tiTex = {
 			key,
 			heroKey: "",
@@ -43477,7 +43477,7 @@ var bfS = "";
 function hud() {
 	teachHud();
 	$("xp").firstChild.style.width = clamp(P.xp / P.need * 100, 0, 100) + "%";
-	const kept = (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : ""), slim = innerWidth <= 620;
+	const kept = (P.sh ? `　盾 ${P.sh}` : "") + (P.rev ? `　复活 ${P.rev}` : ""), slim = innerWidth <= 620 && !(innerWidth > innerHeight && innerHeight <= 520);
 	$("lv").textContent = P.lv + " 级" + (slim ? kept : "");
 	$("time").textContent = clock(T) + (P.dm ? " " + END_TXT.dmTag : "");
 	$("time").className = P.dm ? "dm" : "";

@@ -122,7 +122,7 @@ function tiBake(s: TiSt, w: number, h: number, dpr: number, foot: number) {
         L.m === 'wide'
           ? Math.min(168, h * 0.2, w * 0.135)
           : L.m === 'flat'
-            ? Math.min(84, w * 0.094)
+            ? Math.max(40, Math.min(84, w * 0.094, (h - 205) / 1.5))
             : Math.min(116, w * 0.212);
     tiTex = {
       key,
