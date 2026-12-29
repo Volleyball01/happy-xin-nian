@@ -12,4 +12,11 @@ return[
   ok(G.x("SV_HERE.includes('mus')&&SV_HERE.includes('sfx')"),'音乐、音效开关跟着设备走');
   G.x("menu('ctl')");ok(G.els.menu.innerHTML.includes('data-snd=\"mus:off\"')&&G.els.menu.innerHTML.includes('data-snd=\"sfx:off\"'),'操作设置里能分开关');
 }],
+['音乐、音效开关：点了只改设置，不跳回主菜单；对局中暂停时点也不丢这一局',()=>{
+  const tap=(G,d)=>G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:d})}});
+  const G=h.start();G.x("menu('ctl')");const t=G.els.title.textContent;
+  for(const k of ['mus:off','sfx:off','mus:','sfx:'])tap(G,{snd:k});eq(G.els.title.textContent,t,'还在操作设置');
+  const H=h.start();H.x('pause()');const m=H.x('mode');
+  for(const k of ['mus:off','sfx:off'])tap(H,{snd:k});eq(H.x('mode'),m,'还在暂停，不回主菜单');ok(H.x('!P.over'),'这一局还在');
+}],
 ]};
