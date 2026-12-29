@@ -8,6 +8,7 @@ import { clamp, clock } from './util';
 import { icon } from './sprites';
 import { WP, PS, SY } from './data-gear';
 import { BUFF } from './data-world';
+import { teachHud } from './teach';
 import { sfx } from './audio';
 import { syn, bf, note, maxChg, rollCd } from './stats';
 import { END_TXT } from './endless';
@@ -77,6 +78,7 @@ function skillHud() {
 }
 export let bfS = '';
 export function hud() {
+  teachHud();
   $('xp').firstChild.style.width = clamp((P.xp / P.need) * 100, 0, 100) + '%';
   // 手机血条窄，护盾和复活放到等级后面
   const kept = (P.sh ? `　盾 ${P.sh}` : '') + (P.rev ? `　复活 ${P.rev}` : ''),

@@ -69,7 +69,7 @@ export const SV_READ: Record<string, (v: any) => any> = {
   },
 };
 // 跟着设备走的，不导出，导入时也保留这台设备自己的
-export const SV_HERE = ['mute', 'qual', 'hand', 'tip', 'logVer'];
+export const SV_HERE = ['mute', 'qual', 'hand', 'tip', 'teach', 'turnAsk', 'logVer'];
 
 export function svClean(d: any): Record<string, any> {
   const o: any = {};

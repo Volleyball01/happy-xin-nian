@@ -46,6 +46,7 @@ import { lootStep } from './loot';
 import { mapStep } from './map';
 import { suiCoin, suiStep } from './shansui';
 import { lpStep } from './lionpet';
+import { teachStep } from './teach';
 
 export function pickups(dt) {
   const pr = 84 * pickMul() * size(),
@@ -206,6 +207,7 @@ export function step(dt, mv = input()) {
   roleStep(dt); // 舞龙、厨子、小年兽
   allies(dt);
   lpStep(dt);
+  teachStep(dt);
   suiStep(dt);
   bullets(dt);
   if (mode !== 'play') return;

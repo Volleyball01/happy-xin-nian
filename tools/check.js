@@ -2103,15 +2103,18 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
   H.x("labDo('map','water')");eq(JSON.parse(H.store.nian2lab).map,'water','记住');H.x("labDo('preset','drum')");eq(H.x('labCfg.map'),'water','换预设不丢');ok(H.els.menu.innerHTML.includes('江南水乡'),'有选项');H.x("labDo('preset','clear');labStart()");eq(H.x('P.map'),'water','进水乡');H.x('labToMenu()');eq(H.x('P.map'),'','退出还原');H.x('begin(false)');eq(H.x('P.map'),'','正式局');
   const A=create({seed:3});A.x("labSetup();tourGo('water')");eq(A.x('P.map'),'water','快速体验');ok(A.x("E.length>10&&!!P.note&&P.wt.boats.length"),'有怪有船有提示');steps(A,2);A.render();A.x("tourGo('nian')");eq(A.x('P.map'),'','下一段回老地图');
 }],
-...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross','guide','yh','font'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
+...['money','gods','gods-1','gods-2','gods-3','foes','foes-1','foes-2','lionpet','town','title','full','gods-0','poor','hero','cross','guide','yh','font','teach'].flatMap(f=>require(`./check-${f}.js`)({ok,eq,create,start,quiet,steps,openPanel,takeOpt,water})),
 ];
 
 // 加 part=1/4 只跑四份里的第一份，几份可以同时开
 const [pn,pm]=(process.argv.find(q=>q.startsWith('part='))||'part=1/1').slice(5).split('/').map(Number);
 let failed=0,ran=0;
-tests.forEach(([name,fn],i)=>{
-  if(i%pm!==pn-1)return;ran++;
-  try{fn();console.log(`通过 ${i+1}. ${name}`)}
-  catch(e){failed++;console.log(`失败 ${i+1}. ${name}\n       ${e.message}`)}});
+// 个别检查要等浏览器的异步回应（比如转屏），返回 Promise 的就等它跑完
+(async()=>{
+for(const [i,[name,fn]] of tests.entries()){
+  if(i%pm!==pn-1)continue;ran++;
+  try{await fn();console.log(`通过 ${i+1}. ${name}`)}
+  catch(e){failed++;console.log(`失败 ${i+1}. ${name}\n       ${e.message}`)}}
 console.log(`\n共 ${ran} 项，通过 ${ran-failed}，失败 ${failed}`);
 process.exitCode=failed?1:0;
+})();
