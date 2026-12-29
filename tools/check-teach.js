@@ -110,4 +110,18 @@ return[
     ok(start().els.fsb.hidden,'电脑不显示');
   }finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
 }],
+['安装版：从桌面打开本来就满屏，不再给全屏按钮，横竖屏照样能切；电脑浏览器按 F11 不算',async()=>{
+  const old=globalThis.screen,locks=[];globalThis.screen={width:390,height:844,orientation:{lock:async to=>{locks.push(to)},unlock(){}}};
+  try{
+    let asked=0;const doc={fullscreenEnabled:true,fullscreenElement:null,documentElement:{requestFullscreen:async()=>{asked++}}};
+    const G=create({seed:1,coarse:true,app:true,doc});ok(G.els.fsb.hidden&&G.els.full.hidden,'没有全屏按钮');
+    const h=G.x('turnHtml()');ok(!/data-full/.test(h)&&/data-turn/.test(h),'只有横竖屏');ok(await G.x("turnTo('landscape')"),'转好了');eq(locks.join(),'landscape','锁方向');eq(asked,0,'不用再要全屏');
+    const D=create({seed:1,app:true,doc});eq(D.els.full.hidden,false,'电脑照旧有全屏按钮');
+  }finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
+}],
+['手机外观：刘海左右收一样宽；右上角圆钮不许被挤扁，藏起来的真的不占地方',()=>{
+  const css=require('fs').readFileSync(process.argv[2]||'index.html','utf8').split(/<style[^>]*>/).slice(1).map(x=>x.split('</style>')[0]).join('\n');
+  ok(/--sx:\s*max\(var\(--sal\),\s*var\(--sar\)\)/.test(css),'左右取大的那边');eq((css.match(/var\(--sa[lr]\)/g)||[]).length,2,'别处都用 --sx');
+  ok(/#right button\s*\{\s*flex:\s*none/.test(css),'圆钮大小固定');ok(/#right button\[hidden\]\s*\{\s*display:\s*none/.test(css),'藏得住');
+}],
 ]};

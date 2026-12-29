@@ -223,7 +223,7 @@ export function menu(pg = 'main') {
   if (pg === 'ctl')
     panel(
       '操作设置',
-      touch ? '按住画面任何地方拖动都能走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
+      touch ? '按住画面哪里都能拖着走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
       {
         html: ctlHtml() + turnHtml() + qualHtml() + tipHtml() + teachHtml(),
         back: () => menu(),

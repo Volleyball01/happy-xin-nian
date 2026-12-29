@@ -16,7 +16,7 @@ function loader(file){
   else{const i=src.lastIndexOf('}');src=src.slice(0,i)+hook+src.slice(i)}
   const factory=new Function(...STUBS,src);
 
-  return function create({seed,storage={},coarse=false,doc={}}={}){ // coarse：当成触屏；doc：给 document 补东西（比如支持全屏）
+  return function create({seed,storage={},coarse=false,app=false,doc={}}={}){ // coarse：当成触屏；app：当成从桌面打开的全屏安装版；doc：给 document 补东西（比如支持全屏）
     let rng=seed===undefined?Math.random:mulberry(seed);
     const M=Object.create(Math);M.random=()=>rng();
     // 固定种子时日期也固定，否则每日一局会跟着当天变
@@ -32,7 +32,7 @@ function loader(file){
     const els={},on={},timers=[],store={...storage};let clk=0,x;
     const document={getElementById:i=>els[i]??=el(),createElement:el,head:el(),addEventListener(n,f){(on[n]??=[]).push(f)},querySelector:()=>el(),querySelectorAll:()=>[],hidden:false,body:el(),...doc};
     const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
-    factory(M,D,document,q=>({matches:coarse&&/coarse/.test(q)}),()=>{},()=>{},1100,750,1,{},{},localStorage,{now:()=>clk+=1000},
+    factory(M,D,document,q=>({matches:(coarse&&/coarse/.test(q))||(app&&/display-mode:\s*fullscreen/.test(q))}),()=>{},()=>{},1100,750,1,{},{},localStorage,{now:()=>clk+=1000},
       f=>(timers.push(f),timers.length),()=>{},()=>0,()=>{},f=>{x=f},class{moveTo(){}lineTo(){}closePath(){}arc(){}});
     if(!x)throw Error('没能接入游戏内部（找不到注入点）');
     const G={x,els,store,document,
