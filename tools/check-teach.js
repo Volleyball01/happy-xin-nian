@@ -1,0 +1,35 @@
+// 检查：新手教学（第一局边玩边教，做到一步才出下一步，能跳过，能重看）
+module.exports=h=>{const{ok,eq,create,start,steps}=h;
+const run=(G,f,sec=4)=>{for(let i=0;i<sec*60;i++){f&&f();G.x('step(1/60,[0,0])')}};
+return[
+['新手教学：只在第一局出；有过成绩、每日一局、练功房都不出',()=>{
+  const G=start();ok(G.x('!!P.teach'),'新存档第一局出');eq(G.x('P.teach.i'),0,'从第一步开始');ok(G.x("teachText().say.includes('走')"),'第一步教走路');
+  const D=create({seed:1});D.x("begin(true)");ok(D.x('!P.teach'),'每日一局不出');
+  const B=start({storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}}})}});ok(B.x('!P.teach'),'有过成绩不出');
+  const L=create({seed:1});L.x('labSetup();labStart()');ok(L.x('!P.teach'),'练功房不出');
+}],
+['新手教学：走、打、升级、翻滚、大招、目标，一步步往下走；教完记住，下一局不再出',()=>{
+  const G=start();G.x('P.inv=1e9;E=[];P.spawn=1e9');
+  run(G,()=>G.x('P.x+=3'),3);eq(G.x('P.teach.i'),1,'走够了');
+  G.x('P.kills+=5');run(G,null,3);eq(G.x('P.teach.i'),2,'打倒几只');
+  run(G,null,3);eq(G.x('P.teach.i'),2,'没升级就等着');G.x('P.lv=2');run(G,null,3);eq(G.x('P.teach.i'),3,'升了级');
+  G.x('P.rolls++');run(G,null,3);eq(G.x('P.teach.i'),4,'翻过滚');
+  eq(G.x('teachText()'),null,'大招没满先不亮');G.x('P.ult=100');run(G,null,.1);ok(G.x("teachText().say.includes('大招')"),'满了亮');
+  run(G,null,3);eq(G.x('P.teach.i'),4,'不放就等着');G.x('P.ult=0');run(G,null,.1);eq(G.x('P.teach.i'),5,'放了大招');
+  ok(G.x("teachText().say.includes('年兽')"),'最后说目标');run(G,null,7);ok(G.x('!P.teach'),'教完');eq(G.x('M.teach'),1,'记住');eq(JSON.parse(G.store.nian2).teach,1,'存盘');
+  G.x('begin(false)');ok(G.x('!P.teach'),'下一局不出');
+}],
+['新手教学：大招一直攒不满就不等了；升级面板弹着时不亮；跳过按钮一点就收',()=>{
+  const G=start();G.x("P.inv=1e9;E=[];P.spawn=1e9;P.teach.i=4;P.teach.shown=false;T=TEACH.ultGiveUp+1");run(G,null,.1);eq(G.x('P.teach.i'),5,'不等大招');
+  G.x("setMode('pick')");eq(G.x('teachText()'),null,'面板弹着时不亮');G.x("setMode('play')");
+  G.x("$('teachx').onclick({currentTarget:{blur(){}}})");ok(G.x('!P.teach'),'跳过');eq(G.x('M.teach'),1,'跳过也记住');
+}],
+['新手教学：操作设置里能重看，有过成绩也会再教一遍；横竖屏只在手机上问一次，问完接着开局',()=>{
+  const G=start({storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}},teach:1})}});ok(G.x('!P.teach'),'教过了');
+  G.x("menu('ctl')");ok(G.els.menu.innerHTML.includes('data-teach'),'有重看按钮');G.x('M.teach=2');G.x('begin(false)');
+  eq(G.x('mode'),'pick','直接选武器');ok(G.x('!!P.teach'),'重看');
+  ok(G.x("SV_HERE.includes('teach')"),'跟着设备走，不进存档备份');
+  const P2=create({seed:1});P2.x("globalThis.__n=0;turnAsk(()=>__n++)");eq(P2.x('mode'),'pick','问横竖屏');eq(P2.x('M.turnAsk'),1,'问过就记住');ok(P2.x("SV_HERE.includes('turnAsk')"),'跟着设备走');
+  P2.x('take(P2_last=opts.length-1)'.replace('P2_last=',''));eq(P2.x('__n'),1,'选了接着开局');ok(P2.x('!turnAskDue()'),'不再问');
+}],
+]};

@@ -18,8 +18,13 @@ export function handSet(k: string) {
 const so: any = typeof screen === 'undefined' ? null : screen.orientation;
 export const canTurn = () => touch && canFs && typeof so?.lock === 'function';
 const wide = () => innerWidth > innerHeight;
-export async function turnScreen() {
-  const to = wide() ? 'portrait' : 'landscape';
+// 手机：触屏、短边不到 600。平板、大屏和电脑默认就是横的，不问
+export const isPhone = () => touch && typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
+// 横竖屏只问一次，老玩家也问一次（M.turnAsk 跟着设备走）
+export const turnAskDue = () => isPhone() && !M.turnAsk;
+export const turnScreen = () => turnTo(wide() ? 'portrait' : 'landscape');
+// 转到指定方向（顺带全屏，画面能多出一截）；要在点按钮的那一下里调
+export async function turnTo(to: 'portrait' | 'landscape') {
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     await so.lock(to);

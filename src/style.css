@@ -438,6 +438,59 @@ button:focus-visible {
 #slots {
   max-width: 232px;
 }
+/* 新手教学：一条短话，摆在顶上状态栏下面（top 由 teach.ts 算），不挡主角和按钮 */
+#teach {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(92vw, 460px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: #06302de6;
+  text-shadow: none;
+  pointer-events: auto;
+}
+#teach[hidden] {
+  display: none;
+}
+#teach small {
+  flex: none;
+  color: var(--gold);
+  font-size: 12px;
+}
+#teach p {
+  margin: 0;
+  line-height: 1.35;
+}
+#teach b {
+  display: block;
+  font-size: 15px;
+}
+#teach span {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+#teach span[hidden] {
+  display: none;
+}
+#teach button {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid #ffe9b866;
+  border-radius: 8px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 #bfs {
   display: flex;
   flex-wrap: wrap;
@@ -1519,7 +1572,8 @@ body.finale #dash,
 body.finale #ult {
   visibility: hidden;
 }
-body.lantern :is(#xp, #mid, #boss, #bfs, #cpl, #cpr, #stat, #spd, #dash, #ult, #labbtn, #row > div:first-child) {
+body.lantern
+  :is(#xp, #mid, #boss, #bfs, #teach, #cpl, #cpr, #stat, #spd, #dash, #ult, #labbtn, #row > div:first-child) {
   visibility: hidden;
 }
 #panel.hold #acts {

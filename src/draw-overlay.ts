@@ -6,7 +6,7 @@ import { clamp, TAU } from './util';
 import { g, RED, GOLD, PAPER, circ, poly, put } from './gfx';
 import { SP } from './sprites';
 import { SNOW } from './scenery';
-import { $, calm } from './dom';
+import { calm, hudLow } from './dom';
 import { nianOverlay } from './nianfight-draw';
 import { skyAt } from './night';
 import { finaleScreen } from './finale-draw';
@@ -20,16 +20,6 @@ import { nfArrow } from './nianfight-draw';
 import { zdScreen } from './zodiac-draw';
 import { mapNow } from './map';
 
-// 顶上 DOM 状态栏最低到哪（CSS 像素）：提示字要画在它下面，免得被盖住
-function hudLow() {
-  let b = 0;
-  for (const id of ['row', 'boss', 'bfs']) {
-    const el = $(id);
-    const r = el && !el.hidden && el.getBoundingClientRect?.(); // 自动玩家的桩环境里没有这个
-    if (r?.height > 0) b = Math.max(b, r.bottom);
-  }
-  return b;
-}
 export function drawOverlay(cx: number, cy: number) {
   if (P.wx?.k === 'mid') {
     const l = g.createRadialGradient(W / 2, H / 2, 130, W / 2, H / 2, Math.max(W, H) * 0.55);

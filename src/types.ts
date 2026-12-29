@@ -193,6 +193,10 @@ export interface SaveData {
   hand: string;
   /** 推荐标记：'off' 是关掉。旧存档没有，就是显示 */
   tip?: string;
+  /** 新手教学：1 是教完或跳过了，2 是点了重看。旧存档没有 */
+  teach?: number;
+  /** 手机上问过横竖屏了。旧存档没有 */
+  turnAsk?: number;
   logVer: string;
   winStreak: number;
   bossStreak: number;

@@ -2,7 +2,8 @@
 import { fullEntry } from './fullsave';
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
-import { handTip, ctlHtml, turnHtml } from './controls';
+import { handTip, ctlHtml, turnHtml, canTurn, turnTo, turnAskDue } from './controls';
+import { teachBegin, teachHtml } from './teach';
 import { tiClick, tiDress, tiHid, tiMark, tiPick, tiReset, tiSeen, tiTurn, tiWho, titleLeave } from './title';
 import { galHtml, galClick, galDress } from './gallery';
 import { qualHtml } from './quality-ui';
@@ -52,50 +53,70 @@ export function begin(daily, card?: { w: string; g: string }) {
   if (card) cardApply(card);
   quipTrigger('start');
   slots();
-  if (P.ch === 'smith') {
-    P.wp.ironI = (P.wp.ironI || 0) + 1;
-    P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
-    M.seen.ironI = 1;
-    P.pend++; // 拜年帖里的财神可能已经送了一次
-    slots();
-    close();
-    note('撑过 10 分钟');
-    return;
-  }
-  ask(
-    '选起手武器',
-    daily
-      ? '每日一局：所有人今天开局相同'
-      : card
-        ? `拜年帖送来${cardWhat(card.w, card.g)}，再挑一件`
-        : flagLead() || '它会自动攻击，你只管走位',
-    shuf(
-      Object.keys(WP).filter(k => haveW(k) && !P.wp[k]),
-      rn.up,
-    )
-      .slice(0, 3)
-      .map(k => {
-        const o = wOpt(k),
-          f = o.go;
-        o.go = () => {
-          f();
-          note('撑过 10 分钟');
-        };
-        return o;
-      }),
-    {
-      acts: [
-        [
-          '返回',
-          () => {
-            reset();
-            menu();
-          },
-          1,
+  teachBegin(daily);
+  const pick = () => {
+    if (P.ch === 'smith') {
+      P.wp.ironI = (P.wp.ironI || 0) + 1;
+      P.maxW = Math.max(P.maxW, Object.keys(P.wp).length);
+      M.seen.ironI = 1;
+      P.pend++; // 拜年帖里的财神可能已经送了一次
+      slots();
+      close();
+      note('撑过 10 分钟');
+      return;
+    }
+    ask(
+      '选起手武器',
+      daily
+        ? '每日一局：所有人今天开局相同'
+        : card
+          ? `拜年帖送来${cardWhat(card.w, card.g)}，再挑一件`
+          : flagLead() || '它会自动攻击，你只管走位',
+      shuf(
+        Object.keys(WP).filter(k => haveW(k) && !P.wp[k]),
+        rn.up,
+      )
+        .slice(0, 3)
+        .map(k => {
+          const o = wOpt(k),
+            f = o.go;
+          o.go = () => {
+            f();
+            note('撑过 10 分钟');
+          };
+          return o;
+        }),
+      {
+        acts: [
+          [
+            '返回',
+            () => {
+              reset();
+              menu();
+            },
+            1,
+          ],
         ],
-      ],
-    },
-  );
+      },
+    );
+  };
+  // 手机上第一次开局先问横着还是竖着玩；老玩家也问这一次，以后不再问
+  if (turnAskDue() && !P.lab) turnAsk(pick);
+  else pick();
+}
+// 手机第一次开局前问一句横竖屏。能转屏的浏览器直接转好并全屏；转不了的（iPhone、多数 App 里打开的）说清怎么转
+function turnAsk(then: () => void) {
+  M.turnAsk = 1;
+  savePart('turnAsk');
+  const opt = (n: string, d: string, go: () => void) => ({ k: 'wind', n, d, go: () => (go(), then()) });
+  const keep = opt('就这样', '以后在“更多 → 操作设置”也能换', () => {});
+  if (canTurn())
+    return ask('横着玩还是竖着玩？', '选了会顺带全屏，画面更大', [
+      opt('竖着玩', '一只手就能玩', () => turnTo('portrait')),
+      opt('横着玩', '看得更宽，两只手拿', () => turnTo('landscape')),
+      keep,
+    ]);
+  ask('想横着玩？', '关掉手机的方向锁定，再把手机转过来就行。竖着也能玩', [keep]);
 }
 export const cost = k => 50 * ((M.up[k] || 0) + 1);
 // 图鉴内容；all 为真时不管有没有见过都显示（练功房的全图鉴）
@@ -195,7 +216,7 @@ export function menu(pg = 'main') {
       '操作设置',
       touch ? '按住画面任何地方拖动都能走，哪只手都行' : 'WASD 或方向键移动，空格翻滚，Q 放大招，M 开关声音，P 暂停',
       {
-        html: ctlHtml() + turnHtml() + qualHtml() + tipHtml(),
+        html: ctlHtml() + turnHtml() + qualHtml() + tipHtml() + teachHtml(),
         back: () => menu(),
         acts: [['返回', () => menu()]],
       },
