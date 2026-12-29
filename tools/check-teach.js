@@ -8,21 +8,35 @@ return[
   const B=start({storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}}})}});ok(B.x('!P.teach'),'有过成绩不出');
   const L=create({seed:1});L.x('labSetup();labStart()');ok(L.x('!P.teach'),'练功房不出');
 }],
-['新手教学：走、打、升级、翻滚、大招、目标，一步步往下走；教完记住，下一局不再出',()=>{
-  const G=start();G.x('P.inv=1e9;E=[];P.spawn=1e9');
-  run(G,()=>G.x('P.x+=3'),3);eq(G.x('P.teach.i'),1,'走够了');
-  G.x('P.kills+=5');run(G,null,3);eq(G.x('P.teach.i'),2,'打倒几只');
-  run(G,null,3);eq(G.x('P.teach.i'),2,'没升级就等着');G.x('P.lv=2');run(G,null,3);eq(G.x('P.teach.i'),3,'升了级');
-  G.x('P.rolls++');run(G,null,3);eq(G.x('P.teach.i'),4,'翻过滚');
-  eq(G.x('teachText()'),null,'大招没满先不亮');G.x('P.ult=100');run(G,null,.1);ok(G.x("teachText().say.includes('大招')"),'满了亮');
-  run(G,null,3);eq(G.x('P.teach.i'),4,'不放就等着');G.x('P.ult=0');run(G,null,.1);eq(G.x('P.teach.i'),5,'放了大招');
-  ok(G.x("teachText().say.includes('年兽')"),'最后说目标');run(G,null,7);ok(G.x('!P.teach'),'教完');eq(G.x('M.teach'),1,'记住');eq(JSON.parse(G.store.nian2).teach,1,'存盘');
-  G.x('begin(false)');ok(G.x('!P.teach'),'下一局不出');
+['新手教学：四条，做到了就下一条，没做到过几秒也自己走；教完记住，下一局不再出',()=>{
+  const G=start();G.x('P.inv=1e9;E=[];P.spawn=1e9');eq(G.x('TEACH_N'),4,'四条');eq(G.x('teachText().n'),'1/4','编号');
+  run(G,()=>G.x('P.x+=3'),1);eq(G.x('P.teach.i'),0,'至少亮一会儿');run(G,()=>G.x('P.x+=3'),1.2);eq(G.x('P.teach.i'),1,'走够了');
+  G.x('P.kills+=5');run(G,null,2.2);eq(G.x('P.teach.i'),2,'打倒几只');G.x('P.lv=2');run(G,null,2.2);eq(G.x('P.teach.i'),3,'升了级');
+  G.x('P.rolls++');run(G,null,2.2);ok(G.x('!P.teach'),'教完');eq(G.x('M.teach'),1,'记住');eq(JSON.parse(G.store.nian2).teach,1,'存盘');
+  G.x('begin(false)');ok(G.x('!P.teach&&!P.hints'),'下一局不出');
+  const S=start();S.x('P.inv=1e9;E=[];P.spawn=1e9');let n=0;while(S.x('!!P.teach')&&n<60){run(S,()=>S.x('E=[];P.kills=0;P.lv=1'),1);n++}ok(n<=36,'什么都不做也只要半分钟：'+n);
 }],
-['新手教学：大招一直攒不满就不等了；升级面板弹着时不亮；跳过按钮一点就收',()=>{
-  const G=start();G.x("P.inv=1e9;E=[];P.spawn=1e9;P.teach.i=4;P.teach.shown=false;T=TEACH.ultGiveUp+1");run(G,null,.1);eq(G.x('P.teach.i'),5,'不等大招');
+['新手教学：能前后翻，翻回去就停在那条等人点；最后一条点完就收；一点跳过全收',()=>{
+  const tap=(G,id)=>G.els[id].onclick({currentTarget:{blur(){}}});
+  const G=start();G.x('P.inv=1e9;E=[];P.spawn=1e9');G.x('hud()');ok(G.els.teachl.disabled,'第一条不能往回');tap(G,'teachr');tap(G,'teachr');eq(G.x('teachText().n'),'3/4','点两下');
+  tap(G,'teachl');eq(G.x('teachText().n'),'2/4','往回');G.x('P.kills+=9');run(G,()=>G.x('E=[]'),12);eq(G.x('teachText().n'),'2/4','翻回来就不自动走');
+  tap(G,'teachr');tap(G,'teachr');eq(G.els.teachr.textContent,'完成','最后一条');tap(G,'teachr');ok(G.x('!P.teach'),'点完收起');eq(G.x('M.teach'),1,'记住');
+  const H=start();tap(H,'teachx');ok(H.x('!P.teach'),'跳过');eq(H.x('M.teach'),1,'跳过也记住');
+}],
+['新手教学：目标和大招单独提示，不占编号；大招攒满才亮，放了就收，各亮一次；放过大招就不再提',()=>{
+  const G=start();G.x('P.inv=1e9;E=[];P.spawn=1e9;P.ult=0;teachEnd()');const q=()=>G.x('E=[];BS=[];if(!globalThis.__full)P.ult=0');
+  run(G,q,.1);ok(G.x("teachText().say.includes('目标')&&teachText().n===''"),'四条之后说目标');run(G,q,6.2);eq(G.x('teachText()'),null,'过几秒收起');
+  run(G,q,5);eq(G.x('teachText()'),null,'大招没满不亮');G.x('globalThis.__full=1;P.ult=100');run(G,q,.1);ok(G.x("teachText().say.includes('大招')"),'满了才亮');
   G.x("setMode('pick')");eq(G.x('teachText()'),null,'面板弹着时不亮');G.x("setMode('play')");
-  G.x("$('teachx').onclick({currentTarget:{blur(){}}})");ok(G.x('!P.teach'),'跳过');eq(G.x('M.teach'),1,'跳过也记住');
+  G.x('P.ult=0');run(G,()=>G.x('E=[]'),.1);eq(G.x('teachText()'),null,'放了就收');ok(G.x('!P.hints'),'都亮过了');G.x('P.ult=100');run(G,()=>G.x('E=[]'),.1);eq(G.x('teachText()'),null,'不再提');delete globalThis.__full;
+  const H=start();H.x('P.inv=1e9;P.ult=100');run(H,()=>H.x('E=[]'),.1);H.x('P.ult=0;teachEnd()');run(H,()=>H.x('E=[];P.ult=0'),7);H.x('P.ult=100');run(H,()=>H.x('E=[]'),.1);eq(H.x('teachText()'),null,'教学时就放过大招，不用再教');
+}],
+['新手教学：开三倍速，每条亮的真实时间不变短',()=>{
+  const G=start();G.x('P.inv=1e9;P.spawn=1e9;setFast(3)');run(G,()=>G.x('E=[];P.x+=3'),4.5);eq(G.x('P.teach.i'),0,'走了 4.5 秒游戏时间，真实才 1.5 秒');run(G,()=>G.x('E=[];P.x+=3'),2);eq(G.x('P.teach.i'),1,'真实 2 秒后才换');
+}],
+['新手教学：重看只管一局，没教完就倒下或重开，也不会一局接一局地教',()=>{
+  const G=start({storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}},teach:2})}});ok(G.x('!!P.teach'),'重看');run(G,null,.1);ok(G.x('!!P.teach'),'还在教');eq(JSON.parse(G.store.nian2).teach,1,'进了对局就用掉');G.x('begin(false)');ok(G.x('!P.teach'),'下一局不教');
+  const H=create({seed:1,storage:{nian2:JSON.stringify({best:{0:{t:300,k:100,w:0}},teach:2})}});H.x("M.ch='lion';begin(false)");H.click('返回');eq(H.x('M.teach'),2,'选武器时返回不算');
 }],
 ['新手教学：点“下一局重看”只改设置，不跳回主菜单；对局中暂停时点也不丢这一局',()=>{
   const tap=(G,d)=>G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:d})}});
@@ -69,6 +83,31 @@ return[
     const A=create({seed:1});ask(A);A.flush();await tick();eq(A.els.title.textContent,'没能自动转屏','先超时');A.x('take(0)');eq(A.x('__n'),1,'已经开局');
     globalThis.__full();await tick();await tick();eq(locks.join(),'','晚到的全屏不再锁方向');eq(A.x('__n'),1,'也不会再开一次局');
     const B=create({seed:1});ask(B);await tick();globalThis.__full();await tick();await tick();eq(locks.join(),'landscape','没过头的照常锁');eq(B.x('__n'),1,'转好就开局');
+    // 全屏及时，锁方向一直没回话：超时就撤回，晚到了也不转
+    let un=0;globalThis.screen={orientation:{lock:()=>new Promise(()=>{}),unlock:()=>{un++}}};
+    const C=create({seed:1});ask(C);globalThis.__full();await tick();eq(un,0,'还在等');C.flush();await tick();eq(C.els.title.textContent,'没能自动转屏','超时提示');eq(un,1,'撤回已经发出去的锁方向');
   }finally{delete globalThis.__full;if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
+}],
+['首次横竖屏：从“开始守岁”进来，手机第一次会问，选完接着挑武器，刷新不再问；平板和电脑不问',()=>{
+  const old=globalThis.screen,at=(w,h,coarse,storage)=>{globalThis.screen={width:w,height:h};const G=create({seed:1,coarse,storage});G.x("M.ch='lion';begin(false)");return G};
+  try{
+    const G=at(390,844,true);eq(G.els.title.textContent,'想横着玩？','手机问（这里模拟不能自动转屏的）');G.x('performance.now();take(0)');eq(G.els.title.textContent,'选起手武器','接着挑武器');
+    eq(at(390,844,true,{...G.store}).els.title.textContent,'选起手武器','刷新不再问');eq(at(820,1180,true).els.title.textContent,'选起手武器','平板不问');eq(at(1920,1080,false).els.title.textContent,'选起手武器','电脑不问');
+  }finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
+}],
+['全屏：对局里有按钮；被系统退掉会暂停，点“继续”接回全屏和方向；自己点退出的不接；暂停面板能切全屏和横竖屏',async()=>{
+  const old=globalThis.screen,locks=[];globalThis.screen={width:390,height:844,orientation:{lock:async to=>{locks.push(to)},unlock(){}}};
+  const tick=()=>new Promise(r=>setImmediate(r)),tap=(G,id)=>G.els[id].onclick({currentTarget:{blur(){}}});
+  try{
+    let G;const set=v=>{G.document.fullscreenElement=v?{}:null;G.fire('fullscreenchange')};
+    G=create({seed:1,coarse:true,storage:{nian2:JSON.stringify({turnAsk:1})},doc:{fullscreenEnabled:true,fullscreenElement:null,documentElement:{requestFullscreen:async()=>set(true)},exitFullscreen:async()=>set(false)}});G.x("M.ch='lion';begin(false);take(0)");eq(G.x('mode'),'play','开局');
+    eq(G.els.fsb.hidden,false,'局内有全屏按钮');tap(G,'fsb');await tick();ok(G.document.fullscreenElement,'进全屏');eq(G.x('mode'),'play','不打断');
+    G.x('pause()');ok(/data-full/.test(G.els.menu.innerHTML)&&/data-turn/.test(G.els.menu.innerHTML)&&G.els.menu.innerHTML.includes('退出全屏'),'暂停面板有两个按钮');ok(G.document.fullscreenElement,'暂停不退全屏');
+    const m=G.x('mode');for(const d of[{full:'1'},{turn:'1'}])G.els.menu.onclick({target:{closest:()=>({disabled:false,dataset:d})}});eq(G.x('mode'),m,'点了不跳回主菜单');
+    G.x("turnTo('landscape')");await tick();await tick();G.x('pause()');eq(G.x('mode'),'play','继续');locks.length=0;
+    set(false);eq(G.x('mode'),'pause','被系统退掉就暂停');G.x('pause()');await tick();await tick();ok(G.document.fullscreenElement,'继续时接回全屏');eq(locks.join(),'landscape','方向也接回来');
+    tap(G,'fsb');await tick();ok(!G.document.fullscreenElement,'自己退');eq(G.x('mode'),'play','不打断');G.x('pause()');G.x('pause()');await tick();ok(!G.document.fullscreenElement,'自己退的不接回');
+    ok(start().els.fsb.hidden,'电脑不显示');
+  }finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
 }],
 ]};

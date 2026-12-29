@@ -251,7 +251,17 @@ $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.lab !== undefined || d.qual !== undefined || d.hand || d.turn || d.gd || d.yh || d.tip !== undefined || d.teach)
+  if (
+    d.lab !== undefined ||
+    d.qual !== undefined ||
+    d.hand ||
+    d.turn ||
+    d.full ||
+    d.gd ||
+    d.yh ||
+    d.tip !== undefined ||
+    d.teach
+  )
     return;
   if (galClick(b) || tiClick(d)) return;
   tiMark(d);

@@ -111,7 +111,10 @@ export function tiDress() {
 function tiFit() {
   const L = tiLayFor(innerWidth, innerHeight, innerHeight * 0.8);
   $('panel').dataset.ti = L.m;
-  $('card').style.setProperty?.('--gx', String((L.gx / L.w) * 100));
+  // 有刘海时卡片比屏幕窄，按卡片换算，名牌才对得准画布上的门
+  const r = $('card').getBoundingClientRect?.(),
+    x = r?.width ? (L.gx * (innerWidth / L.w) - r.left) / r.width : L.gx / L.w;
+  $('card').style.setProperty?.('--gx', String(x * 100));
 }
 function tiShow() {
   const k = tiSeen();

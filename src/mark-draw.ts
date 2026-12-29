@@ -1,5 +1,5 @@
-// 找得到：年货摊、赌局、灯谜这类能走过去的地方，和地上的道具（铜钱除外），在最上层加一个跳动的金箭头。
-// 画在妖怪和特效上面，挤满了也看得见。只是画，不改规则
+// 找得到：年货摊、赌局、灯谜这类能走过去的地方，和地上的道具（铜钱除外），加一个跳动的金箭头。
+// 画在妖怪和特效上面、敌人子弹下面，挤满了也看得见，又不挡要躲的东西。只是画，不改规则
 import { P, OB, GEM, T } from './state';
 import { g, GOLD, PAPER, poly, rect, arc } from './gfx';
 import { calm } from './dom';
@@ -19,7 +19,7 @@ export function markTop(vis: (o: any, m?: number) => boolean) {
   const bob = calm ? 0 : Math.sin(T * 5) * MARK.bob;
   for (const o of OB) {
     const n = MARK_NAME[o.k];
-    if (!n || !vis(o, 120)) continue;
+    if (!n || o.gone || !vis(o, 120)) continue; // gone：收摊了，正在淡出
     const y = o.y - MARK.spotUp + bob;
     g.font = '700 13px system-ui,"Microsoft YaHei",sans-serif';
     const w = g.measureText(n).width + 16;
@@ -33,7 +33,7 @@ export function markTop(vis: (o: any, m?: number) => boolean) {
     markArrow(o.x, y, 1);
   }
   for (const q of GEM) {
-    if (q.k === 'coin' || q.fly || !vis(q)) continue;
+    if (q.k === 'coin' || q.fly || q.air || !vis(q)) continue; // 还在空中的等落地再标
     // 道具：脚下一圈金边，头上一个小箭头
     g.globalAlpha = 0.85;
     arc(GOLD, 2.5, q.x, q.y, 24 + (calm ? 0 : Math.sin(T * 6) * 2), 0, 7);

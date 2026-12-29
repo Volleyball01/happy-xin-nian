@@ -31,6 +31,15 @@ return[
   const G=quiet(),el=(sel,inside=[])=>({closest:q=>q.split(',').map(x=>x.trim()).some(x=>x===sel||inside.includes(x))?{}:null});
   ok(G.x('holdBlock')(el('canvas')),'画面拦');ok(G.x('holdBlock')(el('#dash')),'翻滚键拦');
   for(const [what,t] of[['口令框',el('input',['#panel'])],['存档框',el('textarea',['.sv','#panel'])],['合影',el('img',['#shot'])],['菜单里的字',el('p',['#panel'])]])ok(!G.x('holdBlock')(t),what+'不拦');
+  // 真的派发长按菜单：对局中拦画面和按钮，输入框照常；暂停和菜单里都不拦
+  const at=(t)=>G.fire('contextmenu',{target:t});
+  eq(G.x('mode'),'play','对局中');ok(at(el('#dash')),'按钮上拦下');ok(at(el('#hud')),'状态栏拦下');ok(!at(el('input',['#hud'])),'拦截范围里的输入框也放行');ok(!at(el('p',['#panel'])),'面板里的字放行');
+  G.x('pause()');ok(!at(el('#dash')),'暂停时不拦');let stop=false;for(const f of G.els.c.on.contextmenu)f({preventDefault(){stop=true}});ok(stop,'画面上一直拦');
+}],
+['石狮子头上的牌子：没摸过写“走近摸一摸”和帮几秒，摸过的写“下局再来”',()=>{
+  const G=set(),say=()=>{G.x('globalThis.__w=[];g.fillText=s=>__w.push(String(s))');G.render();return G.x('__w.join()')};
+  G.x('P.x=P.lions[0].x;P.y=P.lions[0].y+120;P.lions[1].x+=5000');let w=say();ok(w.includes('走近摸一摸')&&w.includes('每局帮 '+G.x('LP.sec')+' 秒')&&!w.includes('下局再来'),'没摸过：'+w);
+  G.x("P.lions[0].st='done'");w=say();ok(w.includes('下局再来')&&!w.includes('走近摸一摸'),'摸过：'+w);delete globalThis.__w;
 }],
 ['江南水乡：石狮子蹲在岸上',()=>{
   const G=h.water();steps(G,.1);ok(G.x('P.lions.every(l=>mapSd(l.x,l.y)>=0)'),'在岸上');G.render();

@@ -1,6 +1,6 @@
 // 主界面每帧的画面：布景是贴好的，每帧只贴图，再画烟花、年兽、灯笼、主角和雪。
 // 不在主界面时 tiFree() 把贴图全放掉，这里的代码一行都不跑。
-import { main, calm } from './dom';
+import { $, main, calm } from './dom';
 import { TAU, clamp, hash } from './util';
 import { g, setG, RED, circ, ell, line, fontIn } from './gfx';
 import { SP } from './sprites';
@@ -28,13 +28,15 @@ export type TiSt = {
 export const TI_GO = 0.62, // 开门推进去多久
   TI_OUT = 0.22; // 进了对局，白光再淡多久
 
+// 刘海占掉的高度（就是 #panel 的上边框）：竖屏的大字跟着右上角的按钮一起往下让
+const tiTop = () => $('panel').clientTop || 0;
 // 排版。foot 是主角脚底该站的高度（页面上名字牌的上沿）
 export function tiLayFor(w: number, h: number, foot: number, map = ''): TiLay {
   const m = w > h && h <= 520 ? 'flat' : w < 760 || w < h * 0.95 ? 'tall' : 'wide';
   if (m === 'tall') {
     const hy = foot,
       gy = hy - Math.min(40, h * 0.045),
-      k = Math.min((gy - 58 - w * 0.29) / tiSet(map).head, w / 352);
+      k = Math.min((gy - 58 - tiTop() - w * 0.29) / tiSet(map).head, w / 352);
     return { w, h, m, gx: w / 2, gy, k, hy, hh: 140 * k, nx: Math.min(204, w / 2 / k - 16), ns: 116 };
   }
   const left = m === 'flat' ? w * 0.42 : Math.min(500, w * 0.37),
@@ -406,7 +408,7 @@ export function tiDraw(s: TiSt, w: number, h: number, foot: number) {
   // 标题
   const T = x.title,
     tx = L.m === 'wide' ? Math.max(20, L.w * 0.026) : L.m === 'flat' ? 12 : (L.w - T.w) / 2,
-    ty = L.m === 'wide' ? Math.max(16, L.h * 0.055) : L.m === 'flat' ? 2 : 50;
+    ty = L.m === 'wide' ? Math.max(16, L.h * 0.055) : L.m === 'flat' ? 2 : 50 + tiTop();
   if (go < 0.6) {
     g.globalAlpha = 1 - go / 0.6;
     g.drawImage(T.c, tx, ty - go * 30, T.w, T.h);

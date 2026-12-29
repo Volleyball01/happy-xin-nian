@@ -1,13 +1,13 @@
 {
   "name": "happy-xin-nian",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "private": true,
   "description": "年兽来了：单文件网页游戏",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "check": "npm run build && node tools/check.js index.html"
+    "check": "npm run build && node tools/check-dist.js && node tools/check.js index.html"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

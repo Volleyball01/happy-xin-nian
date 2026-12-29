@@ -425,6 +425,8 @@ export function draw() {
   if (!pcBusy()) g0Top();
   roleTop(sz, pcBusy());
   fuDizzy();
+  // 名字牌和箭头垫在子弹下面，别挡住要躲的东西
+  if (!pcBusy() && !(P.winT > 0)) markTop(vis);
   for (const q of EB)
     if (vis(q) && !(q.iou && !q.own)) {
       circ(q.x, q.y, q.r + 3, PAPER);
@@ -432,7 +434,6 @@ export function draw() {
       circ(q.x - 1.5, q.y - 1.5, q.r * 0.45, '#ffd75e');
     }
   if (!pcBusy()) foeTop();
-  if (!pcBusy() && !(P.winT > 0)) markTop(vis);
   for (const p of PT) {
     const s = p.r * (1 - p.t / p.l);
     g.fillStyle = p.c;

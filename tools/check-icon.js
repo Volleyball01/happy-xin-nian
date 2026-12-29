@@ -35,6 +35,13 @@ module.exports = h => {
     ['安装为应用：只在线上挂 manifest 和主屏幕图标，路径就是发布目录里的文件；不注册 Service Worker', () => {
       const G = create({ seed: 1 });
       ok(G.x('typeof location') === 'undefined' || !/^https?:$/.test(G.x('location.protocol')), '测试环境不挂');
+      const links = p => {
+        const old = globalThis.location;
+        globalThis.location = { protocol: p };
+        try { return create({ seed: 1 }).document.head.children.filter(l => l.rel).map(l => l.rel + ' ' + l.href).join(); }
+        finally { if (old === undefined) delete globalThis.location; else globalThis.location = old; }
+      };
+      eq(links('https:'), 'manifest ./manifest.webmanifest,apple-touch-icon ./icon-180.png', '线上挂两个');eq(links('file:'), '', '双击打开不挂');
       const html = fs.readFileSync(process.argv[2] || 'index.html', 'utf8');
       for (const f of html.match(/\.\/(manifest\.webmanifest|icon-180\.png)/g) || []) ok(fs.existsSync(path.join(root, 'web', f.slice(2))), '发布目录里有 ' + f);
       ok(/["']\.\/manifest\.webmanifest["']/.test(html) && /["']\.\/icon-180\.png["']/.test(html), '网页里引用了这两个文件');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>年兽来了</title>
 <meta name="claude:search" content="A Chinese New Year roguelite survival game in Chinese. Move one of several folk performers around a courtyard while weapons fire automatically, roll, unleash a lion roar, pick upgrades, call on gods, visit stalls and riddles, and beat four bosses in ten minutes. Paper-cut look in teal, red and gold, with permanent unlocks, three difficulties and a daily run. Similar to Vampire Survivors, a bullet heaven.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#221a55">
 <meta name="apple-mobile-web-app-title" content="年兽来了">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFqSURBVDiNnZOxbpNBEIS/mbsUVK6iSCljJBpLIQVKYZDhCVwgpSA8C0UqKniJmILQuI2QEku4QLJ4g7RIUSpXSIBvKX7b+W39ThSm2dPczt7s3p3O9zqRbSxINlJUEZBERABQIghgVoII+FsKJcDZwoanH//wfPKZrWSSRE4mW2zVo8SLyRn7H36TbZIgWyLbAExHfZIe3TqwIAIQsxI4iemoD4AFYZFtYUGrN2Q66vP4/S9avSFNWIhbvSHJR0QBfXuyH93JGQDvjr83CtdxMjgEYPzsCEt6kLieKyDP9VXl4dvVxP7pnbwkXNVZRXd7h+72zr0cBGZ+z/8DIdwkH99cM765vpcrEeSoOVj0to5NfECzA9YGtz7EugPPSnOJ+qkbHQTkhfxkcMjxq0/LzfZueyX56ufVcj24eLN0oK/tTiSblz++bGimGZcHrymAzvc6YYlkIcDzuHihmg8rovrGQTArQYnKwT9OGY4tI/a7egAAAABJRU5ErkJggg==">
@@ -19,8 +19,9 @@
   <div id="right"><div id="stat"><span id="labtag" hidden>练功房</span><span id="kills">0 击退</span><span id="cash">0 铜钱</span></div>
     <button id="mute" aria-label="声音开关"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q3 3 0 6"/><path class="no" d="M17 9l5 6m0-6l-5 6"/></svg></button>
     <button id="spd" aria-label="倍速，现在 1 倍" title="倍速（X 键）">1×</button>
+    <button id="fsb" hidden aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="no" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     <button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
-  <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div><p id="fear" hidden><b id="feart">恐惧</b><span><i id="fearf"></i></span><small id="fearn"></small></p></div><div id="bfs"></div><div id="teach" role="status" hidden><small id="teachn"></small><p><b id="teachs"></b><span id="teachb"></span></p><button id="teachx" type="button">跳过教学</button></div>
+  <div id="boss" hidden><span id="bn"></span><div><i id="bf"></i></div><p id="fear" hidden><b id="feart">恐惧</b><span><i id="fearf"></i></span><small id="fearn"></small></p></div><div id="bfs"></div><div id="teach" role="status" hidden><p><b><small id="teachn"></small> <span id="teachs"></span></b><span id="teachb"></span></p><div id="teachbar"><button id="teachl" type="button">上一条</button><button id="teachr" type="button">下一条</button><button id="teachx" type="button">跳过</button></div></div>
   <div id="cpl" class="cps" hidden><b></b><small></small></div><div id="cpr" class="cps" hidden><b></b><small></small><i></i></div>
 </div>
 <button id="labbtn" hidden>练功台</button><button id="tourbtn" hidden>下一段</button><button id="dash" aria-label="翻滚"><span class="sk-well"><i id="dashf"></i></span><img id="dashz" alt=""><b>翻滚</b><small id="dashn"></small><span id="dashp"></span></button><button id="ult" aria-label="大招"><span class="sk-well"><i id="ultf"></i></span><img id="ultz" alt=""><b>大招</b><small id="ultn"></small></button>
