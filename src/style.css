@@ -23,6 +23,7 @@ body {
 body {
   margin: 0;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent; /* 安卓点按钮会闪一块蓝色方块，关掉；按下的反应在 skin.css */
   background: var(--teal);
   color: var(--paper);
   font:
@@ -2781,7 +2782,7 @@ body.lantern
   }
   #boss {
     position: absolute;
-    top: 64px;
+    top: 56px;
     left: 50%;
     translate: -50% 0;
     width: 40%;
@@ -2794,21 +2795,21 @@ body.lantern
   }
   #mid #cpb:not([hidden]) {
     position: fixed;
-    top: 42px;
+    top: 32px;
     left: 50%;
     translate: -50% 0;
     margin: 0;
   }
   #bfs {
     position: absolute;
-    top: 64px;
+    top: 54px;
     left: 50%;
     translate: -50% 0;
     width: 44%;
     padding: 0;
   }
   #boss:not([hidden]) ~ #bfs {
-    top: 118px;
+    top: 108px;
   }
   #panel {
     padding: 8px;
@@ -2870,41 +2871,85 @@ body.lantern
     padding: 0 14px;
     font-size: 16px;
   }
-  /* 有内容又有按钮的面板：左边内容自己滚，右边按钮一直看得见 */
+  /* 有内容又有按钮的面板：左边整栏是内容，自己滚；右边一栏是标题、说明和按钮，一直看得见；中间一道竖线 */
   #card:has(#menu:not(:empty)):has(#acts:not(:empty)) {
+    --side: 164px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 132px;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    gap: 0 14px;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    gap: 0 32px;
     width: 100%;
     max-height: calc(100dvh - 16px - var(--sat) - var(--sab));
   }
-  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead, #menu, #opts, #info) {
+  #panel:not(.home) #card:has(#menu:not(:empty)):has(#acts:not(:empty))::after {
+    content: '';
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    right: calc(20px + var(--side) + 15px);
+    border-left: 2px dashed #c9252d66;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(#menu, #opts, #info) {
     grid-column: 1;
   }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead) {
+    grid-column: 2;
+    text-wrap: balance;
+  }
+  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
+    grid-row: 1;
+    margin-top: 12px;
+    font-size: 27px;
+    line-height: 1.2;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #lead {
+    grid-row: 2;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
   #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #menu {
+    grid-row: 1 / 4;
+    align-self: center;
+    max-height: 100%;
     min-height: 0;
+    margin: 0;
+    padding: 6px 0 10px;
     overflow: hidden auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #e6c793 transparent;
+    scrollbar-width: none;
+    /* 没有滚动条，靠底边淡出去看得出下面还有 */
+    mask-image: linear-gradient(#000 calc(100% - 16px), #0000);
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #opts {
+    grid-row: 4;
+  }
+  #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #info {
+    grid-row: 5;
+    /* 后期武器多，成绩会很长，自己滚，别把上面的简报挤没 */
+    max-height: 38dvh;
+    overflow: hidden auto;
+    scrollbar-width: none;
   }
   #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts {
     grid-column: 2;
-    grid-row: 1 / -1;
+    grid-row: 3 / -1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
+    justify-self: stretch;
     margin: 0;
-    padding: 0;
+    padding: 10px 6px;
     border: 0;
     max-height: calc(100dvh - 44px - var(--sat) - var(--sab));
     overflow: hidden auto;
     scrollbar-width: none;
   }
   #card:has(#menu:not(:empty)):has(#acts:not(:empty)) #acts button {
-    min-height: 40px;
+    width: 100%;
+    min-height: 42px;
     padding: 0 6px;
-    font-size: 15px;
+    font-size: 16px;
   }
   #info {
     grid-template-columns: repeat(2, auto);
@@ -2946,6 +2991,20 @@ body.lantern
   }
   .seg button {
     min-height: 38px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 620px) {
+  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) {
+    --side: 140px;
+  }
+  #card#card:has(#menu:not(:empty)):has(#acts:not(:empty)) h1 {
+    font-size: 23px;
+  }
+  .home[data-ti='flat'] .tichip .tith {
+    display: none;
+  }
+  .home[data-ti='flat'] .tichip {
+    padding-left: 9px;
   }
 }
 /* 现代小区：顶栏的警戒值 */
@@ -3630,9 +3689,10 @@ body.tigo #panel {
   line-height: 1.3;
 }
 .home[data-ti='flat'] :is(.tipick, #acts) {
+  /* 跟 title-draw.ts 的 tiCol 一致：大字、按钮同一栏，大门站在剩下那半的正中 */
   left: 12px;
-  width: 41vw;
-  max-width: 340px;
+  width: 43vw;
+  max-width: 380px;
 }
 .home[data-ti='flat'] .tipick {
   bottom: 146px;
@@ -3727,6 +3787,16 @@ body.tigo #panel {
   right: 112px;
   margin: 0;
   font-size: 12px;
+}
+/* 没有全屏按钮（安装版、iPhone）时，压岁钱往右靠，别空一块 */
+.home #card:has(#full[hidden]) #info {
+  right: 74px;
+}
+.home[data-ti='tall'] #card:has(#full[hidden]) #info {
+  right: 58px;
+}
+.home[data-ti='flat'] #card:has(#full[hidden]) #info {
+  right: 62px;
 }
 .home[data-ti='flat'] #info li {
   min-height: 40px;
