@@ -310,9 +310,51 @@
 #hud {
   text-shadow: 0 1px 2px var(--sk-wine);
 }
+/* 经验条通到屏幕两边。有刘海、挖孔时上面盖一条红瓦屋檐，摄像头落在瓦上；没有时 --sat 是 0，屋檐高度也是 0 */
 #xp {
+  position: relative;
+  margin: 0 calc(0px - var(--sx));
   background: var(--sk-wine);
-  box-shadow: 0 2px 0 var(--sk-paper);
+  box-shadow:
+    0 1.5px 0 var(--sk-gold),
+    0 3px 6px #3a141666;
+}
+#xp::before,
+#xp::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+#xp::before {
+  bottom: 100%;
+  height: var(--sat);
+  background:
+    linear-gradient(#2a0a1099, #0000 45% 70%, #3a141655),
+    repeating-linear-gradient(
+      90deg,
+      #7d1620 0 3px,
+      #a81f29 3px 7px,
+      #c4333a 7px 9px,
+      #a81f29 9px 13px,
+      #7d1620 13px 16px
+    );
+}
+/* 檐口的一排瓦当 */
+#xp::after {
+  bottom: calc(100% - 5px);
+  height: min(11px, var(--sat));
+  background: radial-gradient(
+      circle at 8px 4px,
+      var(--sk-red-lo) 2px,
+      var(--sk-gold) 2.2px 4.6px,
+      var(--sk-wine) 5px 6.4px,
+      #0000 6.8px
+    )
+    0 0 / 16px 11px repeat-x;
+}
+#row {
+  margin-top: min(3px, var(--sat));
 }
 #xp i {
   background: linear-gradient(var(--sk-gold-hi), var(--sk-gold) 55%, #d98a12);
@@ -574,19 +616,32 @@
 }
 
 /* 分段选择、标签页、练功房的按钮 */
+/* 分段按钮：选中的是一块完整的小牌，四边留缝，圆角和外框同心，金边不会被外框切掉 */
 .seg {
+  gap: 3px;
+  padding: 3px;
   border-radius: var(--sk-radius);
   background: var(--sk-paper);
   box-shadow: 0 3px 0 var(--sk-gold-lo);
 }
-.seg button + button {
-  border-left: 1px solid #c9252d55;
+.seg button {
+  position: relative;
+  border-radius: calc(var(--sk-radius) - 5px);
+}
+.seg button:not(.on) + button:not(.on)::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 25%;
+  bottom: 25%;
+  width: 1px;
+  background: #c9252d55;
 }
 #menu .seg .on,
 .seg .on {
-  background: var(--sk-red);
+  background: linear-gradient(var(--sk-red-hi), var(--sk-red));
   color: #fff;
-  box-shadow: inset 0 0 0 2px var(--sk-gold);
+  box-shadow: inset 0 0 0 1.5px var(--sk-gold);
 }
 .lab-tabs button,
 .lab-btns button,
@@ -740,4 +795,72 @@ input:focus-visible {
   margin-left: 8px;
   font-size: 13px;
   opacity: 0.85;
+}
+
+/* 设置里的一行行：文字左对齐，按钮一样宽 */
+#menu .pz-qual {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: 0 12px;
+  width: 100%;
+  max-width: 380px;
+  margin: 12px auto 0;
+  text-align: left;
+}
+.pz-qual > span {
+  white-space: nowrap;
+}
+.pz-qual .seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.pz-qual .seg button {
+  min-height: 36px;
+  padding: 0 4px;
+}
+#lead + #menu:has(> .pz-qual) {
+  margin-top: 14px;
+  padding-bottom: 4px;
+}
+@media (pointer: coarse) {
+  /* 手机上全屏有文字按钮，角上这个不起眼的图标只留在主界面 */
+  #panel:not(.home) #full {
+    display: none;
+  }
+  /* 滚动条压着内容，手机上照样能滑 */
+  #card:has(.pz) #menu {
+    scrollbar-width: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #menu .pz-qual {
+    margin-top: 5px;
+  }
+  .pz-qual .seg button {
+    min-height: 32px;
+  }
+  #lead + #menu:has(> .pz-qual) {
+    margin-top: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #stat :is(#kills, #cash) {
+    margin-left: 0;
+  }
+  #mood span {
+    width: 72px;
+  }
+}
+.gd .seg button {
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .gd .seg button {
+    padding: 0 16px;
+  }
+}
+/* 开始时间会折成两行，行首的竖线多余 */
+#menu .lab-time button::before {
+  display: none;
 }

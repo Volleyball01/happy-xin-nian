@@ -10,6 +10,7 @@
   --sar: env(safe-area-inset-right, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
+  --sx: max(var(--sal), var(--sar)); /* 左右一律收一样宽：画面对称，手机转 180 度按钮也不跳 */
 }
 * {
   box-sizing: border-box;
@@ -62,7 +63,7 @@ canvas#c {
 }
 #hud {
   position: fixed;
-  inset: var(--sat) var(--sar) auto var(--sal);
+  inset: var(--sat) var(--sx) auto;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 3px #06302d;
@@ -2791,10 +2792,11 @@ body.lantern
   #boss div {
     height: 10px;
   }
-  #mid:has(#cpb:not([hidden])) #cpb {
+  #mid #cpb:not([hidden]) {
     position: fixed;
-    top: 14px;
-    left: 30%;
+    top: 42px;
+    left: 50%;
+    translate: -50% 0;
     margin: 0;
   }
   #bfs {
@@ -4497,21 +4499,96 @@ body.tigo #panel {
 #labbtn,
 #tourbtn,
 .cps {
-  margin: 0 var(--sar) var(--sab) var(--sal);
+  margin: 0 var(--sx) var(--sab);
 }
 /* 面板的底色铺满，内容用透明边框让开；大图同理，画布另外铺满 */
 #panel,
 #shot {
   border: 0 solid transparent;
-  border-width: var(--sat) var(--sar) var(--sab) var(--sal);
+  border-width: var(--sat) var(--sx) var(--sab);
 }
 #gv > button,
 .gv-txt {
-  margin: var(--sat) var(--sar) var(--sab) var(--sal);
+  margin: var(--sat) var(--sx) var(--sab);
 }
 /* 暂停面板里“屏幕”那一行下面的小字 */
 .pz #turntip {
   margin: 4px 0 0;
   text-align: center;
   font-size: 13px;
+}
+/* 能自动转屏的手机不写提示，转不成才用这一行说原因 */
+#turntip:empty {
+  display: none;
+}
+
+/* ---------- 右上角的圆钮：大小固定，放不下就换排法，不许压扁 ---------- */
+#right button {
+  flex: none;
+}
+#right button[hidden] {
+  display: none;
+}
+@media (max-width: 1000px) {
+  /* 平板竖着：三栏放不下一整排，数字单独一行 */
+  #right {
+    flex-wrap: wrap;
+  }
+  #stat {
+    flex: 0 0 100%;
+  }
+}
+@media (max-width: 620px) {
+  /* 竖屏：数字在上，圆钮两排两列 */
+  #right {
+    display: grid;
+    grid-template-columns: 44px 44px;
+    justify-content: end;
+  }
+  #stat {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: max-content;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* 横屏：圆钮一排，击退和铜钱挪到下面；时间和年味并排，少占高度，别压住门口的石狮子 */
+  #right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #stat {
+    order: 9;
+    flex: 0 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 6px;
+  }
+  #stat span {
+    flex: none;
+    margin-left: 0;
+  }
+  #stat span[hidden] {
+    display: none;
+  }
+  #mood span {
+    width: 72px;
+    flex-basis: 72px;
+  }
+  #row > #mid {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  /* 院里的提示放到底下正中，上面正好是石狮子的牌子 */
+  #moodh {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + var(--sab));
+    translate: -50% 0;
+  }
 }

@@ -20,7 +20,7 @@ module.exports = h => {
     }],
     ['安装为应用：manifest 能解析，名字、独立窗口、固定入口都对，不锁横竖屏；引用的图标都在而且尺寸对得上', () => {
       const m = JSON.parse(fs.readFileSync(path.join(root, 'web', 'manifest.webmanifest'), 'utf8'));
-      eq(m.name, '年兽来了', '名字');eq(m.display, 'standalone', '独立窗口');eq(m.id, '/', 'id');eq(m.start_url, '/', '入口');
+      eq(m.name, '年兽来了', '名字');eq(m.display, 'fullscreen', '默认全屏，不支持的自动退成独立窗口');eq(m.id, '/', 'id');eq(m.start_url, '/', '入口');
       ok(!('orientation' in m), '不锁横竖屏，第一次开局游戏自己问');
       ok(/^#[0-9a-f]{6}$/i.test(m.theme_color) && /^#[0-9a-f]{6}$/i.test(m.background_color), '主题色和背景色');
       const has = (sz, p) => m.icons.some(i => i.sizes === sz && (i.purpose || 'any').split(' ').includes(p));

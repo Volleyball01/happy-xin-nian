@@ -1,6 +1,6 @@
 // 触屏操作设置：翻滚和大招按钮放哪边、转横屏。按住画面任何地方拖动都能走，所以换手只要换按钮的边。
 import { M, setJoy } from './state';
-import { $, touch, canFs } from './dom';
+import { $, touch, canFs, appFull } from './dom';
 import { saveHand } from './save';
 
 export const lefty = () => M.hand === 'l';
@@ -17,7 +17,7 @@ export function handSet(k: string) {
 // 只有安卓一类能全屏的浏览器让网页自己转横屏；iPhone 要靠转手机
 const so = (): any => (typeof screen === 'undefined' ? null : screen.orientation);
 export function canTurn() {
-  return touch && canFs && typeof so()?.lock === 'function';
+  return touch && (canFs || appFull) && typeof so()?.lock === 'function';
 }
 const wide = () => innerWidth > innerHeight;
 // 手机：触屏、短边不到 600。平板、大屏和电脑默认就是横的，不问
@@ -57,7 +57,8 @@ export async function turnTo(to: 'portrait' | 'landscape') {
   let over = false,
     asked = false;
   const go = async () => {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (!appFull && !document.fullscreenElement)
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     if (over || id !== turnId) return false;
     asked = true;
     await so().lock(to);
@@ -97,7 +98,7 @@ const fullTxt = () => (document.fullscreenElement ? '退出全屏' : '进入全�
   turnTxt = () => (wide() ? '转成竖屏' : '转成横屏');
 export const turnHtml = () =>
   touch
-    ? `${canFs || canTurn() ? `<div class="pz-qual"><span>屏幕</span><div class="seg">${canFs ? `<button type="button" data-full="1">${fullTxt()}</button>` : ''}${canTurn() ? `<button type="button" data-turn="1">${turnTxt()}</button>` : ''}</div></div>` : ''}<p class="cd" id="turntip">${canTurn() ? '也可以直接把手机转过来' : '想横着玩：关掉手机的方向锁定，把手机转过来就行'}</p>`
+    ? `${canFs || canTurn() ? `<div class="pz-qual"><span>屏幕</span><div class="seg">${canFs ? `<button type="button" data-full="1">${fullTxt()}</button>` : ''}${canTurn() ? `<button type="button" data-turn="1">${turnTxt()}</button>` : ''}</div></div>` : ''}<p class="cd" id="turntip">${canTurn() ? '' : '想横着玩：关掉手机的方向锁定，把手机转过来就行'}</p>`
     : '';
 // 全屏或方向变了，把开着的面板上的字改对
 export function turnShow() {
