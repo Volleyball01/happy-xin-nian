@@ -62,4 +62,13 @@ return[
   try{const C=create({seed:1});ask(C,'document.documentElement={requestFullscreen:async()=>{}}');await tick();await tick();eq(C.x('__n'),1,'转好就开局');ok(title(C)!=='没能自动转屏','不弹提示')}
   finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
 }],
+['首次横竖屏：等过了头，全屏才晚到成功，不再去锁方向，已经开的局不会突然转屏；没过头的照常锁',async()=>{
+  const tick=()=>new Promise(r=>setImmediate(r)),old=globalThis.screen,locks=[];globalThis.screen={orientation:{lock:async to=>{locks.push(to)}}};
+  const ask=G=>{G.x('canTurn=()=>true;globalThis.__n=0;document.documentElement={requestFullscreen:()=>new Promise(r=>{globalThis.__full=r})};turnAsk(()=>__n++)');G.x("take(opts.findIndex(o=>o.n==='横着玩'))")};
+  try{
+    const A=create({seed:1});ask(A);A.flush();await tick();eq(A.els.title.textContent,'没能自动转屏','先超时');A.x('take(0)');eq(A.x('__n'),1,'已经开局');
+    globalThis.__full();await tick();await tick();eq(locks.join(),'','晚到的全屏不再锁方向');eq(A.x('__n'),1,'也不会再开一次局');
+    const B=create({seed:1});ask(B);await tick();globalThis.__full();await tick();await tick();eq(locks.join(),'landscape','没过头的照常锁');eq(B.x('__n'),1,'转好就开局');
+  }finally{delete globalThis.__full;if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
+}],
 ]};

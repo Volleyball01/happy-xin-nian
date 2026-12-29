@@ -21740,13 +21740,15 @@ var turnScreen = () => turnTo(wide() ? "portrait" : "landscape");
 var TURN_WAIT = 2.5;
 var TURN_FAIL = "这个浏览器不让网页转屏，请关掉手机的方向锁定，再把手机转过来";
 async function turnTo(to) {
+	let over = false;
 	const go = async () => {
 		if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+		if (over) return false;
 		await so().lock(to);
 		return true;
 	};
 	let t;
-	const late = new Promise((r) => t = setTimeout(() => r(false), TURN_WAIT * 1e3));
+	const late = new Promise((r) => t = setTimeout(() => (over = true, r(false)), TURN_WAIT * 1e3));
 	const done = await Promise.race([go().catch(() => false), late]);
 	clearTimeout(t);
 	if (!done) {

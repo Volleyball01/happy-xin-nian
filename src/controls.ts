@@ -30,13 +30,16 @@ export const TURN_WAIT = 2.5;
 export const TURN_FAIL = '这个浏览器不让网页转屏，请关掉手机的方向锁定，再把手机转过来';
 // 转到指定方向（顺带全屏，画面能多出一截）；要在点按钮的那一下里调。转成了返回 true，被拒绝或等不到返回 false
 export async function turnTo(to: 'portrait' | 'landscape') {
+  // 等过了头就作废：全屏晚到了也不再锁方向，不然玩家已经开局，画面会突然转过去
+  let over = false;
   const go = async () => {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (over) return false;
     await so().lock(to);
     return true;
   };
   let t: any;
-  const late = new Promise<boolean>(r => (t = setTimeout(() => r(false), TURN_WAIT * 1000)));
+  const late = new Promise<boolean>(r => (t = setTimeout(() => ((over = true), r(false)), TURN_WAIT * 1000)));
   const done = await Promise.race([go().catch(() => false), late]);
   clearTimeout(t);
   if (!done) {
