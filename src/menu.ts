@@ -2,7 +2,7 @@
 import { fullEntry } from './fullsave';
 import { setMode, P, setOpts, rn, setRn, M, hadSave } from './state';
 import { $, touch, canFs } from './dom';
-import { handTip, ctlHtml, turnHtml, canTurn, turnTo, turnAskDue } from './controls';
+import { handTip, ctlHtml, turnHtml, canTurn, turnTo, turnAskDue, TURN_FAIL } from './controls';
 import { teachBegin, teachHtml } from './teach';
 import { tiClick, tiDress, tiHid, tiMark, tiPick, tiReset, tiSeen, tiTurn, tiWho, titleLeave } from './title';
 import { galHtml, galClick, galDress } from './gallery';
@@ -104,16 +104,25 @@ export function begin(daily, card?: { w: string; g: string }) {
   if (turnAskDue() && !P.lab) turnAsk(pick);
   else pick();
 }
-// 手机第一次开局前问一句横竖屏。能转屏的浏览器直接转好并全屏；转不了的（iPhone、多数 App 里打开的）说清怎么转
+// 手机第一次开局前问一句横竖屏。能转屏的浏览器直接转好并全屏；转不了的（iPhone、多数 App 里打开的）说清怎么转。
+// 一问就记下（刷新也不再问）；选了方向要等浏览器真转好，被拒绝就当场说怎么手动转，玩家点了再往下走
 function turnAsk(then: () => void) {
   M.turnAsk = 1;
   savePart('turnAsk');
   const opt = (n: string, d: string, go: () => void) => ({ k: 'wind', n, d, go: () => (go(), then()) });
   const keep = opt('就这样', '以后在“更多 → 操作设置”也能换', () => {});
+  const by = (to: 'portrait' | 'landscape') => async () => {
+    // 等浏览器转屏时挂一块“正在转屏”，挡住选项防止连点；面板换了号，take 就不会顺手关掉它
+    ask('正在转屏…', '浏览器问要不要全屏时，点允许', []);
+    if (await turnTo(to)) return then();
+    ask('没能自动转屏', `${TURN_FAIL}。${to === 'landscape' ? '' : '竖着也照常能玩'}`, [
+      { k: 'wind', n: '好了，开始', d: '以后在“更多 → 操作设置”也能换', go: then },
+    ]);
+  };
   if (canTurn())
     return ask('横着玩还是竖着玩？', '选了会顺带全屏，画面更大', [
-      opt('竖着玩', '一只手就能玩', () => turnTo('portrait')),
-      opt('横着玩', '看得更宽，两只手拿', () => turnTo('landscape')),
+      { k: 'wind', n: '竖着玩', d: '一只手就能玩', go: by('portrait') },
+      { k: 'wind', n: '横着玩', d: '看得更宽，两只手拿', go: by('landscape') },
       keep,
     ]);
   ask('想横着玩？', '关掉手机的方向锁定，再把手机转过来就行。竖着也能玩', [keep]);

@@ -2109,9 +2109,12 @@ eq(G.x('P.hp'),G.x('P.mhp'),'玩家不掉血');
 // 加 part=1/4 只跑四份里的第一份，几份可以同时开
 const [pn,pm]=(process.argv.find(q=>q.startsWith('part='))||'part=1/1').slice(5).split('/').map(Number);
 let failed=0,ran=0;
-tests.forEach(([name,fn],i)=>{
-  if(i%pm!==pn-1)return;ran++;
-  try{fn();console.log(`通过 ${i+1}. ${name}`)}
-  catch(e){failed++;console.log(`失败 ${i+1}. ${name}\n       ${e.message}`)}});
+// 个别检查要等浏览器的异步回应（比如转屏），返回 Promise 的就等它跑完
+(async()=>{
+for(const [i,[name,fn]] of tests.entries()){
+  if(i%pm!==pn-1)continue;ran++;
+  try{await fn();console.log(`通过 ${i+1}. ${name}`)}
+  catch(e){failed++;console.log(`失败 ${i+1}. ${name}\n       ${e.message}`)}}
 console.log(`\n共 ${ran} 项，通过 ${ran-failed}，失败 ${failed}`);
 process.exitCode=failed?1:0;
+})();

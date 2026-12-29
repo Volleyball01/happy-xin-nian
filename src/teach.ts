@@ -118,11 +118,13 @@ $('teachx').onclick = (e: any) => {
 // 操作设置里的“重看新手教学”
 export const teachHtml = () =>
   `<div class="pz-qual"><span>新手教学</span><div class="seg"><button type="button" data-teach="1"${M.teach === 2 ? ' class="on"' : ''}>${M.teach === 2 ? '下一局会教' : '下一局重看'}</button></div></div>`;
-$('menu').addEventListener('click', (e: any) => {
+// 点了只记下“下一局重看”并改按钮字，停在原来的页面（主菜单的点击处理把 data-teach 放过去了）
+export function teachClick(e: any) {
   const b = e?.target?.closest?.('[data-teach]');
   if (!b) return;
   M.teach = 2;
   savePart('teach');
   b.classList.add('on');
   b.textContent = '下一局会教';
-});
+}
+$('menu').addEventListener('click', teachClick);

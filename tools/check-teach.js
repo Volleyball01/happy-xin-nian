@@ -37,4 +37,29 @@ return[
   const P2=create({seed:1});P2.x("globalThis.__n=0;turnAsk(()=>__n++)");eq(P2.x('mode'),'pick','问横竖屏');eq(P2.x('M.turnAsk'),1,'问过就记住');ok(P2.x("SV_HERE.includes('turnAsk')"),'跟着设备走');
   P2.x('take(P2_last=opts.length-1)'.replace('P2_last=',''));eq(P2.x('__n'),1,'选了接着开局');ok(P2.x('!turnAskDue()'),'不再问');
 }],
+['新手教学：真的点“下一局重看”会存下来，刷新后还记得；下一局教完恢复成已教过',()=>{
+  const G=start();G.x("menu('ctl')");const b={classList:{add(){b.on=1}},textContent:'下一局重看'};
+  G.x('teachClick')({target:{closest:q=>q==='[data-teach]'?b:null}});
+  eq(G.x('M.teach'),2,'记下重看');eq(JSON.parse(G.store.nian2).teach,2,'写进存档');eq(b.textContent,'下一局会教','按钮改字');ok(b.on,'按钮亮起');eq(G.els.title.textContent,'操作设置','停在操作设置');
+  G.x('teachClick')({target:{closest:()=>null}});eq(G.x('M.teach'),2,'点别处不动');
+  const H=create({seed:1,storage:{...G.store}});eq(H.x('M.teach'),2,'刷新后还记得');H.x("M.ch='lion';begin(false)");ok(H.x('!!P.teach'),'下一局教');
+  H.x('teachEnd()');eq(H.x('M.teach'),1,'教完改回已教过');eq(JSON.parse(H.store.nian2).teach,1,'存档也改回');
+}],
+['首次横竖屏：选了方向要等浏览器真转好；被拒绝或一直没回应，当场说怎么手动转，点了才往下走；问过就存下来，刷新不再问',async()=>{
+  const tick=()=>new Promise(r=>setImmediate(r)),title=G=>G.els.title.textContent;
+  const ask=(G,setup='')=>{G.x(`canTurn=()=>true;${setup};globalThis.__n=0;turnAsk(()=>__n++)`);eq(title(G),'横着玩还是竖着玩？','先问');
+    const i=G.x("opts.findIndex(o=>o.n==='横着玩')");ok(i>=0,'有横着玩');G.x(`take(${i})`)};
+  // 浏览器拒绝（全屏或锁方向报错）
+  const A=create({seed:1});ask(A);eq(title(A),'正在转屏…','先等结果');eq(A.x('mode'),'pick','面板没被关掉');eq(A.x('__n'),0,'没直接往下走');
+  await tick();eq(title(A),'没能自动转屏','拒绝了当场说');ok(A.els.lead.textContent.includes('方向锁定'),'说怎么手动转');eq(A.x('__n'),0,'还没往下走');
+  A.x('take(0)');eq(A.x('__n'),1,'点了才开局');
+  eq(A.x('M.turnAsk'),1,'问过记住');eq(JSON.parse(A.store.nian2).turnAsk,1,'写进存档');eq(create({seed:1,storage:{...A.store}}).x('M.turnAsk'),1,'刷新后还记得，不再问');
+  // 浏览器一直不回话：等一会儿当没转成
+  const B=create({seed:1});ask(B,'document.documentElement={requestFullscreen:()=>new Promise(()=>{})}');await tick();eq(title(B),'正在转屏…','还在等');eq(B.x('__n'),0,'没往下走');
+  B.flush();await tick();eq(title(B),'没能自动转屏','等不到也提示');B.x('take(0)');eq(B.x('__n'),1,'点了才开局');
+  // 转成了：直接往下走，不多弹提示
+  const old=globalThis.screen;globalThis.screen={orientation:{lock:async()=>{}}};
+  try{const C=create({seed:1});ask(C,'document.documentElement={requestFullscreen:async()=>{}}');await tick();await tick();eq(C.x('__n'),1,'转好就开局');ok(title(C)!=='没能自动转屏','不弹提示')}
+  finally{if(old===undefined)delete globalThis.screen;else globalThis.screen=old}
+}],
 ]};
