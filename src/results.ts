@@ -1,4 +1,5 @@
 // 暂停和结算
+import { fullBack } from './controls';
 import { mode, setMode, P, BS, T, setOpts, M } from './state';
 import { $ } from './dom';
 import { BOSS_AT, clock, pct } from './util';
@@ -93,6 +94,7 @@ export function pause() {
       labResume();
       return;
     }
+    fullBack();
     setMode('play');
     $('panel').hidden = true;
     guard();

@@ -1,6 +1,7 @@
 // 键盘、触屏和按钮
 import { mode, joy, setJoy, M } from './state';
-import { $, cv, canFs } from './dom';
+import { $, cv, canFs, touch } from './dom';
+import { FULL, toggleFull, turnShow } from './controls';
 import { master, muted, setMuted } from './audio';
 import { saveMute } from './save';
 import { labToggleKey, labEscape, tourNext } from './lab';
@@ -13,32 +14,34 @@ import { skipDown, skipGo, skipUp } from './skip';
 import { fastNext } from './speed';
 
 // 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
-let fsByUs = false,
-  fsLeftAt = -1e9;
-function toggleFull() {
-  if (!canFs) return;
-  if (document.fullscreenElement) {
-    fsByUs = true;
-    document.exitFullscreen().catch(() => (fsByUs = false));
-  } else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-}
+let fsLeftAt = -1e9;
 $('full').hidden = !canFs;
-$('full').onclick = e => {
+$('fsb').hidden = !canFs || !touch; // 对局里也有一个，只给手机和平板；电脑按 F
+$('full').onclick = $('fsb').onclick = e => {
   toggleFull();
   e.currentTarget.blur();
 };
 document.addEventListener('fullscreenchange', () => {
   const on = !!document.fullscreenElement,
     tip = on ? '退出全屏' : '全屏';
-  $('full').classList.toggle('off', on);
-  $('full').setAttribute('aria-label', tip);
-  $('full').title = tip;
-  if (on) return;
-  if (!fsByUs) {
-    fsLeftAt = performance.now();
-    if (mode === 'play') pause();
+  for (const b of [$('full'), $('fsb')]) {
+    b.classList.toggle('off', on);
+    b.setAttribute('aria-label', tip);
+    b.title = tip;
   }
-  fsByUs = false;
+  turnShow();
+  if (on) {
+    FULL.lost = false;
+    return;
+  }
+  if (!FULL.byUs) {
+    fsLeftAt = performance.now();
+    if (mode === 'play') {
+      FULL.lost = true; // 点“继续”时接回来
+      pause();
+    }
+  }
+  FULL.byUs = false;
 });
 
 addEventListener('keydown', e => {
@@ -141,4 +144,5 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('resize', () => {
   setJoy(null); // 转屏后摇杆的起点就不对了
   resize();
+  turnShow();
 });

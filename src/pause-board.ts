@@ -15,7 +15,7 @@ import { syn, pw, area, cdr, luck, crit, speed, maxChg, rollCd, armor, ultRate, 
 import { MOOD } from './night';
 import { FEAR, nianBosses } from './nianfight';
 import { qualHtml } from './quality-ui';
-import { ctlHtml } from './controls';
+import { ctlHtml, turnHtml } from './controls';
 import { tipHtml } from './advice';
 import { yhBoard } from './shoplist';
 import { flagBoard } from './flag';
@@ -302,6 +302,7 @@ export function pauseBoard() {
   return `<div class="pz">
 <p class="pz-sub"><span>${clock(T)}</span><span>${P.lv} 级</span><span>${P.daily ? '每日一局' : P.df.n}</span><span>击退 ${P.kills}</span><span>铜钱 ${P.money | 0}</span></p>
 <div class="pz-hp"><i style="width:${Math.max(0, Math.min(1, P.hp / P.mhp)) * 100}%"></i><span>生命 ${Math.ceil(P.hp)} / ${Math.round(P.mhp)}</span></div>
+${turnHtml()}
 ${pzNian()}
 ${flagBoard()}
 <p class="pz-line">整局保留</p>

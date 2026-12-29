@@ -35,6 +35,7 @@ import { qualNow } from './quality-ui';
 import { morphHero } from './morph-draw';
 import { lootHigh, lootSpin } from './loot';
 import { ironSparks } from './sparks';
+import { markTop } from './mark-draw';
 import { godGround, godTop } from './gods';
 import { g0Top } from './gods-0-draw';
 import { yanOn } from './gods-2';
@@ -127,6 +128,66 @@ export function draw() {
   fuGround();
   doorGround();
   zdGround();
+  // 自己的特效（灯笼、铁花、弹道、爆炸、天雷、连锁）压在下层：主角、妖怪、危险圈和地上道具都画在它们上面，看得清
+  for (const [x, y] of P.lan) {
+    g.globalAlpha = 0.25;
+    circ(x, y, 23, '#ffb35c');
+    g.globalAlpha = 1;
+    put(SP.lantern, x, y);
+  }
+  ironSparks(B.filter(q => q.k === 'iron' && q.t >= 0 && vis(q)));
+  for (const q of B)
+    if (q.t >= 0 && q.k !== 'skewer' && q.k !== 'iron' && vis(q)) {
+      if (q.big) g.globalAlpha = bigAlpha(Math.hypot(q.x - P.x, q.y - P.y));
+      put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
+      if (q.big) g.globalAlpha = 1;
+    }
+  for (const f of FX) {
+    const q = f.t / f.l;
+    if (f.k === 'boom' && vis(f, f.r)) {
+      g.globalAlpha = (1 - q) * 0.5;
+      circ(f.x, f.y, f.r * (0.5 + q * 0.5), f.c);
+      g.globalAlpha = 1 - q;
+      // 同色的六条一笔画完，后期一屏上百个爆炸
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      const r0 = f.r * q * 0.65,
+        r1 = f.r * (0.35 + q * 0.65);
+      for (let k = 0; k < 2; k++) {
+        g.strokeStyle = k ? '#ffe08a' : '#fff';
+        g.beginPath();
+        for (let i = k; i < 12; i += 2) {
+          const c = Math.cos((i / 12) * TAU),
+            s = Math.sin((i / 12) * TAU);
+          g.moveTo(f.x + c * r0, f.y + s * r0);
+          g.lineTo(f.x + c * r1, f.y + s * r1);
+        }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'zap') {
+      const p = f.s.flatMap((s, i) => [f.x + (i === 6 ? 0 : s), f.y - (6 - i) * 62]);
+      g.globalAlpha = 1 - q;
+      ell(f.x, f.y, f.r, f.r * 0.55, '#fff2a866');
+      line('#f0b429', 9, ...p);
+      line('#fffbe0', 4, ...p);
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'chain') {
+      g.globalAlpha = 1 - q;
+      line('#c79bff', 6, ...f.p);
+      line('#fff', 2.5, ...f.p);
+      g.globalAlpha = 1;
+    }
+    if (f.k === 'ult') {
+      g.globalAlpha = Math.min(0.6, (1 - q) * 1.4);
+      put(SP.hero[0], f.x, f.y - 20, 4 + q * 7);
+      g.globalAlpha = 1;
+    }
+  }
+  // 春联的效果（吸铜钱的金圈、天雷、回血、下雪、凑齐）也是自己的，一起压在下层
+  if (!pcBusy()) cpWorld();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -339,20 +400,7 @@ export function draw() {
   }
   if (!pcBusy()) f1DrawWorld();
   finaleWorld();
-  for (const [x, y] of P.lan) {
-    g.globalAlpha = 0.25;
-    circ(x, y, 23, '#ffb35c');
-    g.globalAlpha = 1;
-    put(SP.lantern, x, y);
-  }
   if (!pcBusy()) w2Top();
-  ironSparks(B.filter(q => q.k === 'iron' && q.t >= 0 && vis(q)));
-  for (const q of B)
-    if (q.t >= 0 && q.k !== 'skewer' && q.k !== 'iron' && vis(q)) {
-      if (q.big) g.globalAlpha = bigAlpha(Math.hypot(q.x - P.x, q.y - P.y));
-      put(SP[q.k], q.x, q.y, q.z || (q.small ? 0.55 : 1), 1, q.rot);
-      if (q.big) g.globalAlpha = 1;
-    }
   // 官兵的刀光画在妖怪上面，才看得见
   for (const a of AL)
     if (a.k === 'guard' && a.hit > 0) {
@@ -364,52 +412,8 @@ export function draw() {
       arc('#fff', 5, a.x, a.y, r, w + 0.1, w + 1.5);
       g.globalAlpha = 1;
     }
-  for (const f of FX) {
-    const q = f.t / f.l;
-    if (f.k === 'boom' && vis(f, f.r)) {
-      g.globalAlpha = (1 - q) * 0.5;
-      circ(f.x, f.y, f.r * (0.5 + q * 0.5), f.c);
-      g.globalAlpha = 1 - q;
-      // 同色的六条一笔画完，后期一屏上百个爆炸
-      g.lineWidth = 3.5;
-      g.lineCap = 'round';
-      const r0 = f.r * q * 0.65,
-        r1 = f.r * (0.35 + q * 0.65);
-      for (let k = 0; k < 2; k++) {
-        g.strokeStyle = k ? '#ffe08a' : '#fff';
-        g.beginPath();
-        for (let i = k; i < 12; i += 2) {
-          const c = Math.cos((i / 12) * TAU),
-            s = Math.sin((i / 12) * TAU);
-          g.moveTo(f.x + c * r0, f.y + s * r0);
-          g.lineTo(f.x + c * r1, f.y + s * r1);
-        }
-        g.stroke();
-      }
-      g.globalAlpha = 1;
-    }
-    if (f.k === 'suihand') suiSlap(f);
-    if (f.k === 'zap') {
-      const p = f.s.flatMap((s, i) => [f.x + (i === 6 ? 0 : s), f.y - (6 - i) * 62]);
-      g.globalAlpha = 1 - q;
-      ell(f.x, f.y, f.r, f.r * 0.55, '#fff2a866');
-      line('#f0b429', 9, ...p);
-      line('#fffbe0', 4, ...p);
-      g.globalAlpha = 1;
-    }
-    if (f.k === 'chain') {
-      g.globalAlpha = 1 - q;
-      line('#c79bff', 6, ...f.p);
-      line('#fff', 2.5, ...f.p);
-      g.globalAlpha = 1;
-    }
-    if (f.k === 'ult') {
-      g.globalAlpha = Math.min(0.6, (1 - q) * 1.4);
-      put(SP.hero[0], f.x, f.y - 20, 4 + q * 7);
-      g.globalAlpha = 1;
-    }
-  }
-  if (!pcBusy()) cpWorld();
+  // 祟的巴掌是妖怪的招，留在上层
+  for (const f of FX) if (f.k === 'suihand') suiSlap(f);
   nianTop();
   rivalTop();
   if (!pcBusy()) happenTop();
@@ -421,6 +425,8 @@ export function draw() {
   if (!pcBusy()) g0Top();
   roleTop(sz, pcBusy());
   fuDizzy();
+  // 名字牌和箭头垫在子弹下面，别挡住要躲的东西
+  if (!pcBusy() && !(P.winT > 0)) markTop(vis);
   for (const q of EB)
     if (vis(q) && !(q.iou && !q.own)) {
       circ(q.x, q.y, q.r + 3, PAPER);

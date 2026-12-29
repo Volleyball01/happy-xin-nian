@@ -5,6 +5,11 @@
   --ink: #3a1416;
   --gold: #f0b429;
   --teal: #14625c;
+  /* 刘海、挖孔和底部横条占掉的边：画面铺满整块屏幕，字和按钮让开这几条 */
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
 }
 * {
   box-sizing: border-box;
@@ -57,7 +62,7 @@ canvas#c {
 }
 #hud {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--sat) var(--sar) auto var(--sal);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 3px #06302d;
@@ -453,7 +458,7 @@ button:focus-visible {
   left: 50%;
   translate: -50% 0;
   width: max-content;
-  max-width: min(92vw, 460px);
+  max-width: min(92vw, 560px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -468,7 +473,6 @@ button:focus-visible {
   display: none;
 }
 #teach small {
-  flex: none;
   color: var(--gold);
   font-size: 12px;
 }
@@ -480,25 +484,45 @@ button:focus-visible {
   display: block;
   font-size: 15px;
 }
-#teach span {
+#teachb {
   display: block;
   font-size: 12px;
   opacity: 0.8;
 }
-#teach span[hidden] {
+#teach [hidden] {
   display: none;
 }
-#teach button {
+#teachbar {
   flex: none;
-  padding: 4px 8px;
+  display: flex;
+  gap: 6px;
+}
+#teach button {
+  min-height: 36px;
+  padding: 4px 10px;
   border: 1px solid #ffe9b866;
   border-radius: 8px;
   background: none;
   color: var(--paper);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
+}
+#teach #teachr {
+  border-color: var(--gold);
+  background: var(--red);
+}
+#teach button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 620px) {
+  #teach {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+  }
 }
 #bfs {
   display: flex;
@@ -899,8 +923,8 @@ button:focus-visible {
 #card:has(.pz, .lab-cfg) {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 32px - var(--sat) - var(--sab));
+  max-height: calc(100dvh - 32px - var(--sat) - var(--sab));
 }
 #card:has(.pz, .lab-cfg) h1 {
   font-size: clamp(34px, 7vw, 50px);
@@ -2793,7 +2817,7 @@ body.lantern
     outline-offset: -7px;
   }
   #card:has(.pz, .lab-cfg) {
-    max-height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px - var(--sat) - var(--sab));
   }
   #card h1,
   #card:has(.pz, .lab-cfg) h1 {
@@ -2851,7 +2875,7 @@ body.lantern
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 0 14px;
     width: 100%;
-    max-height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px - var(--sat) - var(--sab));
   }
   #card:has(#menu:not(:empty)):has(#acts:not(:empty)) > :is(h1, #lead, #menu, #opts, #info) {
     grid-column: 1;
@@ -2871,7 +2895,7 @@ body.lantern
     margin: 0;
     padding: 0;
     border: 0;
-    max-height: calc(100dvh - 44px);
+    max-height: calc(100dvh - 44px - var(--sat) - var(--sab));
     overflow: hidden auto;
     scrollbar-width: none;
   }
@@ -3715,7 +3739,7 @@ body.tigo #panel {
   display: flex !important;
   flex-direction: column;
   width: min(1120px, 100%);
-  height: calc(100dvh - 32px);
+  height: calc(100dvh - 32px - var(--sat) - var(--sab));
   max-height: none !important;
   padding-bottom: 14px;
 }
@@ -3872,7 +3896,7 @@ body.tigo #panel {
     font-size: 21px;
   }
   #card:has(.gl) {
-    height: calc(100dvh - 20px);
+    height: calc(100dvh - 20px - var(--sat) - var(--sab));
     padding: 16px 12px 8px;
   }
   #panel:has(.gl) {
@@ -3881,7 +3905,7 @@ body.tigo #panel {
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #card:has(.gl) {
-    height: calc(100dvh - 16px);
+    height: calc(100dvh - 16px - var(--sat) - var(--sab));
     padding: 8px 14px 6px;
   }
   #card:has(.gl) h1 {
@@ -3975,7 +3999,7 @@ body.tigo #panel {
   top: 50%;
   translate: 0 -50%;
   width: min(400px, 36vw);
-  max-height: calc(100dvh - 190px);
+  max-height: calc(100dvh - 190px - var(--sat) - var(--sab));
   padding: 24px 26px;
   overflow: hidden auto;
   border: 3px solid var(--red);
@@ -4097,7 +4121,7 @@ body.tigo #panel {
   .gv-txt {
     right: 66px;
     width: 40vw;
-    max-height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px - var(--sat) - var(--sab));
     padding: 14px 18px;
     font-size: 14px;
     line-height: 1.5;
@@ -4465,4 +4489,29 @@ body.tigo #panel {
   .seg:has([data-yh]) button {
     padding: 0 11px;
   }
+}
+
+/* ---------- 刘海和挖孔（:root 里的 --sat 等） ---------- */
+#dash,
+#ult,
+#labbtn,
+#tourbtn,
+.cps {
+  margin: 0 var(--sar) var(--sab) var(--sal);
+}
+/* 面板的底色铺满，内容用透明边框让开；大图同理，画布另外铺满 */
+#panel,
+#shot {
+  border: 0 solid transparent;
+  border-width: var(--sat) var(--sar) var(--sab) var(--sal);
+}
+#gv > button,
+.gv-txt {
+  margin: var(--sat) var(--sar) var(--sab) var(--sal);
+}
+/* 暂停面板里“屏幕”那一行下面的小字 */
+.pz #turntip {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
 }

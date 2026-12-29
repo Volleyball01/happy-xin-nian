@@ -31,6 +31,8 @@ jobs:
         run: npm run typecheck
       - name: 构建
         run: npm run build
+      - name: 发布目录 dist/ 齐不齐
+        run: node tools/check-dist.js
       - name: index.html 是不是最新构建的
         run: |
           if ! git diff --quiet -- index.html; then

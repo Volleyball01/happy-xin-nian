@@ -1,10 +1,13 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const out = fileURLToPath(new URL('./index.html', import.meta.url));
+// 线上版（Vercel，见 vercel.json）发布 dist/：单文件游戏加 web/ 里的 manifest 和图标。dist/ 不进仓库
+const dist = fileURLToPath(new URL('./dist/', import.meta.url)),
+  web = fileURLToPath(new URL('./web/', import.meta.url));
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const banner = '<!-- 本文件由 src/ 构建（npm run build），不要手改。 -->';
 
@@ -120,14 +123,20 @@ function writeGame() {
           .replace('</body>', () => `<script>\n(() => {\n${code}\n})();\n</script>\n</body>`)
           .replace(/\r\n/g, '\n');
         writeFileSync(out, html);
+        rmSync(dist, { recursive: true, force: true });
+        mkdirSync(dist);
+        writeFileSync(dist + 'index.html', html);
+        cpSync(web, dist, { recursive: true });
         for (const name in bundle) delete bundle[name];
       },
     },
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: 'src',
+  // 开发服务器直接提供 web/ 里的 manifest 和图标；构建时由 writeGame 复制进 dist/，这里关掉
+  publicDir: command === 'serve' ? web : false,
   // 主菜单显示的版本号，只在 package.json 里改
   define: { __GAME_VER__: JSON.stringify(version) },
   plugins: [gameLog(), gameFont(), viteSingleFile({ useRecommendedBuildConfig: true }), writeGame()],
@@ -139,4 +148,4 @@ export default defineConfig({
     // 不做摇树和常量内联：内部名字原样保留，tools/harness.js 要按名字取
     rolldownOptions: { treeshake: false, optimization: { inlineConst: false }, output: { minify: false } },
   },
-});
+}));
