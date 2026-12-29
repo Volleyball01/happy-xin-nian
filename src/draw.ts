@@ -186,6 +186,8 @@ export function draw() {
       g.globalAlpha = 1;
     }
   }
+  // 春联的效果（吸铜钱的金圈、天雷、回血、下雪、凑齐）也是自己的，一起压在下层
+  if (!pcBusy()) cpWorld();
   for (const h of HZ) {
     const q = clamp(h.t / h.l, 0, 1);
     if (h.t < 0) continue;
@@ -412,7 +414,6 @@ export function draw() {
     }
   // 祟的巴掌是妖怪的招，留在上层
   for (const f of FX) if (f.k === 'suihand') suiSlap(f);
-  if (!pcBusy()) cpWorld();
   nianTop();
   rivalTop();
   if (!pcBusy()) happenTop();
