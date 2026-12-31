@@ -47,7 +47,7 @@
 - 年俗见闻：`happen.ts`（事件表 `HAPS` 和排期，加新事件从这里加）、`happen-draw.ts`；第二批 `happen2-data.ts`、`happen2.ts`、`happen2-draw.ts`；满院写福 `happen3-data.ts`、`happen3.ts`；第三批（灶王爷、火锅、灶台、花炮、饺子、年夜饭、雪球、亲戚）`happen4-data.ts`、`happen4.ts`、`happen4-draw.ts`、`coin.ts`、`feast.ts`、`feast-draw.ts`，新吃食要在 `FEAST_NAME` 和 `feast-draw.ts` 补上
 - 生肖大招：`zodiac.ts`（五个生肖的招、被动、局内强化，数值在 `ZD`，说明在 `ZOO`）、`zodiac-draw.ts`（贴图开局后一帧做一张）、`sprites-zodiac.ts`
 - 新武器和进化分支：`weapons2.ts`（糖葫芦串、一挂鞭、窜天猴、电网、院里的鞭炮串、第二批连携，数值在 `data-gear.ts`）、`weapons2-draw.ts`
-- 地图：`map.ts`（注册表和带障碍地图共用的规则：贴岸滑、落水、妖怪绕路的流场、掉落挪到岸上；老家院子不进这里）；江南水乡 `map-water-data.ts`（数值）、`map-water.ts`（河、桥、灯船）、`map-water-draw.ts`。现代小区 `map-town-data.ts`、`map-town.ts`、`map-town-draw.ts`（车、警报、物业、广场舞）。主界面能选地图
+- 地图：`map.ts`（注册表和带障碍地图共用的规则：贴岸滑、落水、妖怪绕路的流场、掉落挪到岸上；老家院子不进这里）；江南水乡 `map-water-data.ts`（数值）、`map-water.ts`（河、桥、灯船）、`map-water-draw.ts`。现代小区 `map-town-data.ts`、`map-town.ts`、`map-town-draw.ts`（车、警报、物业、广场舞）。长安上元夜 `map-changan-data.ts`、`map-changan.ts`、`map-changan-draw.ts`（地面和灯光）、`map-changan-lamp.ts`（花灯摆哪、怎么动、挡住人和妖怪时变透明）、`map-changan-lamp-art.ts`（花灯画法）、`map-changan-town.ts`（楼阁、坊墙、宫城画在哪一层）、`map-changan-town-art.ts`（楼阁、桥、地砖画法）、`map-changan-mini.ts`（小地图：走过的坊记在 `P.ca.lit`，按 G 展开），布局照《唐两京城坊考》：108 坊、两市、水渠和坊名都别随手改。唯一有边界的图：`MapDef` 的 `pull` 把城外的点拉回城里，`solid` 是翻滚也穿不过去的（坊墙、铺子翻得过去），`wet` 分清水和墙；镜头不停在墙边，照样正对主角。主界面能选地图
 - 雪天冰面：`ice.ts`（数值在 `ICE`）
 - 有专门玩法的角色：`roles.ts`（别的模块只从这里接入）、`roles-data.ts`（数值）、`dragon.ts`（舞龙接龙）、`chef.ts`（厨子）、`cub.ts`（隐藏角色小年兽和解锁）、`roles-draw.ts`、`sprites-roles.ts`
 - 变身：`morph.ts`（总管：攒进度、变身那一下、面板和图鉴文字，接入走 `roles.ts`）、`morph-data.ts`（条件，`need` 调的是几分钟变身，目标普通玩家 5 分钟左右）、`morph-draw.ts`；每个角色的招数在 `morph-角色.ts`，画面在 `morph-角色-draw.ts`。舞龙的金龙在 `dragon.ts`
@@ -88,7 +88,7 @@ node tools/sim.js index.html 8 real 2 lion 0 q
 node tools/sim.js index.html 8 poor 0 lion 0 q
 ```
 
-加 `map=water` 或 `map=town` 测别的地图。嫌慢可以分四份同时跑：`node tools/check.js index.html part=1/4` 到 `part=4/4`，四份都要全过。新检查写进单独的 `tools/check-名字.js`，再到 `tools/check.js` 末尾的列表登记。
+加 `map=water`、`map=town` 或 `map=changan` 测别的地图。嫌慢可以分四份同时跑：`node tools/check.js index.html part=1/4` 到 `part=4/4`，四份都要全过。新检查写进单独的 `tools/check-名字.js`，再到 `tools/check.js` 末尾的列表登记。
 
 四种水平：`pro` 是零失误的上限（噩梦也几乎全胜，只当表演看），`real` 是同一套打法加反应慢 0.2 秒、偶尔走错，最接近真人高手，难度看它；`good` 是老版只会躲的；`poor` 是手生。没有永久强化时 48 局实测（v4.0.0）：`real` 普通 48、困难 46、噩梦 31；`poor` 普通 32。制作人的目标（2026-12-26 定）：普通不难，困难六到八成，噩梦三到六成而且要看运气。局数少，波动会很大。要认真比就用 `seed=`，种子至少隔开局数那么多（第 r 局用种子加 r，挨太近会重复），每档 96 局起。想看它打：`python tools/watch.py 难度 倍速`，会开一个窗口，存档是临时的。
 
