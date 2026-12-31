@@ -3348,7 +3348,7 @@ body.tigo #panel {
 }
 .home .maps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
@@ -3564,6 +3564,9 @@ body.tigo #panel {
   min-height: 52px;
   gap: 6px;
   padding: 3px 7px 3px 4px;
+}
+.home[data-ti='tall'] .maps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .home[data-ti='tall'] .tichip .tith {
   width: 50px;
@@ -4660,5 +4663,93 @@ body.tigo #panel {
     left: 50%;
     bottom: calc(12px + var(--sab));
     translate: -50% 0;
+  }
+}
+
+/* 长安的小地图。电脑在左下角；手机左下角要拖着走路，改放右上角按钮下面 */
+#camap {
+  position: fixed;
+  left: calc(20px + var(--sx));
+  bottom: calc(22px + var(--sab));
+  width: 184px;
+  padding: 0;
+  border: 3px solid #f0b429;
+  border-radius: 8px;
+  outline: 3px solid #7a1f26;
+  background: #2a1c3c;
+  box-shadow: 0 4px 14px #0c0620aa;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+#camap[hidden],
+body.ti #camap,
+body.finale #camap,
+body.lantern #camap {
+  display: none;
+}
+#camap canvas {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
+#camapn {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  translate: -50% 0;
+  padding: 1px 9px 2px;
+  border: 1.5px solid #f0b429;
+  border-radius: 99px;
+  background: #7a1f26;
+  color: #ffe9b8;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#labbtn:not([hidden]) ~ #camap {
+  bottom: calc(96px + var(--sab));
+}
+.lefty #camap {
+  left: auto;
+  right: calc(20px + var(--sx));
+}
+.cabig {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 250px - var(--sat) - var(--sab));
+  margin: 0 auto;
+  border: 3px solid #b98a3c;
+  border-radius: 8px;
+}
+@media (pointer: coarse), (max-width: 620px), (max-height: 520px) {
+  #camap,
+  .lefty #camap,
+  #labbtn:not([hidden]) ~ #camap {
+    left: auto;
+    right: calc(10px + var(--sx));
+    top: calc(270px + var(--sat)); /* 让开两排圆钮和 Boss 血条 */
+    bottom: auto;
+    width: 76px;
+    border-width: 2px;
+    outline-width: 2px;
+    opacity: 0.92;
+  }
+  #camapn {
+    bottom: -10px;
+    padding: 0 6px 1px;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #camap,
+  .lefty #camap,
+  #labbtn:not([hidden]) ~ #camap {
+    top: calc(132px + var(--sat));
+    width: 92px;
+  }
+  .cabig {
+    max-height: calc(100dvh - 76px - var(--sat) - var(--sab));
   }
 }

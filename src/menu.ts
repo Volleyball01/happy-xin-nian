@@ -142,7 +142,7 @@ function zdPick() {
     z ? `<b>${ZOO[z].s}</b>：${ZOO[z].d(0)}。平时${ZOO[z].p()}` : '带一个生肖，大招会在醒狮吼后面多接一招'
   }</p>`;
 }
-// 选地图：三张都直接能玩，记住上次选的
+// 选地图：都直接能玩，记住上次选的
 function mapPick() {
   const m = mapNorm(M.map);
   return `<div class="maps" role="group" aria-label="选地图">${Object.keys(MAP_N)

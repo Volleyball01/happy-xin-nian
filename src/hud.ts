@@ -125,6 +125,9 @@ export function hud() {
     (P.wx ? `<span>${P.wx.k === 'snow' ? '下雪' : '子时'} ${Math.ceil(P.wx.t)}</span>` : '') +
     ((P.map && mapNow().chip?.(icon)) || '');
   if (s !== bfS) $('bfs').innerHTML = bfS = s;
+  const mini = P.map && mode !== 'menu' && !P.dawn && mapNow().mini;
+  if ($('camap').hidden !== !mini) $('camap').hidden = !mini;
+  mini && mini();
 }
 export function slots() {
   const S1 = (k, n, l, e?) =>

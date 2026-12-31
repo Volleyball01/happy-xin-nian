@@ -13,6 +13,7 @@ import { ult } from './items';
 import { M } from './state';
 import { wtTour } from './map-water';
 import { townTour } from './map-town';
+import { caTour } from './map-changan';
 import { add } from './spawn';
 import { lotAsk, lotDraw } from './lot';
 
@@ -156,6 +157,18 @@ const TOUR: [string, Stop[]][] = [
           townTour();
           for (let i = 0; i < 16; i++)
             add(i % 5 === 4 ? 'stone' : 'nian', P.x - 260 + i * 34, P.y + 300 + (i % 3) * 40);
+        },
+      },
+      {
+        k: 'changan',
+        n: () => '长安上元夜',
+        tip: '棋盘街坊。坊墙和水渠翻滚能过去，妖怪得绕门',
+        icon: 'lantern',
+        cfg: { map: 'changan', startMin: 3.2, wp: { cracker: 4, gong: 5 } },
+        go: () => {
+          caTour();
+          for (let i = 0; i < 16; i++)
+            add(i % 5 === 4 ? 'stone' : 'nian', P.x - 330 - (i % 4) * 40, P.y - 90 + (i >> 2) * 60);
         },
       },
       { k: 'rival', n: () => '隔壁村的狮子', tip: '跟它抢青菜', icon: 'rival', go: () => void rivalForce('visit') },

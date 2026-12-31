@@ -18,7 +18,7 @@ import { happenTick } from './happen';
 import { cardHp } from './card';
 import { rivalTick, rivalBeat } from './rival';
 import { pcTick, pcAsk } from './papercut';
-import { mapFlies, mapPut } from './map';
+import { mapFlies, mapIn, mapPut } from './map';
 import { SUI } from './shansui';
 import { poorIn, poorScram } from './poor4';
 import { POOR, POOR_TXT } from './poor4-data';
@@ -41,7 +41,9 @@ export function add(k, x, y, o: any = {}) {
     m = T / 60,
     q = grow() * (o.el || 1) * P.df.hp * dfLate('hp') * endDmHpMul();
   if (mode === 'play') M.seen[k] = 1;
-  if (P.map && !mapFlies({ k })) [x, y] = mapPut(x, y);
+  // 有边界的图：本来要在画面外、又落到墙外的，换个城里的方向出，别被拉到眼前
+  if (P.map && !mapFlies({ k }))
+    [x, y] = !mapIn(x, y) && Math.hypot(x - P.x, y - P.y) > Math.hypot(W, H) / 2 ? edge() : mapPut(x, y);
   const e = {
     k,
     x,
@@ -81,8 +83,15 @@ export function add(k, x, y, o: any = {}) {
 export function edge(): [number, number] {
   const a = R(0, TAU),
     q = Math.hypot(W, H) / 2 + 40;
-  const x = P.x + Math.cos(a) * q,
+  let x = P.x + Math.cos(a) * q,
     y = P.y + Math.sin(a) * q;
+  // 靠着城墙时只从城里那几面来。没有边界的图一次就过，不多用随机数
+  // 缩在墙角时能来的方向很窄，随机没碰上就挨个方向找
+  for (let i = 0; i < 72 && !mapIn(x, y); i++) {
+    const b = i < 24 ? R(0, TAU) : a + (i / 48) * TAU;
+    x = P.x + Math.cos(b) * q;
+    y = P.y + Math.sin(b) * q;
+  }
   return P.map ? mapPut(x, y) : [x, y];
 }
 export function choose() {

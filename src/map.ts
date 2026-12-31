@@ -7,6 +7,7 @@ import { hurt } from './combat';
 import { edge } from './spawn';
 import { waterMap } from './map-water';
 import { townMap } from './map-town';
+import { changanMap } from './map-changan';
 
 export type MapDef = {
   n: string;
@@ -23,6 +24,13 @@ export type MapDef = {
   lights: (add: (x: number, y: number, r: number, a: number, red?: any) => void) => void;
   noLamp: (x: number, y: number, w: number) => boolean; // 院灯别立在这里
   // 下面这些不是每张图都有
+  // 有边界的图才有。下面三个配合着用，见 map-changan.ts
+  pull?: (x: number, y: number, pad: number) => [number, number]; // 落在城外、或者一大片进不去的地方里，拉到最近能走的边上
+  lion?: [number, number]; // 开局的石狮子离出生点左右、上下多远；不写就和老地图一样
+  mini?: () => void; // 小地图：hud() 每帧叫一次，自己掌握多久画一回
+  open?: () => void; // 展开大地图，按 G 或点小地图
+  solid?: (x: number, y: number) => number; // 翻滚也穿不过去的地方，算法和 sd 一样
+  wet?: (x: number, y: number) => boolean; // 既有水又有墙的图：这里是不是水，不是就不会掉下去
   dry?: boolean; // 没有水：小怪被打退只会撞停，不会掉下去
   hush?: (k: string) => boolean; // 这件武器现在不让开火
   stop?: () => void; // 换场时把人和特效收走
@@ -33,11 +41,17 @@ export type MapDef = {
   row?: (y: number, half: number) => void; // 火车和巡游队横穿时，过不去的地方铺上板
 };
 // 加新地图：写好 MapDef，在这里登记，练功房会自动多一个按钮
-export const MAPS: Record<string, () => MapDef> = { water: () => waterMap, town: () => townMap };
-export const MAP_N = { '': '老家院子', water: '江南水乡', town: '现代小区' };
+export const MAPS: Record<string, () => MapDef> = {
+  water: () => waterMap,
+  town: () => townMap,
+  changan: () => changanMap,
+};
+export const MAP_N = { '': '老家院子', water: '江南水乡', town: '现代小区', changan: '长安上元夜' };
 export const MAP_TIP = {
   water: '妖怪过不了河，要绕桥；你翻滚能跳过去。把小怪打进河里，把灯船打炸',
   town: '花坛和车挡妖怪，你翻滚能过去。炸响汽车能震晕妖怪，可爆竹烟花放多了，物业会来',
+  changan:
+    '照唐代长安缩小的棋盘城。坊墙和水渠你翻滚能过去，妖怪得绕坊门和桥。站在金鱼灯下慢慢回血。按 G 或点小地图看全城',
 };
 export const mapNorm = (k: any): string => (typeof k === 'string' && Object.hasOwn(MAPS, k) ? k : '');
 export const mapNow = (): MapDef => MAPS[P.map]();
@@ -90,7 +104,8 @@ export const mapFlies = e => e.k === 'bat' || e.k === 'ghost';
 export const mapSd = (x: number, y: number) => mapNow().sd(x, y);
 // 离 (x, y) 不远、能站的点：已经能站就原样返回；否则挑近的，差不多近时挑靠近玩家的一侧
 export function mapPut(x: number, y: number, pad = 18, own = 0.3): [number, number] {
-  const sd = mapNow().sd;
+  const { sd, pull } = mapNow();
+  if (pull) [x, y] = pull(x, y, pad);
   if (sd(x, y) >= pad) return [x, y];
   let best = 1e9,
     bx = x,
@@ -108,6 +123,13 @@ export function mapPut(x: number, y: number, pad = 18, own = 0.3): [number, numb
       }
     }
   return [bx, by];
+}
+// 有边界的图：这一点在不在城里（一大片进不去的地方也不算）。没有边界的图到处都算
+export function mapIn(x: number, y: number, m = 20) {
+  const d = P.map && mapNow();
+  if (!d || !d.pull) return true;
+  const [a, b] = d.pull(x, y, m);
+  return a === x && b === y;
 }
 // 给摆东西的地方用：老地图原样返回
 export function mapAt<O extends { x: number; y: number }>(o: O, pad = 34): O {
@@ -167,16 +189,19 @@ function hopStart(sd: MapDef['sd'], fx: number, fy: number) {
     ux = P.dx / m,
     uy = P.dy / m,
     pad = MAPC.pad + 5;
+  const d0 = mapNow();
   let tx = 0,
     ty = 0,
     ok = false;
-  for (let s = 4; s <= MAPC.hopFront; s += 4)
+  for (let s = 4; s <= MAPC.hopFront; s += 4) {
+    if (d0.solid && d0.solid(fx + ux * s, fy + uy * s) < 0) break; // 前面是楼，不往那边跳
     if (sd(fx + ux * s, fy + uy * s) >= pad) {
       tx = fx + ux * s;
       ty = fy + uy * s;
       ok = true;
       break;
     }
+  }
   if (!ok) [tx, ty] = mapPut(fx, fy, pad, 0);
   const d = Math.hypot(tx - fx, ty - fy);
   P.mp.hop = { x0: P.x, y0: P.y, x1: P.x + tx - fx, y1: P.y + ty - fy, t: 0, l: MAPC.hopMin + d / MAPC.hopSp };
@@ -189,6 +214,15 @@ function heroWalls(d: MapDef, dt: number) {
     h = M0.hop;
   if (P.dash > 0) {
     M0.hop = null; // 二连翻：在水上又翻起来，接着飞
+    // 楼和城墙翻不过去：推出来，顺着墙滑
+    if (d.solid)
+      for (let i = 0; i < 4; i++) {
+        const w = d.solid(P.x, P.y + f);
+        if (w >= MAPC.pad) break;
+        const [nx, ny] = gradAt(d.solid, P.x, P.y + f);
+        P.x += nx * (MAPC.pad - w + 0.01);
+        P.y += ny * (MAPC.pad - w + 0.01);
+      }
     return;
   }
   if (h) {
@@ -556,7 +590,7 @@ export function mapEnemies(dt: number) {
       continue;
     }
     const [nx, ny] = gradAt(d.sd, e.x, e.y + fy);
-    if (canFall(d, e)) {
+    if (canFall(d, e) && (!d.wet || d.wet(e.x, e.y + fy))) {
       const v = -(e.kx * nx + e.ky * ny);
       if (s < -14 || (s < -MAPC.fallD && v > 0)) {
         wetStart(d, e);

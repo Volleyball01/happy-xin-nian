@@ -1,5 +1,5 @@
 // 键盘、触屏和按钮
-import { mode, joy, setJoy, M } from './state';
+import { mode, joy, setJoy, M, P } from './state';
 import { $, cv, canFs, touch } from './dom';
 import { FULL, toggleFull, turnShow } from './controls';
 import { master, muted, setMuted } from './audio';
@@ -12,6 +12,7 @@ import { take, panelBack } from './panel';
 import { pause } from './results';
 import { skipDown, skipGo, skipUp } from './skip';
 import { fastNext } from './speed';
+import { mapNow } from './map';
 
 // 全屏。浏览器用 Esc 退出全屏时通常不把按键传给网页，所以退出时补一次暂停；用 F 或按钮退出则不打断
 let fsLeftAt = -1e9;
@@ -64,6 +65,7 @@ addEventListener('keydown', e => {
     if (!labEscape()) pause();
   }
   if (e.code === 'KeyM') $('mute').click();
+  if (e.code === 'KeyG' && P?.map) $('cabig') && mode === 'pause' ? pause() : mode === 'play' && mapNow().open?.();
   if (e.code === 'KeyX' && !e.ctrlKey && !e.metaKey && !e.altKey && mode === 'play') fastNext();
   const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
   if (n && mode === 'pick') take((n[1] as any) - 1);
@@ -120,6 +122,10 @@ $('ult').addEventListener('pointerdown', e => {
   e.preventDefault();
   ult();
 });
+$('camap').onclick = e => {
+  if (P?.map) mapNow().open?.();
+  e.currentTarget.blur();
+};
 $('pause').onclick = e => {
   pause();
   e.currentTarget.blur();

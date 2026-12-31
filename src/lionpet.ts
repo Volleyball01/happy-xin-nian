@@ -4,7 +4,7 @@ import { GOLD } from './gfx';
 import { sfx } from './audio';
 import { near, note, spark } from './stats';
 import { hurt } from './combat';
-import { mapAt } from './map';
+import { mapAt, mapNow } from './map';
 
 export const LP = {
   dx: 78, // 两只离出生点左右、上方多远
@@ -46,7 +46,8 @@ export type Lion = {
 };
 export const lpNew = (): Lion[] =>
   [-1, 1].map(side => {
-    const { x, y } = mapAt({ x: side * LP.dx, y: LP.dy });
+    const [dx, dy] = (P.map && mapNow().lion) || [LP.dx, LP.dy],
+      { x, y } = mapAt({ x: side * dx, y: dy });
     return {
       x,
       y,
