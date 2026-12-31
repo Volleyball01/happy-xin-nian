@@ -6,7 +6,7 @@
 //   seed=数字 固定随机种子：第 r 局用 种子+r（r 从 0 起）。同一版代码同一种子输出完全相同
 //            （行尾的耗时 ms 除外），并附状态摘要 hash，可用来对比改动前后玩法是否一致
 //   endless  通关后点「接着守岁」接着打，30 分钟后点「继续死斗」，直到倒下（最多 60 分钟）
-//   map=地图 water（江南水乡）或 town（现代小区），默认老家院子；小区另报物业来了几次、怎么走的
+//   map=地图 water（江南水乡）、town（现代小区）或 changan（长安上元夜），默认老家院子；小区另报物业来了几次、怎么走的
 //   zo=生肖  tiger monkey dragon pig sheep 之一，每局都带它（默认不带）
 //   fear     自动玩家会去踩年兽战的机关（默认只会躲），行尾另报每场年兽战多少秒、怎么赢的
 const {loader,view,mover,choose,EVERY}=require('./harness.js');
